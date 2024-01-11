@@ -11,6 +11,7 @@ export const authConfig = {
     // verifyRequest: '/auth/verify-request', // (used for check email message)
     // newUser: '/auth/new-user' 
   },
+  session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -26,13 +27,13 @@ export const authConfig = {
 
         let authResponse = null;
         // try {
-          authResponse = await fetch(process.env.API_HOST + PATH.LOGIN, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/x-www-form-urlencoded",
-            },
-            body: encodeFormBody(postdata),
-          })
+        authResponse = await fetch(process.env.API_HOST + PATH.LOGIN, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: encodeFormBody(postdata),
+        })
         // } catch (e) {
         //   if (e instanceof TypeError) {
         //     console.log('fetch error', (e as TypeError).message);
@@ -45,12 +46,39 @@ export const authConfig = {
         }
 
         const resp = await authResponse.json();
-        const user = resp.data.user;
+        const { firstname, lastname, email } = resp.data.user;
+        const user = {
+          name: `${firstname} ${lastname}`,
+          email: email,
+          roles: ['ROLE_ALL', 'ROLE_USER'],
+          accountRoles: {
+            '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
+          }
+        };
 
-        console.log('user', user);
+        console.log('authorize user: ', user);
 
         return user
       }
     })
-  ]
+  ],
+  callbacks: {
+    async jwt({ token, user }) {
+      console.log(`jwt({token, user)}: `, token, user);
+      if (user) {
+        token.roles = user.roles
+        token.accountRoles = user.accountRoles
+      }
+      return token;
+    },
+    session({ session, token }) {
+      session.user.roles = token.roles
+      session.user.accountRoles = token.accountRoles
+      return session
+    }
+    // async signIn({ user }) {
+    //   console.log('signIn', user);
+    //   return !!user.email;
+    // },
+  },
 } satisfies NextAuthConfig;
