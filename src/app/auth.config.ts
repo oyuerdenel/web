@@ -5,21 +5,22 @@ import { encodeFormBody } from '@/utils';
 
 export const authConfig = {
   pages: {
-    // signIn: '/auth/signin',
+    signIn: '/login',
     // signOut: '/auth/signout',
     // error: '/auth/error', // Error code passed in query string as ?error=
     // verifyRequest: '/auth/verify-request', // (used for check email message)
-    // newUser: '/auth/new-user' 
+    // newUser: '/auth/new-user'
   },
   session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        username: { label: "Username", type: "text", placeholder: "jsmith" },
+        username: { label: "Username", type: "text", placeholder: "username" },
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
+        console.log('credentials', credentials)
         const { username, password, ...restCredentials } = credentials;
 
         const postdata = { username, password, ipaddress: '' };
@@ -41,6 +42,7 @@ export const authConfig = {
 
         // }
 
+        console.log('authResponse', authResponse);
         if (!authResponse.ok) {
           return null
         }
