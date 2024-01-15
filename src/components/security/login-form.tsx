@@ -40,6 +40,7 @@ export default function LoginForm(
       console.log('error', error);
       errorMessage = error.message;
     }
+    return false;
   };
   const [totpCode, setTotpCode] = useState('');
 
