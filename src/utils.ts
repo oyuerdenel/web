@@ -1,6 +1,26 @@
 export const encodeFormBody = (body: object) => {
-  return new URLSearchParams(body);
+  var formdata =  Object.entries(body)
+    .map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(value))
+    .join('&');
+  //console.log('formdata: ', formdata);
+  return formdata;
+
+  // var uri = new URLSearchParams(body);
+  // return uri.toString();
 }
+
+export class BogdError extends Error {
+  constructor(code: string, ...args) {
+    super(...args);
+    this.code = code;
+    this.name = "BogdError";
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, BogdError);
+    }
+
+  }
+}
+
 
 export enum ErrorCode {
   IncorrectUsernamePassword = 'incorrect-username-password',
@@ -15,4 +35,7 @@ export enum ErrorCode {
   InternalServerError = 'internal-server-error',
   NewPasswordMatchesOld = 'new-password-matches-old',
   ThirdPartyIdentityProviderEnabled = 'third-party-identity-provider-enabled',
+  UnknownDevice = 'unknown-device',
+  RemoteError = 'remote-error',
+  FetchError='fetch-error'
 }
