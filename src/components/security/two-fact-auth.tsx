@@ -11,16 +11,16 @@ export default function TwoFactAuth({ value, onChange }: { value: string; onChan
     onChange,
   });
 
-  const className = 'h-12 w-12 !text-xl text-center';
+  const className = 'w-12 !text-xl text-center';
 
   return (
-    <div>
-      <Input mr={2} className={className} name="2fa1" inputMode="decimal" {...digits[0]} autoFocus autoComplete="one-time-code" />
-      <Input mr={2} className={className} name="2fa2" inputMode="decimal" {...digits[1]} />
-      <Input mr={2} className={className} name="2fa3" inputMode="decimal" {...digits[2]} />
-      <Input mr={2} className={className} name="2fa4" inputMode="decimal" {...digits[3]} />
-      <Input mr={2} className={className} name="2fa5" inputMode="decimal" {...digits[4]} />
-      <Input mr={2} className={className} name="2fa6" inputMode="decimal" {...digits[5]} />
+    <div className='flex justify-between items-center is-filled'>
+      <Input className={className} name="2fa1" inputMode="decimal" {...digits[0]} autoFocus autoComplete="one-time-code" />
+      <Input className={className} name="2fa2" inputMode="decimal" {...digits[1]} />
+      <Input className={className} name="2fa3" inputMode="decimal" {...digits[2]} />
+      <Input className={className} name="2fa4" inputMode="decimal" {...digits[3]} />
+      <Input className={className} name="2fa5" inputMode="decimal" {...digits[4]} />
+      <Input className={className} name="2fa6" inputMode="decimal" {...digits[5]} />
     </div>
   );
 }
