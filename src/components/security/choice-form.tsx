@@ -1,0 +1,51 @@
+'use client';
+import { useState } from 'react';
+import { RadioGroup, Radio, Button } from '@nextui-org/react';
+import { sendConfirmation } from '@/app/login/actions';
+
+const CHOICES = ['mobile'];
+
+if(process.env.ENABLE_EMAIL_2FA) {
+  CHOICES.push('email');
+}
+
+export default function ConfirmationChannelChoiceForm({
+  userData = null,
+  onSuccess = () => { },
+  onError = () => { },
+  onCancel = (e) => { } }: {
+    userData: any,
+    onSuccess?: Function,
+    onError?: Function,
+    onCancel?: (e: any) => void
+  },) {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    sendConfirmation
+    return false;
+  };
+
+  const [selected, setSelected] = useState('mobile');
+
+  const choices = userData ? CHOICES.filter(choice => Object.prototype.hasOwnProperty.call(userData, choice)) : []
+
+  return <div>
+    <h3>
+      2FA confirmation code channel selection
+    </h3>
+    <form action={sendConfirmation} style={{ width: '75%' }}>
+      <RadioGroup
+        label="Choose one of the following channels"
+        value={selected}
+        onValueChange={setSelected}
+      >
+        {choices.map(choice => <Radio key={`channel_${choice}`} value={choice}>
+          {userData[choice]}
+        </Radio>
+        )}
+      </RadioGroup>
+      <Button type="submit">send</Button>
+      <Button onPress={onCancel} color='secondary'>cancel</Button>
+    </form>
+  </div>
+}

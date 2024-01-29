@@ -1,13 +1,14 @@
 import crypto from "crypto"
-import { encodeFormBody } from "@/utils";
-import { ErrorCode, BogdError } from '@/utils';
+import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
+import { getServerSession } from "next-auth/next"
 
 const ENCRYPTION_ALGORITHM = "aes-256-cbc";
 const ENCRYPTION_KEY = <string>process.env.ENC_SECRET;
 const HOST = <string>process.env.API_HOST;
 
 export const PATH = {
-  LOGIN: '/authentication/login2'
+  LOGIN: '/authentication/login2',
+  REQUEST_2FA: '/verification/sendcode'
 };
 
 export const authorize = async (credentials) => {
@@ -17,15 +18,15 @@ export const authorize = async (credentials) => {
   let authResponse = await login({ username, password });
 
   if (!authResponse.success) {
-    throw new BogdError(ErrorCode.RemoteError, authResponse.message);
+    throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
   }
 
   const { data } = authResponse;
-  if (data.is_new_device) {
-    console.error(authResponse.message);
-    throw new BogdError(ErrorCode.UnknownDevice, authResponse.message);
-  }
+  // if (data.is_new_device) {
+  //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
+  // }
 
+  console.debug('data', data);
   const { firstname, lastname, email } = data.user;
   const user = {
     name: `${firstname} ${lastname}`,
@@ -33,7 +34,8 @@ export const authorize = async (credentials) => {
     roles: ['ROLE_ALL', 'ROLE_USER'],
     accountRoles: {
       '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
-    }
+    },
+    remoteAccessToken: data.access_token
   };
 
   // console.log('authorize user: ', user);
@@ -42,16 +44,38 @@ export const authorize = async (credentials) => {
 
 };
 
+export const requestVerificationCode = async ({ type, method, value, req = null }) => {
+  const session = await getServerSession();
+  if (session) {
+    return post(PATH.REQUEST_2FA, {
+      header: {
+        uuid: 'test',
+        lang_code: 'mn',
+        access_token: session?.user.remoteAccessToken
+      },
+      body: {
+        v_type: type,
+        v_method: method,
+        v_value: value
+      }
+    });
+  }
+}
+
 export const login = async ({ username, password, req = null }) => {
+  return post(PATH.LOGIN, { header: { uuid: 'test', lang_code: 'mn' }, body: { username, password } });
+}
+
+const post = async (path: string, data: object) => {
   let response = null;
 
-  const postdata = encryptData({ header: { uuid: 'test', lang_code: 'mn' }, body: { username, password } });
+  const postdata = encryptData(data);
 
-  console.debug('url:', HOST + PATH.LOGIN);
+  console.debug('url:', HOST + path);
 
   try {
     var formdata = encodeFormBody(postdata)
-    response = await fetch(HOST + PATH.LOGIN, {
+    response = await fetch(HOST + path, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",

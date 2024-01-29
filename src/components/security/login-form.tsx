@@ -3,27 +3,27 @@
 import React, { Dispatch, SetStateAction, useState } from 'react';
 import { signIn } from 'next-auth/react';
 
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
-import { useFormState, useFormStatus } from 'react-dom';
 
 import { ErrorCode } from '@/utils';
 import TwoFactAuth from './two-fact-auth';
-import { authenticate } from '@/app/login/actions';
+import ConfirmationChannelChoiceForm from './choice-form';
+import ConfirmCodeForm from './confirm-code-form';
 
 export default function LoginForm(
   isSignInMode: boolean,
   setSignInMode: Dispatch<SetStateAction<boolean>>) {
   var errorMessage: string = '';
-  const [showOTP, setShowOTP] = useState<boolean>(false);
+  const [show2FA, setShow2FA] = useState(null);
+  const [totpCode, setTotpCode] = useState('');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const formData = new FormData(e.target);
+      const formData = new FormData(e.target as HTMLFormElement);
       var object = {};
-      formData.forEach(function(value, key){
-          object[key] = value;
+      formData.forEach(function (value, key) {
+        object[key] = value;
       });
 
       console.log('formData', object);
@@ -35,6 +35,27 @@ export default function LoginForm(
 
       console.log('rsp', rsp);
 
+      if (!rsp.ok) {
+        const { error } = rsp;
+        try {
+          const jsonError = JSON.parse(error);
+          if (jsonError.code == ErrorCode.UnknownDevice) {
+            setShow2FA(jsonError.user);
+            return false;
+          }
+          // @TODO in any other case
+          console.log('jsonError: ', jsonError);
+
+        } catch (e) {
+          if (e instanceof SyntaxError) {
+            // @TODO in case not json error
+            console.log('json parse: ', error);
+          }
+
+          console.log('unknown error: ', e);
+        }
+      }
+
     } catch (error: any) {
 
       console.log('error', error);
@@ -42,7 +63,6 @@ export default function LoginForm(
     }
     return false;
   };
-  const [totpCode, setTotpCode] = useState('');
 
   return (
     <div>
@@ -53,14 +73,9 @@ export default function LoginForm(
           </h3>
           <form onSubmit={handleSubmit} style={{ width: '75%' }}>
             <div>
-              <Input isRequired type={'usename'} placeholder={'username'} name="username" />
+              <Input isRequired type="text" placeholder={'username'} name="username" />
               {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-              <Input isRequired type={'password'} name="password"   placeholder="Password" />
-              {/* <FormErrorMessage>Password cannot be less than 8 characters</FormErrorMessage> */}
-              {showOTP && <>
-                <TwoFactAuth value={totpCode} onChange={(val) => setTotpCode(val)} />
-                <Input type="hidden" name="totpCode" value={totpCode} />
-              </>}
+              <Input isRequired type={'password'} name="password" placeholder="Password" />
             </div>
             <div>
               <Button color={'secondary'}>
@@ -94,6 +109,8 @@ export default function LoginForm(
           </Button>
         </div>
       )}
+      <ConfirmationChannelChoiceForm userData={show2FA} />
+      <ConfirmCodeForm />
       {!!errorMessage && <div
         className="flex h-8 items-end space-x-1"
         aria-live="polite"

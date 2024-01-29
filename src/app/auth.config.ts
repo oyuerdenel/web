@@ -26,14 +26,16 @@ export const authConfig = {
     async jwt({ token, user }) {
       console.log(`jwt({token, user)}: `, token, user);
       if (user) {
-        token.roles = user.roles
-        token.accountRoles = user.accountRoles
+        token.roles = user.roles;
+        token.accountRoles = user.accountRoles;
+        token.remoteAccessToken = user.remoteAccessToken;
       }
       return token;
     },
     session({ session, token }) {
-      session.user.roles = token.roles
-      session.user.accountRoles = token.accountRoles
+      session.user.roles = token.roles;
+      session.user.accountRoles = token.accountRoles;
+      session.user.remoteAccessToken = token.remoteAccessToken;
       return session
     }
     // async signIn({ user }) {

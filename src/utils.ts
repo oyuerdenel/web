@@ -1,5 +1,5 @@
 export const encodeFormBody = (body: object) => {
-  var formdata =  Object.entries(body)
+  var formdata = Object.entries(body)
     .map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(value))
     .join('&');
   //console.log('formdata: ', formdata);
@@ -19,6 +19,10 @@ export class BogdError extends Error {
     }
 
   }
+
+  static ErrorJson(code: string, message: string, additional?: {}) {
+    return new Error(JSON.stringify({ code, message, ...additional }));
+  }
 }
 
 
@@ -37,5 +41,5 @@ export enum ErrorCode {
   ThirdPartyIdentityProviderEnabled = 'third-party-identity-provider-enabled',
   UnknownDevice = 'unknown-device',
   RemoteError = 'remote-error',
-  FetchError='fetch-error'
+  FetchError = 'fetch-error'
 }
