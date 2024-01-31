@@ -46,24 +46,33 @@ export const authorize = async (credentials) => {
 
 };
 
-export const requestConfirmationCode = async ({ type, method, value, req = null }) => {
+export const requestConfirmationCode = async ({ type, method, req = null }) => {
   const session = await getServerSession(authOptions);
-  // const token = await getToken({ req });
   if (session) {
     console.log('session', session);
-    // console.log('token', token);
     return post(PATH.REQUEST_2FA, {
       header: {
         uuid: 'test',
-        lang_code: 'mn',
-        access_token: session?.remoteAccessToken
+        lang_code: 'MN',
+        access_token: session?.remoteAccessToken,
+        device: 'some_device'
       },
       body: {
         v_type: type,
-        v_method: method,
-        v_value: value
+        v_method: getMethod(method),
+        v_value: session?.user[method]
       }
     });
+  }
+}
+
+function getMethod(m) {
+  switch(m) {
+    default:
+    case 'mobile':
+      return 'PHONE';
+    case 'email':
+      return 'EMAIL';
   }
 }
 

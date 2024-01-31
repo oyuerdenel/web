@@ -33,6 +33,7 @@ export default function ConfirmationChannelChoiceForm({
         label="Choose one of the following channels"
         value={selected}
         onValueChange={setSelected}
+        name="method"
       >
         {choices.map(choice => <Radio key={`channel_${choice}`} value={choice}>
           {userData[choice]}

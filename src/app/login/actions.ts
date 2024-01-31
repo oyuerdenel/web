@@ -3,10 +3,10 @@
 import { requestConfirmationCode } from "@/data/api";
 
 export async function sendConfirmation(formData: FormData) {
+  console.log('form data', formData);
   const data = {
-    type: formData.get('customerId'),
-    method: formData.get('amount'),
-    value: formData.get('status'),
+    type: 'NEW_DEVICE',
+    method: formData.get('method')
   }
 
 

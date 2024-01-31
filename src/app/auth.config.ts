@@ -58,7 +58,7 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      console.log(`jwt({token, user)}: `, token, user);
+      // console.log(`jwt({token, user)}: `, token, user);
       if (user) {
         token.roles = user.roles;
         token.accountRoles = user.accountRoles;
@@ -68,7 +68,7 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     async session({ session, token }) {
-      console.log('session(session, token) \n', session, token);
+      // console.log('session(session, token) \n', session, token);
       session.user.mobile = token.mobile;
       session.roles = token.roles;
       session.accountRoles = token.accountRoles;
