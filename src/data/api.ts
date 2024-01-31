@@ -1,7 +1,8 @@
 import crypto from "crypto"
 import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
 import { getServerSession } from "next-auth/next"
-
+import { authOptions } from "@/app/auth.config";
+import { getToken } from "next-auth/jwt"
 const ENCRYPTION_ALGORITHM = "aes-256-cbc";
 const ENCRYPTION_KEY = <string>process.env.ENC_SECRET;
 const HOST = <string>process.env.API_HOST;
@@ -27,10 +28,11 @@ export const authorize = async (credentials) => {
   // }
 
   console.debug('data', data);
-  const { firstname, lastname, email } = data.user;
+  const { firstname, lastname, email, mobile } = data.user;
   const user = {
     name: `${firstname} ${lastname}`,
-    email: email,
+    email,
+    mobile,
     roles: ['ROLE_ALL', 'ROLE_USER'],
     accountRoles: {
       '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
@@ -44,14 +46,17 @@ export const authorize = async (credentials) => {
 
 };
 
-export const requestVerificationCode = async ({ type, method, value, req = null }) => {
-  const session = await getServerSession();
+export const requestConfirmationCode = async ({ type, method, value, req = null }) => {
+  const session = await getServerSession(authOptions);
+  // const token = await getToken({ req });
   if (session) {
+    console.log('session', session);
+    // console.log('token', token);
     return post(PATH.REQUEST_2FA, {
       header: {
         uuid: 'test',
         lang_code: 'mn',
-        access_token: session?.user.remoteAccessToken
+        access_token: session?.remoteAccessToken
       },
       body: {
         v_type: type,

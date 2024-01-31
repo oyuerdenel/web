@@ -1,7 +1,7 @@
 //https://next-auth.js.org/configuration/initialization#route-handlers-app
 import NextAuth from "next-auth"
-import { authConfig } from "@/app/auth.config";
+import { authOptions } from "@/app/auth.config";
 
-const handler = NextAuth(authConfig);
+const handler = NextAuth(authOptions)
 
 export { handler as GET, handler as POST }

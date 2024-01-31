@@ -1,9 +1,11 @@
 import type { NextAuthConfig } from 'next-auth';
+
+import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { login, authorize } from '@/data/api';
 import { ErrorCode, BogdError } from '@/utils';
 
-export const authConfig = {
+export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/login',
     // signOut: '/auth/signout',
@@ -19,7 +21,39 @@ export const authConfig = {
         username: { label: "Username", type: "text", placeholder: "username" },
         password: { label: "Password", type: "password" }
       },
-      authorize
+      async authorize(credentials) {
+        // console.log('credentials', credentials)
+        const { username, password, ...restCredentials } = credentials;
+
+        let authResponse = await login({ username, password });
+
+        if (!authResponse.success) {
+          throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
+        }
+
+        const { data } = authResponse;
+        // if (data.is_new_device) {
+        //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
+        // }
+
+        console.debug('data', data);
+        const { firstname, lastname, email, mobile } = data.user;
+        const user = {
+          name: `${firstname} ${lastname}`,
+          email,
+          mobile,
+          roles: ['ROLE_ALL', 'ROLE_USER'],
+          accountRoles: {
+            '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
+          },
+          remoteAccessToken: data.access_token
+        };
+
+        // console.log('authorize user: ', user);
+
+        return user
+
+      }
     })
   ],
   callbacks: {
@@ -29,13 +63,16 @@ export const authConfig = {
         token.roles = user.roles;
         token.accountRoles = user.accountRoles;
         token.remoteAccessToken = user.remoteAccessToken;
+        token.mobile = user.mobile;
       }
       return token;
     },
-    session({ session, token }) {
-      session.user.roles = token.roles;
-      session.user.accountRoles = token.accountRoles;
-      session.user.remoteAccessToken = token.remoteAccessToken;
+    async session({ session, token }) {
+      console.log('session(session, token) \n', session, token);
+      session.user.mobile = token.mobile;
+      session.roles = token.roles;
+      session.accountRoles = token.accountRoles;
+      session.remoteAccessToken = token.remoteAccessToken;
       return session
     }
     // async signIn({ user }) {
@@ -43,4 +80,4 @@ export const authConfig = {
     //   return !!user.email;
     // },
   },
-} satisfies NextAuthConfig;
+};

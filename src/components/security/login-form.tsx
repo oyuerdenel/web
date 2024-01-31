@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Dispatch, SetStateAction, useState } from 'react';
-import { signIn } from 'next-auth/react';
+import { useSession, signIn } from 'next-auth/react';
 
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
@@ -15,6 +15,8 @@ export default function LoginForm(
   isSignInMode: boolean,
   setSignInMode: Dispatch<SetStateAction<boolean>>) {
   var errorMessage: string = '';
+
+  const { data: session } = useSession();
   const [show2FA, setShow2FA] = useState(null);
   const [totpCode, setTotpCode] = useState('');
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,10 +41,6 @@ export default function LoginForm(
         const { error } = rsp;
         try {
           const jsonError = JSON.parse(error);
-          if (jsonError.code == ErrorCode.UnknownDevice) {
-            setShow2FA(jsonError.user);
-            return false;
-          }
           // @TODO in any other case
           console.log('jsonError: ', jsonError);
 
@@ -61,6 +59,9 @@ export default function LoginForm(
       console.log('error', error);
       errorMessage = error.message;
     }
+
+    console.log('session', session);
+    setShow2FA(session ? session.user : null);
     return false;
   };
 

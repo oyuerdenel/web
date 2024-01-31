@@ -19,11 +19,6 @@ export default function ConfirmationChannelChoiceForm({
     onError?: Function,
     onCancel?: (e: any) => void
   },) {
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    sendConfirmation
-    return false;
-  };
 
   const [selected, setSelected] = useState('mobile');
 

@@ -1,9 +1,8 @@
 'use server'
 
-import { requestVerificationCode } from "@/data/api";
+import { requestConfirmationCode } from "@/data/api";
 
 export async function sendConfirmation(formData: FormData) {
-
   const data = {
     type: formData.get('customerId'),
     method: formData.get('amount'),
@@ -11,7 +10,7 @@ export async function sendConfirmation(formData: FormData) {
   }
 
 
-  const resp = await requestVerificationCode(data);
+  const resp = await requestConfirmationCode(data);
 
   console.debug('resp', resp);
   // mutate data
