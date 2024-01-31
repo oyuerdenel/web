@@ -1,13 +1,10 @@
 import { getServerSession } from "next-auth/next"
-import { authConfig } from "@/app/auth.config"
+import { authOptions } from "@/app/auth.config"
 
 export default async function Page() {
-  const session = await getServerSession(authConfig)
-  console.log('session: ', session);
+  const session = await getServerSession(authOptions)
 
   if (session) {
-
-
     return (
       <>
         <h1>Protected Page</h1>

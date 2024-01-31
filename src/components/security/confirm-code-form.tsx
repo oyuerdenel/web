@@ -1,35 +1,47 @@
 'use client';
 
 import { useState } from "react";
-import { Button, Input } from "@nextui-org/react";
-
+import { Button } from "@nextui-org/react";
+import { confirmCode } from '@/app/login/actions';
 import TwoFactAuth from "./two-fact-auth";
 
 export default function ConfirmCodeForm({
+  vId,
   onSuccess = () => { },
+  onError = () => {},
   onResend = (e: any) => { },
   onCancel = (e: any) => { }
 }: {
+  vId?: number
   onSuccess?: Function,
+  onError?: Function,
   onResend?: (e: any) => void,
   onCancel?: (e: any) => void
 }) {
   const [code, setCode] = useState('');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
+    const formData = new FormData(e.target as HTMLFormElement);
+    const resp = await confirmCode(formData);
+    if(resp.code === 0) {
+      onSuccess(resp.message);
+    } else {
+      setCode('');
+      onError(resp);
+    }
     return false;
   };
 
   return <div>
-    <h3>Confirmation code sent</h3>
+    <h3>Verification code sent</h3>
     <form onSubmit={handleSubmit}>
       <TwoFactAuth value={code} onChange={(val) => setCode(val)} />
       <input type="hidden" name="code" value={code} />
+      <input type="hidden" name="v_id" value={vId} />
       <Button
         type="submit"
       >
-        confirm
+        verify
       </Button>
       <Button
         color="secondary"

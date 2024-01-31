@@ -1,13 +1,12 @@
 'use client';
 
 import React, { Dispatch, SetStateAction, useState } from 'react';
-import { useSession, signIn } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
 
-import { ErrorCode } from '@/utils';
-import TwoFactAuth from './two-fact-auth';
+import { getUser } from '@/app/login/actions';
 import ConfirmationChannelChoiceForm from './choice-form';
 import ConfirmCodeForm from './confirm-code-form';
 
@@ -16,9 +15,8 @@ export default function LoginForm(
   setSignInMode: Dispatch<SetStateAction<boolean>>) {
   var errorMessage: string = '';
 
-  const { data: session } = useSession();
   const [show2FA, setShow2FA] = useState(null);
-  const [totpCode, setTotpCode] = useState('');
+  const [vId, setVId] = useState('');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -27,8 +25,6 @@ export default function LoginForm(
       formData.forEach(function (value, key) {
         object[key] = value;
       });
-
-      console.log('formData', object);
 
       const rsp = await signIn('credentials', {
         ...object,
@@ -60,8 +56,8 @@ export default function LoginForm(
       errorMessage = error.message;
     }
 
-    console.log('session', session);
-    setShow2FA(session ? session.user : null);
+    const user = await getUser();
+    setShow2FA(user);
     return false;
   };
 
@@ -110,8 +106,8 @@ export default function LoginForm(
           </Button>
         </div>
       )}
-      <ConfirmationChannelChoiceForm userData={show2FA} />
-      <ConfirmCodeForm />
+      <ConfirmationChannelChoiceForm onSuccess={(resp => {  setVId(resp.v_id) })} userData={show2FA} />
+      <ConfirmCodeForm vId={vId} />
       {!!errorMessage && <div
         className="flex h-8 items-end space-x-1"
         aria-live="polite"

@@ -10,9 +10,10 @@ export const encodeFormBody = (body: object) => {
 }
 
 export class BogdError extends Error {
-  constructor(code: string, ...args) {
+  constructor(code: string, data: any, ...args) {
     super(...args);
     this.code = code;
+    this.data = data;
     this.name = "BogdError";
     if (Error.captureStackTrace) {
       Error.captureStackTrace(this, BogdError);
@@ -41,5 +42,7 @@ export enum ErrorCode {
   ThirdPartyIdentityProviderEnabled = 'third-party-identity-provider-enabled',
   UnknownDevice = 'unknown-device',
   RemoteError = 'remote-error',
-  FetchError = 'fetch-error'
+  FetchError = 'fetch-error',
+  TokenExpired = 'token-expired',
+  UnknownError = 'unknown-error'
 }

@@ -1,8 +1,8 @@
 'use client';
 import { useState } from 'react';
+
 import { RadioGroup, Radio, Button } from '@nextui-org/react';
 import { sendConfirmation } from '@/app/login/actions';
-
 const CHOICES = ['mobile'];
 
 if(process.env.ENABLE_EMAIL_2FA) {
@@ -22,13 +22,26 @@ export default function ConfirmationChannelChoiceForm({
 
   const [selected, setSelected] = useState('mobile');
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.target as HTMLFormElement);
+    const resp = await sendConfirmation(formData);
+    if(Object.prototype.hasOwnProperty.call(resp, 'v_id')) {
+      onSuccess(resp);
+    } else {
+      onError(resp);
+    }
+    return false;
+  };
+
   const choices = userData ? CHOICES.filter(choice => Object.prototype.hasOwnProperty.call(userData, choice)) : []
 
   return <div>
     <h3>
       2FA confirmation code channel selection
     </h3>
-    <form action={sendConfirmation} style={{ width: '75%' }}>
+    <form onSubmit={handleSubmit} style={{ width: '75%' }}>
       <RadioGroup
         label="Choose one of the following channels"
         value={selected}

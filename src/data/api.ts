@@ -2,14 +2,14 @@ import crypto from "crypto"
 import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config";
-import { getToken } from "next-auth/jwt"
 const ENCRYPTION_ALGORITHM = "aes-256-cbc";
 const ENCRYPTION_KEY = <string>process.env.ENC_SECRET;
 const HOST = <string>process.env.API_HOST;
 
 export const PATH = {
   LOGIN: '/authentication/login2',
-  REQUEST_2FA: '/verification/sendcode'
+  REQUEST_2FA: '/verification/sendcode',
+  VERIFY_CODE: '/verification/verify'
 };
 
 export const authorize = async (credentials) => {
@@ -46,11 +46,33 @@ export const authorize = async (credentials) => {
 
 };
 
+export const verifyCode = async({ code, v_id, req = null }) => {
+  const session = await getServerSession(authOptions);
+  // const token = getToken(GetServerSidePropsContext['req'])
+  if (session) {
+    return post(PATH.VERIFY_CODE, {
+      header: {
+        uuid: 'test',
+        lang_code: 'MN',
+        access_token: session?.remoteAccessToken,
+        device: 'some_device'
+      },
+      body: {
+        v_id,
+        v_code: code
+      }
+    });
+  }
+
+  return null;
+}
+
 export const requestConfirmationCode = async ({ type, method, req = null }) => {
   const session = await getServerSession(authOptions);
+  // const token = getToken(GetServerSidePropsContext['req'])
   if (session) {
     console.log('session', session);
-    return post(PATH.REQUEST_2FA, {
+    const response = post(PATH.REQUEST_2FA, {
       header: {
         uuid: 'test',
         lang_code: 'MN',
@@ -63,7 +85,11 @@ export const requestConfirmationCode = async ({ type, method, req = null }) => {
         v_value: session?.user[method]
       }
     });
+
+    return response;
   }
+
+  return null;
 }
 
 function getMethod(m) {
@@ -82,7 +108,7 @@ export const login = async ({ username, password, req = null }) => {
 
 const post = async (path: string, data: object) => {
   let response = null;
-
+  console.log('data', data);
   const postdata = encryptData(data);
 
   console.debug('url:', HOST + path);
@@ -103,11 +129,14 @@ const post = async (path: string, data: object) => {
     if (!(e instanceof Error)) {
       e = new Error(e);
     }
-    throw new BogdError(ErrorCode.FetchError, (<Error>e).message);
+    throw new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
   }
 
   if (!response.ok) {
-    throw new BogdError(ErrorCode.FetchError, 'fetch response NOT ok');
+    if(response.status === 401) {
+      throw new BogdError(ErrorCode.TokenExpired, null, 'token expired relogin');
+    }
+    throw new BogdError(ErrorCode.FetchError, response,  'fetch response NOT ok');
   }
 
   let resp = null;
