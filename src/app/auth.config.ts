@@ -2,8 +2,10 @@ import type { NextAuthConfig } from 'next-auth';
 
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { login, authorize } from '@/data/api';
+import { login } from '@/data/api';
 import { ErrorCode, BogdError } from '@/utils';
+
+import { cookies } from 'next/headers';
 
 export const authOptions: NextAuthOptions = {
   pages: {
@@ -25,7 +27,9 @@ export const authOptions: NextAuthOptions = {
         // console.log('credentials', credentials)
         const { username, password, ...restCredentials } = credentials;
 
-        let authResponse = await login({ username, password });
+        const uuid = cookies().get('uuid')?.value;
+
+        let authResponse = await login({ username, password, uuid });
 
         if (!authResponse.success) {
           throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);

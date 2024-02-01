@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers'
+
 export const encodeFormBody = (body: object) => {
   var formdata = Object.entries(body)
     .map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(value))

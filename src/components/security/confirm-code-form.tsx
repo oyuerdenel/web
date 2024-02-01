@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from "react";
-import { Button } from "@nextui-org/react";
+import { Button, Checkbox } from "@nextui-org/react";
 import { confirmCode } from '@/app/login/actions';
 import TwoFactAuth from "./two-fact-auth";
 
@@ -38,20 +38,26 @@ export default function ConfirmCodeForm({
       <TwoFactAuth value={code} onChange={(val) => setCode(val)} />
       <input type="hidden" name="code" value={code} />
       <input type="hidden" name="v_id" value={vId} />
-      <Button
-        type="submit"
-      >
-        verify
-      </Button>
-      <Button
-        color="secondary"
-        onPress={onCancel}
-      >
-        cancel
-      </Button>
-      <Button variant="bordered" onPress={onResend}>
-        resend
-      </Button>
+
+      <div>
+        <Checkbox name="remember_this_device">Энэ төхөөрөмжийг сана</Checkbox>
+      </div>
+      <div>
+        <Button
+          type="submit"
+        >
+          verify
+        </Button>
+        <Button
+          color="secondary"
+          onPress={onCancel}
+        >
+          cancel
+        </Button>
+        <Button variant="bordered" onPress={onResend}>
+          resend
+        </Button>
+      </div>
     </form>
   </div>
 }

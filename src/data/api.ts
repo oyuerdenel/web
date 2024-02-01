@@ -2,6 +2,7 @@ import crypto from "crypto"
 import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config";
+
 const ENCRYPTION_ALGORITHM = "aes-256-cbc";
 const ENCRYPTION_KEY = <string>process.env.ENC_SECRET;
 const HOST = <string>process.env.API_HOST;
@@ -12,47 +13,13 @@ export const PATH = {
   VERIFY_CODE: '/verification/verify'
 };
 
-export const authorize = async (credentials) => {
-  // console.log('credentials', credentials)
-  const { username, password, ...restCredentials } = credentials;
-
-  let authResponse = await login({ username, password });
-
-  if (!authResponse.success) {
-    throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
-  }
-
-  const { data } = authResponse;
-  // if (data.is_new_device) {
-  //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
-  // }
-
-  console.debug('data', data);
-  const { firstname, lastname, email, mobile } = data.user;
-  const user = {
-    name: `${firstname} ${lastname}`,
-    email,
-    mobile,
-    roles: ['ROLE_ALL', 'ROLE_USER'],
-    accountRoles: {
-      '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
-    },
-    remoteAccessToken: data.access_token
-  };
-
-  // console.log('authorize user: ', user);
-
-  return user
-
-};
-
-export const verifyCode = async({ code, v_id, req = null }) => {
+export const verifyCode = async({ code, v_id, uuid, req = null }) => {
   const session = await getServerSession(authOptions);
   // const token = getToken(GetServerSidePropsContext['req'])
   if (session) {
     return post(PATH.VERIFY_CODE, {
       header: {
-        uuid: 'test',
+        uuid,
         lang_code: 'MN',
         access_token: session?.remoteAccessToken,
         device: 'some_device'
@@ -67,14 +34,14 @@ export const verifyCode = async({ code, v_id, req = null }) => {
   return null;
 }
 
-export const requestConfirmationCode = async ({ type, method, req = null }) => {
+export const requestConfirmationCode = async ({ type, method, uuid, req = null }) => {
   const session = await getServerSession(authOptions);
   // const token = getToken(GetServerSidePropsContext['req'])
   if (session) {
     console.log('session', session);
     const response = post(PATH.REQUEST_2FA, {
       header: {
-        uuid: 'test',
+        uuid,
         lang_code: 'MN',
         access_token: session?.remoteAccessToken,
         device: 'some_device'
@@ -102,8 +69,8 @@ function getMethod(m) {
   }
 }
 
-export const login = async ({ username, password, req = null }) => {
-  return post(PATH.LOGIN, { header: { uuid: 'test', lang_code: 'mn' }, body: { username, password } });
+export const login = async ({ username, password, uuid, req = null }) => {
+  return post(PATH.LOGIN, { header: { uuid, lang_code: 'mn' }, body: { username, password } });
 }
 
 const post = async (path: string, data: object) => {

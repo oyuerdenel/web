@@ -1,15 +1,18 @@
 'use server'
 
 import { getServerSession } from "next-auth/next"
+
 import { authOptions } from "@/app/auth.config";
 import { requestConfirmationCode, verifyCode } from "@/data/api";
 import { BogdError, ErrorCode } from "@/utils";
+import { cookies } from 'next/headers'
 
 export async function sendConfirmation(formData: FormData) {
   console.log('form data', formData);
   const data = {
     type: 'NEW_DEVICE',
-    method: formData.get('method')
+    method: formData.get('method'),
+    uuid: cookies().get('uuid')?.value
   }
 
   try {
@@ -31,9 +34,12 @@ export async function sendConfirmation(formData: FormData) {
 }
 
 export async function confirmCode(formData: FormData) {
+  const rememberDevice = formData.get('remember_this_device');
+
   const data = {
     code: formData.get('code'),
-    v_id: formData.get('v_id')
+    v_id: formData.get('v_id'),
+    uuid: cookies().get('uuid')?.value
   }
 
   try {

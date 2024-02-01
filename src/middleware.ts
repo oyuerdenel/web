@@ -1,9 +1,14 @@
 import { withAuth } from "next-auth/middleware"
-
-// middleware is applied to all routes, use conditionals to select
+import { NextRequest, NextResponse } from "next/server"
 
 export default withAuth(
-  function middleware (req) {
+  async function middleware(req: NextRequest) {
+    const res = NextResponse.next();
+    if(!req.cookies.has('uuid')) {
+      const rndHex = await crypto.randomUUID();
+      res.cookies.set('uuid', rndHex);
+    }
+    return res;
   },
   {
     callbacks: {
