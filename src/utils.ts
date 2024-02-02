@@ -46,5 +46,8 @@ export enum ErrorCode {
   RemoteError = 'remote-error',
   FetchError = 'fetch-error',
   TokenExpired = 'token-expired',
-  UnknownError = 'unknown-error'
+  UnknownError = 'unknown-error',
+  Unauthorized = 'unauthorized',
+
+  ApiSpecificError = 'api-specific-error',
 }

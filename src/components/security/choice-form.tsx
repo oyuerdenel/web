@@ -5,7 +5,7 @@ import { RadioGroup, Radio, Button } from '@nextui-org/react';
 import { sendConfirmation } from '@/app/login/actions';
 const CHOICES = ['mobile'];
 
-if(process.env.ENABLE_EMAIL_2FA) {
+if (process.env.ENABLE_EMAIL_2FA) {
   CHOICES.push('email');
 }
 
@@ -26,11 +26,11 @@ export default function ConfirmationChannelChoiceForm({
     e.preventDefault();
 
     const formData = new FormData(e.target as HTMLFormElement);
-    const resp = await sendConfirmation(formData);
-    if(Object.prototype.hasOwnProperty.call(resp, 'v_id')) {
+    try {
+      const resp = await sendConfirmation(formData);
       onSuccess(resp);
-    } else {
-      onError(resp);
+    } catch (e) {
+      onError(e);
     }
     return false;
   };

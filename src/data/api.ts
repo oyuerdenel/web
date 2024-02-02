@@ -1,57 +1,52 @@
+import "server-only";
+
 import crypto from "crypto"
 import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config";
+import { cookies, headers } from 'next/headers';
 
 const ENCRYPTION_ALGORITHM = "aes-256-cbc";
 const ENCRYPTION_KEY = <string>process.env.ENC_SECRET;
 const HOST = <string>process.env.API_HOST;
 
-export const PATH = {
-  LOGIN: '/authentication/login2',
-  REQUEST_2FA: '/verification/sendcode',
-  VERIFY_CODE: '/verification/verify'
+export const APIS = {
+  LOGIN: { path: '/authentication/login2', isSecure: false },
+  REQUEST_2FA: { path: '/verification/sendcode' },
+  VERIFY_CODE: { path: '/verification/verify' },
+  LOGIN_NEW_DEVICE: { path: '/verification/new_device', isSecure: false }
 };
 
-export const verifyCode = async({ code, v_id, uuid, req = null }) => {
-  const session = await getServerSession(authOptions);
-  // const token = getToken(GetServerSidePropsContext['req'])
-  if (session) {
-    return post(PATH.VERIFY_CODE, {
-      header: {
-        uuid,
-        lang_code: 'MN',
-        access_token: session?.remoteAccessToken,
-        device: 'some_device'
-      },
-      body: {
-        v_id,
-        v_code: code
-      }
-    });
-  }
-
-  return null;
+export const loginNewDevice = ({ username, password, v_id, add = false, uuid, userAgent, req }
+  : { username: string, password: string, v_id: string | number, add: boolean, uuid?: string | null, userAgent?: string | null, req?: any }) => {
+  return postApi(APIS.LOGIN_NEW_DEVICE, {
+    username,
+    password,
+    v_id,
+    add: add ? 1 : 0
+  }, uuid, userAgent);
 }
 
-export const requestConfirmationCode = async ({ type, method, uuid, req = null }) => {
+export const verifyCode = async ({ code, v_id, uuid, userAgent, req = null }
+  : { code: string | number, v_id: string | number, uuid?: string | null, userAgent?: string | null, req?: any }) => {
+  return postApi(APIS.VERIFY_CODE, {
+    v_id,
+    v_code: code
+  }, uuid, userAgent);
+}
+
+export const requestConfirmationCode = async ({ type, method, uuid, userAgent, req = null }
+  : { type: VerificationType, method: VerificationMethod, uuid?: string | null, userAgent?: string | null, req?: any }) => {
   const session = await getServerSession(authOptions);
+  console.log('requestConfirmationCode session', session)
   // const token = getToken(GetServerSidePropsContext['req'])
   if (session) {
-    console.log('session', session);
-    const response = post(PATH.REQUEST_2FA, {
-      header: {
-        uuid,
-        lang_code: 'MN',
-        access_token: session?.remoteAccessToken,
-        device: 'some_device'
-      },
-      body: {
+    const response = postApi(APIS.REQUEST_2FA,
+      {
         v_type: type,
         v_method: getMethod(method),
         v_value: session?.user[method]
-      }
-    });
+      }, uuid, userAgent);
 
     return response;
   }
@@ -59,8 +54,8 @@ export const requestConfirmationCode = async ({ type, method, uuid, req = null }
   return null;
 }
 
-function getMethod(m) {
-  switch(m) {
+function getMethod(m: VerificationMethod) {
+  switch (m) {
     default:
     case 'mobile':
       return 'PHONE';
@@ -69,20 +64,74 @@ function getMethod(m) {
   }
 }
 
-export const login = async ({ username, password, uuid, req = null }) => {
-  return post(PATH.LOGIN, { header: { uuid, lang_code: 'mn' }, body: { username, password } });
+export const login = async ({ username, password, uuid, userAgent, req = null }
+  : { username: string, password: string, uuid?: string | null, userAgent?: string | null, req?: any }) => {
+  return postApi(APIS.LOGIN, { username, password }, uuid, userAgent);
 }
 
-const post = async (path: string, data: object) => {
+export type ApiObject = {
+  path: string;
+  isSecure?: boolean | null;
+};
+
+export type VerificationMethod = 'mobile' | 'email';
+export type VerificationType = 'NEW_DEVICE';
+
+/**
+ * @param api ApiObject{ path, isSecure }
+ * @param data object for current api
+ * @param uuid uuid of client
+ * @param userAgent
+ * @returns object decrypted response
+ */
+const postApi = async (api: ApiObject, data: object, uuid?: string | null, userAgent?: string | null) => {
   let response = null;
   console.log('data', data);
-  const postdata = encryptData(data);
 
-  console.debug('url:', HOST + path);
+  /** set default values
+   */
+  if (!uuid) {
+    uuid = cookies().get('uuid')?.value;
+  }
+  if (!uuid) {
+    userAgent = headers().get('User-Agent');
+  }
+
+  /**
+   * build header
+   */
+  const header: { uuid?: string, lang_code: string, device?: string | null, access_token?: string } = {
+    uuid,
+    lang_code: 'MN',
+    device: userAgent
+  }
+
+  /**
+   * if secure use remote access token,
+   * if token does not exist throw error
+   */
+  if (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) {
+    const session = await getServerSession(authOptions);
+    if (session && !!session?.remoteAccessToken) {
+      header.access_token = session?.remoteAccessToken;
+    } else {
+      throw new BogdError(ErrorCode.Unauthorized, null, "Authentication required");
+    }
+  }
+
+  /**
+   * encrypt data for server External
+   */
+  const postdata = encryptData({
+    header,
+    body: data
+  });
+
+  console.debug('url:', HOST + api.path);
 
   try {
     var formdata = encodeFormBody(postdata)
-    response = await fetch(HOST + path, {
+    response = await fetch(HOST + api.path, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
@@ -100,10 +149,10 @@ const post = async (path: string, data: object) => {
   }
 
   if (!response.ok) {
-    if(response.status === 401) {
+    if (response.status === 401) {
       throw new BogdError(ErrorCode.TokenExpired, null, 'token expired relogin');
     }
-    throw new BogdError(ErrorCode.FetchError, response,  'fetch response NOT ok');
+    throw new BogdError(ErrorCode.FetchError, response, 'fetch response NOT ok');
   }
 
   let resp = null;
@@ -114,13 +163,9 @@ const post = async (path: string, data: object) => {
 }
 
 const encryptData = (payload: object) => {
-  // console.log('payload:', payload);
-  // console.log(JSON.stringify(payload));
-  // console.log('secret key:', ENCRYPTION_KEY);
   var binaryEncryptionKey = Buffer.from(ENCRYPTION_KEY, "base64");
   var binaryIV = crypto.randomBytes(16);
 
-  // console.log('key length', binaryEncryptionKey.length);
 
   var cipher = crypto.createCipheriv(ENCRYPTION_ALGORITHM, binaryEncryptionKey, binaryIV);
 
@@ -136,7 +181,6 @@ const encryptData = (payload: object) => {
     iv: binaryIV.toString('base64')
   }
 
-  // console.log('encrypted: ', postdata);
   return postdata;
 }
 
@@ -148,6 +192,5 @@ const decryptData = (response: any) => {
   var decryptedData = Buffer.concat([decipher.update(response.payload, 'base64'), decipher.final()]);
   var jsonParsed = JSON.parse(decryptedData.toString());
 
-  // console.log('decrypted: ', jsonParsed);
   return jsonParsed;
 }

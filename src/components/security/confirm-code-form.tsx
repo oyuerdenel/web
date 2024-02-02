@@ -6,13 +6,13 @@ import { confirmCode } from '@/app/login/actions';
 import TwoFactAuth from "./two-fact-auth";
 
 export default function ConfirmCodeForm({
-  vId,
+  vId = '',
   onSuccess = () => { },
   onError = () => {},
   onResend = (e: any) => { },
   onCancel = (e: any) => { }
 }: {
-  vId?: number
+  vId: string | number
   onSuccess?: Function,
   onError?: Function,
   onResend?: (e: any) => void,
@@ -22,12 +22,12 @@ export default function ConfirmCodeForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
-    const resp = await confirmCode(formData);
-    if(resp.code === 0) {
-      onSuccess(resp.message);
-    } else {
+    try {
+      const resp = await confirmCode(formData);
+    } catch (e) {
+      console.log(e);
       setCode('');
-      onError(resp);
+      onError(e);
     }
     return false;
   };

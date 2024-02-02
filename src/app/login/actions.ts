@@ -3,34 +3,24 @@
 import { getServerSession } from "next-auth/next"
 
 import { authOptions } from "@/app/auth.config";
-import { requestConfirmationCode, verifyCode } from "@/data/api";
+import { VerificationMethod, VerificationType, requestConfirmationCode, verifyCode } from "@/data/api";
 import { BogdError, ErrorCode } from "@/utils";
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers';
 
 export async function sendConfirmation(formData: FormData) {
   console.log('form data', formData);
+
   const data = {
-    type: 'NEW_DEVICE',
-    method: formData.get('method'),
-    uuid: cookies().get('uuid')?.value
+    type: 'NEW_DEVICE' as VerificationType,
+    method: formData.get('method') as VerificationMethod,
+    uuid: cookies().get('uuid')?.value,
+    userAgent: headers().get('User-Agent')
   }
 
-  try {
-    const resp = await requestConfirmationCode(data);
-  } catch (e) {
-    if (e instanceof BogdError) {
-      return { code: e.code, message: e.message };
-    } else if (e instanceof Error) {
-      return { code: ErrorCode.UnknownError, message: e.message };
-    } else {
-      return { code: ErrorCode.UnknownError, message: e };
-    }
-  }
+  const resp = await requestConfirmationCode(data);
 
   console.debug('resp', resp);
-  // mutate data
-  // revalidate cache
-  return { code: 0, message: resp.message, v_id: resp.data.v_id }
+  return { message: resp.message, v_id: resp.data.v_id }
 }
 
 export async function confirmCode(formData: FormData) {
@@ -39,27 +29,16 @@ export async function confirmCode(formData: FormData) {
   const data = {
     code: formData.get('code'),
     v_id: formData.get('v_id'),
-    uuid: cookies().get('uuid')?.value
+    uuid: cookies().get('uuid')?.value,
+    userAgent: headers().get('User-Agent')
+  }
+  const resp = await verifyCode(data);
+  // console.debug('resp', resp);
+  if (resp?.data?.verified) {
+    return { code: 0, message: resp.message };
   }
 
-  try {
-    const resp = await verifyCode(data);
-    // console.debug('resp', resp);
-    if (resp?.data?.verified) {
-      return { code: 0, message: resp.message };
-    } else {
-      return { code: 1, message: resp.message };
-    }
-  } catch (e) {
-    if (e instanceof BogdError) {
-      return { code: e.code, message: e.message };
-    } else if (e instanceof Error) {
-      return { code: ErrorCode.UnknownError, message: e.message };
-    } else {
-      return { code: ErrorCode.UnknownError, message: e };
-    }
-  }
-
+  throw new BogdError(ErrorCode.ApiSpecificError, null, resp.message);
 }
 
 

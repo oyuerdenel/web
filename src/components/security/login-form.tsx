@@ -44,9 +44,9 @@ export default function LoginForm(
           if (e instanceof SyntaxError) {
             // @TODO in case not json error
             console.log('json parse: ', error);
+          } else {
+            console.log('unknown error: ', e);
           }
-
-          console.log('unknown error: ', e);
         }
       }
 
