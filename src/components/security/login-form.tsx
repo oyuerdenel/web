@@ -17,6 +17,15 @@ export default function LoginForm(
 
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState('');
+  const handleConfirmCodeSuccess = async (rememberThisDevice: string | number) => {
+    const rsp = await signIn('2fa_credentials', {
+      vid: vId,
+      saveDevice: rememberThisDevice,
+      redirect: false
+    });
+
+    console.log('2fa_credentials rsp: ', rsp);
+  }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -107,7 +116,7 @@ export default function LoginForm(
         </div>
       )}
       <ConfirmationChannelChoiceForm onSuccess={(resp => {  setVId(resp.v_id) })} userData={show2FA} />
-      <ConfirmCodeForm vId={vId} />
+      <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess}/>
       {!!errorMessage && <div
         className="flex h-8 items-end space-x-1"
         aria-live="polite"

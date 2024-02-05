@@ -2,7 +2,7 @@ import type { NextAuthConfig } from 'next-auth';
 
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { login } from '@/data/api';
+import { login, loginNewDevice } from '@/data/api';
 import { ErrorCode, BogdError } from '@/utils';
 
 import { cookies, headers } from 'next/headers';
@@ -18,6 +18,45 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
+      id: '2fa_credentials',
+      name: "TwoFaAuthProvider",
+      credentials: {
+        vid: {},
+        saveDevice: {}
+      },
+      authorize: async (credentials) => {
+        console.log(credentials);
+
+        const { vid, saveDevice, ...restCredentials } = credentials;
+
+
+        let authResponse = await loginNewDevice({ v_id: vid, saveDevice });
+
+        if (!authResponse.success) {
+          console.debug('authResponse', authResponse);
+          throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
+        }
+
+        const { data } = authResponse;
+        // if (data.is_new_device) {
+        //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
+        // }
+        const { firstname, lastname, email, mobile } = data.user;
+        const user = {
+          name: `${firstname} ${lastname}`,
+          email,
+          mobile,
+          roles: ['ROLE_ALL', 'ROLE_USER'],
+          accountRoles: {
+            '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
+          },
+          remoteAccessToken: data.access_token
+        };
+        return user
+      }
+    }),
+    CredentialsProvider({
+      id: 'credentials',
       name: "Credentials",
       credentials: {
         username: { label: "Username", type: "text", placeholder: "username" },
@@ -40,8 +79,6 @@ export const authOptions: NextAuthOptions = {
         // if (data.is_new_device) {
         //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
         // }
-
-        console.debug('data', data);
         const { firstname, lastname, email, mobile } = data.user;
         const user = {
           name: `${firstname} ${lastname}`,

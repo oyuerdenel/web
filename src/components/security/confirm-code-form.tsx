@@ -24,6 +24,8 @@ export default function ConfirmCodeForm({
     const formData = new FormData(e.target as HTMLFormElement);
     try {
       const resp = await confirmCode(formData);
+      console.log('formData', formData);
+      onSuccess(formData.get('remember_this_device') ?? 0);
     } catch (e) {
       console.log(e);
       setCode('');
@@ -40,7 +42,7 @@ export default function ConfirmCodeForm({
       <input type="hidden" name="v_id" value={vId} />
 
       <div>
-        <Checkbox name="remember_this_device">Энэ төхөөрөмжийг сана</Checkbox>
+        <Checkbox name="remember_this_device" value="1">Энэ төхөөрөмжийг сана</Checkbox>
       </div>
       <div>
         <Button

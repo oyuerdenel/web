@@ -14,16 +14,17 @@ export const APIS = {
   LOGIN: { path: '/authentication/login2', isSecure: false },
   REQUEST_2FA: { path: '/verification/sendcode' },
   VERIFY_CODE: { path: '/verification/verify' },
-  LOGIN_NEW_DEVICE: { path: '/verification/new_device', isSecure: false }
+  LOGIN_NEW_DEVICE: { path: '/authentication/new_device' }
 };
 
-export const loginNewDevice = ({ username, password, v_id, add = false, uuid, userAgent, req }
-  : { username: string, password: string, v_id: string | number, add: boolean, uuid?: string | null, userAgent?: string | null, req?: any }) => {
+export const loginNewDevice = async ({ v_id, saveDevice = false, uuid, userAgent, req }
+  : { v_id: string | number, saveDevice: boolean, uuid?: string | null, userAgent?: string | null, req?: any }) => {
+
+  const session = await getServerSession(authOptions);
+  console.log(' loginNewDevice session', session);
   return postApi(APIS.LOGIN_NEW_DEVICE, {
-    username,
-    password,
     v_id,
-    add: add ? 1 : 0
+    add: saveDevice ? 1 : 0
   }, uuid, userAgent);
 }
 
@@ -38,7 +39,6 @@ export const verifyCode = async ({ code, v_id, uuid, userAgent, req = null }
 export const requestConfirmationCode = async ({ type, method, uuid, userAgent, req = null }
   : { type: VerificationType, method: VerificationMethod, uuid?: string | null, userAgent?: string | null, req?: any }) => {
   const session = await getServerSession(authOptions);
-  console.log('requestConfirmationCode session', session)
   // const token = getToken(GetServerSidePropsContext['req'])
   if (session) {
     const response = postApi(APIS.REQUEST_2FA,
@@ -86,14 +86,14 @@ export type VerificationType = 'NEW_DEVICE';
  */
 const postApi = async (api: ApiObject, data: object, uuid?: string | null, userAgent?: string | null) => {
   let response = null;
-  console.log('data', data);
+  console.debug('postApi.data(', api.path, '): ', data);
 
   /** set default values
    */
   if (!uuid) {
     uuid = cookies().get('uuid')?.value;
   }
-  if (!uuid) {
+  if (!userAgent) {
     userAgent = headers().get('User-Agent');
   }
 
@@ -119,15 +119,17 @@ const postApi = async (api: ApiObject, data: object, uuid?: string | null, userA
     }
   }
 
+  const unencryptedData = {
+    header,
+    body: data
+  }
+  console.debug('unencryptedData:', unencryptedData);
+
   /**
    * encrypt data for server External
    */
-  const postdata = encryptData({
-    header,
-    body: data
-  });
+  const postdata = encryptData(unencryptedData);
 
-  console.debug('url:', HOST + api.path);
 
   try {
     var formdata = encodeFormBody(postdata)
@@ -141,7 +143,10 @@ const postApi = async (api: ApiObject, data: object, uuid?: string | null, userA
 
     // console.log('fetch response', response);
   } catch (e) {
-    // console.log('auth error', e);
+    console.debug('fetch error');
+    console.debug('url:', HOST + api.path);
+    console.debug('unencryptedData:', unencryptedData);
+    console.debug('response', response);
     if (!(e instanceof Error)) {
       e = new Error(e);
     }
@@ -149,6 +154,10 @@ const postApi = async (api: ApiObject, data: object, uuid?: string | null, userA
   }
 
   if (!response.ok) {
+    console.debug('response NOT ok');
+    console.debug('url:', HOST + api.path);
+    console.debug('unencryptedData:', unencryptedData);
+    console.debug('response', response);
     if (response.status === 401) {
       throw new BogdError(ErrorCode.TokenExpired, null, 'token expired relogin');
     }
