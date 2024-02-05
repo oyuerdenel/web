@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Checkbox } from "@nextui-org/react";
-import { confirmCode } from '@/app/login/actions';
+import { confirmCode } from '@/actions/security';
 import TwoFactAuth from "./two-fact-auth";
 
 export default function ConfirmCodeForm({

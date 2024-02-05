@@ -2,7 +2,7 @@
 import { useState } from 'react';
 
 import { RadioGroup, Radio, Button } from '@nextui-org/react';
-import { sendConfirmation } from '@/app/login/actions';
+import { sendConfirmation } from '@/actions/security';
 const CHOICES = ['mobile'];
 
 if (process.env.ENABLE_EMAIL_2FA) {

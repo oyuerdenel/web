@@ -17,6 +17,17 @@ export const APIS = {
   LOGIN_NEW_DEVICE: { path: '/authentication/new_device' }
 };
 
+/**
+ * @deprecated
+ *
+ * @param object {
+ *   v_id: verification id,
+ *   saveDevice: тухайн төхөөрөмжийн хадгалах эсэх
+ *   uuid: unique device id
+ *   userAgent: device type
+ * }
+ * @returns external API's response
+ */
 export const loginNewDevice = async ({ v_id, saveDevice = false, uuid, userAgent, req }
   : { v_id: string | number, saveDevice: boolean, uuid?: string | null, userAgent?: string | null, req?: any }) => {
 
@@ -28,6 +39,17 @@ export const loginNewDevice = async ({ v_id, saveDevice = false, uuid, userAgent
   }, uuid, userAgent);
 }
 
+/**
+ * @deprecated
+ *
+ * @param object {
+ *   v_id: verification id,
+ *   saveDevice: тухайн төхөөрөмжийн хадгалах эсэх
+ *   uuid: optional, unique device id
+ *   userAgent: optional, device type
+ * }
+ * @returns
+ */
 export const verifyCode = async ({ code, v_id, uuid, userAgent, req = null }
   : { code: string | number, v_id: string | number, uuid?: string | null, userAgent?: string | null, req?: any }) => {
   return postApi(APIS.VERIFY_CODE, {
@@ -36,6 +58,9 @@ export const verifyCode = async ({ code, v_id, uuid, userAgent, req = null }
   }, uuid, userAgent);
 }
 
+/**
+ * @deprecated
+ */
 export const requestConfirmationCode = async ({ type, method, uuid, userAgent, req = null }
   : { type: VerificationType, method: VerificationMethod, uuid?: string | null, userAgent?: string | null, req?: any }) => {
   const session = await getServerSession(authOptions);
@@ -54,6 +79,9 @@ export const requestConfirmationCode = async ({ type, method, uuid, userAgent, r
   return null;
 }
 
+/**
+ * @deprecated
+ */
 function getMethod(m: VerificationMethod) {
   switch (m) {
     default:
@@ -64,6 +92,9 @@ function getMethod(m: VerificationMethod) {
   }
 }
 
+/**
+ * @deprecated
+ */
 export const login = async ({ username, password, uuid, userAgent, req = null }
   : { username: string, password: string, uuid?: string | null, userAgent?: string | null, req?: any }) => {
   return postApi(APIS.LOGIN, { username, password }, uuid, userAgent);

@@ -6,7 +6,7 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
 
-import { getUser } from '@/app/login/actions';
+import { getUser } from '@/actions/security';
 import ConfirmationChannelChoiceForm from './choice-form';
 import ConfirmCodeForm from './confirm-code-form';
 
@@ -115,8 +115,8 @@ export default function LoginForm(
           </Button>
         </div>
       )}
-      <ConfirmationChannelChoiceForm onSuccess={(resp => {  setVId(resp.v_id) })} userData={show2FA} />
-      <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess}/>
+      <ConfirmationChannelChoiceForm onSuccess={(resp => { setVId(resp.v_id) })} userData={show2FA} />
+      <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess} />
       {!!errorMessage && <div
         className="flex h-8 items-end space-x-1"
         aria-live="polite"
