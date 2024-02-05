@@ -3,36 +3,31 @@
 import { getServerSession } from "next-auth/next"
 
 import { authOptions } from "@/app/auth.config";
-import { VerificationMethod, VerificationType, requestConfirmationCode, verifyCode } from "@/data/api";
+import { VerificationMethod, VerificationType, postApi, APIS } from "@/data/api";
 import { BogdError, ErrorCode } from "@/utils";
-import { cookies, headers } from 'next/headers';
 
 export async function sendConfirmation(formData: FormData) {
-  console.log('form data', formData);
+  const session = await getServerSession(authOptions);
 
-  const data = {
-    type: 'NEW_DEVICE' as VerificationType,
-    method: formData.get('method') as VerificationMethod,
-    uuid: cookies().get('uuid')?.value,
-    userAgent: headers().get('User-Agent')
+  if (session) {
+    const method = formData.get('method') as VerificationMethod
+    const resp = await postApi(APIS.REQUEST_2FA, {
+      v_type: 'NEW_DEVICE' as VerificationType,
+      v_method: getMethod(method),
+      v_value: session?.user[method]
+    });
+
+    return { message: resp.message, v_id: resp.data.v_id }
   }
 
-  const resp = await requestConfirmationCode(data);
-
-  console.debug('resp', resp);
-  return { message: resp.message, v_id: resp.data.v_id }
+  throw new BogdError(ErrorCode.Unauthorized, null, 'No session user found');
 }
 
 export async function confirmCode(formData: FormData) {
-  const rememberDevice = formData.get('remember_this_device');
-
-  const data = {
-    code: formData.get('code'),
+  const resp = await postApi(APIS.VERIFY_CODE, {
     v_id: formData.get('v_id'),
-    uuid: cookies().get('uuid')?.value,
-    userAgent: headers().get('User-Agent')
-  }
-  const resp = await verifyCode(data);
+    v_code: formData.get('code')
+  });
   // console.debug('resp', resp);
   if (resp?.data?.verified) {
     return { code: 0, message: resp.message };
@@ -41,9 +36,18 @@ export async function confirmCode(formData: FormData) {
   throw new BogdError(ErrorCode.ApiSpecificError, null, resp.message);
 }
 
-
 export async function getUser() {
   const session = await getServerSession(authOptions);
 
   return session?.user;
+}
+
+function getMethod(m: VerificationMethod) {
+  switch (m) {
+    default:
+    case 'mobile':
+      return 'PHONE';
+    case 'email':
+      return 'EMAIL';
+  }
 }

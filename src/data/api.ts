@@ -17,89 +17,6 @@ export const APIS = {
   LOGIN_NEW_DEVICE: { path: '/authentication/new_device' }
 };
 
-/**
- * @deprecated
- *
- * @param object {
- *   v_id: verification id,
- *   saveDevice: тухайн төхөөрөмжийн хадгалах эсэх
- *   uuid: unique device id
- *   userAgent: device type
- * }
- * @returns external API's response
- */
-export const loginNewDevice = async ({ v_id, saveDevice = false, uuid, userAgent, req }
-  : { v_id: string | number, saveDevice: boolean, uuid?: string | null, userAgent?: string | null, req?: any }) => {
-
-  const session = await getServerSession(authOptions);
-  console.log(' loginNewDevice session', session);
-  return postApi(APIS.LOGIN_NEW_DEVICE, {
-    v_id,
-    add: saveDevice ? 1 : 0
-  }, uuid, userAgent);
-}
-
-/**
- * @deprecated
- *
- * @param object {
- *   v_id: verification id,
- *   saveDevice: тухайн төхөөрөмжийн хадгалах эсэх
- *   uuid: optional, unique device id
- *   userAgent: optional, device type
- * }
- * @returns
- */
-export const verifyCode = async ({ code, v_id, uuid, userAgent, req = null }
-  : { code: string | number, v_id: string | number, uuid?: string | null, userAgent?: string | null, req?: any }) => {
-  return postApi(APIS.VERIFY_CODE, {
-    v_id,
-    v_code: code
-  }, uuid, userAgent);
-}
-
-/**
- * @deprecated
- */
-export const requestConfirmationCode = async ({ type, method, uuid, userAgent, req = null }
-  : { type: VerificationType, method: VerificationMethod, uuid?: string | null, userAgent?: string | null, req?: any }) => {
-  const session = await getServerSession(authOptions);
-  // const token = getToken(GetServerSidePropsContext['req'])
-  if (session) {
-    const response = postApi(APIS.REQUEST_2FA,
-      {
-        v_type: type,
-        v_method: getMethod(method),
-        v_value: session?.user[method]
-      }, uuid, userAgent);
-
-    return response;
-  }
-
-  return null;
-}
-
-/**
- * @deprecated
- */
-function getMethod(m: VerificationMethod) {
-  switch (m) {
-    default:
-    case 'mobile':
-      return 'PHONE';
-    case 'email':
-      return 'EMAIL';
-  }
-}
-
-/**
- * @deprecated
- */
-export const login = async ({ username, password, uuid, userAgent, req = null }
-  : { username: string, password: string, uuid?: string | null, userAgent?: string | null, req?: any }) => {
-  return postApi(APIS.LOGIN, { username, password }, uuid, userAgent);
-}
-
 export type ApiObject = {
   path: string;
   isSecure?: boolean | null;
@@ -115,7 +32,7 @@ export type VerificationType = 'NEW_DEVICE';
  * @param userAgent
  * @returns object decrypted response
  */
-const postApi = async (api: ApiObject, data: object, uuid?: string | null, userAgent?: string | null) => {
+export const postApi = async (api: ApiObject, data: object, uuid?: string | null, userAgent?: string | null) => {
   let response = null;
   console.debug('postApi.data(', api.path, '): ', data);
 

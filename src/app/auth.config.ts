@@ -2,10 +2,10 @@ import type { NextAuthConfig } from 'next-auth';
 
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { login, loginNewDevice } from '@/data/api';
+import { postApi, APIS } from '@/data/api';
 import { ErrorCode, BogdError } from '@/utils';
 
-import { cookies, headers } from 'next/headers';
+import { cookies } from 'next/headers';
 
 export const authOptions: NextAuthOptions = {
   pages: {
@@ -25,11 +25,12 @@ export const authOptions: NextAuthOptions = {
         saveDevice: {}
       },
       authorize: async (credentials) => {
-        console.log(credentials);
-
         const { vid, saveDevice, ...restCredentials } = credentials;
 
-        let authResponse = await loginNewDevice({ v_id: vid, saveDevice });
+        let authResponse = await postApi(APIS.LOGIN_NEW_DEVICE, {
+          v_id: vid,
+          add: saveDevice ? 1 : 0
+        });
 
         return processAuthResponse(authResponse);
       }
@@ -48,7 +49,7 @@ export const authOptions: NextAuthOptions = {
         const uuid = cookies().get('uuid')?.value;
 
 
-        let authResponse = await login({ username, password, uuid, userAgent: headers().get('User-Agent') });
+        let authResponse = await postApi(APIS.LOGIN, { username, password });
 
         return processAuthResponse(authResponse);
       }
