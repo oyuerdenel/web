@@ -2,10 +2,12 @@ import type { NextAuthConfig } from 'next-auth';
 
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { UAParser } from "ua-parser-js";
+
 import { postApi, APIS } from '@/data/api';
 import { ErrorCode, BogdError } from '@/utils';
 
-import { cookies } from 'next/headers';
+import { headers } from 'next/headers';
 
 export const authOptions: NextAuthOptions = {
   pages: {
@@ -27,9 +29,13 @@ export const authOptions: NextAuthOptions = {
       authorize: async (credentials) => {
         const { vid, saveDevice, ...restCredentials } = credentials;
 
+        const ua = UAParser(headers().get('User-Agent'));
+
         let authResponse = await postApi(APIS.LOGIN_NEW_DEVICE, {
           v_id: vid,
-          add: saveDevice ? 1 : 0
+          add: saveDevice ? 'true' : 'false',
+          os_version: `${ua.os.name}-${ua.os.version}`,
+          app_version: `${ua.browser.name}-${ua.browser.version}`
         });
 
         return processAuthResponse(authResponse);
@@ -46,10 +52,14 @@ export const authOptions: NextAuthOptions = {
         // console.log('credentials', credentials)
         const { username, password, ...restCredentials } = credentials;
 
-        const uuid = cookies().get('uuid')?.value;
+        const ua = UAParser(headers().get('User-Agent'));
 
-
-        let authResponse = await postApi(APIS.LOGIN, { username, password });
+        let authResponse = await postApi(APIS.LOGIN, {
+          username,
+          password,
+          os_version: `${ua.os.name}-${ua.os.version}`,
+          app_version: `${ua.browser.name}-${ua.browser.version}`
+        });
 
         return processAuthResponse(authResponse);
       }

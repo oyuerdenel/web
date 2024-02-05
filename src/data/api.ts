@@ -11,7 +11,7 @@ const ENCRYPTION_KEY = <string>process.env.ENC_SECRET;
 const HOST = <string>process.env.API_HOST;
 
 export const APIS = {
-  LOGIN: { path: '/authentication/login2', isSecure: false },
+  LOGIN: { path: '/authentication/iblogin', isSecure: false },
   REQUEST_2FA: { path: '/verification/sendcode' },
   VERIFY_CODE: { path: '/verification/verify' },
   LOGIN_NEW_DEVICE: { path: '/authentication/new_device' }
@@ -71,7 +71,7 @@ export const postApi = async (api: ApiObject, data: object, uuid?: string | null
     header,
     body: data
   }
-  console.debug('unencryptedData:', unencryptedData);
+  console.debug('postApi.unencryptedData(', api.path, '): ', unencryptedData);
 
   /**
    * encrypt data for server External
