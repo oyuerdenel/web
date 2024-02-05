@@ -29,30 +29,9 @@ export const authOptions: NextAuthOptions = {
 
         const { vid, saveDevice, ...restCredentials } = credentials;
 
-
         let authResponse = await loginNewDevice({ v_id: vid, saveDevice });
 
-        if (!authResponse.success) {
-          console.debug('authResponse', authResponse);
-          throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
-        }
-
-        const { data } = authResponse;
-        // if (data.is_new_device) {
-        //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
-        // }
-        const { firstname, lastname, email, mobile } = data.user;
-        const user = {
-          name: `${firstname} ${lastname}`,
-          email,
-          mobile,
-          roles: ['ROLE_ALL', 'ROLE_USER'],
-          accountRoles: {
-            '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
-          },
-          remoteAccessToken: data.access_token
-        };
-        return user
+        return processAuthResponse(authResponse);
       }
     }),
     CredentialsProvider({
@@ -71,30 +50,7 @@ export const authOptions: NextAuthOptions = {
 
         let authResponse = await login({ username, password, uuid, userAgent: headers().get('User-Agent') });
 
-        if (!authResponse.success) {
-          throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
-        }
-
-        const { data } = authResponse;
-        // if (data.is_new_device) {
-        //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
-        // }
-        const { firstname, lastname, email, mobile } = data.user;
-        const user = {
-          name: `${firstname} ${lastname}`,
-          email,
-          mobile,
-          roles: ['ROLE_ALL', 'ROLE_USER'],
-          accountRoles: {
-            '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
-          },
-          remoteAccessToken: data.access_token
-        };
-
-        // console.log('authorize user: ', user);
-
-        return user
-
+        return processAuthResponse(authResponse);
       }
     })
   ],
@@ -123,3 +79,29 @@ export const authOptions: NextAuthOptions = {
     // },
   },
 };
+
+function processAuthResponse(authResponse: object) {
+
+  console.log('authResponse: ', authResponse);
+  if (!authResponse.success) {
+    throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
+  }
+
+  const { data } = authResponse;
+  // if (data.is_new_device) {
+  //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
+  // }
+  const { firstname, lastname, email, mobile } = data.user;
+  const user = {
+    name: `${firstname} ${lastname}`,
+    email,
+    mobile,
+    roles: ['ROLE_ALL', 'ROLE_USER'],
+    accountRoles: {
+      '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
+    },
+    remoteAccessToken: data.access_token
+  };
+
+  return user
+}
