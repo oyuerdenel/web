@@ -3,6 +3,16 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 ## Getting Started
 
 First, run the development server:
+файл:
+`.env.example` -> `.env.local`
+доторх `NEXTAUTH_SECRET` утгыг дараах command-аар үүсгэнэ
+```bash
+openssl rand -base64 32
+```
+
+`ENC_SECRET`-ыг харин асууж авна, тус утга нь нууц бөгөөд external-server дээр ашигладаг encryption key
+
+
 
 Хэрвээ Docker ашиглахгүй бол npm v20.10 суулгаж ажиллана
 ```bash
