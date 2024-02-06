@@ -10,7 +10,7 @@ export default async function Page() {
         <h1>Protected Page</h1>
         <p>You can view this page because you are signed in.</p>
         <ul>
-          {session.user.roles.map(role =>
+          {session.roles.map(role =>
           <li>{role}</li>)}
         </ul>
       </>

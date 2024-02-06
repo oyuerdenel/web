@@ -34,8 +34,8 @@ export const authOptions: NextAuthOptions = {
         let authResponse = await postApi(APIS.LOGIN_NEW_DEVICE, {
           v_id: vid,
           add: saveDevice ? 'true' : 'false',
-          os_version: `${ua.os.name}-${ua.os.version}`,
-          app_version: `${ua.browser.name}-${ua.browser.version}`
+          os_version: `${ua.os.name} ${ua.os.version}`,
+          app_version: `${ua.browser.name} ${ua.browser.version}`
         });
 
         return processAuthResponse(authResponse);
@@ -57,8 +57,8 @@ export const authOptions: NextAuthOptions = {
         let authResponse = await postApi(APIS.LOGIN, {
           username,
           password,
-          os_version: `${ua.os.name}-${ua.os.version}`,
-          app_version: `${ua.browser.name}-${ua.browser.version}`
+          os_version: `${ua.os.name} ${ua.os.version}`,
+          app_version: `${ua.browser.name} ${ua.browser.version}`
         });
 
         return processAuthResponse(authResponse);

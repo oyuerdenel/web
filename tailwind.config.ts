@@ -11,6 +11,19 @@ const config: Config = {
   theme: {
   },
   darkMode: "class",
-  plugins: [nextui()],
+  plugins: [nextui({
+    themes: {
+      light: {
+        colors: {
+          primary: '#248b45'
+        }
+      },
+      dark: {
+        colors: {
+          primary: '#177f38'
+        }
+      }
+    }
+  })],
 }
 export default config

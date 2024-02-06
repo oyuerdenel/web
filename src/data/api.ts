@@ -3,6 +3,8 @@ import "server-only";
 import crypto from "crypto"
 import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
 import { getServerSession } from "next-auth/next"
+import { UAParser } from "ua-parser-js";
+
 import { authOptions } from "@/app/auth.config";
 import { cookies, headers } from 'next/headers';
 
@@ -14,7 +16,9 @@ export const APIS = {
   LOGIN: { path: '/authentication/iblogin', isSecure: false },
   REQUEST_2FA: { path: '/verification/sendcode' },
   VERIFY_CODE: { path: '/verification/verify' },
-  LOGIN_NEW_DEVICE: { path: '/authentication/new_device' }
+  LOGIN_NEW_DEVICE: { path: '/authentication/new_device' },
+  DEVICE_LIST: { path: '/userinfo/devices' },
+  DEVICE_REMOVE: { path: '/userinfo/devices/remove' }
 };
 
 export type ApiObject = {
@@ -36,13 +40,14 @@ export const postApi = async (api: ApiObject, data: object, uuid?: string | null
   let response = null;
   console.debug('postApi.data(', api.path, '): ', data);
 
+  const ua = UAParser(headers().get('User-Agent'));
   /** set default values
    */
   if (!uuid) {
     uuid = cookies().get('uuid')?.value;
   }
   if (!userAgent) {
-    userAgent = headers().get('User-Agent');
+    userAgent = `${ua.browser.name} ${ua.browser.version}`
   }
 
   /**
