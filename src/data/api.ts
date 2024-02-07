@@ -47,7 +47,7 @@ export const postApi = async (api: ApiObject, data: object, uuid?: string | null
     uuid = cookies().get('uuid')?.value;
   }
   if (!userAgent) {
-    userAgent = `${ua.browser.name} ${ua.browser.version}`
+    userAgent = `${ua.browser.name}`
   }
 
   /**
