@@ -38,7 +38,6 @@ export type VerificationType = 'NEW_DEVICE';
  */
 export const postApi = async (api: ApiObject, data: object, uuid?: string | null, userAgent?: string | null) => {
   let response = null;
-  console.debug('postApi.data(', api.path, '): ', data);
 
   const ua = UAParser(headers().get('User-Agent'));
   /** set default values
