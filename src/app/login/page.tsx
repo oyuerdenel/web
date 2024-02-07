@@ -1,4 +1,4 @@
-import LoginForm from '@/components/security/login-form';
+import LoginForm from '@/components/page/security/login-form';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 
 export default function LoginPage() {
