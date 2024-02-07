@@ -18,12 +18,14 @@ export default async function DevicesPage() {
       <h3>Devices</h3>
       <form action={removeDevices}>
         <table>
-          {devices.map(device => (
-            <DeviceRow key={device.uuid} device={device} />
-          ))}
-          <tr>
-            <td colSpan={2}><RemoveButton type="submit">Хасах</RemoveButton></td>
-          </tr>
+          <tbody>
+            {devices.map(device => (
+              <DeviceRow key={device.uuid} device={device} />
+            ))}
+            <tr>
+              <td colSpan={2}><RemoveButton type="submit">Хасах</RemoveButton></td>
+            </tr>
+          </tbody>
         </table>
       </form>
     </main>
