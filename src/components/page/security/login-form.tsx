@@ -2,28 +2,33 @@
 
 import React, { Dispatch, SetStateAction, useState } from 'react';
 import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation'
 
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
 
-import { getUser } from '@/actions/security';
+import { getUser, getRoles } from '@/actions/security';
 import ConfirmationChannelChoiceForm from './choice-form';
 import ConfirmCodeForm from './confirm-code-form';
 
-export default function LoginForm(
-  isSignInMode: boolean,
-  setSignInMode: Dispatch<SetStateAction<boolean>>) {
+export default function LoginForm({ searchParams }) {
   var errorMessage: string = '';
+  var router = useRouter();
 
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState('');
-  const handleConfirmCodeSuccess = async (rememberThisDevice: string | number) => {
+  const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
     const rsp = await signIn('2fa_credentials', {
       vid: vId,
       saveDevice: rememberThisDevice,
       redirect: false
     });
 
+    if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
+      router.replace(searchParams.callbackUrl)
+    } else {
+      router.replace('/');
+    }
     console.log('2fa_credentials rsp: ', rsp);
   }
   const handleSubmit = async (e: React.FormEvent) => {
@@ -66,55 +71,45 @@ export default function LoginForm(
     }
 
     const user = await getUser();
-    setShow2FA(user);
+    const roles = await getRoles();
+    if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
+      setShow2FA(user);
+    else if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
+      router.replace(searchParams.callbackUrl)
+    } else {
+      router.replace('/');
+    }
+
     return false;
   };
 
   return (
     <div>
-      {isSignInMode ? (
-        <div>
-          <h3>
-            Sign In
-          </h3>
-          <form onSubmit={handleSubmit} style={{ width: '75%' }}>
-            <div>
-              <Input isRequired type="text" placeholder={'username'} name="username" />
-              {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-              <Input isRequired type={'password'} name="password" placeholder="Password" />
-            </div>
-            <div>
-              <Button color={'secondary'}>
-                <Link href="reset-password">Forgot Password?</Link>
-              </Button>
-            </div>
-            <div>
-              <Button
-                type="submit"
-                color={'primary'}
-              >
-                SIGN IN
-              </Button>
-            </div>
-          </form>
-        </div>
-      ) : (
-        <div>
-          <h3>
-            Welcome Back!
-          </h3>
-          <span>
-            To continue your journey with us, please login
-          </span>
-          <Button
-            variant="bordered"
-            color={'primary'}
-            onClick={() => setSignInMode(true)}
-          >
-            SIGN IN
-          </Button>
-        </div>
-      )}
+      <div>
+        <h3>
+          Sign In
+        </h3>
+        <form onSubmit={handleSubmit} style={{ width: '75%' }}>
+          <div>
+            <Input isRequired type="text" placeholder={'username'} name="username" />
+            {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
+            <Input isRequired type={'password'} name="password" placeholder="Password" />
+          </div>
+          <div>
+            <Button color={'secondary'}>
+              <Link href="reset-password">Forgot Password?</Link>
+            </Button>
+          </div>
+          <div>
+            <Button
+              type="submit"
+              color={'primary'}
+            >
+              SIGN IN
+            </Button>
+          </div>
+        </form>
+      </div>
       <ConfirmationChannelChoiceForm onSuccess={(resp => { setVId(resp.v_id) })} userData={show2FA} />
       <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess} />
       {!!errorMessage && <div

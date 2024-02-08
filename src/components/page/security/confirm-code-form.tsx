@@ -25,7 +25,7 @@ export default function ConfirmCodeForm({
     try {
       const resp = await confirmCode(formData);
       console.log('formData', formData);
-      onSuccess(formData.get('remember_this_device') ?? 0);
+      onSuccess(formData.get('remember_this_device') ?? false);
     } catch (e) {
       console.log(e);
       setCode('');

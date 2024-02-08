@@ -52,3 +52,12 @@ export enum ErrorCode {
 
   ApiSpecificError = 'api-specific-error',
 }
+
+export function getJwtPayload(jwt: string) {
+  const parts = jwt.split('.');
+
+  var payload = JSON.parse(atob(parts[1]));
+  console.log('jwt payload: ', payload);
+
+  return payload;
+}

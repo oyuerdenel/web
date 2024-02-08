@@ -5,7 +5,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { UAParser } from "ua-parser-js";
 
 import { postApi, APIS } from '@/data/api';
-import { ErrorCode, BogdError } from '@/utils';
+import { ErrorCode, BogdError, getJwtPayload } from '@/utils';
 
 import { headers } from 'next/headers';
 
@@ -33,7 +33,7 @@ export const authOptions: NextAuthOptions = {
 
         let authResponse = await postApi(APIS.LOGIN_NEW_DEVICE, {
           v_id: vid,
-          add: saveDevice ? 'true' : 'false',
+          add: saveDevice && saveDevice != 'false' ? 'true' : 'false',
           os_version: `${ua.os.name} ${ua.os.version}`,
           app_version: `${ua.browser.name} ${ua.browser.version}`
         });
@@ -103,11 +103,12 @@ function processAuthResponse(authResponse: object) {
   //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
   // }
   const { firstname, lastname, email, mobile } = data.user;
+  var payload = getJwtPayload(data.access_token);
   const user = {
     name: `${firstname} ${lastname}`,
     email,
     mobile,
-    roles: ['ROLE_ALL', 'ROLE_USER'],
+    roles: payload.scopes,
     accountRoles: {
       '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
     },
