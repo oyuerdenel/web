@@ -42,6 +42,12 @@ export async function getUser() {
   return session?.user;
 }
 
+export async function getRoles() {
+  const session = await getServerSession(authOptions);
+
+  return session?.roles;
+}
+
 function getMethod(m: VerificationMethod) {
   switch (m) {
     default:

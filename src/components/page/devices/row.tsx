@@ -1,13 +1,13 @@
 "use client";
 
 import Image from 'next/image';
+import semver from 'semver';
 
 import { Checkbox } from "@nextui-org/react";
 import { RemoveButton } from "@/components/molecules";
 import { removeDevice } from "@/actions/device";
 import { Device } from "@/type";
 
-import semver from 'semver';
 
 import imgOpera from '@public/images/logos/icons8-opera-50.png';
 import imgFirefox from '@public/images/logos/icons8-firefox-50.png';

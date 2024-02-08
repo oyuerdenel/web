@@ -1,7 +1,7 @@
 import "server-only";
 
 import crypto from "crypto"
-import { encodeFormBody, ErrorCode, BogdError } from "@/utils";
+import { encodeFormBody, ErrorCode, BogdError, AuthError } from "@/utils";
 import { getServerSession } from "next-auth/next"
 import { UAParser } from "ua-parser-js";
 
@@ -67,7 +67,7 @@ export const postApi = async (api: ApiObject, data: object, uuid?: string | null
     if (session && !!session?.remoteAccessToken) {
       header.access_token = session?.remoteAccessToken;
     } else {
-      throw new BogdError(ErrorCode.Unauthorized, null, "Authentication required");
+      throw new AuthError(ErrorCode.Unauthorized, null, "Authentication required");
     }
   }
 
@@ -111,7 +111,7 @@ export const postApi = async (api: ApiObject, data: object, uuid?: string | null
     console.debug('unencryptedData:', unencryptedData);
     console.debug('response', response);
     if (response.status === 401) {
-      throw new BogdError(ErrorCode.TokenExpired, null, 'token expired relogin');
+      throw new AuthError(ErrorCode.TokenExpired, null, 'token expired relogin');
     }
     throw new BogdError(ErrorCode.FetchError, response, 'fetch response NOT ok');
   }

@@ -1,9 +1,12 @@
 
-import { Checkbox } from "@nextui-org/react";
-import { fetchDevices, removeDevices, removeDevice } from "@/actions/device";
+import { fetchDevices, removeDevices } from "@/actions/device";
+import { headers } from "next/headers";
+
+import { redirect } from 'next/navigation'
 import { RemoveButton } from "@/components/molecules";
 import { DeviceRow } from "@/components/page/devices/row";
 import { Device } from "@/type";
+import { AuthError } from "@/utils";
 
 export default async function DevicesPage() {
   var devices: Device[] = [];
@@ -11,7 +14,10 @@ export default async function DevicesPage() {
     devices = await fetchDevices();
     console.log(devices);
   } catch (e) {
-    console.log(e);
+    console.log('e');
+    if (e instanceof AuthError) {
+      redirect(`/login?callbackUrl=/devices`);
+    }
   }
   return (
     <main className="container ">

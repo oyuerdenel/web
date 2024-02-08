@@ -28,6 +28,7 @@ export class BogdError extends Error {
   }
 }
 
+export class AuthError extends BogdError {}
 
 export enum ErrorCode {
   IncorrectUsernamePassword = 'incorrect-username-password',
