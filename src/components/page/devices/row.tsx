@@ -28,9 +28,15 @@ import imgOtherOs from '@public/images/logos/icons8-computer-48.png';
 
 export function DeviceRow({ device }: { device: Device }) {
   return (<tr key={device.uuid}>
-    <td><Checkbox name="uuid" value={device.uuid} readOnly={device.is_current} /></td>
-    <td><Browser type={getBrowserType(device.device_name, device.app_version)} />{device.device_name.substring(0, 25)}</td>
-    <td><Os type={getOsType(device.os_version)} />{device.os_version}</td>
+    <td><Checkbox name="uuid" value={device.uuid} readOnly={device.is_current} disabled={device.is_current} /></td>
+    <td>
+      <div className='w-9 h-9 relative'>
+        <Os className="absolute bottom-0 right-0" type={getOsType(device.os_version)} />
+        <Browser className="absolute top-0 left-0 z-10 drop-shadow-md" type={getBrowserType(device.device_name, device.app_version)} />
+      </div>
+    </td>
+    <td>{device.device_name.substring(0, 25)}</td>
+    <td>{device.os_version}</td>
     <td>{device.ip_address}</td>
     <td>{device.last_used}</td>
     {(true || !device.is_current) && <td><RemoveButton onPress={async () => {
@@ -85,7 +91,7 @@ function getBrowserType(deviceName: string, appVersion?: string) {
   return 'other';
 }
 
-function Os({ type = 'other'}) {
+function Os({ type = 'other', ...restProps}) {
   var src;
   switch (type) {
     case 'windows':
@@ -112,10 +118,10 @@ function Os({ type = 'other'}) {
       break;
   }
 
-  return (<Image src={src} width={25} height={25} alt={type} />);
+  return (<Image src={src} width={25} height={25} alt={type} {...restProps}/>);
 }
 
-function Browser({ type = 'other' }) {
+function Browser({ type = 'other', ...restProps }) {
   var src;
   switch (type) {
     case 'opera':
@@ -142,5 +148,5 @@ function Browser({ type = 'other' }) {
       break;
   }
 
-  return (<Image src={src} width={25} height={25} alt={type} />);
+  return (<Image src={src} width={25} height={25} alt={type} {...restProps}/>);
 }
