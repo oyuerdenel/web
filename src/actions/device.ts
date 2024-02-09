@@ -31,6 +31,21 @@ export const removeDevices = async (formData: FormData) => {
 
 
 export const removeDevice = async (uuid: string, skipRevalidation: boolean = false) => {
+  /**
+   * this fails with generic error on client side
+   * throw new AuthError('test-error', null, 'auth error test');
+   */
+
+  /**
+   * following is consumed correctly on the client side
+   *
+   * return {
+   *   error: 'auth-error',
+   *   code: 'token-expired',
+   *   message: 'test',
+   *   data: null
+   * };
+   */
   try {
     await postApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
     if (!skipRevalidation) {

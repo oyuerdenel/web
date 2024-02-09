@@ -3,11 +3,11 @@
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { Switch } from "@nextui-org/react";
-import { CiLight, CiDark } from "react-icons/ci";
+import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 
 export function ThemeSwitcher() {
   const [mounted, setMounted] = useState(false)
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   const handleValueChange = (isSelected: boolean) => {
     if (isSelected)
@@ -18,14 +18,16 @@ export function ThemeSwitcher() {
 
   useEffect(() => {
     setMounted(true)
-  }, [])
+  }, [resolvedTheme])
 
-  if (!mounted) return null
+  if (!mounted) return <Switch
+    size="lg"
+    color="secondary" thumbIcon={<CiTimer />} />
 
   return (
     <Switch
       defaultSelected
-      isSelected={theme==='light'}
+      isSelected={resolvedTheme === 'light'}
       size="lg"
       color="secondary"
       onValueChange={handleValueChange}
