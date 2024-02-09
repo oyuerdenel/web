@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Dispatch, SetStateAction, useState } from 'react';
+import React, { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation'
 
@@ -72,6 +72,7 @@ export default function LoginForm({ searchParams }) {
 
     const user = await getUser();
     const roles = await getRoles();
+    console.log('searchParams', searchParams);
     if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
       setShow2FA(user);
     else if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {

@@ -2,27 +2,45 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import { APIS, postApi } from "@/data/api";
 
+import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { AuthError, BogdError, errorResponse, dataResponse } from '@/utils';
 
 export const fetchDevices = async () => {
   noStore();
-  const resp = await postApi(APIS.DEVICE_LIST, {});
-  return resp.data.device_list;
+  try {
+    const resp = await postApi(APIS.DEVICE_LIST, {});
+    return dataResponse(resp.data.device_list);
+  } catch (e) {
+    return errorResponse(e);
+  }
 }
 
 
 export const removeDevices = async (formData: FormData) => {
   const uuids = formData.getAll('uuid');
-  await Promise.all(uuids.map(uuid => {
-    return removeDevice(uuid, true);
-  }));
-  revalidatePath('/devices');
+  try {
+    await Promise.all(uuids.map(uuid => {
+      return removeDevice(uuid, true);
+    }));
+    revalidatePath('/devices');
+  } catch (e) {
+    return errorResponse(e);
+  }
 }
 
 
 export const removeDevice = async (uuid: string, skipRevalidation: boolean = false) => {
-  await postApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
-  if (!skipRevalidation) {
-    revalidatePath('/devices');
+  try {
+    await postApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
+    if (!skipRevalidation) {
+      revalidatePath('/devices');
+    }
+  } catch (e) {
+    if (!skipRevalidation) {
+      return errorResponse(e);
+    } else {
+      throw e
+    }
   }
 }

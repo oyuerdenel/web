@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth/next"
 
 import { authOptions } from "@/app/auth.config";
 import { VerificationMethod, VerificationType, postApi, APIS } from "@/data/api";
-import { BogdError, ErrorCode } from "@/utils";
+import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse } from "@/utils";
 
 export async function sendConfirmation(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -17,10 +17,11 @@ export async function sendConfirmation(formData: FormData) {
       v_value: session?.user[method]
     });
 
-    return { message: resp.message, v_id: resp.data.v_id }
+    return dataResponse({ message: resp.message, v_id: resp.data.v_id });
   }
 
-  throw new BogdError(ErrorCode.Unauthorized, null, 'No session user found');
+
+  return errorResponse(new AuthError(ErrorCode.Unauthorized, null, 'No session user found'));
 }
 
 export async function confirmCode(formData: FormData) {
@@ -30,10 +31,10 @@ export async function confirmCode(formData: FormData) {
   });
   // console.debug('resp', resp);
   if (resp?.data?.verified) {
-    return { code: 0, message: resp.message };
+    return dataResponse({ message: resp.message });
   }
 
-  throw new BogdError(ErrorCode.ApiSpecificError, null, resp.message);
+  return errorResponse(new BogdError(ErrorCode.ApiSpecificError, null, resp.message));
 }
 
 export async function getUser() {

@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { Button, Checkbox } from "@nextui-org/react";
 import { confirmCode } from '@/actions/security';
+import { processResponse } from "@/utils";
 import TwoFactAuth from "./two-fact-auth";
 
 export default function ConfirmCodeForm({
   vId = '',
   onSuccess = () => { },
-  onError = () => {},
+  onError = () => { },
   onResend = (e: any) => { },
   onCancel = (e: any) => { }
 }: {
@@ -23,7 +24,7 @@ export default function ConfirmCodeForm({
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
     try {
-      const resp = await confirmCode(formData);
+      const resp = processResponse(await confirmCode(formData));
       console.log('formData', formData);
       onSuccess(formData.get('remember_this_device') ?? false);
     } catch (e) {

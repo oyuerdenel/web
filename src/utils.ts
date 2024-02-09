@@ -28,7 +28,7 @@ export class BogdError extends Error {
   }
 }
 
-export class AuthError extends BogdError {}
+export class AuthError extends BogdError { }
 
 export enum ErrorCode {
   IncorrectUsernamePassword = 'incorrect-username-password',
@@ -61,3 +61,45 @@ export function getJwtPayload(jwt: string) {
 
   return payload;
 }
+
+export function errorResponse(error) {
+
+  if (error instanceof AuthError) {
+    return {
+      error: 'auth-error',
+      code: error.code,
+      message: error.message,
+      data: error.data
+    }
+  } else if (error instanceof BogdError) {
+    return {
+      error: 'bogd-error',
+      code: error.code,
+      message: error.message,
+      data: error.data
+    }
+  } else {
+    throw error
+  }
+}
+
+export function dataResponse(data) {
+  return { error: null, data };
+}
+
+export function processResponse(rsp) {
+  if(rsp.error && errorTypes.indexOf(rsp.error) > -1) {
+    switch(rsp.error) {
+      case 'auth-error':
+        throw new AuthError(rsp.code, rsp.data, rsp.message);
+
+      case 'bogd-error':
+        throw new BogdError(rsp.code, rsp.data, rsp.message);
+    }
+  } else {
+    return rsp.data;
+  }
+}
+
+
+const errorTypes = ['bogd-error', 'auth-error'];

@@ -1,24 +1,23 @@
-
 import { fetchDevices, removeDevices } from "@/actions/device";
-import { headers } from "next/headers";
 
 import { redirect } from 'next/navigation'
 import { RemoveButton } from "@/components/molecules";
 import { DeviceRow } from "@/components/page/devices/row";
 import { Device } from "@/type";
-import { AuthError } from "@/utils";
+import { AuthError, processResponse } from "@/utils";
 
 export default async function DevicesPage() {
   var devices: Device[] = [];
   try {
-    devices = await fetchDevices();
+    devices = processResponse(await fetchDevices());
     console.log(devices);
   } catch (e) {
-    console.log('e');
+    console.log('e', e.message);
     if (e instanceof AuthError) {
       redirect(`/login?callbackUrl=/devices`);
     }
   }
+
   return (
     <main className="container ">
       <h3>Devices</h3>
