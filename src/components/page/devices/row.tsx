@@ -7,7 +7,8 @@ import { Checkbox } from "@nextui-org/react";
 import { RemoveButton } from "@/components/molecules";
 import { removeDevice } from "@/actions/device";
 import { Device } from "@/type";
-
+import { useAuth } from '@/components/context/auth';
+import { AuthError, processResponse } from '@/utils';
 
 import imgOpera from '@public/images/logos/icons8-opera-50.png';
 import imgFirefox from '@public/images/logos/icons8-firefox-50.png';
@@ -27,6 +28,8 @@ import imgLinux from '@public/images/logos/icons8-linux-50.png';
 import imgOtherOs from '@public/images/logos/icons8-computer-48.png';
 
 export function DeviceRow({ device }: { device: Device }) {
+  const { onOpenAuthRequiredModal } = useAuth();
+
   return (<tr key={device.uuid}>
     <td><Checkbox name="uuid" value={device.uuid} readOnly={device.is_current} disabled={device.is_current} /></td>
     <td>
@@ -40,13 +43,23 @@ export function DeviceRow({ device }: { device: Device }) {
     <td>{device.ip_address}</td>
     <td>{device.last_used}</td>
     {(true || !device.is_current) && <td><RemoveButton onPress={async () => {
-      await removeDevice(device.uuid);
+      try {
+        processResponse(await removeDevice(device.uuid));
+      } catch (e) {
+
+        console.log('e', e);
+        if (e instanceof AuthError) {
+          console.log('AuthError', (e as AuthError));
+          onOpenAuthRequiredModal();
+        }
+      }
     }}>Хасах</RemoveButton>
     </td>}
   </tr>)
 }
 
 /**
+ *
  * @TODO test on iphone, macos, linux, android
  *
  * @param deviceOs
@@ -84,14 +97,14 @@ function getBrowserType(deviceName: string, appVersion?: string) {
   else if (deviceName.indexOf('opera') > -1)
     return 'opera';
 
-  if(semver.valid(appVersion)) {
+  if (semver.valid(appVersion)) {
     return 'bogd'
   }
 
   return 'other';
 }
 
-function Os({ type = 'other', ...restProps}) {
+function Os({ type = 'other', ...restProps }) {
   var src;
   switch (type) {
     case 'windows':
@@ -118,7 +131,7 @@ function Os({ type = 'other', ...restProps}) {
       break;
   }
 
-  return (<Image src={src} width={25} height={25} alt={type} {...restProps}/>);
+  return (<Image src={src} width={25} height={25} alt={type} {...restProps} />);
 }
 
 function Browser({ type = 'other', ...restProps }) {
@@ -148,5 +161,5 @@ function Browser({ type = 'other', ...restProps }) {
       break;
   }
 
-  return (<Image src={src} width={25} height={25} alt={type} {...restProps}/>);
+  return (<Image src={src} width={25} height={25} alt={type} {...restProps} />);
 }
