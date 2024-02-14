@@ -1,5 +1,5 @@
 import LoginForm from '@/components/page/security/login-form';
-import { ThemeSwitcher } from '@/components/theme-switcher';
+import { ThemeSwitcher } from '@/components';
 
 export default function LoginPage({ searchParams }) {
   return (

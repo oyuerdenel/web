@@ -1,8 +1,9 @@
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config"
+import ResetButton from "./reset-button";
 
 export default async function Page() {
-  const session = await getServerSession(authOptions)
+  const session = await getServerSession(authOptions);
 
   if (session) {
     return (
@@ -11,8 +12,9 @@ export default async function Page() {
         <p>You can view this page because you are signed in.</p>
         <ul>
           {session.roles.map(role =>
-          <li>{role}</li>)}
+            <li>{role}</li>)}
         </ul>
+        <ResetButton />
       </>
     )
   }

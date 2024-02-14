@@ -2,9 +2,10 @@ import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, useDi
 
 import { useRouter } from 'next/navigation'
 
-export default function AuthRequiredModal({ isOpen, onOpen, onClose, ...props }: { onOpen: () => void, onClose: () => void, isOpen: boolean }) {
+export default function AuthRequiredModal({ callbackUrl = '', isOpen, onOpen, onClose, ...props }: { callbackUrl: string, onOpen: () => void, onClose: () => void, isOpen: boolean }) {
   const router = useRouter();
-  return (<Modal isOpen={isOpen} onClose={onClose} backdrop={'blur'} {...props}>
+  console.log('callbackUrl', callbackUrl);
+  return (<Modal isOpen={isOpen} onClose={onClose} backdrop={'blur'} isDismissable={false} hideCloseButton={true} {...props}>
     <ModalContent>
       {(onClose) => (
         <>
@@ -17,7 +18,7 @@ export default function AuthRequiredModal({ isOpen, onOpen, onClose, ...props }:
           <ModalFooter>
             <Button color="primary" onPress={() => {
               onClose();
-              router.push('/login');
+              router.push('/login' + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : ''));
             }}>
               Нэвтрэх
             </Button>

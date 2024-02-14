@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { Switch } from "@nextui-org/react";
 import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 
-export function ThemeSwitcher() {
+export default function ThemeSwitcher() {
   const [mounted, setMounted] = useState(false)
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme('sdsdfs');
 
   const handleValueChange = (isSelected: boolean) => {
     if (isSelected)
@@ -20,23 +20,24 @@ export function ThemeSwitcher() {
     setMounted(true)
   }, [resolvedTheme])
 
-  if (!mounted) return <Switch
-    size="lg"
-    color="secondary" thumbIcon={<CiTimer />} />
+  if (!mounted)
+    return <Switch
+      isSelected={false}
+      size="lg"
+      color="secondary" thumbIcon={<CiTimer />} />
 
   return (
     <Switch
-      defaultSelected
       isSelected={resolvedTheme === 'light'}
       size="lg"
       color="secondary"
       onValueChange={handleValueChange}
-      thumbIcon={({ isSelected, className }) =>
-        isSelected ? (
+      thumbIcon={({ isSelected, className }) =>{
+        return (!!isSelected ? (
           <CiLight className={className} />
         ) : (
           <CiDark className={className} />
-        )
+        ))}
       }
     />
   )

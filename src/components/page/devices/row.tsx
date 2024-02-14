@@ -50,7 +50,7 @@ export function DeviceRow({ device }: { device: Device }) {
         console.log('e', e);
         if (e instanceof AuthError) {
           console.log('AuthError', (e as AuthError));
-          onOpenAuthRequiredModal();
+          onOpenAuthRequiredModal('/devices');
         }
       }
     }}>Хасах</RemoveButton>

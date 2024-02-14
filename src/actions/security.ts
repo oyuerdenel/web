@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth/next"
 
 import { authOptions } from "@/app/auth.config";
 import { VerificationMethod, VerificationType, postApi, APIS } from "@/data/api";
-import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse } from "@/utils";
+import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse, getJwtPayload } from "@/utils";
 
 export async function sendConfirmation(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -47,6 +47,15 @@ export async function getRoles() {
   const session = await getServerSession(authOptions);
 
   return session?.roles;
+}
+
+export async function getSessionExpiresAt() {
+  const session = await getServerSession(authOptions);
+  if (session) {
+    return getJwtPayload(session?.remoteAccessToken).exp;
+  }
+
+  throw new AuthError(ErrorCode.Unauthorized, null, 'Дахин нэвтэрнэ үү');
 }
 
 function getMethod(m: VerificationMethod) {

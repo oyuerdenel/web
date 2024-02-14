@@ -7,13 +7,15 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
 
-import { getUser, getRoles } from '@/actions/security';
+import { getUser, getRoles, getSessionExpiresAt } from '@/actions/security';
 import ConfirmationChannelChoiceForm from './choice-form';
 import ConfirmCodeForm from './confirm-code-form';
+import { useAuth } from '@/components/context/auth';
 
 export default function LoginForm({ searchParams }) {
   var errorMessage: string = '';
   var router = useRouter();
+  var { setCountdownDate } = useAuth();
 
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState('');
@@ -24,6 +26,8 @@ export default function LoginForm({ searchParams }) {
       redirect: false
     });
 
+    const exp = await getSessionExpiresAt();
+    setCountdownDate(exp * 1000);
     if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
       router.replace(searchParams.callbackUrl)
     } else {
@@ -75,10 +79,15 @@ export default function LoginForm({ searchParams }) {
     console.log('searchParams', searchParams);
     if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
       setShow2FA(user);
-    else if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
-      router.replace(searchParams.callbackUrl)
-    } else {
-      router.replace('/');
+    else {
+      const exp = await getSessionExpiresAt();
+      setCountdownDate(exp * 1000);
+      if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
+        router.replace(searchParams.callbackUrl)
+      } else {
+        router.replace('/');
+      }
+
     }
 
     return false;
