@@ -1,5 +1,3 @@
-import { cookies } from 'next/headers'
-
 export const encodeFormBody = (body: object) => {
   var formdata = Object.entries(body)
     .map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(value))
@@ -12,15 +10,18 @@ export const encodeFormBody = (body: object) => {
 }
 
 export class BogdError extends Error {
-  constructor(code: string, data: any, ...args) {
+  code: string;
+  data: any;
+
+  constructor(code: string, data: any, ...args: any[]) {
     super(...args);
     this.code = code;
     this.data = data;
     this.name = "BogdError";
+
     if (Error.captureStackTrace) {
       Error.captureStackTrace(this, BogdError);
     }
-
   }
 
   static ErrorJson(code: string, message: string, additional?: {}) {
@@ -49,7 +50,6 @@ export enum ErrorCode {
   TokenExpired = 'token-expired',
   UnknownError = 'unknown-error',
   Unauthorized = 'unauthorized',
-
   ApiSpecificError = 'api-specific-error',
 }
 
