@@ -13,7 +13,7 @@ export default function TokenTimer({ ...props }: { date: string | number | Date 
 
   const callbackUrl = pathname + (searchParams.size > 0 ? `?${searchParams}` : '');
 
-  // if (!countdownDate)
+  if (!countdownDate)
     return null;
   return (<span {...props}>Холболт салах хугацаа <Countdown key={`timer_${countdownDate}`} ref={timer} date={countdownDate} onComplete={() => {
     onOpenAuthRequiredModal(callbackUrl)
