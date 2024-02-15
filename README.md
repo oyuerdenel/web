@@ -5,7 +5,7 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 First, run the development server:
 файл:
 `.env.example` -> `.env.local`
-доторх `NEXTAUTH_SECRET` утгыг дараах command-аар үүсгэнэ
+доторх `NEXTAUTH_SECRET` утгыг дараах command-аар үүсгэнэ. `NEXT_WEBPACK_USEPOLLING=1` Хэрэв windows ашиглаж байгаа бол үүнийг оруулах.
 ```bash
 openssl rand -base64 32
 ```
@@ -16,7 +16,7 @@ openssl rand -base64 32
 
 Хэрвээ Docker ашиглахгүй бол npm v20.10 суулгаж ажиллана
 ```bash
-npm run dev
+npm run dev     
 # or
 yarn dev
 # or
