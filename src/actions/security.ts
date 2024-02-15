@@ -54,8 +54,6 @@ export async function getSessionExpiresAt() {
   if (session) {
     return getJwtPayload(session?.remoteAccessToken).exp;
   }
-
-  throw new AuthError(ErrorCode.Unauthorized, null, 'Дахин нэвтэрнэ үү');
 }
 
 function getMethod(m: VerificationMethod) {
