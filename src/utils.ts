@@ -54,6 +54,7 @@ export enum ErrorCode {
 }
 
 export function getJwtPayload(jwt: string) {
+  if(!jwt) return null;
   const parts = jwt.split('.');
 
   var payload = JSON.parse(atob(parts[1]));
