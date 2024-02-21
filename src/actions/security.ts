@@ -51,9 +51,11 @@ export async function getRoles() {
 
 export async function getSessionExpiresAt() {
   const session = await getServerSession(authOptions);
-  if (session) {
-    return getJwtPayload(session?.remoteAccessToken).exp;
+  var token = null;
+  if (session && (token = getJwtPayload(session?.remoteAccessToken))) {
+    return token.exp;
   }
+  return null;
 }
 
 function getMethod(m: VerificationMethod) {
