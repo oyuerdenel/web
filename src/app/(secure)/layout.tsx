@@ -1,5 +1,5 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
-import { useAuth } from "@/components/context/auth";
+import SideNav from "@/components/nav";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -7,6 +7,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <div className="w-screen">
         <ThemeSwitcher />
         <TokenTimer />
+      </div>
+      <div className="w-full flex-none md:w-64">
+        <SideNav />
       </div>
       <div className="min-h-full container mx-auto bg-default-100">
         {children}

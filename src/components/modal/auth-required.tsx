@@ -4,7 +4,6 @@ import { useRouter } from 'next/navigation'
 
 export default function AuthRequiredModal({ callbackUrl = '', isOpen, onOpen, onClose, ...props }: { callbackUrl: string, onOpen: () => void, onClose: () => void, isOpen: boolean }) {
   const router = useRouter();
-  console.log('callbackUrl', callbackUrl);
   return (<Modal isOpen={isOpen} onClose={onClose} backdrop={'blur'} isDismissable={false} hideCloseButton={true} {...props}>
     <ModalContent>
       {(onClose) => (

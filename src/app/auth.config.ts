@@ -72,6 +72,7 @@ export const authOptions: NextAuthOptions = {
         token.roles = user.roles;
         token.accountRoles = user.accountRoles;
         token.remoteAccessToken = user.remoteAccessToken;
+        token.remoteRefreshToken = user.remoteRefreshToken;
         token.mobile = user.mobile;
       }
       return token;
@@ -82,6 +83,7 @@ export const authOptions: NextAuthOptions = {
       session.roles = token.roles;
       session.accountRoles = token.accountRoles;
       session.remoteAccessToken = token.remoteAccessToken;
+      session.remoteRefreshToken = token.remoteRefreshToken;
       return session
     }
     // async signIn({ user }) {
@@ -112,7 +114,8 @@ function processAuthResponse(authResponse: object) {
     accountRoles: {
       '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
     },
-    remoteAccessToken: data.access_token
+    remoteAccessToken: data.access_token,
+    remoteRefreshToken: data.refresh_token
   };
 
   return user

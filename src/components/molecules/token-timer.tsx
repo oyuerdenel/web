@@ -9,7 +9,6 @@ export default function TokenTimer({ ...props }: { date: string | number | Date 
   const searchParams = useSearchParams()
   const { onOpenAuthRequiredModal, countdownDate } = useAuth();
   const timer = useRef();
-  console.log('countdownDate', countdownDate);
 
   const callbackUrl = pathname + (searchParams.size > 0 ? `?${searchParams}` : '');
 

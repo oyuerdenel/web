@@ -32,7 +32,7 @@ export const removeDevices = async (formData: FormData) => {
 
 export const removeDevice = async (uuid: string, skipRevalidation: boolean = false) => {
   /**
-   * this fails with generic error on client side
+   * the following fails with generic error on client side
    * throw new AuthError('test-error', null, 'auth error test');
    */
 

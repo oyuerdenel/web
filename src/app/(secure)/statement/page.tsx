@@ -12,9 +12,8 @@ export default async function Page() {
         <p>You can view this page because you are signed in.</p>
         <ul>
           {session.roles.map(role =>
-            <li>{role}</li>)}
+            <li key={`role_${role}`}>{role}</li>)}
         </ul>
-        <ResetButton />
       </>
     )
   }
