@@ -9,7 +9,7 @@ export type ApiObject = {
 const HOST = <string>process.env.API_HOST;
 export const REFRESH_TOKEN_API_PATH = '/authentication/token';
 
-export default async (api: ApiObject, header: object, data: object, encryptData, decryptData) => {
+export default async (api: ApiObject, header: object, data: object, encryptData: Function, decryptData: Function) => {
   const unencryptedData = {
     header,
     body: data

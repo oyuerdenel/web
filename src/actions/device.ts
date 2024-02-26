@@ -2,9 +2,8 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import { APIS, postApi } from "@/data/api";
 
-import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { AuthError, BogdError, errorResponse, dataResponse } from '@/utils';
+import { errorResponse, dataResponse } from '@/utils';
 
 export const fetchDevices = async () => {
   noStore();

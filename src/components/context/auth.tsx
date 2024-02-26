@@ -16,21 +16,17 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   const pathname = usePathname();
 
   useEffect(() => {
-    const url = `${pathname}`
-    console.log('auth pathname: ',url);
     refreshTokenTimer();
   }, [pathname])
 
   const refreshTokenTimer = () => {
     getData('/api/security/get-expires-at')
       .then(timestamp => {
-        console.log('timestamp: ', timestamp)
         setCountdownDate(timestamp * 1000)
       });
   }
 
   useEffect(() => {
-    console.log('Auth useEffect');
     if (!countdownDate) {
       refreshTokenTimer();
     }

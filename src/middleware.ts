@@ -58,7 +58,6 @@ async function refreshAccessToken(token: JWT, uuid: string, device: string) {
   }
 
   const resp = await internalPostApi({ path: REFRESH_TOKEN_API_PATH }, header, {}, encryptData, decryptData);
-  console.log('refresh token response: ', resp);
   return { remoteAccessToken: resp.data.access_token, remoteRefreshToken: resp.data.refresh_token };
 }
 
