@@ -1,4 +1,6 @@
 {
+  "Тайлбар/Server": "Хэрэгцээт сангууд суулгах бол https://www.npmjs.com энэ рүү орно. Суулгахдаа Docker руугаа ороод (docker exec -it web-app-1 sh) энэ команд ажилуулж сервер талд суулгана",
+  "Тайлбар/Local": "Local дээр суулгах бол npm install ... аар ажилуулна",
   "name": "bb-banking-web",
   "version": "0.1.0",
   "private": true,
@@ -26,7 +28,7 @@
     "semver": "^7.6.0",
     "server-only": "^0.0.1",
     "ua-parser-js": "^1.0.37"
-  },
+  }, 
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^18",

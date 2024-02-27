@@ -1,3 +1,4 @@
+
 FROM node:18-alpine as base
 
 COPY ./ca-certificates/bogd-lan.crt /usr/local/share/ca-certificates/
