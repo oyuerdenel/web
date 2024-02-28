@@ -1,0 +1,15 @@
+{
+  "Index": {
+    "title": "Hello world!"
+  },
+  "security": {
+    "remember-this-device": "Энэ төхөөрөмжийг сана",
+    "verify": "Баталгаажуулах",
+    "cancel": "Болих",
+    "resend": "Дахин явуул",
+    "login": "Нэвтрэх",
+    "forgot-password": "Нууц үг мартсан",
+    "username": "Хэрэглэгчийн нэр",
+    "password": "Нууц үг"
+  }
+}

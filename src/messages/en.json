@@ -1,0 +1,13 @@
+{
+  "Index": {
+    "title": "Hello world!"
+  },
+  "security": {
+    "remember-this-device": "Remember this device",
+    "cancel": "Cancel",
+    "verify": "Verify",
+    "resend": "resend",
+    "login": "Login",
+    "forgot-password": "Forgot password"
+  }
+}

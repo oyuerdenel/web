@@ -105,7 +105,7 @@ export default function LoginForm({ searchParams }) {
           <div>
             <Input isRequired type="text" placeholder={t('username')} name="username" />
             {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-            <Input isRequired type={'password'} placeholder="t('Password')" name="password" />
+            <Input isRequired type={'password'} placeholder={t('password')} name="password" />
           </div>
           <div>
             <Button color={'secondary'}>

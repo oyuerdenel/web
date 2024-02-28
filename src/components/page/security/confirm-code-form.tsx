@@ -60,7 +60,7 @@ export default function ConfirmCodeForm({
           {t('cancel')}
         </Button>
         <Button variant="bordered" onPress={onResend}>
-          {t('Дахин явуул')}
+          {t('resend')}
         </Button>
       </div>
     </form>
