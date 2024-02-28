@@ -4,6 +4,10 @@
   },
   "security": {
     "remember-this-device": "Энэ төхөөрөмжийг сана",
-    "verify": "Баталгаажуулах"
+    "forgot-password": "Нууц үг мартсан",
+    "verify": "Баталгаажуулах",
+    "login": "Нэвтрэх",
+    "username": "Нэвтрэх нэр",
+    "Password": "Нууц үг"
   }
 }

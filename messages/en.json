@@ -4,6 +4,10 @@
   },
   "security": {
     "remember-this-device": "Remember this device",
-    "verify": "Verify"
+    "forgot-password": "Forgot password",
+    "verify": "Verify",
+    "login": "Login",
+    "username": "Username",
+    "Password": "Password"
   }
 }

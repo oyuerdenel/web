@@ -99,17 +99,17 @@ export default function LoginForm({ searchParams }) {
     <div>
       <div>
         <h3>
-          {t('Нэвтрэх')}
+          {t('login')}
         </h3>
         <form onSubmit={handleSubmit} style={{ width: '75%' }}>
           <div>
-            <Input isRequired type="text" placeholder={'username'} name="username" />
+            <Input isRequired type="text" placeholder={t('username')} name="username" />
             {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-            <Input isRequired type={'password'} name="password" placeholder="Password" />
+            <Input isRequired type={'password'} placeholder="t('Password')" name="password" />
           </div>
           <div>
             <Button color={'secondary'}>
-              <Link href="reset-password">{t('Нууц үг мартсан')}</Link>
+              <Link href="reset-password">{t('forgot-password')}</Link>
             </Button>
           </div>
           <div>
@@ -117,7 +117,7 @@ export default function LoginForm({ searchParams }) {
               type="submit"
               color={'primary'}
             >
-              {t('Нэвтрэх')}
+              {t('login')}
             </Button>
           </div>
         </form>
