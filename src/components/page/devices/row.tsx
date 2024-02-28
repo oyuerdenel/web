@@ -10,22 +10,25 @@ import { Device } from "@/type";
 import { useAuth } from '@/components/context/auth';
 import { AuthError, processResponse } from '@/utils';
 
-import imgOpera from '@public/images/logos/icons8-opera-50.png';
-import imgFirefox from '@public/images/logos/icons8-firefox-50.png';
-import imgChrome from '@public/images/logos/icons8-chrome-50.png';
-import imgSafari from '@public/images/logos/icons8-safari-50.png';
-import imgEdge from '@public/images/logos/icons8-edge-50.png';
-import imgOther from '@public/images/logos/icons8-web-48.png';
-import imgBogd from '@public/images/logo-48.png';
+const appImages = {
+  "opera": require('@public/images/logos/icons8-opera-50.png'),
+  "firefox": require('@public/images/logos/icons8-firefox-50.png'),
+  "chrome": require('@public/images/logos/icons8-chrome-50.png'),
+  "safari": require('@public/images/logos/icons8-safari-50.png'),
+  "edge": require('@public/images/logos/icons8-edge-50.png'),
+  "other": require('@public/images/logos/icons8-web-48.png'),
+  "bogd": require('@public/images/logo-48.png')
+}
 
-
-import imgWindows from '@public/images/logos/icons8-windows-50.png';
-import imgUbuntu from '@public/images/logos/icons8-ubuntu-50.png';
-import imgMacos from '@public/images/logos/apple-50.png';
-import imgAndroid from '@public/images/logos/icons8-android-phone-50.png';
-import imgIphone from '@public/images/logos/icons8-iphone-14-50.png';
-import imgLinux from '@public/images/logos/icons8-linux-50.png';
-import imgOtherOs from '@public/images/logos/icons8-computer-48.png';
+const osImages = {
+  "windows": require('@public/images/logos/icons8-windows-50.png'),
+  "ubuntu": require('@public/images/logos/icons8-ubuntu-50.png'),
+  "macos": require('@public/images/logos/apple-50.png'),
+  "android": require('@public/images/logos/icons8-android-phone-50.png'),
+  "iphone": require('@public/images/logos/icons8-iphone-14-50.png'),
+  "linux": require('@public/images/logos/icons8-linux-50.png'),
+  "other": require('@public/images/logos/icons8-computer-48.png')
+}
 
 export function DeviceRow({ device }: { device: Device }) {
   const { onOpenAuthRequiredModal } = useAuth();
@@ -100,66 +103,13 @@ function getBrowserType(deviceName: string, appVersion?: string) {
   if (semver.valid(appVersion)) {
     return 'bogd'
   }
-
   return 'other';
 }
 
 function Os({ type = 'other', ...restProps }) {
-  var src;
-  switch (type) {
-    case 'windows':
-      src = imgWindows;
-      break;
-    case 'ubuntu':
-      src = imgUbuntu;
-      break;
-    case 'macos':
-      src = imgMacos;
-      break;
-    case 'android':
-      src = imgAndroid;
-      break;
-    case 'iphone':
-      src = imgIphone;
-      break;
-    case 'linux':
-      src = imgLinux;
-      break;
-    case 'other':
-    default:
-      src = imgOtherOs;
-      break;
-  }
-
-  return (<Image src={src} width={25} height={25} alt={type} {...restProps} />);
+  return (<Image src={osImages[type]} width={25} height={25} alt={type} {...restProps} />);
 }
 
 function Browser({ type = 'other', ...restProps }) {
-  var src;
-  switch (type) {
-    case 'opera':
-      src = imgOpera;
-      break;
-    case 'safari':
-      src = imgSafari;
-      break;
-    case 'edge':
-      src = imgEdge;
-      break;
-    case 'chrome':
-      src = imgChrome;
-      break;
-    case 'firefox':
-      src = imgFirefox;
-      break;
-    case 'bogd':
-      src = imgBogd;
-      break;
-    case 'other':
-    default:
-      src = imgOther;
-      break;
-  }
-
-  return (<Image src={src} width={25} height={25} alt={type} {...restProps} />);
+  return (<Image src={appImages[type]} width={25} height={25} alt={type} {...restProps} />);
 }
