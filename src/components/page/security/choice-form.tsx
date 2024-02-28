@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { RadioGroup, Radio, Button } from '@nextui-org/react';
 import { sendConfirmation } from '@/actions/security';
 import { processResponse } from '@/utils';
+import { useTranslations } from 'next-intl';
 const CHOICES = ['mobile'];
 
 if (process.env.ENABLE_EMAIL_2FA) {
@@ -20,6 +21,7 @@ export default function ConfirmationChannelChoiceForm({
     onError?: Function,
     onCancel?: (e: any) => void
   },) {
+  const t = useTranslations('security');
 
   const [selected, setSelected] = useState('mobile');
 

@@ -5,6 +5,12 @@ import { encode, getToken, JWT } from 'next-auth/jwt';
 import internalPostApi, { REFRESH_TOKEN_API_PATH } from '@/data/internalPostApi';
 import { encryptData, decryptData } from "./data/crypto.edge";
 
+import createIntlMiddleware from 'next-intl/middleware';
+import { match } from '@formatjs/intl-localematcher'
+import Negotiator from 'negotiator';
+import { LOCALES, LOCALE_PREFIX, DEFAULT_LOCALE } from "./i18n";
+
+const LOCALE_HEADER_NAME = 'x-bogd-locale';
 
 const sessionCookie = process.env.NEXTAUTH_URL?.startsWith('https://')
   ? '__Secure-next-auth.session-token'
@@ -41,13 +47,12 @@ function shouldUpdateToken(token: JWT | null, req: NextRequest): boolean {
   }
 
   for (var i = 0; i < skipUpdateTokenPaths.length; i++) {
-    if(req.nextUrl.pathname.startsWith(skipUpdateTokenPaths[i]))
+    if (req.nextUrl.pathname.startsWith(skipUpdateTokenPaths[i]))
       return false;
   }
 
   return !!token;
 }
-
 
 async function refreshAccessToken(token: JWT, uuid: string, device: string) {
   const header = {
@@ -68,7 +73,18 @@ export default withAuth(
 
     // if (!token) return signOut(req);
 
-    var response = NextResponse.next();
+    const locale = req.headers.get(LOCALE_HEADER_NAME) || DEFAULT_LOCALE;
+
+    const handleI18nRouting = createIntlMiddleware({
+      locales: LOCALES,
+      defaultLocale: locale,
+      localePrefix: LOCALE_PREFIX
+    });
+    var response = handleI18nRouting(req);
+
+    response.headers.set(LOCALE_HEADER_NAME, locale);
+
+    // var response = NextResponse.next();
     /**
      * Тухайн browser-ыг таних uuid
      */
@@ -79,7 +95,6 @@ export default withAuth(
     } else {
       uuid = req.cookies.get('uuid')?.value as string;
     }
-
 
     if (shouldUpdateToken(token, req)) {
       try {
@@ -102,8 +117,6 @@ export default withAuth(
         response = updateCookie(null, req, response)
       }
     }
-
-
     return response;
   },
   {
@@ -155,4 +168,28 @@ function updateCookie(
   }
 
   return response;
+}
+
+/**
+ * https://nextjs.org/docs/app/building-your-application/routing/internationalization
+ *
+ * getLocale based on headers from available locale, if none use default locale
+ */
+function getLocale(request: NextRequest) {
+  let languages = new Negotiator(request).languages();
+  // console.log('headers', request.headers);
+  if (languages.length === 1 && languages[0] === '*') {
+    languages = ['mn']
+  }
+  // console.log(languages, locales, defaultLocale);
+  return match(languages, locales, defaultLocale);
+}
+
+export const config = {
+  matcher: [
+    // Skip all internal paths (_next)
+    '/((?!api|_next).*)',
+    // Optional: only run on root (/) URL
+    // '/'
+  ],
 }

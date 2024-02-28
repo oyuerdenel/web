@@ -2,9 +2,8 @@ import type { Metadata } from 'next'
 
 import { Inter } from 'next/font/google'
 
-import { Providers } from "./providers";
-import './globals.css'
-
+import Providers from "@/app/providers";
+import '../globals.css'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -15,13 +14,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
+  params: { locale }
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
+  params: { locale: string };
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning >
       <body className={inter.className}>
-        <Providers>
+        <Providers params={{ locale }}>
           {children}
         </Providers>
       </body>

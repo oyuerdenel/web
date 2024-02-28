@@ -1,0 +1,9 @@
+{
+  "Index": {
+    "title": "Hello world!"
+  },
+  "security": {
+    "remember-this-device": "Remember this device",
+    "verify": "Verify"
+  }
+}

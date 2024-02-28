@@ -5,6 +5,7 @@ import { Button, Checkbox } from "@nextui-org/react";
 import { confirmCode } from '@/actions/security';
 import { processResponse } from "@/utils";
 import TwoFactAuth from "./two-fact-auth";
+import { useTranslations } from 'next-intl';
 
 export default function ConfirmCodeForm({
   vId = '',
@@ -19,6 +20,7 @@ export default function ConfirmCodeForm({
   onResend?: (e: any) => void,
   onCancel?: (e: any) => void
 }) {
+  const t = useTranslations('security');
   const [code, setCode] = useState('');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,22 +45,22 @@ export default function ConfirmCodeForm({
       <input type="hidden" name="v_id" value={vId} />
 
       <div>
-        <Checkbox name="remember_this_device" value="1">Энэ төхөөрөмжийг сана</Checkbox>
+        <Checkbox name="remember_this_device" value="1">{t('remember-this-device')}</Checkbox>
       </div>
       <div>
         <Button
           type="submit"
         >
-          verify
+          {t('verify')}
         </Button>
         <Button
           color="secondary"
           onPress={onCancel}
         >
-          cancel
+          {t('cancel')}
         </Button>
         <Button variant="bordered" onPress={onResend}>
-          resend
+          {t('Дахин явуул')}
         </Button>
       </div>
     </form>
