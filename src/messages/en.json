@@ -8,6 +8,8 @@
     "verify": "Verify",
     "resend": "resend",
     "login": "Login",
-    "forgot-password": "Forgot password"
+    "forgot-password": "Forgot password",
+    "username": "Username",
+    "password": "Password"
   }
 }
