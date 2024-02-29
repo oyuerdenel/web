@@ -7,6 +7,7 @@ import { errorResponse, dataResponse } from '@/utils';
 
 export const fetchDevices = async () => {
   noStore();
+
   try {
     const resp = await postApi(APIS.DEVICE_LIST, {});
     return dataResponse(resp.data.device_list);
@@ -29,7 +30,7 @@ export const removeDevices = async (formData: FormData) => {
 }
 
 
-export const removeDevice = async (uuid: string, skipRevalidation: boolean = false) => {
+export const removeDevice = async (uuid: string, iterated: boolean = false) => {
   /**
    * the following fails with generic error on client side
    * throw new AuthError('test-error', null, 'auth error test');
@@ -47,11 +48,11 @@ export const removeDevice = async (uuid: string, skipRevalidation: boolean = fal
    */
   try {
     await postApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
-    if (!skipRevalidation) {
+    if (!iterated) {
       revalidatePath('/devices');
     }
   } catch (e) {
-    if (!skipRevalidation) {
+    if (!iterated) {
       return errorResponse(e);
     } else {
       throw e

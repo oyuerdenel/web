@@ -1,5 +1,5 @@
 import "server-only";
-
+import { encode, getToken, GetTokenParams, JWT } from 'next-auth/jwt';
 import { ErrorCode, AuthError } from "@/utils";
 import { getServerSession } from "next-auth/next"
 import { UAParser } from "ua-parser-js";
@@ -20,19 +20,50 @@ export const APIS = {
   REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH }
 };
 
-
+const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')
+  ? '__Secure-next-auth.session-token'
+  : 'next-auth.session-token';
 
 export type VerificationMethod = 'mobile' | 'email';
 export type VerificationType = 'NEW_DEVICE';
 
-export const refreshToken = async (remoteRefreshToken: string): Promise<{ accessToken: string, refreshToken: string }> => {
+
+/**
+ * hack function to emulate req object that is used by getToken
+ * of next-auth
+ *
+ * @returns GetTokenParams
+ */
+function buildTokenParams(): GetTokenParams {
+  return { req: { headers: headers() } };
+}
+
+const refreshToken = async (remoteRefreshToken: string): Promise<void> => {
+  'use server';
   const header = internalBuildHeaders();
 
   header.refresh_token = remoteRefreshToken;
 
   const resp = await internalPostApi(APIS.REFRESH_TOKEN, header, {}, encryptData, decryptData);
 
-  return resp.data;
+  const getTokenParams = buildTokenParams();
+  const token = await getToken(getTokenParams);
+  const newToken = { remoteAccessToken: resp.data.access_token, remoteRefreshToken: resp.data.refresh_token }
+  const newSessionToken = await encode({
+    secret: process.env.NEXTAUTH_SECRET as string,
+    token: {
+      ...token,
+      ...newToken,
+    },
+    maxAge: 10 * 60, // 10 minutes
+  });
+
+  cookies().set(SESSION_COOKIE_NAME, newSessionToken, {
+    httpOnly: true,
+    maxAge: 10 * 60,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+  });
 }
 
 /**
@@ -42,15 +73,16 @@ export const refreshToken = async (remoteRefreshToken: string): Promise<{ access
  * @param userAgent
  * @returns object decrypted response
  */
-export const postApi = async (api: ApiObject, data: object, uuid?: string | null, userAgent?: string | null) => {
+export const postApi = async (api: ApiObject, data: object, options: {  uuid?: string | null, userAgent?: string | null } = {}) => {
+  const { uuid, userAgent } = options;
   const header = internalBuildHeaders(uuid, userAgent);
-
+  var session = null;
   /**
    * if secure use remote access token,
    * if token does not exist throw error
    */
   if (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) {
-    const session = await getServerSession(authOptions);
+    session = await getServerSession(authOptions);
     if (session && !!session?.remoteAccessToken) {
       header.access_token = session?.remoteAccessToken;
     } else {
@@ -58,7 +90,13 @@ export const postApi = async (api: ApiObject, data: object, uuid?: string | null
     }
   }
 
-  return internalPostApi(api, header, data, encryptData, decryptData);
+  const rsp = internalPostApi(api, header, data, encryptData, decryptData);
+
+  if (session) {
+    refreshToken(session?.remoteRefreshToken);
+  }
+
+  return rsp;
 }
 
 
