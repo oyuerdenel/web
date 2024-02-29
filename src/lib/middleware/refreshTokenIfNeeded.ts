@@ -10,7 +10,7 @@ const sessionCookie = process.env.NEXTAUTH_URL?.startsWith('https://')
   ? '__Secure-next-auth.session-token'
   : 'next-auth.session-token';
 
-export default async function refreshTokenIfNeeded(req: NextRequest, executionChain: Array<Function>) {
+export default async function refreshTokenIfNeeded(req: NextRequest, responsePipeline: Array<Function>) {
   const token = await getToken({ req });
   if (shouldUpdateToken(token, req)) {
     var uuid = req.cookies.get('uuid')?.value as string;
@@ -29,8 +29,11 @@ export default async function refreshTokenIfNeeded(req: NextRequest, executionCh
       });
 
       updateReqCookie(newSessionToken, req);
+      responsePipeline.push((response: NextResponse) => {
+        updateRspCookie(newSessionToken, response)
+      })
     } catch (e) {
-      executionChain.push((response: NextResponse) => {
+      responsePipeline.push((response: NextResponse) => {
         updateRspCookie(null, response)
       })
     }
