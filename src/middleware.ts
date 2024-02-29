@@ -1,19 +1,17 @@
 import { withAuth } from "next-auth/middleware"
 import { NextRequest, NextResponse } from 'next/server';
 
-import { refreshTokenIfNeeded, prepareUuid, processLocaleRouting } from "./lib/middleware";
+import { prepareUuid, processLocaleRouting } from "./lib/middleware";
 
 export default withAuth(
   async function middleware(req: NextRequest) {
-    // if (!token) return signOut(req);
-    const executionChain: Array<Function> = [];
+    const processResponsePipeline: Array<Function> = [];
 
-    await prepareUuid(req, executionChain);
-    await refreshTokenIfNeeded(req, executionChain);
-    var response = await processLocaleRouting(req, executionChain);
+    await prepareUuid(req, processResponsePipeline);
+    var response = await processLocaleRouting(req, processResponsePipeline);
 
-    for (var i = executionChain.length; i > 0;) {
-      executionChain[--i](response);
+    for (var i = processResponsePipeline.length; i > 0;) {
+      processResponsePipeline[--i](response);
     }
 
     return response;

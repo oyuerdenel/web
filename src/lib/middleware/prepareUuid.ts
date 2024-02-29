@@ -10,15 +10,10 @@ import { NextRequest, NextResponse } from 'next/server';
  * @returns
  */
 export default async function prepareUuid(req: NextRequest, executionChain: Array<Function>) {
-  var uuid = '';
   if (!req.cookies.has('uuid')) {
-    uuid = await crypto.randomUUID();
+    const uuid = await crypto.randomUUID();
     executionChain.push((response: NextResponse) => {
       response.cookies.set('uuid', uuid);
     })
-  } else {
-    uuid = req.cookies.get('uuid')?.value as string;
   }
-
-  return uuid;
 }
