@@ -17,7 +17,7 @@ export default function AuthRequiredModal({ callbackUrl = '', isOpen, onOpen, on
           <ModalFooter>
             <Button color="primary" onPress={() => {
               onClose();
-              router.push('/login' + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : ''));
+              router.push('/' + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : ''));
             }}>
               Нэвтрэх
             </Button>

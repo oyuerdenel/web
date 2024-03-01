@@ -11,5 +11,13 @@
     "forgot-password": "Нууц үг мартсан",
     "username": "Хэрэглэгчийн нэр",
     "password": "Нууц үг"
+  },
+  "accounts": {
+    "accounts": "Данс"
+  },
+  "global": {
+    "accounts": "Данс",
+    "my-devices": "Миний төхөөрөмж",
+    "statement": "Хуулга"
   }
 }

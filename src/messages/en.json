@@ -11,5 +11,8 @@
     "forgot-password": "Forgot password",
     "username": "Username",
     "password": "Password"
+  },
+  "accounts": {
+    "accounts": "Accounts"
   }
 }

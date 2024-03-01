@@ -58,12 +58,12 @@ const refreshToken = async (remoteRefreshToken: string): Promise<void> => {
     maxAge: 10 * 60, // 10 minutes
   });
 
-  cookies().set(SESSION_COOKIE_NAME, newSessionToken, {
-    httpOnly: true,
-    maxAge: 10 * 60,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-  });
+  // cookies().set(SESSION_COOKIE_NAME, newSessionToken, {
+  //   httpOnly: true,
+  //   maxAge: 10 * 60,
+  //   secure: process.env.NODE_ENV === "production",
+  //   sameSite: "lax",
+  // });
 }
 
 /**
