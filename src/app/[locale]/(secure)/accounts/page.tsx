@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
-  const t = await  getTranslations('accounts');
+  const t = await getTranslations('accounts');
 
   if (session) {
     return (

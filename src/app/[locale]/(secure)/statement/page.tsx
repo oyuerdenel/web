@@ -1,5 +1,6 @@
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config"
+import CancelButton from "@/components/atom/CancelButton";
 import ResetButton from "./reset-button";
 
 export default async function Page() {
@@ -14,6 +15,8 @@ export default async function Page() {
           {session.roles.map(role =>
             <li key={`role_${role}`}>{role}</li>)}
         </ul>
+        <CancelButton />
+        <ResetButton />
       </>
     )
   }

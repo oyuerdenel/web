@@ -51,3 +51,35 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 install following extensions for VSCode:
 I18n-ally https://next-intl-docs.vercel.app/docs/workflows/vscode-integration#i18n-ally
+
+
+
+I18n ашиглалт:
+
+async components (server):
+```tsx
+import { getTranslations } from 'next-intl/server';
+//...
+const t = await getTranslations('global');
+```
+
+non-async components (server & client):
+```tsx
+import { useTranslations } from 'next-intl';
+//...
+const t = useTranslations('security');
+```
+
+Client components (`use client`) нууд дээр заавал гадуур нь Provider-аар wrapлах шаардлагатай. Default-оор бүх translation-уудыг client-руу явуулдаггүй (performance and server load), тиймээс тус бүрт нь wrap хийж явуулна. `login-form-client.tsx` болон `login-form.tsx`-ыг харна уу. Wrapлахдаа тухайн I18n-ын namespace-ээ `global`-ын хамт зааж өгнө:
+```tsx
+import pick from 'lodash/pick';
+//...
+<NextIntlClientProvider
+  messages={
+    // … and provide the relevant messages
+    pick(messages, ['global', 'security'])
+  }
+>
+  <LoginFormClient {...props} />
+</NextIntlClientProvider>
+```

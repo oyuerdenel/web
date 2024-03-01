@@ -1,6 +1,5 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
-import SideNav from "@/components/nav";
 import { Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -28,7 +27,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <Navbar>
         <NavbarContent justify="start">
           {links.map(link =>
-            <NavbarItem>
+            <NavbarItem key={link.href}>
               <Link
                 key={link.name}
                 href={link.href} >{link.name}</Link>

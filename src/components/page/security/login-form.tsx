@@ -10,7 +10,7 @@ export default function LoginForm(props) {
     <NextIntlClientProvider
       messages={
         // … and provide the relevant messages
-        pick(messages, 'security')
+        pick(messages, ['global', 'security'])
       }
     >
       <LoginFormClient {...props} />

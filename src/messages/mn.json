@@ -18,6 +18,7 @@
   "global": {
     "accounts": "Данс",
     "my-devices": "Миний төхөөрөмж",
-    "statement": "Хуулга"
+    "statement": "Хуулга",
+    "cancel": "Болих"
   }
 }

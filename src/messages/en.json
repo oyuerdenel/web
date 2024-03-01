@@ -18,6 +18,7 @@
   "global": {
     "accounts": "Accounts",
     "my-devices": "My devices",
-    "statement": "Statement"
+    "statement": "Statement",
+    "cancel": "Cancel"
   }
 }
