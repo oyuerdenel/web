@@ -4,7 +4,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { UAParser } from "ua-parser-js";
 
-import { postApi, APIS } from '@/data/api';
+import { postApi, APIS } from '@/lib/data/api';
 import { ErrorCode, BogdError, getJwtPayload } from '@/utils';
 
 import { headers } from 'next/headers';

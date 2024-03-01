@@ -1,15 +1,19 @@
 'use server';
 import { unstable_noStore as noStore } from 'next/cache';
-import { APIS, postApi } from "@/data/api";
+import { APIS, postApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/data/api";
 
 import { revalidatePath } from 'next/cache';
 import { errorResponse, dataResponse } from '@/utils';
+import { cookies } from 'next/headers';
 
 export const fetchDevices = async () => {
   noStore();
 
   try {
     const resp = await postApi(APIS.DEVICE_LIST, {});
+    if (resp._set_cookie) {
+      cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
+    }
     return dataResponse(resp.data.device_list);
   } catch (e) {
     return errorResponse(e);
@@ -47,8 +51,11 @@ export const removeDevice = async (uuid: string, iterated: boolean = false) => {
    * };
    */
   try {
-    await postApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
+    const resp = await postApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
     if (!iterated) {
+      if (resp._set_cookie) {
+        cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
+      }
       revalidatePath('/devices');
     }
   } catch (e) {

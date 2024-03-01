@@ -6,6 +6,7 @@ import { UAParser } from "ua-parser-js";
 
 import { authOptions } from "@/app/auth.config";
 import { cookies, headers } from 'next/headers';
+import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
 import internalPostApi, { ApiObject, REFRESH_TOKEN_API_PATH } from './internalPostApi';
 import { encryptData, decryptData } from "./crypto.node";
@@ -20,10 +21,15 @@ export const APIS = {
   REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH }
 };
 
-const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')
+export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')
   ? '__Secure-next-auth.session-token'
   : 'next-auth.session-token';
-
+export const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  maxAge: 10 * 60,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+};
 export type VerificationMethod = 'mobile' | 'email';
 export type VerificationType = 'NEW_DEVICE';
 
@@ -35,21 +41,47 @@ export type VerificationType = 'NEW_DEVICE';
  * @returns GetTokenParams
  */
 function buildTokenParams(): GetTokenParams {
-  return { req: { headers: headers() } };
+  return {
+    req: { headers: headers() },
+    // secret: process.env.NEXTAUTH_SECRET,
+    //raw: true,
+    // cookieName: SESSION_COOKIE_NAME
+  };
 }
 
-const refreshToken = async (remoteRefreshToken: string): Promise<void> => {
-  'use server';
+function getCurrentToken() {
+  return getServerSession(authOptions);
+}
+
+const refreshToken = async (remoteRefreshToken: string): Promise<string | null> => {
   const header = internalBuildHeaders();
 
   header.refresh_token = remoteRefreshToken;
 
   const resp = await internalPostApi(APIS.REFRESH_TOKEN, header, {}, encryptData, decryptData);
 
-  const getTokenParams = buildTokenParams();
-  const token = await getToken(getTokenParams);
-  const newToken = { remoteAccessToken: resp.data.access_token, remoteRefreshToken: resp.data.refresh_token }
-  const newSessionToken = await encode({
+  const token = await getCurrentToken();
+  // console.log('current token', token);
+
+  if (!token) return null;
+  const newToken = { remoteAccessToken: resp.data.access_token, remoteRefreshToken: resp.data.refresh_token };
+  // console.log('new token: ', {
+  //   secret: process.env.NEXTAUTH_SECRET as string,
+  //   token: {
+  //     ...token,
+  //     ...newToken,
+  //   },
+  //   maxAge: 10 * 60, // 10 minutes
+  // });
+  // console.log('encoded: ', await encode({
+  //   secret: process.env.NEXTAUTH_SECRET as string,
+  //   token: {
+  //     ...token,
+  //     ...newToken,
+  //   },
+  //   maxAge: 10 * 60, // 10 minutes
+  // }));
+  return await encode({
     secret: process.env.NEXTAUTH_SECRET as string,
     token: {
       ...token,
@@ -66,6 +98,8 @@ const refreshToken = async (remoteRefreshToken: string): Promise<void> => {
   // });
 }
 
+
+const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path];
 /**
  * @param api ApiObject{ path, isSecure }
  * @param data object for current api
@@ -73,7 +107,7 @@ const refreshToken = async (remoteRefreshToken: string): Promise<void> => {
  * @param userAgent
  * @returns object decrypted response
  */
-export const postApi = async (api: ApiObject, data: object, options: {  uuid?: string | null, userAgent?: string | null } = {}) => {
+export const postApi = async (api: ApiObject, data: object, options: { uuid?: string | null, userAgent?: string | null } = {}) => {
   const { uuid, userAgent } = options;
   const header = internalBuildHeaders(uuid, userAgent);
   var session = null;
@@ -90,10 +124,10 @@ export const postApi = async (api: ApiObject, data: object, options: {  uuid?: s
     }
   }
 
-  const rsp = internalPostApi(api, header, data, encryptData, decryptData);
+  const rsp = await internalPostApi(api, header, data, encryptData, decryptData);
 
-  if (session) {
-    refreshToken(session?.remoteRefreshToken);
+  if (session && skipRefreshTokenPaths.indexOf(api.path) == -1) {
+    rsp._set_cookie = await refreshToken(session?.remoteRefreshToken);
   }
 
   return rsp;

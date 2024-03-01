@@ -10,11 +10,11 @@ export default async function DevicesPage() {
   var devices: Device[] = [];
   try {
     devices = processResponse(await fetchDevices());
-    console.log(devices);
+    // console.log(devices);
   } catch (e) {
     console.log('e', e.message);
     if (e instanceof AuthError) {
-      redirect(`/login?callbackUrl=/devices`);
+      redirect(`/?callbackUrl=/devices`);
     }
   }
 
