@@ -14,5 +14,10 @@
   },
   "accounts": {
     "accounts": "Accounts"
+  },
+  "global": {
+    "accounts": "Accounts",
+    "my-devices": "My devices",
+    "statement": "Statement"
   }
 }
