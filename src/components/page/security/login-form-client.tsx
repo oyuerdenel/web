@@ -28,6 +28,24 @@ export default function LoginForm({ searchParams }) {
       redirect: false
     });
 
+    if (!rsp.ok) {
+      const { error } = rsp;
+      try {
+        const jsonError = JSON.parse(error);
+        // @TODO in any other case
+        console.log('jsonError: ', jsonError);
+
+      } catch (e) {
+        if (e instanceof SyntaxError) {
+          // @TODO in case not json error
+          console.log('json parse: ', error);
+        } else {
+          console.log('unknown error: ', e);
+        }
+      }
+      return false;
+    }
+
     const exp = await getSessionExpiresAt();
     setCountdownDate(exp * 1000);
     if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
@@ -37,6 +55,7 @@ export default function LoginForm({ searchParams }) {
     }
     console.log('2fa_credentials rsp: ', rsp);
   }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -77,6 +96,9 @@ export default function LoginForm({ searchParams }) {
       errorMessage = error.message;
     }
 
+    /**
+     * combine these 3 into 1
+     */
     const user = await getUser();
     const roles = await getRoles();
     console.log('searchParams', searchParams);
