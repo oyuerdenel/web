@@ -13,36 +13,48 @@ import { encodeFormBody, ErrorCode, BogdError, AuthError } from "@/utils";
 export type ApiObject = {
   path: string;
   isSecure?: boolean | null;
+  method?: string
 };
 
 const HOST = <string>process.env.API_HOST;
 export const REFRESH_TOKEN_API_PATH = '/authentication/token';
 
-export default async (api: ApiObject, header: object, data: object, encryptData: Function, decryptData: Function) => {
+export const get = (api: ApiObject, header?: object, encryptData?: Function, decryptData?: Function) => {
+  console.debug('get.unencryptedData(', api.path, ') ');
+  return doFetch('GET', api);
+}
+
+export const post = async (api: ApiObject, header: object, data: object, encryptData: Function, decryptData: Function) => {
   const unencryptedData = {
     header,
     body: data
   }
 
-  console.debug('postApi.unencryptedData(', api.path, '): ', unencryptedData);
-  var response;
+  console.debug('post.unencryptedData(', api.path, '): ', unencryptedData);
   /**
    * encrypt data for server External
    */
   const postdata = await encryptData(unencryptedData);
 
+  let resp = await doFetch('POST', api, postdata);
 
+  const rsp = await decryptData(resp);
+  return rsp;
+}
+
+const doFetch = async (method = 'POST', api: ApiObject, body: undefined | string | object = undefined) => {
+  var response = null;
+  if (method.toLowerCase() != 'get' && body instanceof Object) {
+    body = encodeFormBody(body)
+  }
   try {
-    var formdata = encodeFormBody(postdata)
     response = await fetch(HOST + api.path, {
-      method: "POST",
+      method,
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: formdata,
+      body
     })
-
-    // console.log('fetch response', response);
   } catch (e) {
     console.debug('fetch error');
     console.debug('url:', HOST + api.path);
@@ -54,23 +66,19 @@ export default async (api: ApiObject, header: object, data: object, encryptData:
     }
     throw new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
   }
-
-  if (!response.ok) {
+  if (!response?.ok) {
     console.debug('response NOT ok');
     console.debug('url:', HOST + api.path);
     const error_rsp_txt = await response.text();
     console.debug('response.text: ', error_rsp_txt);
-    console.debug('response decrypted: ', await decryptData(JSON.parse(error_rsp_txt)));
     if (response.status === 401) {
       throw new AuthError(ErrorCode.TokenExpired, null, 'token expired relogin');
     }
     throw new BogdError(ErrorCode.FetchError, response, 'fetch response NOT ok');
   }
 
-  let resp = null;
-  resp = await response.json();
-  // console.log('resp', resp);
-  const rsp = await decryptData(resp);
-  return rsp;
+  return response.json();
 }
+
+
 

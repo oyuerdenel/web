@@ -4,7 +4,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { UAParser } from "ua-parser-js";
 
-import { postApi, APIS } from '@/lib/data/api';
+import { callApi, APIS } from '@/lib/data/api';
 import { ErrorCode, BogdError, getJwtPayload } from '@/utils';
 
 import { headers } from 'next/headers';
@@ -31,7 +31,7 @@ export const authOptions: NextAuthOptions = {
 
         const ua = UAParser(headers().get('User-Agent'));
 
-        let authResponse = await postApi(APIS.LOGIN_NEW_DEVICE, {
+        let authResponse = await callApi(APIS.LOGIN_NEW_DEVICE, {
           v_id: vid,
           add: saveDevice && saveDevice != 'false' ? 'true' : 'false',
           os_version: `${ua.os.name} ${ua.os.version}`,
@@ -54,7 +54,7 @@ export const authOptions: NextAuthOptions = {
 
         const ua = UAParser(headers().get('User-Agent'));
 
-        let authResponse = await postApi(APIS.LOGIN, {
+        let authResponse = await callApi(APIS.LOGIN, {
           username,
           password,
           os_version: `${ua.os.name} ${ua.os.version}`,

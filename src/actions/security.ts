@@ -3,7 +3,7 @@
 import { getServerSession } from "next-auth/next"
 
 import { authOptions } from "@/app/auth.config";
-import { VerificationMethod, VerificationType, postApi, APIS } from "@/lib/data/api";
+import { VerificationMethod, VerificationType, callApi, APIS } from "@/lib/data/api";
 import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse, getJwtPayload } from "@/utils";
 
 export async function sendConfirmation(formData: FormData) {
@@ -11,7 +11,7 @@ export async function sendConfirmation(formData: FormData) {
 
   if (session) {
     const method = formData.get('method') as VerificationMethod
-    const resp = await postApi(APIS.REQUEST_2FA, {
+    const resp = await callApi(APIS.REQUEST_2FA, {
       v_type: 'NEW_DEVICE' as VerificationType,
       v_method: getMethod(method),
       v_value: session?.user[method]
@@ -25,7 +25,7 @@ export async function sendConfirmation(formData: FormData) {
 }
 
 export async function confirmCode(formData: FormData) {
-  const resp = await postApi(APIS.VERIFY_CODE, {
+  const resp = await callApi(APIS.VERIFY_CODE, {
     v_id: formData.get('v_id'),
     v_code: formData.get('code')
   });

@@ -11,9 +11,16 @@ import { UAParser } from "ua-parser-js";
 import { authOptions } from "@/app/auth.config";
 import { cookies, headers } from 'next/headers';
 
-import internalPostApi, { ApiObject, REFRESH_TOKEN_API_PATH } from './internalPostApi';
+import { post as internalPostApi, get as internalGetApi, ApiObject, REFRESH_TOKEN_API_PATH } from './internalPostApi';
 import { encryptData, decryptData } from "./crypto.node";
 
+/**
+ * list of apis
+ *
+ * path path on server
+ * isSecure: access_token шаардалагатай эсэх, default: true,
+ * method: HTTP method, default: POST
+ */
 export const APIS = {
   LOGIN: { path: '/authentication/iblogin', isSecure: false },
   REQUEST_2FA: { path: '/verification/sendcode' },
@@ -21,7 +28,8 @@ export const APIS = {
   LOGIN_NEW_DEVICE: { path: '/authentication/new_device' },
   DEVICE_LIST: { path: '/userinfo/devices' },
   DEVICE_REMOVE: { path: '/userinfo/devices/remove' },
-  REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH }
+  REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH },
+  EXCHANGE_RATES: { path: '/info/rates', isSecure: false, method: 'GET' }
 };
 
 export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')
@@ -42,7 +50,7 @@ function getCurrentToken() {
 }
 
 const refreshToken = async (remoteRefreshToken: string): Promise<string | null> => {
-  const header = internalBuildHeaders();
+  const header = await internalBuildHeaders(APIS.REFRESH_TOKEN);
 
   header.refresh_token = remoteRefreshToken;
 
@@ -84,6 +92,16 @@ const refreshToken = async (remoteRefreshToken: string): Promise<string | null> 
  */
 const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path];
 
+export const callApi = async (api: ApiObject, data: object = {}, options: { uuid?: string | null, device?: string | null } = {}) => {
+  switch (api.method) {
+    case 'GET':
+      return getApi(api, options);
+    case 'POST':
+    default:
+      return postApi(api, data, options);
+  }
+}
+
 /**
  * nodejs талдаа ашиглагдах api дууддаг functions
  *
@@ -95,32 +113,31 @@ const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, API
  */
 export const postApi = async (api: ApiObject, data: object, options: { uuid?: string | null, device?: string | null } = {}) => {
   const { uuid, device } = options;
-  const header = internalBuildHeaders(uuid, device);
-  var session = null;
-  /**
-   * if secure use remote access token,
-   * if token does not exist throw error
-   */
-  if (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) {
-    session = await getServerSession(authOptions);
-    if (session && !!session?.remoteAccessToken) {
-      header.access_token = session?.remoteAccessToken;
-    } else {
-      throw new AuthError(ErrorCode.Unauthorized, null, "Authentication required");
-    }
-  }
+  const header = await internalBuildHeaders(api, uuid, device);
 
   const rsp = await internalPostApi(api, header, data, encryptData, decryptData);
+  return consumeResponse(rsp, api);
+}
 
-  if (session && skipRefreshTokenPaths.indexOf(api.path) == -1) {
-    rsp._set_cookie = await refreshToken(session?.remoteRefreshToken);
-  }
+export const getApi = async (api: ApiObject, options: { uuid?: string | null, device?: string | null } = {}) => {
+  // not building headers, GET api does not take headers
 
+  const rsp = await internalGetApi(api);
+
+  // no need to consumeResponse already public on GET api
   return rsp;
 }
 
+const consumeResponse = async (response: any, api: ApiObject): Promise<any> => {
+  if ((!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) && skipRefreshTokenPaths.indexOf(api.path) == -1) {
+    var session = await getServerSession(authOptions);
+    response._set_cookie = await refreshToken(session?.remoteRefreshToken);
+  }
+  return response;
+}
 
-const internalBuildHeaders = (uuid?: string | null, device?: string | null): { uuid?: string, lang_code: string, device?: string | null, access_token?: string } => {
+
+const internalBuildHeaders = async (api: ApiObject, uuid?: string | null, device?: string | null): { uuid?: string, lang_code: string, device?: string | null, access_token?: string } => {
 
   /** set default values
    */
@@ -132,13 +149,27 @@ const internalBuildHeaders = (uuid?: string | null, device?: string | null): { u
     device = `${ua.browser.name}`
   }
 
-  /**
-   * build header
-   */
-  return {
+  var header = {
     uuid,
     lang_code: 'MN',
     device
+  };
+
+  /**
+   * if secure use remote access token,
+   * if token does not exist throw error
+   */
+  if (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) {
+    const session = await getServerSession(authOptions);
+    if (session && !!session?.remoteAccessToken) {
+      header.access_token = session?.remoteAccessToken;
+    } else {
+      throw new AuthError(ErrorCode.Unauthorized, null, "Authentication required");
+    }
   }
+  /**
+   * build header
+   */
+  return header;
 }
 
