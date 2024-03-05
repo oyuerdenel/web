@@ -58,6 +58,20 @@ export async function getSessionExpiresAt() {
   return null;
 }
 
+export async function getClientSession() {
+  const session = await getServerSession(authOptions);
+  var token = null;
+  if (session) {
+    token = getJwtPayload(session?.remoteAccessToken);
+    return {
+      user: session?.user,
+      roles: session?.roles,
+      exp: token?.exp
+    };
+  }
+  return { user: null, session: null, exp: null };
+}
+
 function getMethod(m: VerificationMethod) {
   switch (m) {
     default:

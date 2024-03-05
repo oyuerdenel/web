@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
 
-import { getUser, getRoles, getSessionExpiresAt } from '@/actions/security';
+import { getSessionExpiresAt, getClientSession } from '@/actions/security';
 import ConfirmationChannelChoiceForm from './choice-form';
 import ConfirmCodeForm from './confirm-code-form';
 import { useAuth } from '@/components/context/auth';
@@ -99,13 +99,12 @@ export default function LoginForm({ searchParams }) {
     /**
      * combine these 3 into 1
      */
-    const user = await getUser();
-    const roles = await getRoles();
+    const clientSession = await getClientSession();
+    const { user, roles, exp } = clientSession;
     console.log('searchParams', searchParams);
     if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
       setShow2FA(user);
     else {
-      const exp = await getSessionExpiresAt();
       setCountdownDate(exp * 1000);
       if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
         router.replace(searchParams.callbackUrl)
