@@ -1,3 +1,9 @@
+/**
+ * edge runtime дээр ажиллах encyption decryption function-ууд
+ *
+ * middleware дээр encryption хийж байхад ашиглаж байсан
+ */
+
 const ENCRYPTION_ALGORITHM = {
   name: "AES-CBC",
   length: 256

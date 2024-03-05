@@ -1,12 +1,15 @@
+/**
+ * node js буюу server талдаа ашиглагдах api дууддаг function-ууд
+ */
+
 import "server-only";
-import { encode, getToken, GetTokenParams, JWT } from 'next-auth/jwt';
+import { encode } from 'next-auth/jwt';
 import { ErrorCode, AuthError } from "@/utils";
 import { getServerSession } from "next-auth/next"
 import { UAParser } from "ua-parser-js";
 
 import { authOptions } from "@/app/auth.config";
 import { cookies, headers } from 'next/headers';
-import { ReadonlyHeaders } from "next/dist/server/web/spec-extension/adapters/headers";
 
 import internalPostApi, { ApiObject, REFRESH_TOKEN_API_PATH } from './internalPostApi';
 import { encryptData, decryptData } from "./crypto.node";
@@ -33,21 +36,6 @@ export const SESSION_COOKIE_OPTIONS = {
 export type VerificationMethod = 'mobile' | 'email';
 export type VerificationType = 'NEW_DEVICE';
 
-
-/**
- * hack function to emulate req object that is used by getToken
- * of next-auth
- *
- * @returns GetTokenParams
- */
-function buildTokenParams(): GetTokenParams {
-  return {
-    req: { headers: headers() },
-    // secret: process.env.NEXTAUTH_SECRET,
-    //raw: true,
-    // cookieName: SESSION_COOKIE_NAME
-  };
-}
 
 function getCurrentToken() {
   return getServerSession(authOptions);
@@ -89,27 +77,25 @@ const refreshToken = async (remoteRefreshToken: string): Promise<string | null> 
     },
     maxAge: 10 * 60, // 10 minutes
   });
-
-  // cookies().set(SESSION_COOKIE_NAME, newSessionToken, {
-  //   httpOnly: true,
-  //   maxAge: 10 * 60,
-  //   secure: process.env.NODE_ENV === "production",
-  //   sameSite: "lax",
-  // });
 }
 
-
-const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path];
 /**
+ * isSecure хэрнээ refresh хийх шаардлагагүй path-үүд
+ */
+const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path];
+
+/**
+ * nodejs талдаа ашиглагдах api дууддаг functions
+ *
  * @param api ApiObject{ path, isSecure }
- * @param data object for current api
- * @param uuid uuid of client
- * @param userAgent
+ * @param data object data for current api
+ * @param uuid optional uuid of client, if not provided will be calculated within, backward compatibility
+ * @param device optional device id of client, if not provided will be calculated within, backward compatibility
  * @returns object decrypted response
  */
-export const postApi = async (api: ApiObject, data: object, options: { uuid?: string | null, userAgent?: string | null } = {}) => {
-  const { uuid, userAgent } = options;
-  const header = internalBuildHeaders(uuid, userAgent);
+export const postApi = async (api: ApiObject, data: object, options: { uuid?: string | null, device?: string | null } = {}) => {
+  const { uuid, device } = options;
+  const header = internalBuildHeaders(uuid, device);
   var session = null;
   /**
    * if secure use remote access token,
@@ -134,15 +120,16 @@ export const postApi = async (api: ApiObject, data: object, options: { uuid?: st
 }
 
 
-const internalBuildHeaders = (uuid?: string | null, userAgent?: string | null): { uuid?: string, lang_code: string, device?: string | null, access_token?: string } => {
-  const ua = UAParser(headers().get('User-Agent') ?? undefined);
+const internalBuildHeaders = (uuid?: string | null, device?: string | null): { uuid?: string, lang_code: string, device?: string | null, access_token?: string } => {
+
   /** set default values
    */
   if (!uuid) {
     uuid = cookies().get('uuid')?.value;
   }
-  if (!userAgent) {
-    userAgent = `${ua.browser.name}`
+  if (!device) {
+    const ua = UAParser(headers().get('User-Agent') ?? undefined);
+    device = `${ua.browser.name}`
   }
 
   /**
@@ -151,7 +138,7 @@ const internalBuildHeaders = (uuid?: string | null, userAgent?: string | null): 
   return {
     uuid,
     lang_code: 'MN',
-    device: userAgent
+    device
   }
 }
 

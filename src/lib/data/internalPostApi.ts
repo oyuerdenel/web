@@ -1,3 +1,12 @@
+/**
+ * internalPostApi
+ *
+ * тус function-ыг node vs edge environment дээр ашиглагдах encryption-ыг
+ * хэрэгжүүлэх үүднээс салгасан.
+ *
+ * encryptData, decryptData гэсэн function-оор edge эсвэл node-ын encryption
+ * function-ууд тус тус орж ирнэ
+ */
 
 import { encodeFormBody, ErrorCode, BogdError, AuthError } from "@/utils";
 
@@ -37,7 +46,9 @@ export default async (api: ApiObject, header: object, data: object, encryptData:
   } catch (e) {
     console.debug('fetch error');
     console.debug('url:', HOST + api.path);
-    console.debug('response.text: ', await response.text());
+    if (response) {
+      console.debug('response.text: ', await response.text());
+    }
     if (!(e instanceof Error)) {
       e = new Error(e);
     }

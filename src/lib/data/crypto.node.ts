@@ -1,3 +1,6 @@
+/**
+ * node environment дээр ашиглагдах encryption decryption function-ууд
+ */
 
 import crypto from "crypto"
 
