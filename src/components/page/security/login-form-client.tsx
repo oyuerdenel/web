@@ -68,6 +68,7 @@ export default function LoginForm({ searchParams }) {
             console.log('unknown error: ', e);
           }
         }
+        return false;
       }
 
     } catch (error: any) {
@@ -89,9 +90,7 @@ export default function LoginForm({ searchParams }) {
       } else {
         router.replace('/accounts');
       }
-
     }
-
     return false;
   };
 

@@ -26,11 +26,6 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
       });
   }
 
-  useEffect(() => {
-    if (!countdownDate) {
-      refreshTokenTimer();
-    }
-  })
   return (
     <AuthContext.Provider value={{
       countdownDate,
