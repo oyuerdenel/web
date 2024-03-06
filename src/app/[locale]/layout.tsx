@@ -6,6 +6,10 @@ import Providers from "@/app/providers";
 import '../globals.css';
 import { processResponse } from '@/utils';
 import { fetchExchangeRates } from '@/actions/public';
+import { getTranslations } from 'next-intl/server';
+import Sidebar from '@/components/organism/sidebar';
+import ExchangeRates from '@/components/organism/exrates';
+import SidebarItem from '@/components/organism/sidebar-item';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -22,6 +26,7 @@ export default async function RootLayout({
   params: { locale: string };
 }) {
 
+  const t = await getTranslations('global');
   const exchangeRates = processResponse(await fetchExchangeRates());
 
   console.log('exchangeRates: ', exchangeRates);
@@ -31,8 +36,12 @@ export default async function RootLayout({
       <body className={inter.className}>
         <Providers>
           {children}
+          <Sidebar>
+            <ExchangeRates exrates={exchangeRates} />
+            <SidebarItem title="test">dfasdf asdf sadf asdf <br />dsfsdfsdf<br /></SidebarItem>
+          </Sidebar>
         </Providers>
       </body>
-    </html>
+    </html >
   )
 }

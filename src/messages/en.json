@@ -19,6 +19,15 @@
     "accounts": "Accounts",
     "my-devices": "My devices",
     "statement": "Statement",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "exrates": {
+      "exchange-rates": "Exchange Rates",
+      "currency": "Currency",
+      "mongol-bank": "Mongol Bank",
+      "cash": "Cash",
+      "non-cash": "Non cash",
+      "buy": "Buy",
+      "sell": "Sell"
+    }
   }
 }

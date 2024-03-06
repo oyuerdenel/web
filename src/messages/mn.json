@@ -3,7 +3,7 @@
     "title": "Hello world!"
   },
   "security": {
-    "remember-this-device": "Энэ төхөөрөмжийг сана",
+    "remember-this-device": "Төхөөрөмж санах",
     "verify": "Баталгаажуулах",
     "cancel": "Болих",
     "resend": "Дахин явуул",
@@ -19,6 +19,15 @@
     "accounts": "Данс",
     "my-devices": "Миний төхөөрөмж",
     "statement": "Хуулга",
-    "cancel": "Болих"
+    "cancel": "Болих",
+    "exrates": {
+      "exchange-rates": "Ханш",
+      "currency": "Валют",
+      "mongol-bank": "Монгол Банк",
+      "cash": "Бэлэн",
+      "non-cash": "Бэлэн бус",
+      "buy": "Авах",
+      "sell": "Зарах"
+    }
   }
 }
