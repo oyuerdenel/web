@@ -13,6 +13,7 @@
   "dependencies": {
     "@nextui-org/react": "^2.2.9",
     "@types/ua-parser-js": "^0.7.39",
+    "clsx": "^2.1.0",
     "framer-motion": "^10.18.0",
     "lodash": "^4.17.21",
     "negotiator": "^0.6.3",
