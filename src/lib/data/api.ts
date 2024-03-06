@@ -11,7 +11,7 @@ import { UAParser } from "ua-parser-js";
 import { authOptions } from "@/app/auth.config";
 import { cookies, headers } from 'next/headers';
 
-import { post as internalPostApi, get as internalGetApi, ApiObject, REFRESH_TOKEN_API_PATH } from './internalPostApi';
+import { post as internalPostApi, get as internalGetApi, ApiObject, REFRESH_TOKEN_API_PATH, CustomRequestInit } from './internalPostApi';
 import { encryptData, decryptData } from "./crypto.node";
 
 /**
@@ -54,7 +54,7 @@ const refreshToken = async (remoteRefreshToken: string): Promise<string | null> 
 
   header.refresh_token = remoteRefreshToken;
 
-  const resp = await internalPostApi(APIS.REFRESH_TOKEN, header, {}, encryptData, decryptData);
+  const resp = await internalPostApi(APIS.REFRESH_TOKEN, header, {}, {}, encryptData, decryptData);
 
   const token = await getCurrentToken();
   // console.log('current token', token);
@@ -92,7 +92,7 @@ const refreshToken = async (remoteRefreshToken: string): Promise<string | null> 
  */
 const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path];
 
-export const callApi = async (api: ApiObject, data: object = {}, options: { uuid?: string | null, device?: string | null } = {}) => {
+export const callApi = async (api: ApiObject, data: object = {}, options: CustomRequestInit = {}) => {
   switch (api.method) {
     case 'GET':
       return getApi(api, options);
@@ -111,18 +111,23 @@ export const callApi = async (api: ApiObject, data: object = {}, options: { uuid
  * @param device optional device id of client, if not provided will be calculated within, backward compatibility
  * @returns object decrypted response
  */
-export const postApi = async (api: ApiObject, data: object, options: { uuid?: string | null, device?: string | null } = {}) => {
+export const postApi = async (api: ApiObject, data: object, options: CustomRequestInit = {}) => {
   const { uuid, device } = options;
+  //remove custom options to pass to next's custom fetch
+  delete options.uuid;
+  delete options.device;
   const header = await internalBuildHeaders(api, uuid, device);
 
-  const rsp = await internalPostApi(api, header, data, encryptData, decryptData);
+  const rsp = await internalPostApi(api, header, data, options, encryptData, decryptData);
   return consumeResponse(rsp, api);
 }
 
-export const getApi = async (api: ApiObject, options: { uuid?: string | null, device?: string | null } = {}) => {
+export const getApi = async (api: ApiObject, options: CustomRequestInit = {}) => {
   // not building headers, GET api does not take headers
 
-  const rsp = await internalGetApi(api);
+  delete options.uuid;
+  delete options.device;
+  const rsp = await internalGetApi(api, {}, options);
 
   // no need to consumeResponse already public on GET api
   return rsp;
@@ -137,7 +142,7 @@ const consumeResponse = async (response: any, api: ApiObject): Promise<any> => {
 }
 
 
-const internalBuildHeaders = async (api: ApiObject, uuid?: string | null, device?: string | null): { uuid?: string, lang_code: string, device?: string | null, access_token?: string } => {
+const internalBuildHeaders = async (api: ApiObject, uuid?: string | null, device?: string | null): Promise<{ refresh_token?: string, uuid?: string, lang_code: string, device?: string | null, access_token?: string }> => {
 
   /** set default values
    */
@@ -149,7 +154,7 @@ const internalBuildHeaders = async (api: ApiObject, uuid?: string | null, device
     device = `${ua.browser.name}`
   }
 
-  var header = {
+  var header: any = {
     uuid,
     lang_code: 'MN',
     device

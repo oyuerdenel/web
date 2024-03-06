@@ -9,6 +9,7 @@
  */
 
 import { encodeFormBody, ErrorCode, BogdError, AuthError } from "@/utils";
+import { RequestInit } from "next/dist/server/web/spec-extension/request";
 
 export type ApiObject = {
   path: string;
@@ -18,13 +19,17 @@ export type ApiObject = {
 
 const HOST = <string>process.env.API_HOST;
 export const REFRESH_TOKEN_API_PATH = '/authentication/token';
-
-export const get = (api: ApiObject, header?: object, encryptData?: Function, decryptData?: Function) => {
-  console.debug('get.unencryptedData(', api.path, ') ');
-  return doFetch('GET', api);
+export interface CustomRequestInit extends RequestInit {
+  uuid?: string,
+  device?: string
 }
 
-export const post = async (api: ApiObject, header: object, data: object, encryptData: Function, decryptData: Function) => {
+export const get = (api: ApiObject, header?: object, options?: CustomRequestInit, encryptData?: Function, decryptData?: Function) => {
+  console.debug('get.unencryptedData(', api.path, ') ');
+  return doFetch('GET', api, undefined, options);
+}
+
+export const post = async (api: ApiObject, header: object, data: object, options: CustomRequestInit, encryptData: Function, decryptData: Function) => {
   const unencryptedData = {
     header,
     body: data
@@ -36,13 +41,13 @@ export const post = async (api: ApiObject, header: object, data: object, encrypt
    */
   const postdata = await encryptData(unencryptedData);
 
-  let resp = await doFetch('POST', api, postdata);
+  let resp = await doFetch('POST', api, postdata, options);
 
-  const rsp = await decryptData(resp);
-  return rsp;
+  resp = await decryptData(resp);
+  return resp;
 }
 
-const doFetch = async (method = 'POST', api: ApiObject, body: undefined | string | object = undefined) => {
+const doFetch = async (method = 'POST', api: ApiObject, body: undefined | string | object = undefined, options?: object) => {
   var response = null;
   if (method.toLowerCase() != 'get' && body instanceof Object) {
     body = encodeFormBody(body)
@@ -53,7 +58,8 @@ const doFetch = async (method = 'POST', api: ApiObject, body: undefined | string
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
       },
-      body
+      body,
+      ...options
     })
   } catch (e) {
     console.debug('fetch error');
