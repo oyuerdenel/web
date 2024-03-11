@@ -102,6 +102,8 @@ export default function LoginForm({ searchParams }) {
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
     console.log('searchParams', searchParams);
+    if(roles.indexOf('ROLE_RESET_PWD') > -1)
+      router.push('/reset-password')
     if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
       setShow2FA(user);
     else {

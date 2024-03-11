@@ -61,6 +61,7 @@ export enum ErrorCode {
   IncorrectTwoFactorCode = 'incorrect-two-factor-code',
   InternalServerError = 'internal-server-error',
   NewPasswordMatchesOld = 'new-password-matches-old',
+  NewPasswordMismatch = 'new-password-mismatch',
   ThirdPartyIdentityProviderEnabled = 'third-party-identity-provider-enabled',
   UnknownDevice = 'unknown-device',
   RemoteError = 'remote-error',

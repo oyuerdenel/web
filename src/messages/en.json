@@ -12,7 +12,10 @@
     "username": "Username",
     "password": "Password",
     "email": "Email",
-    "phonenumber": "Phonenumber"
+    "phonenumber": "Phonenumber",
+    "new-password": "New password",
+    "one-time-password": "One time password",
+    "passwords-do-not-match": "New passwords do not match"
   },
   "accounts": {
     "accounts": "Accounts"
