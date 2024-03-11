@@ -1,0 +1,55 @@
+'use client';
+import { Input } from "@nextui-org/react"
+import { CancelButton, SendButton } from "@/components/atom";
+import { useRouter } from 'next/navigation'
+
+import { useTranslations } from 'next-intl';
+import { useFormState } from "react-dom";
+import { Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button, useDisclosure } from "@nextui-org/react";
+
+import { BogdResponse } from "@/type";
+import { requestResetPassword } from '@/actions/security'
+import { useEffect } from "react";
+
+const initialState: BogdResponse = {
+  error: null
+};
+
+export default function () {
+  const t = useTranslations('security');
+  const [response, formAction] = useFormState(requestResetPassword, initialState);
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  var router = useRouter();
+
+  useEffect(() => {
+    if (response?.data)
+      onOpen();
+  }, [response?.data]);
+
+  return <form action={formAction}>
+    {!!response?.error && <span>{response.message}</span>}
+    <Input isRequired type="text" placeholder={t('username')} name="username" />
+    <Input isRequired type="email" placeholder={t('email')} name="email" />
+    <SendButton type="submit" color="primary" />
+    <CancelButton color='secondary' />
+    <Modal isOpen={isOpen} defaultOpen={!!response?.data} onOpenChange={onOpenChange}>
+      <ModalContent>
+        {(onClose) => (
+          <>
+            <ModalBody>
+              {response?.data?.message}
+            </ModalBody>
+            <ModalFooter>
+              <Button color="primary" onPress={() => {
+                onClose();
+                router.replace('/');
+              }}>
+                Нэвтрэх
+              </Button>
+            </ModalFooter>
+          </>
+        )}
+      </ModalContent>
+    </Modal>
+  </form>
+}

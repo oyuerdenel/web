@@ -129,7 +129,7 @@ export default function LoginForm({ searchParams }) {
           </div>
           <div>
             <Button color={'secondary'}>
-              <Link href="reset-password">{t('forgot-password')}</Link>
+              <Link href="forgot-password">{t('forgot-password')}</Link>
             </Button>
           </div>
           <div>

@@ -29,7 +29,8 @@ export const APIS = {
   DEVICE_LIST: { path: '/userinfo/devices' },
   DEVICE_REMOVE: { path: '/userinfo/devices/remove' },
   REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH },
-  EXCHANGE_RATES: { path: '/info/rates', isSecure: false, method: 'GET' }
+  EXCHANGE_RATES: { path: '/info/rates', isSecure: false, method: 'GET' },
+  FORGOT_PASSWORD: { path: '/signup/forgotpassword', isSecure: false }
 };
 
 export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')

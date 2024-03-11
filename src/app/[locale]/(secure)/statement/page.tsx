@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config"
-import CancelButton from "@/components/atom/CancelButton";
+import { CancelButton } from "@/components/atom";
 import ResetButton from "./reset-button";
 
 export default async function Page() {

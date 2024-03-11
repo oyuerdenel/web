@@ -7,7 +7,7 @@ import { processResponse } from "@/utils";
 import TwoFactAuth from "./two-fact-auth";
 import { useTranslations } from 'next-intl';
 
-import CancelButton from "@/components/atom/CancelButton";
+import { CancelButton } from "@/components/atom";
 
 export default function ConfirmCodeForm({
   vId = '',
@@ -57,7 +57,7 @@ export default function ConfirmCodeForm({
         </Button>
         <CancelButton
           color="secondary"
-          onPress={onCancel}/>
+          onPress={onCancel} />
         <Button variant="bordered" onPress={onResend}>
           {t('resend')}
         </Button>

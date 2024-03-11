@@ -10,7 +10,9 @@
     "login": "Login",
     "forgot-password": "Forgot password",
     "username": "Username",
-    "password": "Password"
+    "password": "Password",
+    "email": "Email",
+    "phonenumber": "Phonenumber"
   },
   "accounts": {
     "accounts": "Accounts"
@@ -28,6 +30,7 @@
       "non-cash": "Non cash",
       "buy": "Buy",
       "sell": "Sell"
-    }
+    },
+    "send": "Send"
   }
 }

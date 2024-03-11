@@ -37,6 +37,8 @@ export default function ({ exrates }: { exrates: Array<ExchangeRate> }) {
 
 
 function NumTd({ children, curr = 'MNT' }: { children: number, curr?: string }) {
+  if(children === 0 )
+    return <td className="text-right">-</td>
   const formatter = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 });
   return <td className="text-right">{formatter.format(children)}₮</td>
 }

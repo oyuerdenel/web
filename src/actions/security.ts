@@ -5,6 +5,29 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config";
 import { VerificationMethod, VerificationType, callApi, APIS } from "@/lib/data/api";
 import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse, getJwtPayload } from "@/utils";
+import { BogdResponse } from "@/type";
+
+
+export async function requestResetPassword(prevState: BogdResponse, formData: FormData) {
+  const rawFormData = {
+    email: formData.get('email'),
+    username: formData.get('username')
+  }
+
+  console.log('rawFormData: ', rawFormData);
+  let rsp: { success: boolean, message?: string | null } = { success: false };
+
+  try {
+    rsp = await callApi(APIS.FORGOT_PASSWORD, rawFormData);
+  } catch (e) {
+    return errorResponse(e);
+  }
+  console.log('rsp: ', rsp);
+  if (rsp?.success) {
+    return dataResponse({ message: rsp.message });
+  }
+  return errorResponse(new BogdError(ErrorCode.RemoteError, null, rsp.message));
+}
 
 export async function sendConfirmation(formData: FormData) {
   const session = await getServerSession(authOptions);
