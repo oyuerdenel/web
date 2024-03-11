@@ -1,5 +1,6 @@
 import ForgotPasswordForm from '@/components/page/security/forgot-password-form';
 import withTranslations from '@/components/atom/with-translations';
+
 export default function ForgotPasswordPage({ searchParams }) {
   const TranslatedForgotPasswordForm = withTranslations(ForgotPasswordForm, ['global', 'security']);
   return (
