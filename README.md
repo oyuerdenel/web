@@ -10,15 +10,9 @@ openssl rand -base64 32
 
 `ENC_SECRET`-ыг харин асууж авна, тус утга нь нууц бөгөөд external-server дээр ашигладаг encryption key
 
-Хэрвээ Docker ашиглахгүй бол npm v20.10 суулгаж ажиллана
+npm v20.10 суулгаж ажиллана
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 ### Docker
