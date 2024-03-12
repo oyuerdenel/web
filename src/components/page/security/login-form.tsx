@@ -51,7 +51,7 @@ export default function LoginForm({ searchParams }) {
     if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
       router.replace(searchParams.callbackUrl)
     } else {
-      router.replace('/');
+      router.replace('/accounts');
     }
     console.log('2fa_credentials rsp: ', rsp);
   }
@@ -96,9 +96,6 @@ export default function LoginForm({ searchParams }) {
       errorMessage = error.message;
     }
 
-    /**
-     * combine these 3 into 1
-     */
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
     console.log('searchParams', searchParams);
