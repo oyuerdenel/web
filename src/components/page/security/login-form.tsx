@@ -101,7 +101,7 @@ export default function LoginForm({ searchParams }) {
     console.log('searchParams', searchParams);
     if(roles.indexOf('ROLE_RESET_PWD') > -1)
       router.push('/reset-password')
-    if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
+    else if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
       setShow2FA(user);
     else {
       setCountdownDate(exp * 1000);
