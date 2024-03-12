@@ -1,7 +1,7 @@
 import { fetchDevices, removeDevices } from "@/actions/device";
 
 import { redirect } from 'next/navigation'
-import { RemoveButton } from "@/components/molecules";
+import { RemoveButton } from "@/components/atom";
 import { DeviceRow } from "@/components/page/devices/row";
 import { Device } from "@/type";
 import { AuthError, processResponse } from "@/utils";
