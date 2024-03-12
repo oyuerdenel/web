@@ -15,7 +15,7 @@ export default async function DevicesPage() {
     devices = processResponse(await fetchDevices());
     // console.log(devices);
   } catch (e) {
-    console.log('e', e.message);
+    console.log('e', (e as Error).message);
     if (e instanceof AuthError) {
       redirect(`/?callbackUrl=/devices`);
     }
