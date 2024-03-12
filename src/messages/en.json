@@ -35,5 +35,9 @@
       "sell": "Sell"
     },
     "send": "Send"
+  },
+  "devices": {
+    "my-devices": "My devices",
+    "remove": "Remove"
   }
 }
