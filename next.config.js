@@ -9,8 +9,8 @@ const nextConfig = {
         // Enable polling based on env variable being set
         if (process.env.NEXT_WEBPACK_USEPOLLING) {
             config.watchOptions = {
-                poll: 500,
-                aggregateTimeout: 300
+                poll: 100,
+                aggregateTimeout: 100
             }
         }
         return config

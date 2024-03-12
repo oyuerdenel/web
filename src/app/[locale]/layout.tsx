@@ -27,19 +27,20 @@ export default async function RootLayout({
 }) {
 
   const t = await getTranslations('global');
-  const exchangeRates = processResponse(await fetchExchangeRates());
-
-  console.log('exchangeRates: ', exchangeRates);
+  // const exchangeRates = processResponse(await fetchExchangeRates());
+  // console.log('exchangeRates: ', exchangeRates);
 
   return (
     <html lang={locale} suppressHydrationWarning >
       <body className={inter.className}>
         <Providers>
           {children}
+          {/*
           <Sidebar>
             <ExchangeRates exrates={exchangeRates} />
             <SidebarItem title="test">dfasdf asdf sadf asdf <br />dsfsdfsdf<br /></SidebarItem>
           </Sidebar>
+          */}
         </Providers>
       </body>
     </html >
