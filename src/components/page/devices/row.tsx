@@ -4,7 +4,7 @@ import Image from 'next/image';
 import semver from 'semver';
 
 import { Checkbox } from "@nextui-org/react";
-import { RemoveButton } from "@/components/molecules";
+import { RemoveButton } from "@/components/atom";
 import { removeDevice } from "@/actions/device";
 import { Device } from "@/type";
 import { useAuth } from '@/components/context/auth';

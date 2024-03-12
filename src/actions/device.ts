@@ -28,16 +28,17 @@ export const removeDevices = async (formData: FormData) => {
   const uuids = formData.getAll('uuid');
   try {
     await Promise.all(uuids.map(uuid => {
-      return removeDevice(uuid, true);
+      return internalRemoveDevice(uuid as string)
     }));
     revalidatePath('/devices');
+    return dataResponse(true);
   } catch (e) {
     return errorResponse(e);
   }
 }
 
 
-export const removeDevice = async (uuid: string, iterated: boolean = false) => {
+export const removeDevice = async (uuid: string) => {
   /**
    * the following fails with generic error on client side
    * throw new AuthError('test-error', null, 'auth error test');
@@ -54,18 +55,17 @@ export const removeDevice = async (uuid: string, iterated: boolean = false) => {
    * };
    */
   try {
-    const resp = await callApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
-    if (!iterated) {
-      if (resp._set_cookie) {
-        cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
-      }
-      revalidatePath('/devices');
+    const resp = await internalRemoveDevice(uuid);
+    if (resp._set_cookie) {
+      cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
     }
+    revalidatePath('/devices');
+    return dataResponse(true);
   } catch (e) {
-    if (!iterated) {
-      return errorResponse(e);
-    } else {
-      throw e
-    }
+    return errorResponse(e);
   }
+}
+
+const internalRemoveDevice = function (uuid: string) {
+  return callApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
 }
