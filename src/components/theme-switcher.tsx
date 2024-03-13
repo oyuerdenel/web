@@ -11,7 +11,7 @@ export default function ThemeSwitcher() {
 
   const handleValueChange = (isSelected: boolean) => {
     if (isSelected)
-      setTheme('light');
+      setTheme('irgen');
     else
       setTheme('dark');
   }
@@ -28,7 +28,7 @@ export default function ThemeSwitcher() {
 
   return (
     <Switch
-      isSelected={resolvedTheme === 'light'}
+      isSelected={resolvedTheme === 'irgen'}
       size="lg"
       color="secondary"
       onValueChange={handleValueChange}

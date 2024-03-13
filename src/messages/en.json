@@ -10,7 +10,12 @@
     "login": "Login",
     "forgot-password": "Forgot password",
     "username": "Username",
-    "password": "Password"
+    "password": "Password",
+    "email": "Email",
+    "phonenumber": "Phonenumber",
+    "new-password": "New password",
+    "one-time-password": "One time password",
+    "passwords-do-not-match": "New passwords do not match"
   },
   "accounts": {
     "accounts": "Accounts"
@@ -30,6 +35,11 @@
       "non-cash": "Non cash",
       "buy": "Buy",
       "sell": "Sell"
-    }
+    },
+    "send": "Send"
+  },
+  "devices": {
+    "my-devices": "My devices",
+    "remove": "Remove"
   }
 }

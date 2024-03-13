@@ -1,3 +1,5 @@
+import { BogdResponse } from "./type";
+
 export const encodeFormBody = (body: object) => {
   var formdata = Object.entries(body)
     .map(([key, value]) => encodeURIComponent(key) + '=' + encodeURIComponent(value))
@@ -59,6 +61,7 @@ export enum ErrorCode {
   IncorrectTwoFactorCode = 'incorrect-two-factor-code',
   InternalServerError = 'internal-server-error',
   NewPasswordMatchesOld = 'new-password-matches-old',
+  NewPasswordMismatch = 'new-password-mismatch',
   ThirdPartyIdentityProviderEnabled = 'third-party-identity-provider-enabled',
   UnknownDevice = 'unknown-device',
   RemoteError = 'remote-error',
@@ -70,7 +73,7 @@ export enum ErrorCode {
 }
 
 export function getJwtPayload(jwt: string) {
-  if(!jwt) return null;
+  if (!jwt) return null;
   const parts = jwt.split('.');
 
   var payload = JSON.parse(atob(parts[1]));
@@ -78,7 +81,7 @@ export function getJwtPayload(jwt: string) {
   return payload;
 }
 
-export function errorResponse(error) {
+export function errorResponse(error): BogdResponse {
 
   if (error instanceof AuthError) {
     return {
@@ -99,13 +102,13 @@ export function errorResponse(error) {
   }
 }
 
-export function dataResponse(data) {
+export function dataResponse(data: any): BogdResponse {
   return { error: null, data };
 }
 
-export function processResponse(rsp) {
-  if(rsp.error && errorTypes.indexOf(rsp.error) > -1) {
-    switch(rsp.error) {
+export function processResponse(rsp: BogdResponse) {
+  if (rsp.error && errorTypes.indexOf(rsp.error) > -1) {
+    switch (rsp.error) {
       case 'auth-error':
         throw new AuthError(rsp.code, rsp.data, rsp.message);
 

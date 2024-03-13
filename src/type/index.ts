@@ -9,3 +9,10 @@ export type Device = {
   is_current: boolean,
   uuid: string
 }
+
+export type BogdResponse = {
+  error?: string | null,
+  code?: string,
+  data?: any,
+  message?: string
+}

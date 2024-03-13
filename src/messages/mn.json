@@ -10,7 +10,13 @@
     "login": "Нэвтрэх",
     "forgot-password": "Нууц үг мартсан",
     "username": "Хэрэглэгчийн нэр",
-    "password": "Нууц үг"
+    "password": "Нууц үг",
+    "email": "Имэйл",
+    "phonenumber": "Утас",
+    "new-password": "Шинэ нууц үг",
+    "confirm-new-password": "Нууц үг давтах",
+    "one-time-password": "Нэг удаагийн нууц үг",
+    "passwords-do-not-match": "Шинэ нууц үг таарахгүй байна"
   },
   "accounts": {
     "accounts": "Данс"
@@ -30,6 +36,11 @@
       "non-cash": "Бэлэн бус",
       "buy": "Авах",
       "sell": "Зарах"
-    }
+    },
+    "send": "Илгээх"
+  },
+  "devices": {
+    "my-devices": "Миний төхөөрөмж",
+    "remove": "Хасах"
   }
 }

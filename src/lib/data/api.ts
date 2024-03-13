@@ -29,7 +29,9 @@ export const APIS = {
   DEVICE_LIST: { path: '/userinfo/devices' },
   DEVICE_REMOVE: { path: '/userinfo/devices/remove' },
   REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH },
-  EXCHANGE_RATES: { path: '/info/rates', isSecure: false, method: 'GET' }
+  EXCHANGE_RATES: { path: '/info/rates', isSecure: false, method: 'GET' },
+  FORGOT_PASSWORD: { path: '/signup/forgotpassword', isSecure: false },
+  RESET_PASSWORD: { path: '/signup/resetpassword' }
 };
 
 export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')
@@ -90,7 +92,7 @@ const refreshToken = async (remoteRefreshToken: string): Promise<string | null> 
 /**
  * isSecure хэрнээ refresh хийх шаардлагагүй path-үүд
  */
-const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path];
+const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path, APIS.FORGOT_PASSWORD.path, APIS.RESET_PASSWORD.path];
 
 export const callApi = async (api: ApiObject, data: object = {}, options: CustomRequestInit = {}) => {
   switch (api.method) {

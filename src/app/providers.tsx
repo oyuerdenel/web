@@ -8,7 +8,7 @@ export default function Providers({ children}: { children: React.ReactNode }) {
   return (
     <NextUIProvider>
       <AuthProvider>
-        <NextThemesProvider attribute="class">
+        <NextThemesProvider attribute="class" themes={['irgen', 'light', 'dark']}>
             {children}
         </NextThemesProvider>
       </AuthProvider>

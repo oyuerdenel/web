@@ -5,6 +5,53 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/app/auth.config";
 import { VerificationMethod, VerificationType, callApi, APIS } from "@/lib/data/api";
 import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse, getJwtPayload } from "@/utils";
+import { BogdResponse } from "@/type";
+import { ApiObject } from "@/lib/data/internalPostApi";
+import { getTranslations } from 'next-intl/server';
+
+
+export async function requestResetPassword(prevState: BogdResponse, formData: FormData) {
+  const rawFormData = {
+    email: formData.get('email'),
+    username: formData.get('username')
+  }
+
+  return request(rsp => ({ message: rsp.message }), APIS.FORGOT_PASSWORD, rawFormData);
+}
+
+export async function resetPassword(prevState: BogdResponse, formData: FormData) {
+  const session = await getServerSession(authOptions);
+
+  const t = await getTranslations('security');
+  /**
+   * @todo validation!
+   */
+
+  if (formData.get('newpassword') != formData.get('repeatedpassword')) {
+    return errorResponse(new BogdError(ErrorCode.NewPasswordMismatch, null, t('passwords-do-not-match')))
+  }
+
+  const rawFormData = {
+    oldpassword: session?.otp,
+    newpassword: formData.get('newpassword')
+  }
+
+  return request(rsp => ({ message: rsp.message }), APIS.RESET_PASSWORD, rawFormData);
+}
+
+async function request(mutate = (response: any) => response, api: ApiObject, data: object) {
+  let rsp: { success: boolean, message?: string | null } = { success: false };
+  try {
+    rsp = await callApi(api, data);
+  } catch (e) {
+    return errorResponse(e);
+  }
+  console.log('rsp: ', rsp);
+  if (rsp?.success) {
+    return dataResponse(mutate(rsp));
+  }
+  return errorResponse(new BogdError(ErrorCode.RemoteError, null, rsp.message));
+}
 
 export async function sendConfirmation(formData: FormData) {
   const session = await getServerSession(authOptions);

@@ -61,7 +61,7 @@ export const authOptions: NextAuthOptions = {
           app_version: `${ua.browser.name} ${ua.browser.version}`
         });
 
-        return processAuthResponse(authResponse);
+        return processAuthResponse(authResponse, password);
       }
     })
   ],
@@ -74,6 +74,9 @@ export const authOptions: NextAuthOptions = {
         token.remoteAccessToken = user.remoteAccessToken;
         token.remoteRefreshToken = user.remoteRefreshToken;
         token.mobile = user.mobile;
+        if (user.otp) {
+          token.otp = user.otp;
+        }
       }
       return token;
     },
@@ -84,6 +87,9 @@ export const authOptions: NextAuthOptions = {
       session.accountRoles = token.accountRoles;
       session.remoteAccessToken = token.remoteAccessToken;
       session.remoteRefreshToken = token.remoteRefreshToken;
+      if (token.otp) {
+        session.otp = token.otp;
+      }
       return session
     }
     // async signIn({ user }) {
@@ -93,7 +99,7 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-function processAuthResponse(authResponse: object) {
+function processAuthResponse(authResponse: object, password?: string) {
 
   console.log('authResponse: ', authResponse);
   if (!authResponse.success) {
@@ -117,6 +123,10 @@ function processAuthResponse(authResponse: object) {
     remoteAccessToken: data.access_token,
     remoteRefreshToken: data.refresh_token
   };
+
+  if (payload.scopes.indexOf('ROLE_RESET_PWD') > -1) {
+    user.otp = password
+  }
 
   return user
 }
