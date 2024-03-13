@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation'
+import { FiEyeOff, FiEye } from "react-icons/fi";
 
 import Link from 'next/link';
 import { Button, Input } from "@nextui-org/react";
@@ -114,25 +115,40 @@ export default function LoginForm({ searchParams }) {
     return false;
   };
 
+  // Нууц үг оруулах input хэсгийн нууц үг харуулах нүдэн дээр дарах action утга
+  const [isVisible, setIsVisible] = React.useState(false);
+  const toggleVisibility = () => setIsVisible(!isVisible);
+
   return (
     <div>
       <div>
         <h3>
           {t('login')}
         </h3>
-        <form onSubmit={handleSubmit} style={{ width: '75%' }}>
-          <div>
-            <Input isRequired type="text" placeholder={t('username')} name="username" />
+        <form onSubmit={handleSubmit} style={{ width: '100%' }}>
+          <div className='flex w-full flex-wrap md:flex-row p-3 '>
+            <Input isRequired type="text" name="username" label={t('username')} fullWidth className='mb-3'/>
             {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-            <Input isRequired type={'password'} placeholder={t('password')} name="password" />
+            <Input isRequired type={isVisible ? 'text' : 'password'} name="password" label={t('password')} fullWidth
+            endContent={
+              <button className="focus:outline-none" type="button" onClick={toggleVisibility}>
+                {isVisible ? (
+                  <FiEye className="text-2xl text-default-400 pointer-events-none" />
+                ) : (
+                  <FiEyeOff className="text-2xl text-default-400 pointer-events-none" />
+                )}
+              </button>
+            }
+            />
           </div>
-          <div>
+          <div className='p-3'>
             <Button color={'secondary'}>
               <Link href="forgot-password">{t('forgot-password')}</Link>
             </Button>
           </div>
           <div>
             <Button
+              fullWidth
               type="submit"
               color={'primary'}
             >
@@ -141,8 +157,12 @@ export default function LoginForm({ searchParams }) {
           </div>
         </form>
       </div>
+      
+      {/*
       <ConfirmationChannelChoiceForm onSuccess={(resp => { setVId(resp.v_id) })} userData={show2FA} />
       <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess} />
+      */}
+
       {!!errorMessage && <div
         className="flex h-8 items-end space-x-1"
         aria-live="polite"
