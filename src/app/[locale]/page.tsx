@@ -12,7 +12,7 @@ export default function AccountsPage({ searchParams }) {
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-default-100 p-4">
           <Logo />
-          <span className='float-right mt-5 '><LocaleSwitcher /></span>
+          <span className='float-right mt-5'><LocaleSwitcher /></span>
           <span className='float-right mt-5'><ThemeSwitcher /></span>
           <LoginFormClient searchParams={searchParams} />
         </div>
