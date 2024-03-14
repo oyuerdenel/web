@@ -27,8 +27,7 @@ export default async function RootLayout({
 }) {
 
   const t = await getTranslations('global');
-  // const exchangeRates = processResponse(await fetchExchangeRates());
-  // console.log('exchangeRates: ', exchangeRates);
+  const exchangeRates = processResponse(await fetchExchangeRates());
 
   return (
     <html lang={locale} suppressHydrationWarning >

@@ -1,9 +1,11 @@
-import { Button } from '@nextui-org/react';
+import { Button as NextUIButton } from '@nextui-org/react';
 import { useTheme } from 'next-themes'
 import clsx from 'clsx';
-export default function customButton(props: any) {
-    const { resolvedTheme } = useTheme()
-    return <Button className={clsx(`border-red-200`,
+
+export default function Button(props: any) {
+    const { resolvedTheme } = useTheme();
+
+    return <NextUIButton className={clsx(`border-red-200`,
         {
             'bg-red-400': resolvedTheme === 'irgen'
         })} {...props} />

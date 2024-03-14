@@ -1,18 +1,51 @@
 'use server';
 import { unstable_noStore as noStore } from 'next/cache';
-import { APIS, callApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/data/api";
+import { APIS, callApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, options, response, error } from "@/lib/data/api.server";
 
 import { revalidatePath } from 'next/cache';
 import { errorResponse, dataResponse } from '@/utils';
 import { cookies } from 'next/headers';
 
-export const fetchDevices = async () => {
-  noStore();
+
+/**
+ * fetch devices using callApi
+ *
+ * @returns
+ */
+export const fetchDevices2 = async () => {
+  console.log('fetchDevices2');
   var resp = null;
   try {
     resp = await callApi(APIS.DEVICE_LIST, {});
   } catch (e) {
     return errorResponse(e);
+  }
+
+  if (resp._set_cookie) {
+    try {
+      cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
+    } catch (e) { }
+  }
+  return dataResponse(resp.data.device_list);
+}
+
+/**
+ * fetch devices using fetch
+ *
+ *
+ * @returns
+ */
+export const fetchDevices = async () => {
+  var resp = null;
+  var fetchResponse = null;
+  try {
+    fetchResponse = await fetch(
+      url(APIS.DEVICE_LIST),
+      await options(APIS.DEVICE_LIST)
+    );
+    resp = await response(fetchResponse, APIS.DEVICE_LIST)
+  } catch (e) {
+    return errorResponse(error(e, fetchResponse));
   }
 
   if (resp._set_cookie) {
