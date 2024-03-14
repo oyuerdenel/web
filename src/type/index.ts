@@ -1,13 +1,14 @@
-export type BogdResponse = {
-  error?: string | null,
-  code?: string,
-  data?: any,
-  message?: string
-}
+export type BogdResponse<type> = {
+  error?: string | null;
+  code?: string;
+  data?: type;
+  message?: string;
+};
 
 export type ApiObject = {
   path: string;
   isSecure?: boolean | null;
-  method?: string,
-  skipRefreshToken?: boolean
+  method?: string;
+  skipRefreshToken?: boolean;
 };
+

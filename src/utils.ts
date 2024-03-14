@@ -102,11 +102,11 @@ export function errorResponse(error): BogdResponse {
   }
 }
 
-export function dataResponse(data: any): BogdResponse {
+export function dataResponse(data: any): BogdResponse<any> {
   return { error: null, data };
 }
 
-export function processResponse(rsp: BogdResponse) {
+export function processResponse(rsp: BogdResponse<any>) : any {
   if (rsp.error && errorTypes.indexOf(rsp.error) > -1) {
     switch (rsp.error) {
       case 'auth-error':

@@ -1,21 +1,70 @@
 export interface ExchangeRate {
-  rate_order: number,
-  curr_code: string,
-  mongolbank: number,
-  cash_sell: number,
-  cash_buy: number,
-  trans_buy: number,
-  trans_sell: number,
+  rate_order: number;
+  curr_code: string;
+  mongolbank: number;
+  cash_sell: number;
+  cash_buy: number;
+  trans_buy: number;
+  trans_sell: number;
 }
 
 export type Device = {
-  login_count: number,
-  device_name: string,
-  device_model: string,
-  os_version: string,
-  app_version?: string,
-  last_used: string,
-  ip_address: string,
-  is_current: boolean,
-  uuid: string
-}
+  login_count: number;
+  device_name: string;
+  device_model: string;
+  os_version: string;
+  app_version?: string;
+  last_used: string;
+  ip_address: string;
+  is_current: boolean;
+  uuid: string;
+};
+
+export type ApiResponse<type> = {
+  success: boolean;
+  message: string;
+  data: type;
+};
+
+export type AccountListResponse = {
+  total_balance: number;
+  types: AccountTypeResponse[];
+  total_payable: number;
+  total_diff: number;
+};
+
+export type AccountTypeResponse = {
+  accounts: Account[];
+  order: number;
+  id: number;
+  name: string;
+  color_code: string; //hex code
+};
+
+export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY";
+
+export type AccountType = "CA" | "BP";
+
+export type Account = {
+  currency: Currency;
+  balance: number;
+  order: number;
+  account_no: string;
+  account_name: string;
+  account_type: string;
+  prod_code: string;
+  avail_balance: number;
+  product_type: number;
+  product_type_name: string;
+  color_code: string; //hex 6char string
+  can_transfer: boolean;
+  get_loan_schedule: boolean;
+  can_pay_loan: boolean;
+  can_extend: boolean;
+  bank_fees: [];
+  bogd_fees: [];
+  is_secure: boolean;
+  get_category: boolean;
+  get_statement: boolean;
+  can_close: boolean;
+};

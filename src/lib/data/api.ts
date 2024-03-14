@@ -5,6 +5,7 @@
 import { ErrorCode, AuthError, BogdError, encodeFormBody } from "@/utils";
 import { ApiObject } from "@/type";
 import { RequestInit } from "next/dist/server/web/spec-extension/request";
+import { ApiResponse } from "./types";
 
 export const HOST = <string>process.env.API_HOST;
 export const REFRESH_TOKEN_API_PATH = "/authentication/token";
@@ -57,6 +58,7 @@ export const APIS = {
     skipRefreshToken: true,
   },
   RESET_PASSWORD: { path: "/signup/resetpassword", skipRefreshToken: true },
+  ACCOUNT_LIST: { path: "/customer/acclist2" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
@@ -161,7 +163,7 @@ export const callApi = async (
   buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
   encryptData: Function,
   decryptData: Function
-) => {
+): Promise<ApiResponse<any>> => {
   switch (api.method) {
     case "GET":
       return getApi(api, options);
@@ -194,7 +196,7 @@ export const postApi = async (
   buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
   encryptData: Function,
   decryptData: Function
-) => {
+): Promise<ApiResponse<any>> => {
   const { uuid, device } = options;
   //remove custom options to pass to next's custom fetch
   delete options.uuid;
@@ -224,7 +226,7 @@ export const postApi = async (
 export const getApi = async (
   api: ApiObject,
   options: CustomRequestInit = {}
-) => {
+): Promise<ApiResponse<any>> => {
   // not building headers, GET api does not take headers
 
   delete options.uuid;
