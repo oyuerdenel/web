@@ -20,6 +20,10 @@ export default async function Layout({ children }: { children: React.ReactNode }
       name: t('my-devices'),
       href: 'devices'
     },
+    {
+      name: 'Test',
+      href: 'test'
+    },
   ]
 
   return (

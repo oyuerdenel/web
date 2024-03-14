@@ -2,17 +2,35 @@
  * node js буюу server талдаа ашиглагдах api дууддаг function-ууд
  */
 
-import "server-only";
-import { encode } from 'next-auth/jwt';
-import { ErrorCode, AuthError } from "@/utils";
-import { getServerSession } from "next-auth/next"
-import { UAParser } from "ua-parser-js";
+import { ErrorCode, AuthError, BogdError, encodeFormBody } from "@/utils";
+import { ApiObject } from "@/type";
+import { RequestInit } from "next/dist/server/web/spec-extension/request";
 
-import { authOptions } from "@/app/auth.config";
-import { cookies, headers } from 'next/headers';
+export const HOST = <string>process.env.API_HOST;
+export const REFRESH_TOKEN_API_PATH = "/authentication/token";
+export interface CustomRequestInit extends RequestInit {
+  uuid?: string;
+  device?: string;
+}
 
-import { post as internalPostApi, get as internalGetApi, ApiObject, REFRESH_TOKEN_API_PATH, CustomRequestInit } from './internalPostApi';
-import { encryptData, decryptData } from "./crypto.node";
+export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith(
+  "https://"
+)
+  ? "__Secure-next-auth.session-token"
+  : "next-auth.session-token";
+export const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  maxAge: 10 * 60,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+};
+export type VerificationMethod = "mobile" | "email";
+export type VerificationType = "NEW_DEVICE";
+export type BuildPostHeadersFunction = (
+  api: ApiObject,
+  uuid?: string,
+  device?: string
+) => Promise<Object>;
 
 /**
  * list of apis
@@ -22,87 +40,143 @@ import { encryptData, decryptData } from "./crypto.node";
  * method: HTTP method, default: POST
  */
 export const APIS = {
-  LOGIN: { path: '/authentication/iblogin', isSecure: false },
-  REQUEST_2FA: { path: '/verification/sendcode' },
-  VERIFY_CODE: { path: '/verification/verify' },
-  LOGIN_NEW_DEVICE: { path: '/authentication/new_device' },
-  DEVICE_LIST: { path: '/userinfo/devices' },
-  DEVICE_REMOVE: { path: '/userinfo/devices/remove' },
-  REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH },
-  EXCHANGE_RATES: { path: '/info/rates', isSecure: false, method: 'GET' },
-  FORGOT_PASSWORD: { path: '/signup/forgotpassword', isSecure: false },
-  RESET_PASSWORD: { path: '/signup/resetpassword' }
+  LOGIN: { path: "/authentication/iblogin", isSecure: false },
+  REQUEST_2FA: { path: "/verification/sendcode", skipRefreshToken: true },
+  VERIFY_CODE: { path: "/verification/verify", skipRefreshToken: true },
+  LOGIN_NEW_DEVICE: {
+    path: "/authentication/new_device",
+    skipRefreshToken: true,
+  },
+  DEVICE_LIST: { path: "/userinfo/devices" },
+  DEVICE_REMOVE: { path: "/userinfo/devices/remove" },
+  REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH, skipRefreshToken: true },
+  EXCHANGE_RATES: { path: "/info/rates", isSecure: false, method: "GET" },
+  FORGOT_PASSWORD: {
+    path: "/signup/forgotpassword",
+    isSecure: false,
+    skipRefreshToken: true,
+  },
+  RESET_PASSWORD: { path: "/signup/resetpassword", skipRefreshToken: true },
+};
+export const url = function (api: ApiObject) {
+  return HOST + api.path;
+};
+export const blankBuildPostHeaders = async (
+  api: ApiObject,
+  uuid?: string,
+  device?: string
+) => {
+  return {};
+};
+export const options = async function (
+  api: ApiObject,
+  options: CustomRequestInit = {},
+  buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
+  encryptData: Function
+): Promise<RequestInit> {
+  const { uuid, device } = options;
+  let { body } = options;
+  //remove custom options to pass to next's custom fetch
+  delete options.uuid;
+  delete options.device;
+  delete options.body;
+
+  var fetchOptions = {
+    ...options,
+  };
+
+  var method = "GET";
+  var unencryptedData:
+    | { header: object; body?: object | BodyInit }
+    | undefined = undefined;
+  if (api?.method != "GET") {
+    method = "POST";
+    unencryptedData = {
+      header: await buildPostHeaders(api, uuid, device),
+    };
+    if (!body) {
+      body = {};
+    }
+    unencryptedData.body = body;
+    fetchOptions.body = encodeFormBody(await encryptData(unencryptedData));
+  }
+  fetchOptions.headers = {
+    "Content-Type": "application/x-www-form-urlencoded",
+  };
+  console.log(`${method.toLowerCase()}.external(${api.path})`);
+  if (method.toLowerCase() != "get") {
+    console.log(`  body: `, unencryptedData);
+  }
+  fetchOptions.method = method;
+  return fetchOptions;
 };
 
-export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith('https://')
-  ? '__Secure-next-auth.session-token'
-  : 'next-auth.session-token';
-export const SESSION_COOKIE_OPTIONS = {
-  httpOnly: true,
-  maxAge: 10 * 60,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax",
+export const response = async (fetchResponse: any, api: ApiObject) => {
+  if (!fetchResponse?.ok) {
+    console.debug("response NOT ok");
+    console.debug("url:", HOST + api.path);
+    const error_rsp_txt = await fetchResponse.text();
+    console.debug("response.text: ", error_rsp_txt);
+    if (fetchResponse.status === 401) {
+      throw new AuthError(
+        ErrorCode.TokenExpired,
+        null,
+        "token expired relogin"
+      );
+    }
+    throw new BogdError(
+      ErrorCode.FetchError,
+      fetchResponse,
+      "fetch response NOT ok"
+    );
+  }
+  return fetchResponse.json();
 };
-export type VerificationMethod = 'mobile' | 'email';
-export type VerificationType = 'NEW_DEVICE';
 
-
-function getCurrentToken() {
-  return getServerSession(authOptions);
-}
-
-const refreshToken = async (remoteRefreshToken: string): Promise<string | null> => {
-  const header = await internalBuildHeaders(APIS.REFRESH_TOKEN);
-
-  header.refresh_token = remoteRefreshToken;
-
-  const resp = await internalPostApi(APIS.REFRESH_TOKEN, header, {}, {}, encryptData, decryptData);
-
-  const token = await getCurrentToken();
-  // console.log('current token', token);
-
-  if (!token) return null;
-  const newToken = { remoteAccessToken: resp.data.access_token, remoteRefreshToken: resp.data.refresh_token };
-  // console.log('new token: ', {
-  //   secret: process.env.NEXTAUTH_SECRET as string,
-  //   token: {
-  //     ...token,
-  //     ...newToken,
-  //   },
-  //   maxAge: 10 * 60, // 10 minutes
-  // });
-  // console.log('encoded: ', await encode({
-  //   secret: process.env.NEXTAUTH_SECRET as string,
-  //   token: {
-  //     ...token,
-  //     ...newToken,
-  //   },
-  //   maxAge: 10 * 60, // 10 minutes
-  // }));
-  return await encode({
-    secret: process.env.NEXTAUTH_SECRET as string,
-    token: {
-      ...token,
-      ...newToken,
-    },
-    maxAge: 10 * 60, // 10 minutes
-  });
-}
+export const error = async (e: unknown, response: any) => {
+  console.debug("fetch error", e);
+  if (response) {
+    console.debug("response.text: ", await response.text());
+  }
+  if (e instanceof BogdError) {
+    return e;
+  }
+  if (!(e instanceof Error)) {
+    e = new Error(e as string);
+  }
+  return new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
+};
 
 /**
- * isSecure хэрнээ refresh хийх шаардлагагүй path-үүд
+ *
+ * @param api
+ * @param data
+ * @param options
+ * @returns
  */
-const skipRefreshTokenPaths = [APIS.REQUEST_2FA.path, APIS.VERIFY_CODE.path, APIS.LOGIN_NEW_DEVICE.path, APIS.FORGOT_PASSWORD.path, APIS.RESET_PASSWORD.path];
-
-export const callApi = async (api: ApiObject, data: object = {}, options: CustomRequestInit = {}) => {
+export const callApi = async (
+  api: ApiObject,
+  data: object = {},
+  options: CustomRequestInit = {},
+  buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
+  encryptData: Function,
+  decryptData: Function
+) => {
   switch (api.method) {
-    case 'GET':
+    case "GET":
       return getApi(api, options);
-    case 'POST':
+    case "POST":
     default:
-      return postApi(api, data, options);
+      return postApi(
+        api,
+        data,
+        options,
+        buildPostHeaders,
+        encryptData,
+        decryptData
+      );
   }
-}
+};
 
 /**
  * nodejs талдаа ашиглагдах api дууддаг functions
@@ -113,70 +187,102 @@ export const callApi = async (api: ApiObject, data: object = {}, options: Custom
  * @param device optional device id of client, if not provided will be calculated within, backward compatibility
  * @returns object decrypted response
  */
-export const postApi = async (api: ApiObject, data: object, options: CustomRequestInit = {}) => {
+export const postApi = async (
+  api: ApiObject,
+  data: object,
+  options: CustomRequestInit = {},
+  buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
+  encryptData: Function,
+  decryptData: Function
+) => {
   const { uuid, device } = options;
   //remove custom options to pass to next's custom fetch
   delete options.uuid;
   delete options.device;
-  const header = await internalBuildHeaders(api, uuid, device);
+  const header = await buildPostHeaders(api, uuid, device);
 
-  const rsp = await internalPostApi(api, header, data, options, encryptData, decryptData);
-  return consumeResponse(rsp, api);
-}
+  const unencryptedData = {
+    header,
+    body: data,
+  };
 
-export const getApi = async (api: ApiObject, options: CustomRequestInit = {}) => {
+  console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
+  /**
+   * encrypt data for server External
+   */
+  const postdata = await encryptData(unencryptedData);
+
+  let resp = await doFetch("POST", api, postdata, options);
+
+  resp = await decryptData(resp);
+  return resp;
+};
+
+/**
+ * nodejs талдаа ашиглагдах api дууддаг functions
+ */
+export const getApi = async (
+  api: ApiObject,
+  options: CustomRequestInit = {}
+) => {
   // not building headers, GET api does not take headers
 
   delete options.uuid;
   delete options.device;
-  const rsp = await internalGetApi(api, {}, options);
+  console.debug("get.unencryptedData(", api.path, ") ");
+  return doFetch("GET", api, undefined, options);
+};
 
-  // no need to consumeResponse already public on GET api
-  return rsp;
-}
-
-const consumeResponse = async (response: any, api: ApiObject): Promise<any> => {
-  if ((!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) && skipRefreshTokenPaths.indexOf(api.path) == -1) {
-    var session = await getServerSession(authOptions);
-    response._set_cookie = await refreshToken(session?.remoteRefreshToken);
+const doFetch = async (
+  method = "POST",
+  api: ApiObject,
+  body: undefined | string | object = undefined,
+  options?: CustomRequestInit
+) => {
+  var response = null;
+  var headers = undefined;
+  if (method.toLowerCase() != "get" && body instanceof Object) {
+    body = encodeFormBody(body);
+    headers = {
+      "Content-Type": "application/x-www-form-urlencoded",
+    };
   }
-  return response;
-}
-
-
-const internalBuildHeaders = async (api: ApiObject, uuid?: string | null, device?: string | null): Promise<{ refresh_token?: string, uuid?: string, lang_code: string, device?: string | null, access_token?: string }> => {
-
-  /** set default values
-   */
-  if (!uuid) {
-    uuid = cookies().get('uuid')?.value;
-  }
-  if (!device) {
-    const ua = UAParser(headers().get('User-Agent') ?? undefined);
-    device = `${ua.browser.name}`
-  }
-
-  var header: any = {
-    uuid,
-    lang_code: 'MN',
-    device
-  };
-
-  /**
-   * if secure use remote access token,
-   * if token does not exist throw error
-   */
-  if (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) {
-    const session = await getServerSession(authOptions);
-    if (session && !!session?.remoteAccessToken) {
-      header.access_token = session?.remoteAccessToken;
-    } else {
-      throw new AuthError(ErrorCode.Unauthorized, null, "Authentication required");
+  try {
+    response = await fetch(HOST + api.path, {
+      method,
+      headers,
+      body,
+      ...options,
+    });
+  } catch (e) {
+    console.debug("fetch error");
+    console.debug("url:", HOST + api.path);
+    if (response) {
+      console.debug("response.text: ", await response.text());
     }
+    if (!(e instanceof Error)) {
+      e = new Error(e);
+    }
+    throw new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
   }
-  /**
-   * build header
-   */
-  return header;
-}
+  if (!response?.ok) {
+    console.debug("response NOT ok");
+    console.debug("url:", HOST + api.path);
+    const error_rsp_txt = await response.text();
+    console.debug("response.text: ", error_rsp_txt);
+    if (response.status === 401) {
+      throw new AuthError(
+        ErrorCode.TokenExpired,
+        null,
+        "token expired relogin"
+      );
+    }
+    throw new BogdError(
+      ErrorCode.FetchError,
+      response,
+      "fetch response NOT ok"
+    );
+  }
 
+  return response.json();
+};

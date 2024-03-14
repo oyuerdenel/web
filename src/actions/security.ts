@@ -3,10 +3,11 @@
 import { getServerSession } from "next-auth/next"
 
 import { authOptions } from "@/app/auth.config";
-import { VerificationMethod, VerificationType, callApi, APIS } from "@/lib/data/api";
+import { callApi, APIS } from "@/lib/data/api.server";
+import { VerificationMethod, VerificationType } from "@/lib/data/api";
 import { BogdError, AuthError, ErrorCode, errorResponse, dataResponse, getJwtPayload } from "@/utils";
 import { BogdResponse } from "@/type";
-import { ApiObject } from "@/lib/data/internalPostApi";
+import { ApiObject } from "@/type";
 import { getTranslations } from 'next-intl/server';
 
 

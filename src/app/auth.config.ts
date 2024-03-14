@@ -4,7 +4,10 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { UAParser } from "ua-parser-js";
 
-import { callApi, APIS } from '@/lib/data/api';
+/**
+ * is import api.server correct here? hybrid import?
+ */
+import { callApi, APIS } from '@/lib/data/api.server';
 import { ErrorCode, BogdError, getJwtPayload } from '@/utils';
 
 import { headers } from 'next/headers';
