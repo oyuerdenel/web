@@ -6,13 +6,15 @@ import { useRouter } from 'next/navigation'
 import { FiEyeOff, FiEye } from "react-icons/fi";
 
 import Link from 'next/link';
-import { Button, Input } from "@nextui-org/react";
+import Input from "@/components/atom/input";
+import  Button  from "@/components/atom/button"
 
 import { getSessionExpiresAt, getClientSession } from '@/actions/security';
 import ConfirmationChannelChoiceForm from './choice-form';
 import ConfirmCodeForm from './confirm-code-form';
 import { useAuth } from '@/components/context/auth';
 import { useTranslations } from 'next-intl';
+import LocaleSwitcher from '@/components/locale-switcher';
 
 export default function LoginForm({ searchParams }) {
   const t = useTranslations('security');

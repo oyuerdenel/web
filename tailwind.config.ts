@@ -9,11 +9,23 @@ const config: Config = {
     "./node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    fontFamily: {
-      iconBankBogd: ["bogd", 'sans-serif'],
-    },
   },
   darkMode: "class",
-  plugins: [nextui()],
+  plugins: [nextui({
+    themes: {
+      irgen: {
+        layout: {
+        },
+        colors: {
+        }
+      },
+      dark: {
+        layout: {
+        },
+        colors: {
+        }
+      }
+    }
+  })],
 }
 export default config
