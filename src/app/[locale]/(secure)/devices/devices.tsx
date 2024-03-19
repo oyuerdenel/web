@@ -1,23 +1,28 @@
-import { fetchDevices2, removeDevices } from "@/actions/device";
+import { removeDevices } from "@/actions/device";
 
 import { RemoveButton } from "@/components/atom";
 import { DeviceRow } from "@/components/page/devices/row";
 import { Device } from "@/lib/data/types";
-import { processResponse } from "@/utils";
+import withTranslations from "@/components/atom/with-translations";
 
-export default async function ({ removeLabel }: { removeLabel: string }) {
-  var devices: Device[] = processResponse(await fetchDevices2());
+export default function ({ removeLabel, devices }: { removeLabel: string, devices: Device[] }) {
 
-  return <form action={removeDevices}>
-    <table>
-      <tbody>
-        {devices.map(device => (
-          <DeviceRow key={device.uuid} device={device} />
-        ))}
-        <tr>
-          <td colSpan={2}><RemoveButton type="submit">{removeLabel}</RemoveButton></td>
-        </tr>
-      </tbody>
-    </table>
-  </form>
+  const DeviceRowClient = withTranslations(DeviceRow, ["global"]);
+
+  return (
+    <form action={removeDevices}>
+      <table>
+        <tbody>
+          {devices.map((device) => (
+            <DeviceRowClient key={device.uuid} device={device} />
+          ))}
+          <tr>
+            <td colSpan={2}>
+              <RemoveButton type="submit">{removeLabel}</RemoveButton>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </form>
+  );
 }

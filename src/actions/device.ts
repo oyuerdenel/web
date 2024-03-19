@@ -20,7 +20,7 @@ import { cookies } from "next/headers";
  *
  * @returns
  */
-export const fetchDevices2 = async () => {
+export const fetchDevices = async () => {
   console.log("fetchDevices2");
   var resp = null;
   try {
@@ -47,7 +47,7 @@ export const fetchDevices2 = async () => {
  *
  * @returns
  */
-export const fetchDevices = async () => {
+export const fetchDevices2 = async () => {
   var resp = null;
   var fetchResponse = null;
   try {
