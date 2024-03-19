@@ -69,9 +69,8 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 │   │   └── page - яливаа зөвхөн нэг page-тэй хамааралтай component-ууд, ер нь бол app дотор байх component-уудыг задлаад ийшээ нүүлгэсэн
 │   ├── lib - component биш function болон бусад code
 │   │   ├── data - server талтай хамаарлтай код
-│   │   ├── middleware - nextjs үндсэн middleware томорсон тул ийшээ задлаад хийсэн
-│   ├── messages - i18n орчуулга
-│   └── partials/template
+│   │   └── middleware - nextjs үндсэн middleware томорсон тул ийшээ задлаад хийсэн
+│   └── messages - i18n орчуулга
 └── .gitignore - ба бусад project тохиргооны file-ууд
 ```
 
