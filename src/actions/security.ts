@@ -24,9 +24,10 @@ import { ApiObject } from "@/type";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { encode } from "next-auth/jwt";
+import { ApiResponse } from "@/lib/data/types";
 
 export async function requestResetPassword(
-  prevState: BogdResponse,
+  prevState: BogdResponse<any>,
   formData: FormData
 ) {
   const rawFormData = {
@@ -42,7 +43,7 @@ export async function requestResetPassword(
 }
 
 export async function resetPassword(
-  prevState: BogdResponse,
+  prevState: BogdResponse<any>,
   formData: FormData
 ) {
   const session = await getServerSession(authOptions);
@@ -106,11 +107,11 @@ export async function refreshToken(): Promise<number> {
 }
 
 async function request(
-  mutate = (response: any) => response,
+  mutate: (response: ApiResponse<any>) => any,
   api: ApiObject,
   data: object
 ) {
-  let rsp: { success: boolean; message?: string | null } = { success: false };
+  let rsp: ApiResponse<any> = { success: false, data: null, message: "" };
   try {
     rsp = await callApi(api, data);
   } catch (e) {

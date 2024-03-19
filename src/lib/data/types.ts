@@ -10,8 +10,8 @@ export interface ExchangeRate {
 
 export type ApiResponse<type> = {
   success: boolean;
-  message: string;
-  data: type;
+  message?: string;
+  data?: type;
   doRefreshToken?: boolean;
 };
 
