@@ -15,7 +15,8 @@
     "phonenumber": "Phonenumber",
     "new-password": "New password",
     "one-time-password": "One time password",
-    "passwords-do-not-match": "New passwords do not match"
+    "passwords-do-not-match": "New passwords do not match",
+    "please-relogin": "Please relogin"
   },
   "accounts": {
     "accounts": "Accounts"

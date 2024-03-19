@@ -17,7 +17,7 @@ import {
 } from "./crypto.edge";
 import { ApiObject } from "@/type";
 import { UAParser } from "ua-parser-js";
-import { AuthError, ErrorCode } from "@/utils";
+import { AuthError, ErrorCode } from "@/lib/utils";
 import { authOptions } from "@/app/auth.config";
 // import { cookies, headers } from 'next/headers';
 

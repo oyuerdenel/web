@@ -3,6 +3,7 @@ export type BogdResponse<type> = {
   code?: string;
   data?: type;
   message?: string;
+  doRefreshToken?: boolean;
 };
 
 export type ApiObject = {

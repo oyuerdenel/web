@@ -8,17 +8,16 @@ export interface ExchangeRate {
   trans_sell: number;
 }
 
-
 export type ApiResponse<type> = {
   success: boolean;
   message: string;
   data: type;
+  doRefreshToken?: boolean;
 };
 
 export type DeviceListResponse = {
-  device_list: Device[]
-}
-
+  device_list: Device[];
+};
 
 export type Device = {
   login_count: number;

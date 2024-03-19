@@ -8,7 +8,7 @@ import { UAParser } from "ua-parser-js";
  * is import api.server correct here? hybrid import?
  */
 import { callApi, APIS } from '@/lib/data/api.server';
-import { ErrorCode, BogdError, getJwtPayload } from '@/utils';
+import { ErrorCode, BogdError, getJwtPayload } from '@/lib/utils';
 
 import { headers } from 'next/headers';
 

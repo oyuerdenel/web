@@ -12,8 +12,7 @@ import {
 } from "@/lib/data/api.server";
 
 import { revalidatePath } from "next/cache";
-import { errorResponse, dataResponse } from "@/utils";
-import { cookies } from "next/headers";
+import { errorResponse, dataResponse } from "@/lib/utils";
 
 /**
  * fetch devices using callApi
@@ -28,15 +27,6 @@ export const fetchDevices = async () => {
     return errorResponse(e);
   }
 
-  if (resp._set_cookie) {
-    try {
-      cookies().set(
-        SESSION_COOKIE_NAME,
-        resp._set_cookie,
-        SESSION_COOKIE_OPTIONS
-      );
-    } catch (e) {}
-  }
   return dataResponse(resp.data.device_list);
 };
 
@@ -59,16 +49,7 @@ export const fetchDevices2 = async () => {
     return errorResponse(error(e, fetchResponse));
   }
 
-  if (resp._set_cookie) {
-    try {
-      cookies().set(
-        SESSION_COOKIE_NAME,
-        resp._set_cookie,
-        SESSION_COOKIE_OPTIONS
-      );
-    } catch (e) {}
-  }
-  return dataResponse(resp.data.device_list);
+  return dataResponse(resp.data.device_list, resp);
 };
 
 export const removeDevices = async (formData: FormData) => {
@@ -80,18 +61,10 @@ export const removeDevices = async (formData: FormData) => {
       })
     );
     if (resps.length > 0) {
-      if (resps[0]._set_cookie) {
-        try {
-          cookies().set(
-            SESSION_COOKIE_NAME,
-            resps[0]._set_cookie,
-            SESSION_COOKIE_OPTIONS
-          );
-        } catch (e) {}
-      }
+      revalidatePath("/devices");
+      return dataResponse(true, resps[0]);
     }
-    revalidatePath("/devices");
-    return dataResponse(true);
+    return dataResponse(false);
   } catch (e) {
     return errorResponse(e);
   }
@@ -115,17 +88,8 @@ export const removeDevice = async (uuid: string) => {
    */
   try {
     const resp = await internalRemoveDevice(uuid);
-    if (resp._set_cookie) {
-      try {
-        cookies().set(
-          SESSION_COOKIE_NAME,
-          resp._set_cookie,
-          SESSION_COOKIE_OPTIONS
-        );
-      } catch (e) {}
-    }
     revalidatePath("/devices");
-    return dataResponse(true);
+    return dataResponse(true, resp);
   } catch (e) {
     return errorResponse(e);
   }

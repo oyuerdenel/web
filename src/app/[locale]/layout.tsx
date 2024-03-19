@@ -4,7 +4,7 @@ import { Inter } from 'next/font/google'
 
 import Providers from "@/app/providers";
 import '../globals.css';
-import { processResponse } from '@/utils';
+import { processResponse } from '@/lib/utils';
 import { fetchExchangeRates } from '@/actions/public';
 import { getTranslations } from 'next-intl/server';
 import Sidebar from '@/components/organism/sidebar';

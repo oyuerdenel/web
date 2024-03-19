@@ -16,7 +16,8 @@
     "new-password": "Шинэ нууц үг",
     "confirm-new-password": "Нууц үг давтах",
     "one-time-password": "Нэг удаагийн нууц үг",
-    "passwords-do-not-match": "Шинэ нууц үг таарахгүй байна"
+    "passwords-do-not-match": "Шинэ нууц үг таарахгүй байна",
+    "please-relogin": "Дахин нэвтэрнэ үү"
   },
   "accounts": {
     "accounts": "Данс"

@@ -2,10 +2,11 @@
  * node js буюу server талдаа ашиглагдах api дууддаг function-ууд
  */
 
-import { ErrorCode, AuthError, BogdError, encodeFormBody } from "@/utils";
+import { ErrorCode, AuthError, BogdError, encodeFormBody } from "@/lib/utils";
 import { ApiObject } from "@/type";
 import { RequestInit } from "next/dist/server/web/spec-extension/request";
 import { ApiResponse } from "./types";
+import { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 
 export const HOST = <string>process.env.API_HOST;
 export const REFRESH_TOKEN_API_PATH = "/authentication/token";
@@ -19,7 +20,7 @@ export const SESSION_COOKIE_NAME = process.env.NEXTAUTH_URL?.startsWith(
 )
   ? "__Secure-next-auth.session-token"
   : "next-auth.session-token";
-export const SESSION_COOKIE_OPTIONS = {
+export const SESSION_COOKIE_OPTIONS: Partial<ResponseCookie> = {
   httpOnly: true,
   maxAge: 10 * 60,
   secure: process.env.NODE_ENV === "production",

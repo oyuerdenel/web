@@ -1,16 +1,29 @@
-
 import "server-only";
 
-import { APIS, callApi as internalCallApi, postApi as internalPostApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, response as internalResponse, error, options as internalOptions } from "@/lib/data/api";
-import { encode } from 'next-auth/jwt';
-import type { CustomRequestInit, BuildPostHeadersFunction } from './api';
-import { encryptData as nodeEncryptData, decryptData as nodeDecryptData } from "./crypto.node";
-import { cookies, headers } from 'next/headers';
+import {
+  APIS,
+  callApi as internalCallApi,
+  postApi as internalPostApi,
+  SESSION_COOKIE_NAME,
+  SESSION_COOKIE_OPTIONS,
+  url,
+  response as internalResponse,
+  error,
+  options as internalOptions,
+} from "@/lib/data/api";
+import { encode } from "next-auth/jwt";
+import type { CustomRequestInit, BuildPostHeadersFunction } from "./api";
+import {
+  encryptData as nodeEncryptData,
+  decryptData as nodeDecryptData,
+} from "./crypto.node";
+import { cookies, headers } from "next/headers";
 import { ApiObject } from "@/type";
 import { UAParser } from "ua-parser-js";
-import { AuthError, ErrorCode } from "@/utils";
-import { getServerSession } from "next-auth/next"
+import { AuthError, ErrorCode } from "@/lib/utils";
+import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
+import { ApiResponse } from "./types";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -22,72 +35,116 @@ export async function options(api: ApiObject, options: CustomRequestInit = {}) {
 export async function response(fetchResponse: any, api: ApiObject) {
   var json = await internalResponse(fetchResponse, api);
 
-  if (api?.method != 'GET') {
+  if (api?.method != "GET") {
     json = await nodeDecryptData(json);
   }
 
   return consumeResponse(json, api);
 }
 
-export async function callApi(api: ApiObject, data: object = {}, options: CustomRequestInit = {}) {
-  var resp = await internalCallApi(api, data, options, buildHeaders, nodeEncryptData, nodeDecryptData);
-  if (api.method?.toLowerCase() != 'get') {
+export async function callApi(
+  api: ApiObject,
+  data: object = {},
+  options: CustomRequestInit = {}
+) {
+  var resp = await internalCallApi(
+    api,
+    data,
+    options,
+    buildHeaders,
+    nodeEncryptData,
+    nodeDecryptData
+  );
+  if (api.method?.toLowerCase() != "get") {
     resp = consumeResponse(resp, api);
   }
   return resp;
 }
 
-const buildHeaders = async (api: ApiObject, uuid?: string | null, device?: string | null): Promise<{ refresh_token?: string, uuid?: string, lang_code: string, device?: string | null, access_token?: string }> => {
-
+const buildHeaders = async (
+  api: ApiObject,
+  uuid?: string | null,
+  device?: string | null
+): Promise<{
+  refresh_token?: string;
+  uuid?: string;
+  lang_code: string;
+  device?: string | null;
+  access_token?: string;
+}> => {
   /**
    * set default values
    */
   if (!uuid) {
-    uuid = cookies().get('uuid')?.value;
+    uuid = cookies().get("uuid")?.value;
   }
   if (!device) {
-    const ua = UAParser(headers().get('User-Agent') ?? undefined);
-    device = `${ua.browser.name}`
+    const ua = UAParser(headers().get("User-Agent") ?? undefined);
+    device = `${ua.browser.name}`;
   }
 
   var header: any = {
     uuid,
-    lang_code: 'MN',
-    device
+    lang_code: "MN",
+    device,
   };
 
   /**
    * if secure use remote access token,
    * if token does not exist throw error
    */
-  if (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure) {
+  if (!Object.prototype.hasOwnProperty.call(api, "isSecure") || api?.isSecure) {
     const session = await getServerSession(authOptions);
     if (session && !!session?.remoteAccessToken) {
       header.access_token = session?.remoteAccessToken;
     } else {
-      throw new AuthError(ErrorCode.Unauthorized, null, "Authentication required");
+      throw new AuthError(
+        ErrorCode.Unauthorized,
+        null,
+        "Authentication required"
+      );
     }
   }
   /**
    * build header
    */
   return header;
-}
+};
 
-const refreshToken = async (remoteRefreshToken: string): Promise<string | null> => {
-  const refreshTokenHeaders: BuildPostHeadersFunction = async (api, uuid, device) => {
+export const apiRefreshToken = async (
+  remoteRefreshToken: string
+): Promise<ApiResponse<any> | null> => {
+  const refreshTokenHeaders: BuildPostHeadersFunction = async (
+    api: ApiObject,
+    uuid: string,
+    device: string
+  ) => {
     const header = await buildHeaders(api, uuid, device);
 
     header.refresh_token = remoteRefreshToken;
     return header;
-  }
-  const resp = await internalPostApi(APIS.REFRESH_TOKEN, {}, {}, refreshTokenHeaders, nodeEncryptData, nodeDecryptData);
+  };
+  return internalPostApi(
+    APIS.REFRESH_TOKEN,
+    {},
+    {},
+    refreshTokenHeaders,
+    nodeEncryptData,
+    nodeDecryptData
+  );
+};
 
+const refreshToken = async (): Promise<string | null> => {
   // get current token properties to be overriden
   const token = await getServerSession(authOptions);
 
   if (!token) return null;
-  const newToken = { remoteAccessToken: resp.data.access_token, remoteRefreshToken: resp.data.refresh_token };
+
+  const resp = await apiRefreshToken(token?.remoteRefreshToken);
+  const newToken = {
+    remoteAccessToken: resp.data.access_token,
+    remoteRefreshToken: resp.data.refresh_token,
+  };
   return await encode({
     secret: process.env.NEXTAUTH_SECRET as string,
     token: {
@@ -96,13 +153,17 @@ const refreshToken = async (remoteRefreshToken: string): Promise<string | null> 
     },
     maxAge: 10 * 60, // 10 minutes
   });
-}
+};
 
 const consumeResponse = async (response: any, api: ApiObject): Promise<any> => {
-  if (!api?.skipRefreshToken && (!Object.prototype.hasOwnProperty.call(api, 'isSecure') || api?.isSecure)) {
-    console.log('refreshToken on ', api.path);
-    var session = await getServerSession(authOptions);
-    response._set_cookie = await refreshToken(session?.remoteRefreshToken);
+  if (
+    !api?.skipRefreshToken &&
+    (!Object.prototype.hasOwnProperty.call(api, "isSecure") || api?.isSecure)
+  ) {
+    console.log("refreshToken on ", api.path);
+    // var session = await getServerSession(authOptions);
+    // response._set_cookie = await refreshToken(session?.remoteRefreshToken);
+    response.doRefreshToken = true;
   }
   return response;
-}
+};

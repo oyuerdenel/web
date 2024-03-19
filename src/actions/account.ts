@@ -11,7 +11,7 @@ import {
   error,
 } from "@/lib/data/api.server";
 import { cookies } from "next/headers";
-import { errorResponse, dataResponse } from "@/utils";
+import { errorResponse, dataResponse } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { AccountListResponse, ApiResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/type";

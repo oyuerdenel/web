@@ -2,7 +2,7 @@
 
 import { APIS, callApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, options, response, error } from "@/lib/data/api.server";
 import { cookies } from 'next/headers';
-import { errorResponse, dataResponse } from '@/utils';
+import { errorResponse, dataResponse } from '@/lib/utils';
 import { revalidatePath } from 'next/cache';
 
 export const clearRatesCache = async () => {

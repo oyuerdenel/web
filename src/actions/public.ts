@@ -1,6 +1,6 @@
 import { APIS, callApi } from "@/lib/data/api.server";
 
-import { errorResponse, dataResponse } from '@/utils';
+import { errorResponse, dataResponse } from '@/lib/utils';
 
 export async function fetchExchangeRates() {
   try {

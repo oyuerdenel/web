@@ -3,7 +3,7 @@ import { authOptions } from "@/app/auth.config"
 import { getTranslations } from 'next-intl/server';
 import Rates from './rates';
 import { getRatesCallApi, getRatesFetch } from "@/actions/test";
-import { processResponse } from '@/utils';
+import { processResponse } from '@/lib/utils';
 
 /**
  * is import api.server correct here? hybrid import?

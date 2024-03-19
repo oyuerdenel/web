@@ -8,7 +8,7 @@ import { RemoveButton } from "@/components/atom";
 import { removeDevice } from "@/actions/device";
 import { Device } from "@/lib/data/types";
 import { useAuth } from "@/components/context/auth";
-import { AuthError, processResponse } from "@/utils";
+import { AuthError, processResponse } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
 const appImages = {
