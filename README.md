@@ -43,6 +43,38 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 [commit convention](https://github.com/angular/angular/blob/22b96b9/CONTRIBUTING.md#-commit-message-guidelines)-г уншина уу
 
+## Directory бүтэц
+
+бүх file томровол folder болгож агуулгын задлана,
+Уншиж танилцах шаардлагатай зүйлс:
+* Atomic Design
+* [nextjs App Router file-conventions](https://nextjs.org/docs/app/building-your-application/routing#file-conventions)
+* [Project Organization and File Colocation](https://nextjs.org/docs/app/building-your-application/routing/colocation)
+
+```
+├── public - гаднаас шууд хандах бүхий л public file-ууд
+├── src - nextjs үндсэн source code
+│   ├── actions - сервер тал дээр ажиллах үндсэн action-ууд бичигдэнэ, хэрвээ томрох бол дотроо folder бүтцээр задрана
+│   │   ├── devices.ts - devices-тэй хамаарлтай action-ууд
+│   │   └── accounts - задарсан хэлбэрээр
+│   │       ├── display.ts
+│   │       └── statement.ts
+│   ├── app - үндсэн nextjs App Router Бүтцийн folder, үүнд зөвхөн https://nextjs.org/docs/app/building-your-application/routing/colocation заагдсан file-уудыг агуулна
+│   ├── components - өрөлтөнд хамааралтай бүхий л component-ууд
+│   │   ├── atom - хамгийн доод component-ууд дана дангаараа нэг л үйлдэл хийгдэх
+│   │   ├── context - Бүх custom Context component-ууд энд бичигдэнэ (useContext ашигласан)
+│   │   ├── modal - бүх modal энд оршино, аяандаа нүүлгэж магадгүй
+│   │   ├── molecule - atoms component-оос бүтсэн component ууд жишээлбэл: Profile card дотроо (Image, Name мэт atom-уудаас бүтнэ)
+│   │   ├── organism - molecules-ээс бүтцэн том хэмжээний component-ууд, тухайн business logic-ыг агуулсан хэсгүүд
+│   │   └── page - яливаа зөвхөн нэг page-тэй хамааралтай component-ууд, ер нь бол app дотор байх component-уудыг задлаад ийшээ нүүлгэсэн
+│   ├── lib - component биш function болон бусад code
+│   │   ├── data - server талтай хамаарлтай код
+│   │   ├── middleware - nextjs үндсэн middleware томорсон тул ийшээ задлаад хийсэн
+│   ├── messages - i18n орчуулга
+│   └── partials/template
+└── .gitignore - ба бусад project тохиргооны file-ууд
+```
+
 ## I18n ашиглалт:
 
 install following extensions for VSCode:
