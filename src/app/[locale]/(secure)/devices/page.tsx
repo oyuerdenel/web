@@ -3,7 +3,7 @@ import { Device } from "@/lib/data/types";
 import { AuthError, processResponse } from "@/utils";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import Devices from "./devices";
+import Devices from "@/components/page/devices/devices";
 import { fetchDevices } from "@/actions/device";
 
 export default async function DevicesPage() {
