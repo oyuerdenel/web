@@ -9,6 +9,7 @@ import { removeDevice } from "@/actions/device";
 import { Device } from "@/lib/data/types";
 import { useAuth } from "@/components/context/auth";
 import { AuthError, processResponse } from "@/utils";
+import { useTranslations } from "next-intl";
 
 const appImages = {
   opera: require("@public/images/logos/icons8-opera-50.png"),
@@ -32,6 +33,7 @@ const osImages = {
 
 export function DeviceRow({ device }: { device: Device }) {
   const { onOpenAuthRequiredModal } = useAuth();
+  const t = useTranslations("global");
 
   return (
     <tr key={device.uuid}>
@@ -73,7 +75,9 @@ export function DeviceRow({ device }: { device: Device }) {
                 }
               }
             }}
-          />
+          >
+            {t("remove")}
+          </RemoveButton>
         </td>
       )}
     </tr>
