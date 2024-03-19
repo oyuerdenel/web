@@ -1,34 +1,34 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation'
+import React, { useState } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import { FiEyeOff, FiEye } from "react-icons/fi";
 
-import Link from 'next/link';
+import Link from "next/link";
 import Input from "@/components/atom/input";
-import  Button  from "@/components/atom/button"
+import Button from "@/components/atom/button";
 
-import { getSessionExpiresAt, getClientSession } from '@/actions/security';
-import ConfirmationChannelChoiceForm from './choice-form';
-import ConfirmCodeForm from './confirm-code-form';
-import { useAuth } from '@/components/context/auth';
-import { useTranslations } from 'next-intl';
-import LocaleSwitcher from '@/components/locale-switcher';
+import { getSessionExpiresAt, getClientSession } from "@/actions/security";
+import ConfirmationChannelChoiceForm from "./choice-form";
+import ConfirmCodeForm from "./confirm-code-form";
+import { useAuth } from "@/components/context/auth";
+import { useTranslations } from "next-intl";
+import LocaleSwitcher from "@/components/locale-switcher";
 
 export default function LoginForm({ searchParams }) {
-  const t = useTranslations('security');
-  var errorMessage: string = '';
+  const t = useTranslations("security");
+  var errorMessage: string = "";
   var router = useRouter();
   var { setCountdownDate } = useAuth();
 
   const [show2FA, setShow2FA] = useState(null);
-  const [vId, setVId] = useState('');
+  const [vId, setVId] = useState("");
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
-    const rsp = await signIn('2fa_credentials', {
+    const rsp = await signIn("2fa_credentials", {
       vid: vId,
       saveDevice: rememberThisDevice,
-      redirect: false
+      redirect: false,
     });
 
     if (!rsp.ok) {
@@ -36,14 +36,13 @@ export default function LoginForm({ searchParams }) {
       try {
         const jsonError = JSON.parse(error);
         // @TODO in any other case
-        console.log('jsonError: ', jsonError);
-
+        console.log("jsonError: ", jsonError);
       } catch (e) {
         if (e instanceof SyntaxError) {
           // @TODO in case not json error
-          console.log('json parse: ', error);
+          console.log("json parse: ", error);
         } else {
-          console.log('unknown error: ', e);
+          console.log("unknown error: ", e);
         }
       }
       return false;
@@ -51,13 +50,13 @@ export default function LoginForm({ searchParams }) {
 
     const exp = await getSessionExpiresAt();
     setCountdownDate(exp * 1000);
-    if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
-      router.replace(searchParams.callbackUrl)
+    if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
+      router.replace(searchParams.callbackUrl);
     } else {
-      router.replace('/accounts');
+      router.replace("/accounts");
     }
-    console.log('2fa_credentials rsp: ', rsp);
-  }
+    console.log("2fa_credentials rsp: ", rsp);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,50 +67,45 @@ export default function LoginForm({ searchParams }) {
         object[key] = value;
       });
 
-      const rsp = await signIn('credentials', {
+      const rsp = await signIn("credentials", {
         ...object,
-        redirect: false
+        redirect: false,
       });
 
-      console.log('rsp', rsp);
+      console.log("rsp", rsp);
 
       if (!rsp.ok) {
         const { error } = rsp;
         try {
           const jsonError = JSON.parse(error);
           // @TODO in any other case
-          console.log('jsonError: ', jsonError);
-
+          console.log("jsonError: ", jsonError);
         } catch (e) {
           if (e instanceof SyntaxError) {
             // @TODO in case not json error
-            console.log('json parse: ', error);
+            console.log("json parse: ", error);
           } else {
-            console.log('unknown error: ', e);
+            console.log("unknown error: ", e);
           }
         }
         return false;
       }
-
     } catch (error: any) {
-
-      console.log('error', error);
+      console.log("error", error);
       errorMessage = error.message;
     }
 
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
-    console.log('searchParams', searchParams);
-    if(roles.indexOf('ROLE_RESET_PWD') > -1)
-      router.push('/reset-password')
-    else if (roles.indexOf('ROLE_NEW_DEVICE') > -1)
-      setShow2FA(user);
+    console.log("searchParams", searchParams);
+    if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
+    else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user);
     else {
       setCountdownDate(exp * 1000);
-      if (Object.prototype.hasOwnProperty.call(searchParams, 'callbackUrl')) {
-        router.replace(searchParams.callbackUrl)
+      if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
+        router.replace(searchParams.callbackUrl);
       } else {
-        router.replace('/accounts');
+        router.replace("/accounts");
       }
     }
     return false;
@@ -124,55 +118,73 @@ export default function LoginForm({ searchParams }) {
   return (
     <div>
       <div>
-        <h3>
-          {t('login')}
-        </h3>
-        <form onSubmit={handleSubmit} style={{ width: '100%' }}>
-          <div className='flex w-full flex-wrap md:flex-row p-3 '>
-            <Input isRequired type="text" name="username" label={t('username')} fullWidth className='mb-3'/>
+        <h3>{t("login")}</h3>
+        <form onSubmit={handleSubmit} style={{ width: "100%" }}>
+          <div className="flex w-full flex-wrap md:flex-row p-3 ">
+            <Input
+              isRequired
+              type="text"
+              name="username"
+              label={t("username")}
+              fullWidth
+              className="mb-3"
+            />
             {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-            <Input isRequired type={isVisible ? 'text' : 'password'} name="password" label={t('password')} fullWidth
-            endContent={
-              <button className="focus:outline-none" type="button" onClick={toggleVisibility}>
-                {isVisible ? (
-                  <FiEye className="text-2xl text-default-400 pointer-events-none" />
-                ) : (
-                  <FiEyeOff className="text-2xl text-default-400 pointer-events-none" />
-                )}
-              </button>
-            }
+            <Input
+              isRequired
+              type={isVisible ? "text" : "password"}
+              name="password"
+              label={t("password")}
+              fullWidth
+              endContent={
+                <button
+                  className="focus:outline-none"
+                  type="button"
+                  onClick={toggleVisibility}
+                >
+                  {isVisible ? (
+                    <FiEye className="text-2xl text-default-400 pointer-events-none" />
+                  ) : (
+                    <FiEyeOff className="text-2xl text-default-400 pointer-events-none" />
+                  )}
+                </button>
+              }
             />
           </div>
-          <div className='p-3'>
-            <Button color={'secondary'}>
-              <Link href="forgot-password">{t('forgot-password')}</Link>
+          <div className="p-3">
+            <Button color={"secondary"}>
+              <Link href="forgot-password">{t("forgot-password")}</Link>
             </Button>
           </div>
           <div>
-            <Button
-              fullWidth
-              type="submit"
-              color={'primary'}
-            >
-              {t('login')}
+            <Button fullWidth type="submit" color={"primary"}>
+              {t("login")}
             </Button>
           </div>
         </form>
       </div>
-      
-      {/*
-      <ConfirmationChannelChoiceForm onSuccess={(resp => { setVId(resp.v_id) })} userData={show2FA} />
-      <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess} />
-      */}
 
-      {!!errorMessage && <div
-        className="flex h-8 items-end space-x-1"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        !
-        <p className="text-sm text-red-500">{errorMessage}</p>
-      </div>}
+      {show2FA && (
+        <div>
+          <ConfirmationChannelChoiceForm
+            onSuccess={(resp) => {
+              setVId(resp.v_id);
+            }}
+            userData={show2FA}
+          />
+          <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess} />
+        </div>
+      )}
+
+      {!!errorMessage && (
+        <div
+          className="flex h-8 items-end space-x-1"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          !<p className="text-sm text-red-500">{errorMessage}</p>
+        </div>
+      )}
     </div>
   );
 }

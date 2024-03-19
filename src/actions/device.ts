@@ -1,11 +1,19 @@
-'use server';
-import { unstable_noStore as noStore } from 'next/cache';
-import { APIS, callApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, options, response, error } from "@/lib/data/api.server";
+"use server";
+import { unstable_noStore as noStore } from "next/cache";
+import {
+  APIS,
+  callApi,
+  SESSION_COOKIE_NAME,
+  SESSION_COOKIE_OPTIONS,
+  url,
+  options,
+  response,
+  error,
+} from "@/lib/data/api.server";
 
-import { revalidatePath } from 'next/cache';
-import { errorResponse, dataResponse } from '@/utils';
-import { cookies } from 'next/headers';
-
+import { revalidatePath } from "next/cache";
+import { errorResponse, dataResponse } from "@/utils";
+import { cookies } from "next/headers";
 
 /**
  * fetch devices using callApi
@@ -13,21 +21,25 @@ import { cookies } from 'next/headers';
  * @returns
  */
 export const fetchDevices2 = async () => {
-  console.log('fetchDevices2');
+  console.log("fetchDevices2");
   var resp = null;
   try {
-    resp = await callApi(APIS.DEVICE_LIST, {});
+    resp = await callApi(APIS.DEVICE_LIST, {}, { cache: "no-store" });
   } catch (e) {
     return errorResponse(e);
   }
 
   if (resp._set_cookie) {
     try {
-      cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
-    } catch (e) { }
+      cookies().set(
+        SESSION_COOKIE_NAME,
+        resp._set_cookie,
+        SESSION_COOKIE_OPTIONS
+      );
+    } catch (e) {}
   }
   return dataResponse(resp.data.device_list);
-}
+};
 
 /**
  * fetch devices using fetch
@@ -43,33 +55,37 @@ export const fetchDevices = async () => {
       url(APIS.DEVICE_LIST),
       await options(APIS.DEVICE_LIST)
     );
-    resp = await response(fetchResponse, APIS.DEVICE_LIST)
+    resp = await response(fetchResponse, APIS.DEVICE_LIST);
   } catch (e) {
     return errorResponse(error(e, fetchResponse));
   }
 
   if (resp._set_cookie) {
     try {
-      cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
-    } catch (e) { }
+      cookies().set(
+        SESSION_COOKIE_NAME,
+        resp._set_cookie,
+        SESSION_COOKIE_OPTIONS
+      );
+    } catch (e) {}
   }
   return dataResponse(resp.data.device_list);
-}
-
+};
 
 export const removeDevices = async (formData: FormData) => {
-  const uuids = formData.getAll('uuid');
+  const uuids = formData.getAll("uuid");
   try {
-    await Promise.all(uuids.map(uuid => {
-      return internalRemoveDevice(uuid as string)
-    }));
-    revalidatePath('/devices');
+    await Promise.all(
+      uuids.map((uuid) => {
+        return internalRemoveDevice(uuid as string);
+      })
+    );
+    revalidatePath("/devices");
     return dataResponse(true);
   } catch (e) {
     return errorResponse(e);
   }
-}
-
+};
 
 export const removeDevice = async (uuid: string) => {
   /**
@@ -90,15 +106,19 @@ export const removeDevice = async (uuid: string) => {
   try {
     const resp = await internalRemoveDevice(uuid);
     if (resp._set_cookie) {
-      cookies().set(SESSION_COOKIE_NAME, resp._set_cookie, SESSION_COOKIE_OPTIONS);
+      cookies().set(
+        SESSION_COOKIE_NAME,
+        resp._set_cookie,
+        SESSION_COOKIE_OPTIONS
+      );
     }
-    revalidatePath('/devices');
+    revalidatePath("/devices");
     return dataResponse(true);
   } catch (e) {
     return errorResponse(e);
   }
-}
+};
 
 const internalRemoveDevice = function (uuid: string) {
   return callApi(APIS.DEVICE_REMOVE, { device_uuid: uuid });
-}
+};

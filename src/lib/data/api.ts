@@ -27,11 +27,11 @@ export const SESSION_COOKIE_OPTIONS = {
 };
 export type VerificationMethod = "mobile" | "email";
 export type VerificationType = "NEW_DEVICE";
-export type BuildPostHeadersFunction = (
+export type BuildHeadersFunction = (
   api: ApiObject,
   uuid?: string,
   device?: string
-) => Promise<Object>;
+) => Promise<HeadersInit>;
 
 /**
  * list of apis
@@ -63,7 +63,7 @@ export const APIS = {
 export const url = function (api: ApiObject) {
   return HOST + api.path;
 };
-export const blankBuildPostHeaders = async (
+export const blankBuildHeaders = async (
   api: ApiObject,
   uuid?: string,
   device?: string
@@ -73,7 +73,7 @@ export const blankBuildPostHeaders = async (
 export const options = async function (
   api: ApiObject,
   options: CustomRequestInit = {},
-  buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
+  buildHeaders: BuildHeadersFunction = blankBuildHeaders,
   encryptData: Function
 ): Promise<RequestInit> {
   const { uuid, device } = options;
@@ -94,7 +94,7 @@ export const options = async function (
   if (api?.method != "GET") {
     method = "POST";
     unencryptedData = {
-      header: await buildPostHeaders(api, uuid, device),
+      header: await buildHeaders(api, uuid, device),
     };
     if (!body) {
       body = {};
@@ -160,20 +160,20 @@ export const callApi = async (
   api: ApiObject,
   data: object = {},
   options: CustomRequestInit = {},
-  buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
+  buildHeaders: BuildHeadersFunction = blankBuildHeaders,
   encryptData: Function,
   decryptData: Function
 ): Promise<ApiResponse<any>> => {
   switch (api.method) {
     case "GET":
-      return getApi(api, options);
+      return getApi(api, options, buildHeaders);
     case "POST":
     default:
       return postApi(
         api,
         data,
         options,
-        buildPostHeaders,
+        buildHeaders,
         encryptData,
         decryptData
       );
@@ -193,7 +193,7 @@ export const postApi = async (
   api: ApiObject,
   data: object,
   options: CustomRequestInit = {},
-  buildPostHeaders: BuildPostHeadersFunction = blankBuildPostHeaders,
+  buildPostHeaders: BuildHeadersFunction = blankBuildHeaders,
   encryptData: Function,
   decryptData: Function
 ): Promise<ApiResponse<any>> => {
@@ -225,12 +225,17 @@ export const postApi = async (
  */
 export const getApi = async (
   api: ApiObject,
-  options: CustomRequestInit = {}
+  options: CustomRequestInit = {},
+  buildHeaders: BuildHeadersFunction = blankBuildHeaders
 ): Promise<ApiResponse<any>> => {
   // not building headers, GET api does not take headers
 
+  const { uuid, device } = options;
+  //remove custom options to pass to next's custom fetch
   delete options.uuid;
   delete options.device;
+  const header = await buildHeaders(api, uuid, device);
+  options.headers = { ...header, ...options.headers };
   console.debug("get.unencryptedData(", api.path, ") ");
   return doFetch("GET", api, undefined, options);
 };
