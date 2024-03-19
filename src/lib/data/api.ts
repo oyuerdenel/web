@@ -89,7 +89,7 @@ export const options = async function (
 
   var method = "GET";
   var unencryptedData:
-    | { header: object; body?: object | BodyInit }
+    | { header: object; body?: object | BodyInit | null }
     | undefined = undefined;
   if (api?.method != "GET") {
     method = "POST";
@@ -267,8 +267,8 @@ const doFetch = async (
     if (response) {
       console.debug("response.text: ", await response.text());
     }
-    if (!(e instanceof Error)) {
-      e = new Error(e);
+    if (!(typeof e === "string")) {
+      e = new Error(e as string);
     }
     throw new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
   }

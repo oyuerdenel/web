@@ -1,7 +1,20 @@
-import { APIS, callApi as internalCallApi, postApi as internalPostApi, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, response as internalResponse, error, options as internalOptions } from "@/lib/data/api";
-import { encode } from 'next-auth/jwt';
-import type { CustomRequestInit, BuildPostHeadersFunction } from './api';
-import { encryptData as edgeEncryptData, decryptData as edgeDecryptData } from "./crypto.edge";
+import {
+  APIS,
+  callApi as internalCallApi,
+  postApi as internalPostApi,
+  SESSION_COOKIE_NAME,
+  SESSION_COOKIE_OPTIONS,
+  url,
+  response as internalResponse,
+  error,
+  options as internalOptions,
+} from "@/lib/data/api";
+import { encode } from "next-auth/jwt";
+import type { CustomRequestInit, BuildHeadersFunction } from "./api";
+import {
+  encryptData as edgeEncryptData,
+  decryptData as edgeDecryptData,
+} from "./crypto.edge";
 import { ApiObject } from "@/type";
 import { UAParser } from "ua-parser-js";
 import { AuthError, ErrorCode } from "@/utils";
@@ -18,19 +31,33 @@ export async function options(api: ApiObject, options: CustomRequestInit = {}) {
 export async function response(fetchResponse: any, api: ApiObject) {
   var json = await internalResponse(fetchResponse, api);
 
-  if (api?.method != 'GET') {
+  if (api?.method != "GET") {
     json = await edgeDecryptData(json);
   }
   return json;
 }
 
-export async function callApi(api: ApiObject, data: object = {}, options: CustomRequestInit = {}) {
-  var resp = await internalCallApi(api, data, options, buildHeaders, edgeEncryptData, edgeDecryptData);
+export async function callApi(
+  api: ApiObject,
+  data: object = {},
+  options: CustomRequestInit = {}
+) {
+  var resp = await internalCallApi(
+    api,
+    data,
+    options,
+    buildHeaders,
+    edgeEncryptData,
+    edgeDecryptData
+  );
   return resp;
 }
 
-const buildHeaders = async (api: ApiObject, uuid?: string | null, device?: string | null): Promise<{ refresh_token?: string, uuid?: string, lang_code: string, device?: string | null, access_token?: string }> => {
-
+const buildHeaders: BuildHeadersFunction = async (
+  api: ApiObject,
+  uuid?: string | null,
+  device?: string | null
+) => {
   /**
    * set default values
    */
@@ -44,7 +71,7 @@ const buildHeaders = async (api: ApiObject, uuid?: string | null, device?: strin
 
   var header: any = {
     // uuid,
-    lang_code: 'MN',
+    lang_code: "MN",
     // device
   };
 
@@ -64,4 +91,4 @@ const buildHeaders = async (api: ApiObject, uuid?: string | null, device?: strin
    * build header
    */
   return header;
-}
+};
