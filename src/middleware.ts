@@ -1,3 +1,8 @@
+/**
+ * дараах link-ыг хэрэгжүүлэх хэрэгтэй
+ * https://reacthustle.com/blog/how-to-chain-multiple-middleware-functions-in-nextjs
+ */
+
 import { withAuth } from "next-auth/middleware"
 import { NextRequest, NextResponse } from 'next/server';
 

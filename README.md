@@ -48,8 +48,10 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 бүх file томровол folder болгож агуулгын задлана,
 Уншиж танилцах шаардлагатай зүйлс:
 * Atomic Design
+* [nextjs App Router project structure](https://nextjs.org/docs/getting-started/project-structure)
 * [nextjs App Router file-conventions](https://nextjs.org/docs/app/building-your-application/routing#file-conventions)
 * [Project Organization and File Colocation](https://nextjs.org/docs/app/building-your-application/routing/colocation)
+
 
 ```
 ├── public - гаднаас шууд хандах бүхий л public file-ууд
@@ -70,7 +72,8 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 │   ├── lib - component биш function болон бусад code
 │   │   ├── data - server талтай хамаарлтай код
 │   │   └── middleware - nextjs үндсэн middleware томорсон тул ийшээ задлаад хийсэн
-│   └── messages - i18n орчуулга
+│   ├── messages - i18n орчуулга
+│   └── type - api дуудахтай хамааралтайгаас бусад бүх төрлүүд (type)
 └── .gitignore - ба бусад project тохиргооны file-ууд
 ```
 
