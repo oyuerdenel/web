@@ -21,7 +21,6 @@ import { cookies } from "next/headers";
  * @returns
  */
 export const fetchDevices = async () => {
-  console.log("fetchDevices2");
   var resp = null;
   try {
     resp = await callApi(APIS.DEVICE_LIST, {}, { cache: "no-store" });
@@ -75,11 +74,22 @@ export const fetchDevices2 = async () => {
 export const removeDevices = async (formData: FormData) => {
   const uuids = formData.getAll("uuid");
   try {
-    await Promise.all(
+    const resps = await Promise.all(
       uuids.map((uuid) => {
         return internalRemoveDevice(uuid as string);
       })
     );
+    if (resps.length > 0) {
+      if (resps[0]._set_cookie) {
+        try {
+          cookies().set(
+            SESSION_COOKIE_NAME,
+            resps[0]._set_cookie,
+            SESSION_COOKIE_OPTIONS
+          );
+        } catch (e) {}
+      }
+    }
     revalidatePath("/devices");
     return dataResponse(true);
   } catch (e) {
@@ -106,11 +116,13 @@ export const removeDevice = async (uuid: string) => {
   try {
     const resp = await internalRemoveDevice(uuid);
     if (resp._set_cookie) {
-      cookies().set(
-        SESSION_COOKIE_NAME,
-        resp._set_cookie,
-        SESSION_COOKIE_OPTIONS
-      );
+      try {
+        cookies().set(
+          SESSION_COOKIE_NAME,
+          resp._set_cookie,
+          SESSION_COOKIE_OPTIONS
+        );
+      } catch (e) {}
     }
     revalidatePath("/devices");
     return dataResponse(true);

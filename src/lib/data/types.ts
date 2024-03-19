@@ -8,6 +8,18 @@ export interface ExchangeRate {
   trans_sell: number;
 }
 
+
+export type ApiResponse<type> = {
+  success: boolean;
+  message: string;
+  data: type;
+};
+
+export type DeviceListResponse = {
+  device_list: Device[]
+}
+
+
 export type Device = {
   login_count: number;
   device_name: string;
@@ -18,12 +30,6 @@ export type Device = {
   ip_address: string;
   is_current: boolean;
   uuid: string;
-};
-
-export type ApiResponse<type> = {
-  success: boolean;
-  message: string;
-  data: type;
 };
 
 export type AccountListResponse = {

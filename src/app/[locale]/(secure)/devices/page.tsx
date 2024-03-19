@@ -12,7 +12,6 @@ export default async function DevicesPage() {
   var devices: Device[] = [];
   try {
     devices = processResponse(await fetchDevices());
-    console.log(devices);
   } catch (e) {
     console.log("e", (e as Error).message);
     if (e instanceof AuthError) {
