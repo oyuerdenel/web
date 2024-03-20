@@ -1,7 +1,10 @@
+"use client";
+
 import { Button as NextButton, ButtonProps } from "@nextui-org/react";
 import { useTheme } from "next-themes";
 import clsx from "clsx";
 import borderColors from "./border-colors";
+
 export default function Button({
   color,
   children,

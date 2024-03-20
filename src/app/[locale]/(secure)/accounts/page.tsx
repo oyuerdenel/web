@@ -8,9 +8,6 @@ import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
 
 import Button from "@/components/atom/button";
-/**
- * is import api.server correct here? hybrid import?
- */
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
