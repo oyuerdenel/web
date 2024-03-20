@@ -39,9 +39,48 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
-### git
+### Git
 
 [commit convention](https://github.com/angular/angular/blob/22b96b9/CONTRIBUTING.md#-commit-message-guidelines)-г уншина уу
+
+[Local Git](https://git.bogdbank.com) дээр merge үүсгэхгүй коммандын тайлбар болон дараалал
+
+*Git дээрээс кодын өөрчлөлт татах буюу `pull` хийж авах коммандын дараалал:*
+
+```
+git pull origin/master
+```
+```
+git fetch --all
+```
+```
+git rebase origin/master
+```
+```
+git stash
+```
+```
+git rebase origin/master
+```
+```
+git stash pop
+```
+
+
+*Git рүү кодын өөрчлөлт илгээх буюу `push` хийх коммандын дараалал:*
+
+```
+git add .
+```
+```
+git commit -m “Тайлбар байршина“
+```
+```
+git push origin/master
+```
+```
+git pull origin/master
+```
 
 ## Directory бүтэц
 
