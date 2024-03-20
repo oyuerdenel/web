@@ -1,4 +1,4 @@
-import { Button, ButtonProps } from "@nextui-org/react";
+import { Button as NextButton, ButtonProps } from "@nextui-org/react";
 import { useTheme } from "next-themes";
 import clsx from "clsx";
 import borderColors from "./border-colors";
@@ -13,7 +13,7 @@ export default function Button({
     color = "default";
   }
   return (
-    <Button
+    <NextButton
       className={clsx(
         className,
         resolvedTheme === "irgen"
@@ -24,6 +24,6 @@ export default function Button({
       {...props}
     >
       {children}
-    </Button>
+    </NextButton>
   );
 }
