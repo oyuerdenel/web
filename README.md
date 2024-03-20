@@ -4,6 +4,7 @@ First, run the development server:
 файл:
 `.env.example` -> `.env.local`
 доторх `NEXTAUTH_SECRET` утгыг дараах command-аар үүсгэнэ. `NEXT_WEBPACK_USEPOLLING=1` Хэрэв windows ашиглаж байгаа бол үүнийг оруулах.
+
 ```bash
 openssl rand -base64 32
 ```
@@ -11,24 +12,29 @@ openssl rand -base64 32
 `ENC_SECRET`-ыг харин асууж авна, тус утга нь нууц бөгөөд external-server дээр ашигладаг encryption key
 
 npm v20.10 суулгаж ажиллана
+
 ```bash
 npm run dev
 ```
 
 ### Docker
+
 unix/linux:
+
 ```bash
 COMPOSE_DOCKER_CLI_BUILD=1 DOCKER_BUILDKIT=1 docker-compose build
 docker-compose up
 ```
 
 windows:
+
 ```bash
 SET "COMPOSE_DOCKER_CLI_BUILD=1" & SET "DOCKER_BUILDKIT=1" & docker-compose build
 docker-compose up
 ```
 
 get docker container shell
+
 ```
 docker exec -it bb-banking-web_app_1 /bin/sh
 ```
@@ -86,11 +92,11 @@ git pull origin master
 
 бүх file томровол folder болгож агуулгын задлана,
 Уншиж танилцах шаардлагатай зүйлс:
-* Atomic Design
-* [nextjs App Router project structure](https://nextjs.org/docs/getting-started/project-structure)
-* [nextjs App Router file-conventions](https://nextjs.org/docs/app/building-your-application/routing#file-conventions)
-* [Project Organization and File Colocation](https://nextjs.org/docs/app/building-your-application/routing/colocation)
 
+- Atomic Design
+- [nextjs App Router project structure](https://nextjs.org/docs/getting-started/project-structure)
+- [nextjs App Router file-conventions](https://nextjs.org/docs/app/building-your-application/routing#file-conventions)
+- [Project Organization and File Colocation](https://nextjs.org/docs/app/building-your-application/routing/colocation)
 
 ```
 ├── public - гаднаас шууд хандах бүхий л public file-ууд
@@ -121,32 +127,66 @@ git pull origin master
 install following extensions for VSCode:
 I18n-ally https://next-intl-docs.vercel.app/docs/workflows/vscode-integration#i18n-ally
 
-
 **async** components (server):
+
 ```tsx
-import { getTranslations } from 'next-intl/server';
+import { getTranslations } from "next-intl/server";
 //...
-const t = await getTranslations('global');
+const t = await getTranslations("global");
 ```
+
 `getTranslations` нь `i18n-ally`-тай зөв ажиллахгүй байгаа одоогоор.
 
 энгийн components (server & client):
+
 ```tsx
-import { useTranslations } from 'next-intl';
+import { useTranslations } from "next-intl";
 //...
-const t = useTranslations('security');
+const t = useTranslations("security");
 ```
 
 Client components (`use client`) нууд дээр заавал гадуур нь Provider-аар wrapлах шаардлагатай. Default-оор бүх translation-уудыг client-руу явуулдаггүй (performance and server load), тиймээс тус бүрт нь wrap хийж явуулна. `login-form-client.tsx` болон `login-form.tsx`-ыг харна уу. Wrapлахдаа тухайн I18n-ын namespace-ээ `global`-ын хамт зааж өгнө:
+
 ```tsx
-import pick from 'lodash/pick';
+import pick from "lodash/pick";
 //...
 <NextIntlClientProvider
   messages={
     // … and provide the relevant messages
-    pick(messages, ['global', 'security'])
+    pick(messages, ["global", "security"])
   }
 >
   <LoginFormClient {...props} />
-</NextIntlClientProvider>
+</NextIntlClientProvider>;
+```
+
+# known errors
+
+### type.getCollectionNode is not a function
+
+```
+TypeError: type.getCollectionNode is not a function
+    at getFullNode.next (<anonymous>)
+    at iterateCollection.next (<anonymous>)
+    at Generator.next (<anonymous>)
+```
+
+Childrenдээ Custom component array авдаг үед өөрийн component хангах үед, жишээлбэл
+
+```ts
+import { Select } from "@nextui-org/react";
+//...
+<Select>
+  {(items) => items.map((item) => <NotSelectItem>{item.name}</NotSelectItem>)}
+</Select>;
+```
+
+шийдэл нь Тухайн `Select` component-ын өөрийн хэрэглэгддэг SelectItem ашиглах ёстой
+
+```ts
+import { Select, SelectItem } from "@nextui-org/react";
+//...
+<Select>
+  {(items) => items.map((item) => <SelectItem>{item.name}</SelectItem>)}
+</Select>;
 ```
