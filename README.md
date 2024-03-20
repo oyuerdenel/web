@@ -48,7 +48,7 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 *Git дээрээс кодын өөрчлөлт татах буюу `pull` хийж авах коммандын дараалал:*
 
 ```
-git pull origin/master
+git pull origin master
 ```
 ```
 git fetch --all
@@ -73,13 +73,13 @@ git stash pop
 git add .
 ```
 ```
-git commit -m “Тайлбар байршина“
+git commit -m “Кодын өөрчлөлтийн тайлбар байршина“
 ```
 ```
-git push origin/master
+git push origin master
 ```
 ```
-git pull origin/master
+git pull origin master
 ```
 
 ## Directory бүтэц
