@@ -8,6 +8,7 @@ import { FiEyeOff, FiEye } from "react-icons/fi";
 import Link from "next/link";
 import Input from "@/components/atom/input";
 import Button from "@/components/atom/button";
+import { Switch } from "@nextui-org/react";
 
 import { getSessionExpiresAt, getClientSession } from "@/actions/security";
 import ConfirmationChannelChoiceForm from "./choice-form";
@@ -24,6 +25,7 @@ export default function LoginForm({ searchParams }) {
 
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState("");
+  const [corpLogin, setCorpLogin] = useState(false);
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
     const rsp = await signIn("2fa_credentials", {
       vid: vId,
@@ -67,7 +69,7 @@ export default function LoginForm({ searchParams }) {
         object[key] = value;
       });
 
-      const rsp = await signIn("credentials", {
+      const rsp = await signIn(corpLogin ? "corp_credentials" : "credentials", {
         ...object,
         redirect: false,
       });
@@ -120,6 +122,11 @@ export default function LoginForm({ searchParams }) {
       <div>
         <h3>{t("login")}</h3>
         <form onSubmit={handleSubmit} style={{ width: "100%" }}>
+          Corp Login:{" "}
+          <Switch
+            isSelected={corpLogin}
+            onValueChange={(isSelected) => setCorpLogin(isSelected)}
+          />
           <div className="flex w-full flex-wrap md:flex-row p-3 ">
             <Input
               isRequired

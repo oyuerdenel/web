@@ -1,22 +1,29 @@
-import { Button, ButtonProps } from '@nextui-org/react';
-import { useTheme } from 'next-themes';
-import clsx from 'clsx';
-import borderColors from './border-colors';
-export default function bogdButton({ color, children, className, ...props }: ButtonProps) {
+import { Button, ButtonProps } from "@nextui-org/react";
+import { useTheme } from "next-themes";
+import clsx from "clsx";
+import borderColors from "./border-colors";
+export default function Button({
+  color,
+  children,
+  className,
+  ...props
+}: ButtonProps) {
   const { resolvedTheme } = useTheme();
-  if(!color && resolvedTheme==='irgen') {
-    color = 'default';
+  if (!color && resolvedTheme === "irgen") {
+    color = "default";
   }
   return (
     <Button
       className={clsx(
-        className,        
-        resolvedTheme==='irgen'?`border-b-4 bg-default rounded-none ${borderColors[color]} text-foreground`: null        
+        className,
+        resolvedTheme === "irgen"
+          ? `border-b-4 bg-default rounded-none ${borderColors[color]} text-foreground`
+          : null
       )}
       color={color}
       {...props}
     >
       {children}
     </Button>
-  )
+  );
 }

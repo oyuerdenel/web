@@ -7,14 +7,14 @@ import { UAParser } from "ua-parser-js";
 /**
  * is import api.server correct here? hybrid import?
  */
-import { callApi, APIS } from '@/lib/data/api.server';
-import { ErrorCode, BogdError, getJwtPayload } from '@/lib/utils';
+import { callApi, APIS } from "@/lib/data/api.server";
+import { ErrorCode, BogdError, getJwtPayload } from "@/lib/utils";
 
-import { headers } from 'next/headers';
+import { headers } from "next/headers";
 
 export const authOptions: NextAuthOptions = {
   pages: {
-    signIn: '/',
+    signIn: "/",
     // signOut: '/logout',
     // error: '/auth/error', // Error code passed in query string as ?error=
     // verifyRequest: '/auth/verify-request', // (used for check email message)
@@ -23,50 +23,72 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   providers: [
     CredentialsProvider({
-      id: '2fa_credentials',
+      id: "2fa_credentials",
       name: "TwoFaAuthProvider",
       credentials: {
         vid: {},
-        saveDevice: {}
+        saveDevice: {},
       },
       authorize: async (credentials) => {
         const { vid, saveDevice, ...restCredentials } = credentials;
 
-        const ua = UAParser(headers().get('User-Agent'));
+        const ua = UAParser(headers().get("User-Agent"));
 
         let authResponse = await callApi(APIS.LOGIN_NEW_DEVICE, {
           v_id: vid,
-          add: saveDevice && saveDevice != 'false' ? 'true' : 'false',
+          add: saveDevice && saveDevice != "false" ? "true" : "false",
           os_version: `${ua.os.name} ${ua.os.version}`,
-          app_version: `${ua.browser.name} ${ua.browser.version}`
+          app_version: `${ua.browser.name} ${ua.browser.version}`,
         });
 
         return processAuthResponse(authResponse);
-      }
+      },
     }),
     CredentialsProvider({
-      id: 'credentials',
+      id: "corp_credentials",
+      name: "CorporateLoginProvider",
+      credentials: {
+        username: { label: "Username", type: "text", placeholder: "username" },
+        password: { label: "Password", type: "password" },
+      },
+      authorize: async (credentials) => {
+        const { username, password, ...restCredentials } = credentials;
+
+        const ua = UAParser(headers().get("User-Agent"));
+
+        let authResponse = await callApi(APIS.LOGIN_CORP, {
+          username,
+          password,
+          os_version: `${ua.os.name} ${ua.os.version}`,
+          app_version: `${ua.browser.name} ${ua.browser.version}`,
+        });
+
+        return processAuthResponse(authResponse);
+      },
+    }),
+    CredentialsProvider({
+      id: "credentials",
       name: "Credentials",
       credentials: {
         username: { label: "Username", type: "text", placeholder: "username" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         // console.log('credentials', credentials)
         const { username, password, ...restCredentials } = credentials;
 
-        const ua = UAParser(headers().get('User-Agent'));
+        const ua = UAParser(headers().get("User-Agent"));
 
         let authResponse = await callApi(APIS.LOGIN, {
           username,
           password,
           os_version: `${ua.os.name} ${ua.os.version}`,
-          app_version: `${ua.browser.name} ${ua.browser.version}`
+          app_version: `${ua.browser.name} ${ua.browser.version}`,
         });
 
         return processAuthResponse(authResponse, password);
-      }
-    })
+      },
+    }),
   ],
   callbacks: {
     async jwt({ token, user }) {
@@ -93,8 +115,8 @@ export const authOptions: NextAuthOptions = {
       if (token.otp) {
         session.otp = token.otp;
       }
-      return session
-    }
+      return session;
+    },
     // async signIn({ user }) {
     //   console.log('signIn', user);
     //   return !!user.email;
@@ -103,8 +125,7 @@ export const authOptions: NextAuthOptions = {
 };
 
 function processAuthResponse(authResponse: object, password?: string) {
-
-  console.log('authResponse: ', authResponse);
+  console.log("authResponse: ", authResponse);
   if (!authResponse.success) {
     throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
   }
@@ -121,15 +142,20 @@ function processAuthResponse(authResponse: object, password?: string) {
     mobile,
     roles: payload.scopes,
     accountRoles: {
-      '8000021900': ['ROLE_ADMIN', 'ROLE_MERCHANT', 'ROLE_CORPORATE', 'ROLE_USER']
+      "8000021900": [
+        "ROLE_ADMIN",
+        "ROLE_MERCHANT",
+        "ROLE_CORPORATE",
+        "ROLE_USER",
+      ],
     },
     remoteAccessToken: data.access_token,
-    remoteRefreshToken: data.refresh_token
+    remoteRefreshToken: data.refresh_token,
   };
 
-  if (payload.scopes.indexOf('ROLE_RESET_PWD') > -1) {
-    user.otp = password
+  if (payload.scopes.indexOf("ROLE_RESET_PWD") > -1) {
+    user.otp = password;
   }
 
-  return user
+  return user;
 }

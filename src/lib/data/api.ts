@@ -49,6 +49,11 @@ export const APIS = {
     path: "/authentication/new_device",
     skipRefreshToken: true,
   },
+  LOGIN_CORP: {
+    path: "/corporate/login",
+    isSecure: false,
+    skipRefreshToken: true,
+  },
   DEVICE_LIST: { path: "/userinfo/devices" },
   DEVICE_REMOVE: { path: "/userinfo/devices/remove" },
   REFRESH_TOKEN: { path: REFRESH_TOKEN_API_PATH, skipRefreshToken: true },
