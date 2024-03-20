@@ -249,15 +249,19 @@ export const getApi = async (
 const doFetch = async (
   method = "POST",
   api: ApiObject,
-  body: undefined | string | object = undefined,
+  body?: undefined | string | BodyInit,
   options?: CustomRequestInit
 ) => {
   var response = null;
-  var headers = undefined;
+  var { headers } = options || { headers: {} };
+  if (options?.headers) {
+    delete options.headers;
+  }
   if (method.toLowerCase() != "get" && body instanceof Object) {
     body = encodeFormBody(body);
     headers = {
       "Content-Type": "application/x-www-form-urlencoded",
+      ...headers,
     };
   }
   try {
