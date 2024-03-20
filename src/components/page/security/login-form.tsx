@@ -170,7 +170,7 @@ export default function LoginForm({ searchParams }) {
           </div>
         </form>
       </div>
-
+      
       {show2FA && (
         <div>
           <ConfirmationChannelChoiceForm

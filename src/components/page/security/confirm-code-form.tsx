@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checkbox } from "@nextui-org/react";
+import { Checkbox } from "@nextui-org/react";
 import { confirmCode } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
 import TwoFactAuth from "./two-fact-auth";
 import { useTranslations } from "next-intl";
 
 import { CancelButton } from "@/components/atom";
+import  Button  from "@/components/atom/button"
 
 export default function ConfirmCodeForm({
   vId = "",

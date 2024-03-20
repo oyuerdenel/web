@@ -17,7 +17,6 @@ import { AccountListResponse, ApiResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/type";
 
 export const fetchAccounts = async () => {
-  console.log("fetchAccounts");
   try {
     const resp = (await callApi(
       APIS.ACCOUNT_LIST

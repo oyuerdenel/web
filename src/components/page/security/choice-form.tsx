@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 
-import { RadioGroup, Radio, Button } from "@nextui-org/react";
-import { sendConfirmation } from "@/actions/security";
-import { processResponse } from "@/lib/utils/client";
-import { useTranslations } from "next-intl";
-const CHOICES = ["mobile"];
+import { RadioGroup, Radio } from '@nextui-org/react';
+import { sendConfirmation } from '@/actions/security';
+import { processResponse } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import  Button  from "@/components/atom/button"
+const CHOICES = ['mobile'];
 
 if (process.env.ENABLE_EMAIL_2FA) {
   CHOICES.push("email");

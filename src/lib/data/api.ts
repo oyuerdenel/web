@@ -65,6 +65,7 @@ export const APIS = {
   },
   RESET_PASSWORD: { path: "/signup/resetpassword", skipRefreshToken: true },
   ACCOUNT_LIST: { path: "/customer/acclist2" },
+  LOCATIONS: { path: "/info/locations", isSecure: false, method: "GET" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
