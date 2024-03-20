@@ -31,6 +31,24 @@ export type Device = {
   uuid: string;
 };
 
+export type LocationResponse = {
+  loc_list: Loc_list[];
+};
+
+export type Loc_list = {
+  bus_hours: string;
+  address: string;
+  phone: string;
+  img_url: string;
+  loc_code: string;
+  latitude: number;
+  loc_type: string;
+  loc_name: string;
+  fax: string;
+  email: string;
+  longitude: number; 
+};
+
 export type AccountListResponse = {
   total_balance: number;
   types: AccountTypeResponse[];
