@@ -1,6 +1,6 @@
 "use server";
 import { APIS, callApi, options, } from "@/lib/data/api.server";
-import { errorResponse, dataResponse } from "@/utils";
+import { errorResponse, dataResponse } from "@/lib/utils";
 import { LocationResponse, ApiResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/type";
 
