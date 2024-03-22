@@ -58,6 +58,7 @@ export async function callApi(
   if (api.method?.toLowerCase() != "get") {
     resp = consumeResponse(resp, api);
   }
+  // console.log("callApi.resp: ", resp);
   return resp;
 }
 
@@ -65,13 +66,7 @@ const buildHeaders = async (
   api: ApiObject,
   uuid?: string | null,
   device?: string | null
-): Promise<{
-  refresh_token?: string;
-  uuid?: string;
-  lang_code: string;
-  device?: string | null;
-  access_token?: string;
-}> => {
+): Promise<HeadersInit> => {
   /**
    * set default values
    */
@@ -83,9 +78,11 @@ const buildHeaders = async (
     device = `${ua.browser.name}`;
   }
 
+  const locale = cookies().get("NEXT_LOCALE")?.value || "mn";
+
   var header: any = {
     uuid,
-    lang_code: "MN",
+    lang_code: locale.toUpperCase(),
     device,
   };
 
