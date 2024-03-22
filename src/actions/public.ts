@@ -1,6 +1,9 @@
+"use server";
 import { APIS, callApi } from "@/lib/data/api.server";
 
-import { errorResponse, dataResponse } from '@/lib/utils';
+import { errorResponse, dataResponse } from "@/lib/utils";
+import { BankListResponse, Bank, ApiResponse } from "@/lib/data/types";
+import { ApiObject, BogdResponse } from "@/type";
 
 export async function fetchExchangeRates() {
   try {
@@ -10,3 +13,28 @@ export async function fetchExchangeRates() {
     return errorResponse(e);
   }
 }
+
+export const fetchBanks = async () => {
+  try {
+    const resp = (await callApi(
+      APIS.BANK_LIST,
+      {},
+      { cache: "force-cache" }
+    )) as ApiResponse<BankListResponse>;
+    return dataResponse(resp.data?.bank_list) as BogdResponse<Bank[]>;
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+
+/**
+ * @experimental
+ */
+export const fetchAny = async (api: ApiObject) => {
+  try {
+    const resp = (await callApi(api)) as ApiResponse<any>;
+    return dataResponse(resp.data) as BogdResponse<object>;
+  } catch (e) {
+    return errorResponse(e);
+  }
+};

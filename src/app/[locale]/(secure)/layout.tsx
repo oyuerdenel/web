@@ -13,8 +13,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
       href: 'accounts'
     },
     {
-      name: t('statement'),
-      href: 'statement'
+      name: t('transaction'),
+      href: 'transaction'
     },
     {
       name: t('my-devices'),
@@ -49,7 +49,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </NavbarItem>
         </NavbarContent>
       </Navbar>
-      <div className="min-h-full container mx-auto bg-default-100">
+      <div className="min-h-full container mx-auto">
         {children}
       </div>
     </div>

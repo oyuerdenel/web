@@ -20,7 +20,7 @@ export default function Button({
       className={clsx(
         className,
         resolvedTheme === "irgen"
-          ? `border-b-4 bg-default rounded-none ${borderColors[color]} text-foreground`
+          ? `border-b-4 bg-default ${borderColors[color]} text-foreground`
           : null
       )}
       color={color}

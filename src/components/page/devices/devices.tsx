@@ -3,11 +3,11 @@ import { removeDevices } from "@/actions/device";
 import { RemoveButton } from "@/components/atom";
 import { DeviceRow } from "@/components/page/devices/row";
 import { Device } from "@/lib/data/types";
-import withTranslations from "@/components/atom/with-translations";
+import withTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default function ({ removeLabel, devices }: { removeLabel: string, devices: Device[] }) {
 
-  const DeviceRowClient = withTranslations(DeviceRow, ["global"]);
+  const DeviceRowClient = withTranslationsProvider(DeviceRow, ["global"]);
 
   return (
     <form action={removeDevices}>

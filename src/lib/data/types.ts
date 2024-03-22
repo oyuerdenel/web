@@ -15,6 +15,24 @@ export type ApiResponse<type> = {
   doRefreshToken?: boolean;
 };
 
+export type CamSearchByAccountResponse = {
+  acnt_name: string;
+  masked_name: string;
+};
+
+export type BankListResponse = {
+  bank_list: Bank[];
+};
+
+export type Bank = {
+  accnum_patterns: string[];
+  bank_code: string;
+  logo_url: string;
+  bank_name: string;
+  bic_code: string;
+  is_bogd: boolean;
+};
+
 export type DeviceListResponse = {
   device_list: Device[];
 };
@@ -46,7 +64,7 @@ export type Loc_list = {
   loc_name: string;
   fax: string;
   email: string;
-  longitude: number; 
+  longitude: number;
 };
 
 export type AccountListResponse = {

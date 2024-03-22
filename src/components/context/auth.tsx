@@ -58,5 +58,5 @@ export const useAuth: () => {
   countdownDate: number;
   setCountdownDate: Function;
   isAuthRequiredModalOpen: boolean;
-  onOpenAuthRequiredModal: Function;
+  onOpenAuthRequiredModal: (callbackUrl?: string) => void;
 } = () => useContext(AuthContext);

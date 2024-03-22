@@ -3,10 +3,10 @@ import { ThemeSwitcher } from '@/components';
 
 import Logo from '@/components/atom/logo';
 import LocaleSwitcher from '@/components/locale-switcher';
-import withTranslations from '@/components/atom/with-translations';
+import withTranslationsProvider from '@/components/atom/with-translations-provider';
 
 export default function AccountsPage({ searchParams }) {
-  const LoginFormClient = withTranslations(LoginForm, ['global', 'security']);
+  const LoginFormClient = withTranslationsProvider(LoginForm, ['global', 'security']);
   return (
     <main className="flex items-center justify-center md:h-screen">
       <div className="grid grid-cols-2 gap-4">

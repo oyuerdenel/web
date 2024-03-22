@@ -29,6 +29,7 @@
     "my-devices": "Миний төхөөрөмж",
     "statement": "Хуулга",
     "cancel": "Болих",
+    "transaction": "Гүйлгээ",
     "exrates": {
       "exchange-rates": "Ханш",
       "currency": "Валют",
@@ -44,5 +45,13 @@
   "devices": {
     "my-devices": "Миний төхөөрөмж",
     "remove": "Хасах"
+  },
+  "transaction": {
+    "outgoing-account": "Шилжүүлэх данс",
+    "select-account": "Данс сонгоно уу",
+    "receivers-account": "Хүлээн авагчийн данс",
+    "receivers-account-name": "Хүлээн авагчийн нэр",
+    "amount": "Дүн",
+    "choose-bank": "Банк сонгоно уу"
   }
 }

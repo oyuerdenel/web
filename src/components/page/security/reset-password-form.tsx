@@ -11,7 +11,7 @@ import { BogdResponse } from "@/type";
 import { resetPassword } from '@/actions/security'
 import { useEffect } from "react";
 
-const initialState: BogdResponse = {
+const initialState: BogdResponse<any> = {
   error: null
 };
 

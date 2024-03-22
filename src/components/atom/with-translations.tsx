@@ -1,19 +1,10 @@
-import pick from 'lodash/pick';
-import { NextIntlClientProvider, useMessages } from 'next-intl';
+export default (WrappedComponent: any, translations: object) => {
+  const t = (key: string): string => {
+    if (Object.prototype.hasOwnProperty.call(translations, key)) {
+      return translations[key];
+    }
 
-// CLient component wrapper for translations
-
-export default (WrappedComponent: any, translations: string[]) => {
-  const messages = useMessages();
-
-  return ((props: any) =>
-    <NextIntlClientProvider
-      messages={
-        // … and provide the relevant messages
-        pick(messages, translations)
-      }
-    >
-      <WrappedComponent {...props} />
-    </NextIntlClientProvider>
-  );
-}
+    return key;
+  };
+  return (props: any) => <WrappedComponent t={t} {...props} />;
+};

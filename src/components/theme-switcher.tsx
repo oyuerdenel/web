@@ -7,7 +7,7 @@ import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 
 export default function ThemeSwitcher() {
   const [mounted, setMounted] = useState(false)
-  const { resolvedTheme, setTheme } = useTheme('sdsdfs');
+  const { resolvedTheme, setTheme } = useTheme();
 
   const handleValueChange = (isSelected: boolean) => {
     if (isSelected)
