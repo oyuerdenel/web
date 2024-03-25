@@ -9,6 +9,8 @@ import { redirect } from "next/navigation";
 import AccountNode from "./node";
 
 export default async function Page() {
+  
+
   const session = await getServerSession(authOptions);
   if (!session) redirect("/");
 
@@ -20,16 +22,17 @@ export default async function Page() {
     return (
       <>
         <h1>{t("accounts")}</h1>
-        <div>
+        
+        <div className="max-w-128">
           {accounts.types.map((type) => (
-            <>
+            <div key={type.id} className="bg-blue-300 max-w-200">
               <h3>{type.name}</h3>
               <ul>
                 {type.accounts.map((account) => (
                   <AccountNode account={account} />
                 ))}
               </ul>
-            </>
+            </div>
           ))}
         </div>
       </>
