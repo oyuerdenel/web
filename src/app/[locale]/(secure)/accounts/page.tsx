@@ -6,10 +6,17 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
+import ActionDropDown from "./action-dropdown";
 
-import Button from "@/components/atom/button";
+import {Select, SelectItem} from "@nextui-org/react";
+
+/**
+ * is import api.server correct here? hybrid import?
+ */
 
 export default async function Page() {
+  
+
   const session = await getServerSession(authOptions);
   if (!session) redirect("/");
 
@@ -21,16 +28,17 @@ export default async function Page() {
     return (
       <>
         <h1>{t("accounts")}</h1>
-        <div>
+        
+        <div className="max-w-128">
           {accounts.types.map((type) => (
-            <>
+            <div key={type.id} className="bg-blue-300 max-w-200">
               <h3>{type.name}</h3>
               <ul>
                 {type.accounts.map((account) => (
                   <AccountNode account={account} />
                 ))}
               </ul>
-            </>
+            </div>
           ))}
         </div>
       </>
@@ -44,10 +52,16 @@ export default async function Page() {
 
 const AccountNode = ({ account }: { account: Account }) => {
   return (
-    <li>
-      {account.account_no} {account.account_name}
-      <Button>Дансны нэр солих</Button>
-      <Button>Хуулга</Button>
+    <li key={account.account_no} className="flex flex-row items-center bg-pink-300">
+        <div className="flex-1 flex-col bg-green-300">
+          <p className="text-xs">{account.account_name}</p> 
+          <p className="text-lg">{account.account_no}</p>
+        </div>
+        <div className="flex-col basis-1/4 bg-red-200">
+          <p>{account.avail_balance}</p> 
+          <p>{account.balance}</p>
+        </div>
+        <ActionDropDown />
     </li>
   );
 };
