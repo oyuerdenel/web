@@ -23,9 +23,6 @@ export default function RenameModal({  isOpen, onClose, account, ...props }: { o
                   placeholder="Enter your email"
                   variant="bordered"
                 />
-                <div className="flex py-2 px-1 justify-between">
-                  
-                </div>
             </ModalBody>
             <ModalFooter>
               <Button color="danger" variant="light" onPress={onClose}>
