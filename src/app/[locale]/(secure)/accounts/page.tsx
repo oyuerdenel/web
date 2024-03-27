@@ -1,7 +1,6 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { getTranslations } from "next-intl/server";
-
 import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
@@ -22,10 +21,9 @@ export default async function Page() {
     return (
       <>
         <h1>{t("accounts")}</h1>
-        
-        <div className="max-w-128">
+        <div className="max-w-4xl border border-slate-100 p-5" >
           {accounts.types.map((type) => (
-            <div key={type.id} className="bg-blue-300 max-w-200">
+            <div key={type.id} className="">
               <h3>{type.name}</h3>
               <ul>
                 {type.accounts.map((account) => (
