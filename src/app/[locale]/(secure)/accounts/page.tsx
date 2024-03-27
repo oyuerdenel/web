@@ -6,8 +6,7 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
-
-import Button from "@/components/atom/button";
+import AccountNode from "./node";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -42,12 +41,3 @@ export default async function Page() {
   }
 }
 
-const AccountNode = ({ account }: { account: Account }) => {
-  return (
-    <li>
-      {account.account_no} {account.account_name}
-      <Button>Дансны нэр солих</Button>
-      <Button>Хуулга</Button>
-    </li>
-  );
-};

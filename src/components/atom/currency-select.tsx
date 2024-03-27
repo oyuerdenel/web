@@ -1,3 +1,4 @@
+"use client";
 import Select from "./select";
 import React from "react";
 import { SelectItem } from "@nextui-org/react";

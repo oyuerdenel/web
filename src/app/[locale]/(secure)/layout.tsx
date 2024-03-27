@@ -3,6 +3,7 @@ import LocaleSwitcher from "@/components/locale-switcher";
 import { Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations('global');
@@ -43,6 +44,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </NavbarItem>
           <NavbarItem>
             <TokenTimer />
+          </NavbarItem>
+          <NavbarItem>
+            <SensitivityToggle />
           </NavbarItem>
           <NavbarItem>
             <LocaleSwitcher />
