@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { FiEyeOff, FiEye } from "react-icons/fi";
@@ -23,8 +23,11 @@ export default function LoginForm({ searchParams }) {
   var router = useRouter();
   var { setCountdownDate } = useAuth();
 
-  const [cookies, setCookie] = useCookies(["isCorporate"]);
-  setCookie("isCorporate", false, { path: "/", sameSite: "strict" });
+  const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
+  useEffect(() => {
+    setCookie("isCorporate", false, { path: "/", sameSite: "strict" });
+    setCookie("roles", [], { path: "/", sameSite: "strict" });
+  }, []);
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState("");
   const [corpLogin, setCorpLogin] = useState(false);
@@ -102,6 +105,7 @@ export default function LoginForm({ searchParams }) {
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
 
+    setCookie("roles", roles, { path: "/", sameSite: "strict" });
     if (roles.indexOf("CORPORATE") > -1) {
       setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
     }
