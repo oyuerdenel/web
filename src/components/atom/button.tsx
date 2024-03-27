@@ -20,7 +20,7 @@ export default function Button({color,children,className,...props}: ButtonProps)
       className={clsx(
         className,
         resolvedTheme === "irgen"
-          ? `border-b-4 bg-default ${borderColors[color]} text-foregroclund`
+          ? `border-b-4 bg-default ${borderColors[color]} text-foreground`
           : null
       )}
       color={color}
