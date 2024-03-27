@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 import { CookiesProvider, useCookies } from "react-cookie";
 
@@ -16,7 +16,10 @@ export const SensitivityProvider = ({
   children?: React.ReactNode;
 }) => {
   const [cookies, setCookie] = useCookies(["blurred"]);
-  const [isBlurred, setIsBlurred] = useState(cookies.blurred);
+  const [isBlurred, setIsBlurred] = useState(false);
+  useEffect(() => {
+    setIsBlurred(cookies.blurred);
+  }, []);
   const handleSetIsBlurred = (val: boolean) => {
     setIsBlurred(val);
     setCookie("blurred", val, { path: "/", sameSite: "strict" });

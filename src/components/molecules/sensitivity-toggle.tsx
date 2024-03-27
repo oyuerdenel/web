@@ -6,6 +6,7 @@ import { Button } from "../atom";
 
 export default function SensitivityToggle({ ...props }) {
   const { isBlurred, setIsBlurred } = useSensitivity();
+  console.log("sensitivity toggle", isBlurred, setIsBlurred);
   return (
     <Button
       isIconOnly
