@@ -4,7 +4,7 @@ import { Button } from "@/components/atom";
 import withSensitivity from "@/components/atom/with-sensitivity";
 import { Account } from "@/lib/data/types";
 
-import ActionDropDown from "./action-dropdown";
+import AccountDropDown from "./account-dropdown";
 
 export default function AccountNode({ account, balance, availBalance }: { account: Account, balance: string, availBalance: string }) {
   const Span = withSensitivity((props: any) => <span {...props} />);
@@ -24,7 +24,7 @@ export default function AccountNode({ account, balance, availBalance }: { accoun
           <Span>{balance}</Span>
         </p>
       </div>
-      <ActionDropDown account={account} />
+      <AccountDropDown account={account} />
     </li>
   );
 };

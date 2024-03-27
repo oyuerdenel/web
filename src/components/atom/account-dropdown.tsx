@@ -5,11 +5,11 @@ import {Dropdown, DropdownTrigger, DropdownMenu, DropdownItem, Button} from "@ne
 import { FiMoreVertical } from "react-icons/fi";
 import { Link } from "@nextui-org/react";
 import { useRouter,redirect } from "next/navigation";
-import RenameModal from "./rename";
+import RenameModal from "@/components/modal/rename";
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure} from "@nextui-org/react";
 
 
-export default function ActionDropDown ({ account }: { account: Account }){
+export default function AccountDropDown ({ account }: { account: Account }){
   var router = useRouter();
   const {isOpen, onOpen, onClose} = useDisclosure();
   const handleAction = (key : any ) => {
