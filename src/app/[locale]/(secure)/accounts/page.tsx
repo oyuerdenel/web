@@ -5,10 +5,22 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
+<<<<<<< HEAD
 import AccountNode from "./node";
 import { useFormatter } from "next-intl";
+=======
+import ActionDropDown from "./action-dropdown";
+
+import {Select, SelectItem} from "@nextui-org/react";
+
+/**
+ * is import api.server correct here? hybrid import?
+ */
+>>>>>>> 3272043a45c5e2b27fd0fc910e98da75cd05fe11
 
 export default async function Page() {
+  
+
   const session = await getServerSession(authOptions);
   if (!session) redirect("/");
 
