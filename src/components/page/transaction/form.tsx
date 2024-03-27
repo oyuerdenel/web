@@ -33,7 +33,6 @@ export default function TransactionForm({
   const [isLoading, setIsLoading] = useState(false);
 
   const formResponse = processResponse(response);
-  console.log("form response: ", formResponse);
 
   useEffect(() => {
     if (!!accountNo && accountNo?.length > 6 && selectedBank) {

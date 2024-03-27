@@ -13,7 +13,6 @@ export default function CurrencySelect({ ...props }) {
   const [selectedKeys, setSelected] = useState(new Set([]));
 
   const handleSelectionChange = (currencies: Selection | Set<React.Key>) => {
-    console.log("selected currencies: ", currencies);
     setSelected(currencies);
   };
 
@@ -30,7 +29,6 @@ export default function CurrencySelect({ ...props }) {
     });
   }, []);
 
-  console.log("currencies", currencies);
   return (
     <Select
       items={currencies || []}

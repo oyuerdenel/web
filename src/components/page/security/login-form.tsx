@@ -15,7 +15,7 @@ import ConfirmationChannelChoiceForm from "./choice-form";
 import ConfirmCodeForm from "./confirm-code-form";
 import { useAuth } from "@/components/context/auth";
 import { useTranslations } from "next-intl";
-import LocaleSwitcher from "@/components/locale-switcher";
+import { useCookies } from "react-cookie";
 
 export default function LoginForm({ searchParams }) {
   const t = useTranslations("security");
@@ -23,6 +23,8 @@ export default function LoginForm({ searchParams }) {
   var router = useRouter();
   var { setCountdownDate } = useAuth();
 
+  const [cookies, setCookie] = useCookies(["isCorporate"]);
+  setCookie("isCorporate", false, { path: "/", sameSite: "strict" });
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState("");
   const [corpLogin, setCorpLogin] = useState(false);
@@ -99,7 +101,11 @@ export default function LoginForm({ searchParams }) {
 
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
-    console.log("searchParams", searchParams);
+
+    if (roles.indexOf("CORPORATE") > -1) {
+      setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
+    }
+
     if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
     else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user);
     else {
