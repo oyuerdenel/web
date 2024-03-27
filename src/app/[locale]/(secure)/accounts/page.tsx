@@ -6,10 +6,9 @@ import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
 import AccountNode from "./node";
+import { useFormatter } from "next-intl";
 
 export default async function Page() {
-  
-
   const session = await getServerSession(authOptions);
   if (!session) redirect("/");
 
@@ -27,7 +26,7 @@ export default async function Page() {
               <h3>{type.name}</h3>
               <ul>
                 {type.accounts.map((account) => (
-                  <AccountNode account={account} />
+                  <AccountNodeWrapper account={account}/>
                 ))}
               </ul>
             </div>
@@ -40,5 +39,12 @@ export default async function Page() {
       redirect("/");
     }
   }
+}
+
+const AccountNodeWrapper = ({ account}:{account: Account}) => {
+
+  const format = useFormatter();
+  return <AccountNode account={account} balance={`${format.number(account.balance)} ${account.currency}`} availBalance={`${format.number(account.avail_balance)} ${account.currency}`}/>
+  
 }
 
