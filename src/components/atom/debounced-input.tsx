@@ -10,8 +10,8 @@ export default function DebouncedInput({
   ...props
 }: {
   delay?: number;
-  onValueChange: (value: string) => void;
-  onChange: ChangeEventHandler;
+  onValueChange?: (value: string) => void;
+  onChange?: ChangeEventHandler;
 } & InputProps) {
   const debouncedOnChange = useDebouncedCallback(onChange || (() => {}), delay);
   const debouncedOnValueChange = useDebouncedCallback(

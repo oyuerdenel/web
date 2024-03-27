@@ -1,24 +1,9 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
-import { CancelButton, Select, Input } from "@/components/atom";
-import { SelectItem } from "@nextui-org/react";
-import ResetButton from "./reset-button";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import { fetchAccounts } from "@/actions/account";
-import { fetchBanks } from "@/actions/public";
-import { AuthError, processResponse } from "@/lib/utils";
-import {
-  Account,
-  AccountListResponse,
-  AccountTypeResponse,
-  Bank,
-} from "@/lib/data/types";
 import TransactionForm from "@/components/page/transaction/form";
-import AccountSelect from "@/components/page/transaction/account-select";
-import { BogdResponse } from "@/type";
-import BankSelect from "@/components/page/transaction/bank-select";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -35,12 +20,18 @@ export default async function Page() {
         ))}
       </ul>
       <TransactionForm
-        translactions={{
+        translations={{
           "select-account": t("select-account"),
           "receivers-account": t("receivers-account"),
           "receivers-account-name": t("receivers-account-name"),
           amount: t("amount"),
           "choose-bank": t("choose-bank"),
+          transfer: t("transfer"),
+          "account-name": t("account-name"),
+          "transfer-password": t("transfer-password"),
+          otp: t("otp"),
+          currency: t("currency"),
+          "transaction-description": t("transaction-description")
         }}
       />
     </div>

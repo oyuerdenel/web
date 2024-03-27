@@ -7,6 +7,7 @@ import { ApiObject } from "@/type";
 import { RequestInit } from "next/dist/server/web/spec-extension/request";
 import { ApiResponse } from "./types";
 import { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
+import { GET } from "@/app/api/auth/[...nextauth]/route";
 
 export const HOST = <string>process.env.API_HOST;
 export const REFRESH_TOKEN_API_PATH = "/authentication/token";
@@ -67,7 +68,16 @@ export const APIS = {
   ACCOUNT_LIST: { path: "/customer/acclist2" },
   LOCATIONS: { path: "/info/locations", isSecure: false, method: "GET" },
   BANK_LIST: { path: "/info/banklist", isSecure: false, method: "GET" },
-  CAM_SEARCH_BY_ACCOUNT: { path: "/cam/search2" }
+  CURRENCY_LIST: { path: "/info/currencies", isSecure: false, method: "GET" },
+  CAM_SEARCH_BY_ACCOUNT: { path: "/cam/search2" },
+
+  GET_OTP_PERSON: { path: "/transaction/get_otp" },
+  GET_OTP_CORPORATE: { path: "/corporate/get_otp" },
+
+  TRANSFER_INTERNAL: { path: "/transaction/bankinweb" },
+  TRANSFER_EXTERNAL: { path: "/transaction/bankoutweb" },
+
+  INFO_CATEGORY: { path: "/info/rtpconstlist/category", isSecure: false, method: "GET"}
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
@@ -223,7 +233,7 @@ export const postApi = async (
    */
   const postdata = await encryptData(unencryptedData);
 
-  let resp = await doFetch("POST", api, postdata, options);
+  let resp = await doFetch("POST", api, postdata, options, decryptData);
 
   resp = await decryptData(resp);
   return resp;
@@ -253,7 +263,8 @@ const doFetch = async (
   method = "POST",
   api: ApiObject,
   body?: undefined | string | BodyInit,
-  options?: CustomRequestInit
+  options?: CustomRequestInit,
+  decryptData?: Function
 ) => {
   var response = null;
   var { headers } = options || { headers: {} };
@@ -290,6 +301,13 @@ const doFetch = async (
     console.debug("url:", HOST + api.path);
     const error_rsp_txt = await response.text();
     console.debug("response.text: ", error_rsp_txt);
+    if (decryptData) {
+      try {
+        const json = await decryptData(JSON.parse(error_rsp_txt));
+        console.log("response.json: ", json);
+      } catch (e) {}
+    }
+
     if (response.status === 401) {
       throw new AuthError(
         ErrorCode.TokenExpired,

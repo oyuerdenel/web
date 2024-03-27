@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Checkbox } from "@nextui-org/react";
 import { confirmCode } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
-import TwoFactAuth from "./two-fact-auth";
+import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { useTranslations } from "next-intl";
 
 import { CancelButton } from "@/components/atom";

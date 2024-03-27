@@ -18,7 +18,7 @@ export default function ({
   ...props
 }: {
   label: string;
-  onSelectionChange: (bankKeys: string[]) => void;
+  onSelectionChange: (banks: Bank[]) => void;
 }) {
   const [banks, setData] = useState([] as Bank[]);
   const [selectedKeys, setSelected] = useState(new Set([])
@@ -48,7 +48,7 @@ export default function ({
     console.log("selected bank: ", bankKeys);
     if (!!bankKeys && bankKeys instanceof Set) {
       onSelectionChange(
-        Array.from((bankKeys as Set<React.Key>).values()) as string[]
+        banks.filter(bank => (Array.from((bankKeys as Set<React.Key>).values()) as string[]).indexOf(bank.bic_code) > -1)
       );
     }
     setSelected(bankKeys);

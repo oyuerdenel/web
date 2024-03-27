@@ -14,6 +14,19 @@ export async function fetchExchangeRates() {
   }
 }
 
+export async function fetchCurrencies() {
+  try {
+    const resp = await callApi(
+      APIS.CURRENCY_LIST,
+      {},
+      { cache: "force-cache" }
+    );
+    return dataResponse(resp.data.curr_list);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
 export const fetchBanks = async () => {
   try {
     const resp = (await callApi(

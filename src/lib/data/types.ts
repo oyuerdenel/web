@@ -15,6 +15,31 @@ export type ApiResponse<type> = {
   doRefreshToken?: boolean;
 };
 
+export type TransactionResponse = {
+  trans_id: number
+}
+
+export type TransactionRequestBody = {
+  password: string,
+  otp?: string,
+  from_acc: string,
+  to_acc: string,
+  curr_code: string,
+  amount: number,
+  description: string,
+  template_name?: string,
+  save_payee?: 0 | 1
+}
+
+export type TransactionDifferentBankRequestBody = TransactionRequestBody & {
+  to_bank: string
+  to_cust_name: string
+}
+
+export type InfoCategoryResponse = {
+  const_list: object[]
+}
+
 export type CamSearchByAccountResponse = {
   acnt_name: string;
   masked_name: string;
