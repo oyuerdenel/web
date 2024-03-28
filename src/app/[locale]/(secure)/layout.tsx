@@ -11,19 +11,19 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const links = [
     {
       name: t('accounts'),
-      href: 'accounts'
+      href: '/accounts'
     },
     {
       name: t('transaction'),
-      href: 'transaction'
+      href: '/transaction'
     },
     {
       name: t('my-devices'),
-      href: 'devices'
+      href: '/devices'
     },
     {
       name: 'Test',
-      href: 'test'
+      href: '/test'
     },
   ]
 
