@@ -20,8 +20,10 @@ const initialState: BogdResponse<any> = {
 
 export default function TransactionForm({
   translations,
+  defaultAccount,
 }: {
   translations: any;
+  defaultAccount?: string;
 }) {
   const [response, formAction] = useFormState(doTransaction, initialState);
 
@@ -60,7 +62,11 @@ export default function TransactionForm({
   return (
     <form action={formAction}>
       <div className="flex flex-col">
-        <AccountSelect name="account" label={translations["select-account"]} />
+        <AccountSelect
+          name="account"
+          defaultAccount={defaultAccount}
+          label={translations["select-account"]}
+        />
         <BankSelect
           name="bank"
           label={translations["choose-bank"]}

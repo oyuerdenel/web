@@ -5,7 +5,11 @@ import { getTranslations } from "next-intl/server";
 
 import TransactionForm from "@/components/page/transaction/form";
 
-export default async function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: object;
+}) {
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");
   const t = await getTranslations("transaction");
@@ -20,6 +24,7 @@ export default async function Page() {
         ))}
       </ul>
       <TransactionForm
+        defaultAccount={searchParams?.from_account}
         translations={{
           "select-account": t("select-account"),
           "receivers-account": t("receivers-account"),
@@ -31,7 +36,7 @@ export default async function Page() {
           "transfer-password": t("transfer-password"),
           otp: t("otp"),
           currency: t("currency"),
-          "transaction-description": t("transaction-description")
+          "transaction-description": t("transaction-description"),
         }}
       />
     </div>
