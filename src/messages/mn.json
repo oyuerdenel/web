@@ -58,6 +58,8 @@
     "transfer-password": "Гүйлгээний нууц үг",
     "otp": "Нэг удаагийн нууц үг",
     "currency": "Валют",
-    "transaction-description": "Гүйлгээний утга"
+    "transaction-description": "Гүйлгээний утга",
+    "success": "Гүйлгээ амжилттай",
+    "transaction-id": "Гүйлгээний дугаар"
   }
 }

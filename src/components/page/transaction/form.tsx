@@ -13,6 +13,7 @@ import TwoFactAuth from "@/components/molecules/two-fact-auth";
 
 import { AccountSelect, BankSelect } from "@/components/page/transaction";
 import { processResponse } from "@/lib/utils/client";
+import { useRouter } from "next/navigation";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -34,7 +35,12 @@ export default function TransactionForm({
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [isLoading, setIsLoading] = useState(false);
 
+  var router = useRouter();
   const formResponse = processResponse(response);
+
+  if(formResponse?.success && formResponse?.verify && formResponse?.transactionId) {
+    router.replace("/transaction/success?trans_id="+formResponse.transactionId);
+  }
 
   useEffect(() => {
     if (!!accountNo && accountNo?.length > 6 && selectedBank) {

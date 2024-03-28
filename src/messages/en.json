@@ -55,6 +55,8 @@
     "account-name": "Account name",
     "transfer-password": "Transaction password",
     "otp": "One time password",
-    "currency": "Currency"
+    "currency": "Currency",
+    "success": "Successful transfer",
+    "transaction-id": "Transaction id"
   }
 }
