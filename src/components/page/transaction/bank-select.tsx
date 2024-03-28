@@ -1,8 +1,8 @@
 "use client";
 // import { Select } from "@/components/atom";
 import { Bank, BankListResponse } from "@/lib/data/types";
-import { Select, SelectItem, Image } from "@nextui-org/react";
-import React, { ReducerAction, useEffect, useState } from "react";
+import { Select, SelectItem, Image, SelectProps } from "@nextui-org/react";
+import React, { ReactNode, ReducerAction, useEffect, useState } from "react";
 
 import { AccountListResponse } from "@/lib/data/types";
 import { fetchAccounts } from "@/actions/account";
@@ -16,13 +16,13 @@ export default function ({
   label,
   onSelectionChange,
   ...props
-}: {
+}: Omit<SelectProps, "children"> & {
+  children?: ReactNode;
   label: string;
   onSelectionChange: (banks: Bank[]) => void;
 }) {
   const [banks, setData] = useState([] as Bank[]);
-  const [selectedKeys, setSelected] = useState(new Set([])
-  );
+  const [selectedKeys, setSelected] = useState(new Set([]));
   const { onOpenAuthRequiredModal } = useAuth();
 
   useEffect(() => {
@@ -48,7 +48,12 @@ export default function ({
     console.log("selected bank: ", bankKeys);
     if (!!bankKeys && bankKeys instanceof Set) {
       onSelectionChange(
-        banks.filter(bank => (Array.from((bankKeys as Set<React.Key>).values()) as string[]).indexOf(bank.bic_code) > -1)
+        banks.filter(
+          (bank) =>
+            (
+              Array.from((bankKeys as Set<React.Key>).values()) as string[]
+            ).indexOf(bank.bic_code) > -1
+        )
       );
     }
     setSelected(bankKeys);

@@ -1,12 +1,14 @@
 "use client";
 import Select from "./select";
 import React from "react";
-import { SelectItem } from "@nextui-org/react";
+import { SelectItem, SelectProps } from "@nextui-org/react";
 import { useState, useEffect } from "react";
 import { fetchCurrencies } from "@/actions/public";
 import { processResponse } from "@/lib/utils/client";
 
-export default function CurrencySelect({ ...props }) {
+export default function CurrencySelect({
+  ...props
+}: Omit<SelectProps, "children">) {
   const [currencies, setCurrencies] = useState(
     undefined as object[] | undefined
   );

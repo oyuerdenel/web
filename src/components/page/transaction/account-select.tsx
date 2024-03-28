@@ -1,8 +1,8 @@
 "use client";
 import { Select } from "@/components/atom";
 import { Account } from "@/lib/data/types";
-import { SelectItem } from "@nextui-org/react";
-import { useEffect, useState } from "react";
+import { SelectItem, SelectProps } from "@nextui-org/react";
+import { useEffect, useState, ReactNode } from "react";
 
 import {
   AccountListResponse,
@@ -18,8 +18,10 @@ import { type Selection } from "@nextui-org/react";
 export default function ({
   label,
   defaultAccount,
+  onSelectionChange,
   ...props
-}: {
+}: Omit<SelectProps, "children"> & {
+  children?: ReactNode;
   label: string;
   defaultAccount?: string;
 }) {
@@ -55,6 +57,7 @@ export default function ({
   const handleSelectionChange = (
     selectedAccounts: Selection | Set<React.Key>
   ) => {
+    onSelectionChange(selectedAccounts);
     setSelected(selectedAccounts);
   };
 

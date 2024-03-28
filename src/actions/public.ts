@@ -2,7 +2,7 @@
 import { APIS, callApi } from "@/lib/data/api.server";
 
 import { errorResponse, dataResponse } from "@/lib/utils";
-import { BankListResponse, Bank, ApiResponse } from "@/lib/data/types";
+import { BankListResponse, Bank, ApiResponse, CurrencyResponse } from "@/lib/data/types";
 import { ApiObject, BogdResponse } from "@/type";
 
 export async function fetchExchangeRates() {
@@ -20,8 +20,8 @@ export async function fetchCurrencies() {
       APIS.CURRENCY_LIST,
       {},
       { cache: "force-cache" }
-    );
-    return dataResponse(resp.data.curr_list);
+    ) as ApiResponse<CurrencyResponse>;
+    return dataResponse(resp.data?.curr_list);
   } catch (e) {
     return errorResponse(e);
   }
