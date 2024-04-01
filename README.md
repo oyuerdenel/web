@@ -51,39 +51,46 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 [Local Git](https://git.bogdbank.com) дээр merge үүсгэхгүй коммандын тайлбар болон дараалал
 
-*Git дээрээс кодын өөрчлөлт татах буюу `pull` хийж авах коммандын дараалал:*
+_Git дээрээс кодын өөрчлөлт татах буюу `pull` хийж авах коммандын дараалал:_
 
 ```
 git pull origin master
 ```
+
 ```
 git fetch --all
 ```
+
 ```
 git rebase origin/master
 ```
+
 ```
 git stash
 ```
+
 ```
 git rebase origin/master
 ```
+
 ```
 git stash pop
 ```
 
-
-*Git рүү кодын өөрчлөлт илгээх буюу `push` хийх коммандын дараалал:*
+_Git рүү кодын өөрчлөлт илгээх буюу `push` хийх коммандын дараалал:_
 
 ```
 git add .
 ```
+
 ```
 git commit -m “Кодын өөрчлөлтийн тайлбар байршина“
 ```
+
 ```
 git push origin master
 ```
+
 ```
 git pull origin master
 ```
@@ -122,12 +129,113 @@ git pull origin master
 └── .gitignore - ба бусад project тохиргооны file-ууд
 ```
 
+## nextjs
+
+### server actions
+
+React-ын mod-нд байхгүй тул
+
+- Component зурахгүй (no tsx)
+- client lib-ууд ажиллахгүй (react-cookie гэх мэт)
+- hooks байхгүй
+- цэвэр сэрвэр function болон class-ууд
+- заавал `"use server"` болгож тодорхойлно
+
+```ts
+"use server";
+// non arrow function example
+export async function doSomethingServerSide(formData) {
+  console.log(formData.get("username"));
+  return { success: true, message: "Wow! it works" };
+}
+
+// arrow function example
+export const doSomethingElseServerSide = async () => {
+  return { success: true, message: "Wow! it works" };
+};
+```
+
+usage:
+
+```tsx
+"use client";
+export function SomeComponent() {
+  return <form action={doSomethingServerSide}></form>;
+}
+
+export function SomeOtherComponent() {
+  useEffect(() => {
+    doSomethingElseServerSide().then((returnValue) => {
+      console.log(returnValue.message);
+    });
+  }, []);
+  return <div></div>;
+}
+```
+
+### server component non-async буюу shared component:
+
+- server дээрээ ч client дээр ч ажиллана renderлэгдэнэ
+- hooks ажиллана (useTranslations, useMessage)
+- client үйлдлүүд ажиллахгүй (useState, useEffect)
+
+```tsx
+export default function Page() {
+  const t = useTranslations("global");
+  return <div>{t("ehlo world")}</div>;
+}
+```
+
+### server component async, server components
+
+React талдаа их боогдмол component тул аль болох shared-ыг ашиглахыг хичээх
+
+- өөр дээрээ шууд data load хийнэ, useEffect хэрэглэхгүй болохоор.
+- hooks ажиллахгүй
+- client үйлдлүүд ажиллахгүй
+
+```tsx
+import { getServerSession } from "next-auth/next";
+import { getTranslations } from "next-intl/server";
+
+export default async function Page() {
+  const data = await doSomethingElseServerSide();
+  const session = await getServerSession();
+  const t = await getTranslations("global");
+  return <div>{t("ehlo world")}</div>;
+}
+```
+
+### client component
+
+үндсэн React component
+
+- hooks ажиллана
+- бүх useState, useEffect ажиллана
+- animation үйлдэл хийх зэрэг үед хэрэглэнэ
+- client талын (browser) дээр харагдах юмнуудыг хийх зорилгогоор ашиглана (client side form validation гэх мэт)
+- заавал `"use client"` тавина.
+
+```tsx
+"use client";
+export const SomeClientComponent = () => {
+  const [magic, setMagic] = useState("~~~");
+  useEffect(() => {
+    doSomethingServerSide().then((data) => {
+      setMagic(data.message);
+    });
+  });
+
+  return <div>{magic}</div>;
+};
+```
+
 ## I18n ашиглалт:
 
-install following extensions for VSCode:
-I18n-ally https://next-intl-docs.vercel.app/docs/workflows/vscode-integration#i18n-ally
+дараах extensions VSCode дээр суулгана:
+[I18n-ally](https://next-intl-docs.vercel.app/docs/workflows/vscode-integration#i18n-ally)
 
-**async** components (server):
+### **async** components (server):
 
 ```tsx
 import { getTranslations } from "next-intl/server";
@@ -137,7 +245,7 @@ const t = await getTranslations("global");
 
 `getTranslations` нь `i18n-ally`-тай зөв ажиллахгүй байгаа одоогоор.
 
-энгийн components (server & client):
+### shared components (server & client):
 
 ```tsx
 import { useTranslations } from "next-intl";
@@ -145,19 +253,29 @@ import { useTranslations } from "next-intl";
 const t = useTranslations("security");
 ```
 
-Client components (`use client`) нууд дээр заавал гадуур нь Provider-аар wrapлах шаардлагатай. Default-оор бүх translation-уудыг client-руу явуулдаггүй (performance and server load), тиймээс тус бүрт нь wrap хийж явуулна. `login-form-client.tsx` болон `login-form.tsx`-ыг харна уу. Wrapлахдаа тухайн I18n-ын namespace-ээ `global`-ын хамт зааж өгнө:
+### client components
+
+Default-оор бүх translation-уудыг client-руу явуулдаггүй (performance and server load). Тиймээс янз бүрийн аргаар translation хийнэ. [next-intl server/client components](https://next-intl-docs.vercel.app/docs/environments/server-client-components)-ыг doc-ыг сайтар уншина уу.
+
+Дотроо олон шийдэлтэй бөгөөд хамгийн зөв шийдлийн эрэмбээр (best practice)
+
+- Орчуулагдсан үгнүүдээ client component-руу props-оор дамжуулах
+- (2 дах шийдлийг ойлгоогүй)
+- Client component-ыг NextIntlClientProvider-аар wrapлах. (энэ үйлдэл зөвхөн shared component-ээс хийх боломжтой hooks ашигладаг болохоор, async component-ээс хийх боломжгүй)
+- Бүх орчуулгыг шууд client-руу бүрэн wrapлаж дамжуулах (nextjs-ын үндсэн зарчимтай бүрэн зөрчилддөг арга болохоор хийхгүй)
+
+Shared component-ээс буюу non-async component-уудаас client components (`use client`) нууд дээр гадуур нь Provider-аар wrapлах хийхэд болно. Тиймээс тус бүрт нь wrap хийж явуулна. `withTranslationsProvider`-ыг харна уу. Wrapлахдаа тухайн I18n-ын namespace-ээ `global`-ын хамт зааж өгнө:
 
 ```tsx
-import pick from "lodash/pick";
-//...
-<NextIntlClientProvider
-  messages={
-    // … and provide the relevant messages
-    pick(messages, ["global", "security"])
-  }
->
-  <LoginFormClient {...props} />
-</NextIntlClientProvider>;
+import { ForgotPasswordForm, withTranslationsProvider } from "@/components";
+
+export default function NonAsyncPage() {
+  const TranslatedForgotPasswordForm = withTranslationsProvider(
+    ForgotPasswordForm,
+    ["global", "security"]
+  );
+  return <div>{TranslatedForgotPasswordForm}</div>;
+}
 ```
 
 # known errors
