@@ -28,7 +28,6 @@ const initialState: BogdResponse<any> = {
 };
 
 export type TransactionFormProps = {
-  translations: any;
   defaultAccount?: string;
 };
 

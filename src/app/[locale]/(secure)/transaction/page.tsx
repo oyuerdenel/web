@@ -16,6 +16,10 @@ export default async function Page({
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");
   const t = await getTranslations("transaction");
+  const TranslatedTransactionForm = withTranslationsProvider(TransactionForm, [
+    "global",
+    "transaction",
+  ]);
 
   if (!session) redirect("/?callbackUrl=/transaction");
 
@@ -26,15 +30,7 @@ export default async function Page({
           <li key={`role_${role}`}>{role}</li>
         ))}
       </ul>
-      <NonAsyncWrapperComponent defaultAccount={searchParams?.from_account} />
+      <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
     </div>
   );
-}
-
-function NonAsyncWrapperComponent(props: TransactionFormProps) {
-  const TranslatedTransactionForm = withTranslationsProvider(TransactionForm, [
-    "global",
-    "transaction",
-  ]);
-  return <TranslatedTransactionForm {...props} />;
 }
