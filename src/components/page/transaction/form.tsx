@@ -3,7 +3,11 @@
 import { Bank, CamSearchByAccountResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/type";
 import { useFormState } from "react-dom";
-import { doTransaction } from "@/actions/transaction";
+import {
+  ApproveTransactionResponse,
+  TransactionFormResponse,
+  doTransaction,
+} from "@/actions/transaction";
 import { fetchAccountName } from "@/actions/account";
 import { ChangeEvent, ChangeEventHandler, useEffect, useState } from "react";
 import { Input, DebouncedInput, CurrencySelect } from "@/components/atom";
@@ -15,18 +19,24 @@ import { AccountSelect, BankSelect } from "@/components/page/transaction";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import { getSystemErrorMap } from "util";
+import ConfirmForm from "./confirm-form";
+import { BogdError, ErrorCode } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 const initialState: BogdResponse<any> = {
   error: null,
 };
 
+export type TransactionFormProps = {
+  translations: any;
+  defaultAccount?: string;
+};
+
 export default function TransactionForm({
   translations,
   defaultAccount,
-}: {
-  translations: any;
-  defaultAccount?: string;
-}) {
+}: TransactionFormProps) {
+  const t = useTranslations("transaction");
   const [response, formAction] = useFormState(doTransaction, initialState);
 
   const [selectedBank, setSelectedBank] = useState(
@@ -35,10 +45,22 @@ export default function TransactionForm({
   const [accountNo, setAccountNo] = useState("");
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [isLoading, setIsLoading] = useState(false);
-  const formResponse = processResponse(response);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+  const [approveVisible, setApproveVisible] = useState(false);
 
   var router = useRouter();
+  var formResponse: TransactionFormResponse;
+  var formErrors: ZodError[] = [];
+  try {
+    formResponse = processResponse(response) as TransactionFormResponse;
+  } catch (e) {
+    if (e instanceof BogdError) {
+      if (e.code === ErrorCode.ValidationError) {
+        formErrors = e.data;
+      }
+    }
+    formResponse = { verify: false };
+  }
 
   if (
     formResponse?.success &&
@@ -51,7 +73,8 @@ export default function TransactionForm({
   }
 
   useEffect(() => {
-    setErrors(formResponse?.errors);
+    setErrors(formErrors);
+    setApproveVisible(formResponse?.verify);
   }, [response]);
   useEffect(() => {
     if (!!accountNo && accountNo?.length > 6 && selectedBank) {
@@ -77,150 +100,138 @@ export default function TransactionForm({
     setAccountNo((e.target as HTMLInputElement).value as string);
   };
 
+  const handleConfirmClose = (approveResponse: ApproveTransactionResponse) => {
+    setApproveVisible(false);
+  };
+
   return (
-    <form action={formAction}>
-      <div className="flex flex-col">
-        <AccountSelect
-          required
-          name="account"
-          defaultAccount={defaultAccount}
-          label={translations["select-account"]}
-          errorMessage={
-            getError("account", errors) ? "Данс сонгоно уу" : undefined
-          }
-          onSelectionChange={() => {
-            setErrors(removeError("account", errors));
-          }}
-          isInvalid={!!getError("account", errors)}
-        />
-        <BankSelect
-          required
-          name="bank"
-          label={translations["choose-bank"]}
-          onSelectionChange={(banks) => {
-            setErrors(removeError("bankId", errors));
-            if (banks.length > 0) setSelectedBank(banks[0]);
-            else setSelectedBank(undefined);
-          }}
-          errorMessage={
-            getError("bankId", errors) ? "Банк сонгоно уу" : undefined
-          }
-          isInvalid={!!getError("bankId", errors)}
-        />
-        <input
-          type="hidden"
-          name="bankId"
-          value={selectedBank?.bank_code || ""}
-        />
-        <div className="flex flex-row items-start">
-          <DebouncedInput
+    <>
+      <form action={formAction}>
+        <div className="flex flex-col">
+          <AccountSelect
             required
-            name="accountNo"
-            label={translations["receivers-account"]}
-            placeholder="000000000"
-            labelPlacement="outside"
-            onChange={handleAccountNoChange}
-            type="number"
+            name="account"
+            defaultAccount={defaultAccount}
+            label={t("select-account")}
             errorMessage={
-              getError("accountNo", errors)
-                ? "Шилжүүлэх данс оруулна уу"
-                : undefined
+              getError("account", errors) ? "Данс сонгоно уу" : undefined
             }
-            isInvalid={!!getError("accountNo", errors)}
-          />
-          <CurrencySelect
-            label={translations["currency"]}
-            labelPlacement="outside"
-            name="currency"
             onSelectionChange={() => {
-              setErrors(removeError("currency", errors));
+              setErrors(removeError("account", errors));
+            }}
+            isInvalid={!!getError("account", errors)}
+          />
+          <BankSelect
+            required
+            name="bank"
+            label={t("choose-bank")}
+            onSelectionChange={(banks) => {
+              setErrors(removeError("bankId", errors));
+              if (banks.length > 0) setSelectedBank(banks[0]);
+              else setSelectedBank(undefined);
             }}
             errorMessage={
-              getError("currency", errors) ? "Валют сонгоно уу" : undefined
+              getError("bankId", errors) ? "Банк сонгоно уу" : undefined
             }
-            isInvalid={!!getError("currency", errors)}
+            isInvalid={!!getError("bankId", errors)}
           />
-        </div>
-        <Input
-          name="accountName"
-          label={translations["receivers-account-name"]}
-          placeholder={translations["account-name"]}
-          labelPlacement="outside"
-          value={accountName.masked}
-          onValueChange={(value) => {
-            setErrors(removeError("acctUnmaskedName", errors));
-            setAccountName({ unmasked: value, masked: value });
-          }}
-          endContent={
-            isLoading ? (
-              <Spinner aria-label="Loading..." color="default" size="sm" />
-            ) : undefined
-          }
-          isInvalid={!!getError("acctUnmaskedName", errors)}
-          errorMessage={
-            getError("acctUnmaskedName", errors)
-              ? "Шилжүүлэх дансны нэр оруулна уу"
-              : undefined
-          }
-        />
-        <input
-          type="hidden"
-          name="acctUnmaskedName"
-          value={accountName.unmasked}
-        />
-        <Input
-          name="amount"
-          label={translations["amount"]}
-          labelPlacement="outside"
-          placeholder="0.00"
-          type="number"
-          required
-          onValueChange={() => {
-            setErrors(removeError("amount", errors));
-          }}
-          errorMessage={
-            getError("amount", errors)
-              ? "Тэгээс дээш дүн оруулна уу"
-              : undefined
-          }
-          isInvalid={!!getError("amount", errors)}
-        />
-        <Input
-          name="description"
-          label={translations["transaction-description"]}
-          labelPlacement="outside"
-          placeholder=" "
-        />
-        {!!formResponse && formResponse?.message && (
-          <span>{formResponse?.message}</span>
-        )}
-        {!!formResponse &&
-          formResponse?.message &&
-          !formResponse?.isCorporate && (
-            <Input
-              name="otp"
-              label={translations["otp"]}
+          <input
+            type="hidden"
+            name="bankId"
+            value={selectedBank?.bank_code || ""}
+          />
+          <div className="flex flex-row items-start">
+            <DebouncedInput
+              required
+              name="accountNo"
+              label={t("receivers-account")}
+              placeholder="000000000"
               labelPlacement="outside"
-              placeholder="000000"
+              onChange={handleAccountNoChange}
+              type="number"
+              errorMessage={
+                getError("accountNo", errors)
+                  ? "Шилжүүлэх данс оруулна уу"
+                  : undefined
+              }
+              isInvalid={!!getError("accountNo", errors)}
             />
-          )}
-        {formResponse?.verify && (
+            <CurrencySelect
+              label={t("currency")}
+              labelPlacement="outside"
+              name="currency"
+              onSelectionChange={() => {
+                setErrors(removeError("currency", errors));
+              }}
+              errorMessage={
+                getError("currency", errors) ? "Валют сонгоно уу" : undefined
+              }
+              isInvalid={!!getError("currency", errors)}
+            />
+          </div>
           <Input
-            type="password"
-            name="password"
+            name="accountName"
+            label={t("receivers-account-name")}
+            placeholder={t("account-name")}
             labelPlacement="outside"
-            label={
-              formResponse?.message && formResponse?.isCorporate
-                ? translations["otp"]
-                : translations["transfer-password"]
+            value={accountName.masked}
+            onValueChange={(value) => {
+              setErrors(removeError("acctUnmaskedName", errors));
+              setAccountName({ unmasked: value, masked: value });
+            }}
+            endContent={
+              isLoading ? (
+                <Spinner aria-label="Loading..." color="default" size="sm" />
+              ) : undefined
+            }
+            isInvalid={!!getError("acctUnmaskedName", errors)}
+            errorMessage={
+              getError("acctUnmaskedName", errors)
+                ? "Шилжүүлэх дансны нэр оруулна уу"
+                : undefined
             }
           />
-        )}
-        <Button type="submit" color="primary">
-          {translations["transfer"]}
-        </Button>
-      </div>
-    </form>
+          <input
+            type="hidden"
+            name="acctUnmaskedName"
+            value={accountName.unmasked}
+          />
+          <Input
+            name="amount"
+            label={t("amount")}
+            labelPlacement="outside"
+            placeholder="0.00"
+            type="number"
+            required
+            onValueChange={() => {
+              setErrors(removeError("amount", errors));
+            }}
+            errorMessage={
+              getError("amount", errors)
+                ? "Тэгээс дээш дүн оруулна уу"
+                : undefined
+            }
+            isInvalid={!!getError("amount", errors)}
+          />
+          <Input
+            name="description"
+            label={t("transaction-description")}
+            labelPlacement="outside"
+            placeholder=" "
+          />
+
+          <Button type="submit" color="primary">
+            {t("transfer")}
+          </Button>
+        </div>
+      </form>
+      <ConfirmForm
+        onClose={handleConfirmClose}
+        visible={approveVisible}
+        transactionFormResponse={formResponse}
+        translations={translations}
+      />
+    </>
   );
 }
 
@@ -234,7 +245,7 @@ type ZodError = {
   path: string[];
 };
 
-function getError(name: string, errors: ZodError[]) {
+function getError(name: string, errors: ZodError[] | undefined) {
   if (!errors) return undefined;
   return errors.find((error) => error.path.indexOf(name) > -1);
 }

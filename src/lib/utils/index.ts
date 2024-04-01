@@ -72,6 +72,7 @@ export enum ErrorCode {
   UnknownError = "unknown-error",
   Unauthorized = "unauthorized",
   ApiSpecificError = "api-specific-error",
+  ValidationError = "validation-error"
 }
 
 export function getJwtPayload(jwt: string) {

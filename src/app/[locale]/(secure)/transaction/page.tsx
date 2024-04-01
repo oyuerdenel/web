@@ -3,7 +3,10 @@ import { authOptions } from "@/app/auth.config";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import TransactionForm from "@/components/page/transaction/form";
+import TransactionForm, {
+  TransactionFormProps,
+} from "@/components/page/transaction/form";
+import withTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default async function Page({
   searchParams,
@@ -23,22 +26,15 @@ export default async function Page({
           <li key={`role_${role}`}>{role}</li>
         ))}
       </ul>
-      <TransactionForm
-        defaultAccount={searchParams?.from_account}
-        translations={{
-          "select-account": t("select-account"),
-          "receivers-account": t("receivers-account"),
-          "receivers-account-name": t("receivers-account-name"),
-          amount: t("amount"),
-          "choose-bank": t("choose-bank"),
-          transfer: t("transfer"),
-          "account-name": t("account-name"),
-          "transfer-password": t("transfer-password"),
-          otp: t("otp"),
-          currency: t("currency"),
-          "transaction-description": t("transaction-description"),
-        }}
-      />
+      <NonAsyncWrapperComponent defaultAccount={searchParams?.from_account} />
     </div>
   );
+}
+
+function NonAsyncWrapperComponent(props: TransactionFormProps) {
+  const TranslatedTransactionForm = withTranslationsProvider(TransactionForm, [
+    "global",
+    "transaction",
+  ]);
+  return <TranslatedTransactionForm {...props} />;
 }
