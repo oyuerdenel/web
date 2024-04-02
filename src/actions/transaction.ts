@@ -29,6 +29,7 @@ import {
   TransactionConfirm,
   TransactionConfirmSchema,
 } from "@/type/transaction";
+import { BOGD_BANK_BIC } from "@/global";
 
 export async function doTransaction(
   prevState: BogdResponse<any>,
@@ -51,6 +52,9 @@ export async function doTransaction(
     account: formData.get("account"),
     bankId: formData.get("bankId"),
     bank: formData.get("bank"),
+    bankLogoUrl: formData.get("bankLogoUrl"),
+    bankName: formData.get("bankName"),
+    fee: formData.get("fee"),
     accountNo: formData.get("accountNo"),
     accountName: formData.get("accountName"),
     acctUnmaskedName: formData.get("acctUnmaskedName"),
@@ -136,7 +140,7 @@ export async function approveTransaction(
     save_payee: 0,
     otp: confirmFormData.otp || undefined,
   };
-  if (transactionFormData.bank === "BOGDMNUB") {
+  if (transactionFormData.bank === BOGD_BANK_BIC) {
     transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
   } else {
     var interbankBody: TransactionDifferentBankRequestBody = {

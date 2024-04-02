@@ -11,13 +11,16 @@ import { BogdResponse } from "@/type";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
 import {
+  Image,
   Modal,
   ModalBody,
   ModalContent,
   ModalFooter,
+  ModalHeader,
   useDisclosure,
 } from "@nextui-org/react";
-import { useEffect } from "react";
+import { ReactNode, useEffect } from "react";
+import { BankFee } from "@/lib/data/types";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -27,22 +30,18 @@ export default function ConfirmForm({
   transactionFormResponse,
   visible = false,
   onClose = () => {},
+  transactionFormData,
+  otpMessage,
+  isCorporate,
   ...props
 }: {
   visible: boolean;
-  transactionFormResponse?: TransactionFormResponse;
   onClose: Function;
+  transactionFormData?: TransactionFormData;
+  otpMessage?: string;
+  isCorporate: boolean;
 }) {
   const t = useTranslations("transaction");
-  const {
-    sanitizedFormData: transactionFormData,
-    otpMessage,
-    isCorporate,
-  } = transactionFormResponse || {
-    sanitizedFormData: undefined,
-    otpMessage: undefined,
-    isCorporate: undefined,
-  };
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);
   try {
@@ -56,12 +55,14 @@ export default function ConfirmForm({
     onClose();
   };
   console.log("response", response);
-  if (!transactionFormResponse) return null;
+  if (!transactionFormData) return null;
   return (
     <Modal isOpen={visible} onClose={handleModalClose}>
       <ModalContent>
         <form action={formAction}>
+          <ModalHeader></ModalHeader>
           <ModalBody>
+            <TransactionDetails transactionFormData={transactionFormData} />
             {!!otpMessage && <span>{otpMessage}</span>}
             {!!otpMessage && !!isCorporate && (
               <Input
@@ -92,10 +93,72 @@ export default function ConfirmForm({
           </ModalBody>
           <ModalFooter>
             <SubmitButton color="primary">{t("confirm")}</SubmitButton>
-            <CancelButton onPress={handleModalClose} />
+            <Button onPress={handleModalClose}>{t("change")}</Button>
           </ModalFooter>
         </form>
       </ModalContent>
     </Modal>
   );
+}
+
+function TransactionDetails({
+  transactionFormData,
+}: {
+  transactionFormData: TransactionFormData;
+}) {
+  const t = useTranslations("transaction");
+  const fee: BankFee =
+    JSON.parse(transactionFormData?.fee || "{}") || undefined;
+  return (
+    <div className="flex flex-col gap-1 rounded border-1 p-2 border-foreground-200 bg-default-100">
+      <Row>
+        <span>{t("outgoing-account")}</span>
+        <Value>{transactionFormData.account}</Value>
+      </Row>
+      <Row>
+        <span>{t("bank")}</span>
+        <Value>
+          <div>{transactionFormData.bankName}</div>
+          <Image
+            classNames={{
+              wrapper: "inline-block mt-1 ml-2",
+            }}
+            alt={transactionFormData.bankName || undefined}
+            className="w-5 h-5 object-contain"
+            src={transactionFormData.bankLogoUrl || undefined}
+          />
+        </Value>
+      </Row>
+      <Row>
+        <span>{t("receivers-account")}</span>
+        <Value>
+          {transactionFormData.accountNo} {transactionFormData.currency}
+        </Value>
+      </Row>
+      <Row>
+        <span>{t("receivers-account-name")}</span>
+        <Value>{transactionFormData.accountName}</Value>
+      </Row>
+      <Row>
+        <span>{t("amount")}</span>
+        <Value>{transactionFormData.amount}</Value>
+      </Row>
+      <Row>
+        <span>{fee?.fee_name || t("fee")}</span>
+        <Value>{fee?.fee_value || 0}</Value>
+      </Row>
+      <div>
+        <span>{t("transaction-description")}</span>
+        <Value>{transactionFormData.description}</Value>
+      </div>
+    </div>
+  );
+}
+
+function Row({ children }: { children: ReactNode }) {
+  return <div className="flex-row flex justify-between">{children}</div>;
+}
+
+function Value({ children }: { children: ReactNode }) {
+  return <div className="font-bold flex flex-row items-center">{children}</div>;
 }

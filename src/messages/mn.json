@@ -53,6 +53,7 @@
     "receivers-account": "Хүлээн авагчийн данс",
     "receivers-account-name": "Хүлээн авагчийн нэр",
     "amount": "Дүн",
+    "bank": "Банк",
     "choose-bank": "Банк сонгоно уу",
     "transfer": "Шилжүүлэх",
     "account-name": "Дансны нэр",
@@ -62,6 +63,8 @@
     "transaction-description": "Гүйлгээний утга",
     "success": "Гүйлгээ амжилттай",
     "transaction-id": "Гүйлгээний дугаар",
-    "confirm": "Баталгаажуулах"
+    "confirm": "Баталгаажуулах",
+    "change": "Засах",
+    "fee": "Шимтгэл"
   }
 }

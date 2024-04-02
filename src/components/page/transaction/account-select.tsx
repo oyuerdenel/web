@@ -20,12 +20,13 @@ export default function ({
   defaultAccount,
   onSelectionChange,
   ...props
-}: Omit<SelectProps, "children"> & {
+}: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   label: string;
   defaultAccount?: string;
+  onSelectionChange: (accounts: Account[]) => void;
 }) {
-  const [accounts, setData] = useState(undefined as Account[] | undefined);
+  const [accounts, setData] = useState([] as Account[]);
   const { onOpenAuthRequiredModal } = useAuth();
   const [selectedKeys, setSelected] = useState(new Set([]));
 
@@ -57,7 +58,18 @@ export default function ({
   const handleSelectionChange = (
     selectedAccounts: Selection | Set<React.Key>
   ) => {
-    onSelectionChange(selectedAccounts);
+    if (!!selectedAccounts && selectedAccounts instanceof Set) {
+      onSelectionChange(
+        accounts.filter(
+          (acct) =>
+            (
+              Array.from(
+                (selectedAccounts as Set<React.Key>).values()
+              ) as string[]
+            ).indexOf(acct.account_no) > -1
+        )
+      );
+    }
     setSelected(selectedAccounts);
   };
 

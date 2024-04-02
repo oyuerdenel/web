@@ -52,14 +52,18 @@
     "receivers-account": "Receiving account no",
     "receivers-account-name": "Receiving account name",
     "amount": "Amount",
+    "bank": "Bank",
     "choose-bank": "Choose bank",
     "transfer": "Transfer",
     "account-name": "Account name",
     "transfer-password": "Transaction password",
     "otp": "One time password",
     "currency": "Currency",
+    "transaction-description": "Description",
     "success": "Successful transfer",
     "transaction-id": "Transaction id",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "change": "Change",
+    "fee": "Fee"
   }
 }

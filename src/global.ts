@@ -1,0 +1,1 @@
+export const BOGD_BANK_BIC = "BOGDMNUB";

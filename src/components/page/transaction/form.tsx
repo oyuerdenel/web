@@ -1,6 +1,11 @@
 "use client";
 
-import { Bank, CamSearchByAccountResponse } from "@/lib/data/types";
+import {
+  Account,
+  Bank,
+  BankFee,
+  CamSearchByAccountResponse,
+} from "@/lib/data/types";
 import { BogdResponse } from "@/type";
 import { useFormState } from "react-dom";
 import {
@@ -28,6 +33,7 @@ import ConfirmForm from "./confirm-form";
 import { AuthError, BogdError, ErrorCode } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
+import { BOGD_BANK_BIC } from "@/global";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -35,6 +41,14 @@ const initialState: BogdResponse<any> = {
 
 export type TransactionFormProps = {
   defaultAccount?: string;
+};
+
+const blankFee: BankFee = {
+  fee_value: 0,
+  fee_name: "",
+  fee_curr_code: "MNT",
+  max_amount: 0,
+  min_amount: 0,
 };
 
 export default function TransactionForm({
@@ -46,8 +60,13 @@ export default function TransactionForm({
   const [selectedBank, setSelectedBank] = useState(
     undefined as Bank | undefined
   );
+  const [selectedAcct, setSelectedAcct] = useState(
+    undefined as Account | undefined
+  );
   const [accountNo, setAccountNo] = useState("");
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
+  const [fee, setFee] = useState(blankFee);
+  const [amount, setAmount] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [approveVisible, setApproveVisible] = useState(false);
@@ -84,6 +103,8 @@ export default function TransactionForm({
     setErrors(formErrors);
     setApproveVisible(formResponse?.verify);
   }, [response]);
+
+  // fee get account name
   useEffect(() => {
     if (!!accountNo && accountNo?.length > 6 && selectedBank) {
       setIsLoading(true);
@@ -102,6 +123,26 @@ export default function TransactionForm({
         });
     }
   }, [selectedBank, accountNo]);
+
+  // calculate fees
+  useEffect(() => {
+    if (!selectedBank || !selectedAcct) return;
+
+    var key: string = "bank_fees";
+    if (selectedBank?.bic_code == BOGD_BANK_BIC) {
+      key = "bogd_fees";
+    }
+
+    var fee = (selectedAcct[key] as BankFee[]).find(
+      (bankFee) =>
+        bankFee.max_amount >= (amount || 0) &&
+        bankFee.min_amount <= (amount || 0)
+    );
+    if (fee) setFee(fee);
+    else {
+      setFee(blankFee);
+    }
+  }, [amount, selectedAcct, selectedBank]);
 
   const handleAccountNoChange = (e: ChangeEvent) => {
     setErrors(removeError("accountNo", errors));
@@ -124,8 +165,10 @@ export default function TransactionForm({
             errorMessage={
               getError("account", errors) ? "Данс сонгоно уу" : undefined
             }
-            onSelectionChange={() => {
+            onSelectionChange={(accts) => {
               setErrors(removeError("account", errors));
+              if (accts.length > 0) setSelectedAcct(accts[0]);
+              else setSelectedAcct(undefined);
             }}
             isInvalid={!!getError("account", errors)}
           />
@@ -148,6 +191,17 @@ export default function TransactionForm({
             name="bankId"
             value={selectedBank?.bank_code || ""}
           />
+          <input
+            type="hidden"
+            name="bankLogoUrl"
+            value={selectedBank?.logo_url || ""}
+          />
+          <input
+            type="hidden"
+            name="bankName"
+            value={selectedBank?.bank_name || ""}
+          />
+          <input type="hidden" name="fee" value={JSON.stringify(fee)} />
           <div className="flex flex-row items-start">
             <DebouncedInput
               isRequired
@@ -213,7 +267,9 @@ export default function TransactionForm({
             labelPlacement="outside"
             placeholder="0.00"
             type="number"
-            onValueChange={() => {
+            value={amount.toString()}
+            onValueChange={(value) => {
+              setAmount(parseFloat(value));
               setErrors(removeError("amount", errors));
             }}
             errorMessage={
@@ -222,6 +278,13 @@ export default function TransactionForm({
                 : undefined
             }
             isInvalid={!!getError("amount", errors)}
+          />
+          <Input
+            isReadOnly
+            type="number"
+            value={fee.fee_value.toString() || "0"}
+            label={fee.fee_name || t("fee")}
+            labelPlacement="outside"
           />
           <Input
             name="description"
@@ -236,7 +299,9 @@ export default function TransactionForm({
       <ConfirmForm
         onClose={handleConfirmClose}
         visible={approveVisible}
-        transactionFormResponse={formResponse}
+        transactionFormData={formResponse?.sanitizedFormData}
+        otpMessage={formResponse?.otpMessage}
+        isCorporate={formResponse?.isCorporate || false}
       />
     </>
   );

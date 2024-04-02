@@ -3,13 +3,17 @@ import { z } from "zod";
 export const TransactionFormSchema = z.object({
   account: z.string().min(1),
   bankId: z.string().min(5),
-  bank: z.string(),
   accountNo: z.string().min(8),
   accountName: z.string().min(4),
   acctUnmaskedName: z.string().min(4),
   amount: z.number().gt(0),
   currency: z.string().min(3).max(3),
   description: z.optional(z.string().nullable()),
+
+  bank: z.string(),
+  bankLogoUrl: z.optional(z.string().nullable()),
+  bankName: z.optional(z.string().nullable()),
+  fee: z.optional(z.string().nullable()),
 });
 
 export type TransactionFormData = z.infer<typeof TransactionFormSchema>;

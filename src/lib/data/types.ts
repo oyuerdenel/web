@@ -131,10 +131,18 @@ export type Account = {
   get_loan_schedule: boolean;
   can_pay_loan: boolean;
   can_extend: boolean;
-  bank_fees: [];
-  bogd_fees: [];
+  bank_fees: BankFee[];
+  bogd_fees: BankFee[];
   is_secure: boolean;
   get_category: boolean;
   get_statement: boolean;
   can_close: boolean;
 };
+
+export type BankFee = {
+  fee_curr_code: string,  ​​
+  fee_name: string,
+  fee_value: number,
+  max_amount: number,
+  min_amount: number
+}

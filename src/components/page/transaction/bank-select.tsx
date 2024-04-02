@@ -16,7 +16,7 @@ export default function ({
   label,
   onSelectionChange,
   ...props
-}: Omit<SelectProps, "children"> & {
+}: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   label: string;
   onSelectionChange: (banks: Bank[]) => void;
