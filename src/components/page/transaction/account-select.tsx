@@ -94,5 +94,6 @@ export default function ({
 function reduceToAccounts(response: AccountListResponse): Account[] {
   return response.types
     .map((type: AccountTypeResponse) => type.accounts)
-    .flat();
+    .flat()
+    .filter((acct) => acct.can_transfer);
 }
