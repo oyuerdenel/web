@@ -3,7 +3,7 @@ import {
   ApproveTransactionResponse,
   TransactionFormResponse,
 } from "@/actions/transaction";
-import { Input, Button, CancelButton } from "@/components/atom";
+import { Input, Button, CancelButton, SubmitButton } from "@/components/atom";
 import { TransactionFormData } from "@/type/transaction";
 import { useFormState } from "react-dom";
 import { approveTransaction } from "@/actions/transaction";
@@ -19,21 +19,18 @@ import {
 } from "@nextui-org/react";
 import { useEffect } from "react";
 
-const initialState: BogdResponse<any> = {
+const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
-  transactionFormData: null,
 };
 
 export default function ConfirmForm({
   transactionFormResponse,
-  translations,
   visible = false,
   onClose = () => {},
   ...props
 }: {
   visible: boolean;
   transactionFormResponse?: TransactionFormResponse;
-  translations: object;
   onClose: Function;
 }) {
   const t = useTranslations("transaction");
@@ -68,6 +65,7 @@ export default function ConfirmForm({
             {!!otpMessage && <span>{otpMessage}</span>}
             {!!otpMessage && !!isCorporate && (
               <Input
+                isRequired
                 name="otp"
                 label={t("otp")}
                 labelPlacement="outside"
@@ -80,6 +78,7 @@ export default function ConfirmForm({
               name="transactionFormData"
             />
             <Input
+              isRequired
               type="password"
               name="password"
               labelPlacement="outside"
@@ -92,10 +91,8 @@ export default function ConfirmForm({
             />
           </ModalBody>
           <ModalFooter>
-            <Button type="submit" color="primary">
-              {t("transfer")}
-            </Button>
-            <CancelButton onPress={handleModalClose}/>
+            <SubmitButton color="primary">{t("confirm")}</SubmitButton>
+            <CancelButton onPress={handleModalClose} />
           </ModalFooter>
         </form>
       </ModalContent>

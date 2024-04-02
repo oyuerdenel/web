@@ -10,7 +10,12 @@ import {
 } from "@/actions/transaction";
 import { fetchAccountName } from "@/actions/account";
 import { ChangeEvent, ChangeEventHandler, useEffect, useState } from "react";
-import { Input, DebouncedInput, CurrencySelect } from "@/components/atom";
+import {
+  Input,
+  DebouncedInput,
+  CurrencySelect,
+  SubmitButton,
+} from "@/components/atom";
 import { Spinner } from "@nextui-org/react";
 import { Button } from "@/components/atom";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
@@ -20,8 +25,9 @@ import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import { getSystemErrorMap } from "util";
 import ConfirmForm from "./confirm-form";
-import { BogdError, ErrorCode } from "@/lib/utils";
+import { AuthError, BogdError, ErrorCode } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { useAuth } from "@/components/context/auth";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -32,7 +38,6 @@ export type TransactionFormProps = {
 };
 
 export default function TransactionForm({
-  translations,
   defaultAccount,
 }: TransactionFormProps) {
   const t = useTranslations("transaction");
@@ -46,7 +51,7 @@ export default function TransactionForm({
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [approveVisible, setApproveVisible] = useState(false);
-
+  const { onOpenAuthRequiredModal } = useAuth();
   var router = useRouter();
   var formResponse: TransactionFormResponse;
   var formErrors: ZodError[] = [];
@@ -57,6 +62,10 @@ export default function TransactionForm({
       if (e.code === ErrorCode.ValidationError) {
         formErrors = e.data;
       }
+    }
+
+    if (e instanceof AuthError) {
+      onOpenAuthRequiredModal("/transaction");
     }
     formResponse = { verify: false };
   }
@@ -108,7 +117,7 @@ export default function TransactionForm({
       <form action={formAction}>
         <div className="flex flex-col">
           <AccountSelect
-            required
+            isRequired
             name="account"
             defaultAccount={defaultAccount}
             label={t("select-account")}
@@ -121,7 +130,7 @@ export default function TransactionForm({
             isInvalid={!!getError("account", errors)}
           />
           <BankSelect
-            required
+            isRequired
             name="bank"
             label={t("choose-bank")}
             onSelectionChange={(banks) => {
@@ -141,7 +150,7 @@ export default function TransactionForm({
           />
           <div className="flex flex-row items-start">
             <DebouncedInput
-              required
+              isRequired
               name="accountNo"
               label={t("receivers-account")}
               placeholder="000000000"
@@ -156,6 +165,7 @@ export default function TransactionForm({
               isInvalid={!!getError("accountNo", errors)}
             />
             <CurrencySelect
+              isRequired
               label={t("currency")}
               labelPlacement="outside"
               name="currency"
@@ -169,6 +179,7 @@ export default function TransactionForm({
             />
           </div>
           <Input
+            isRequired
             name="accountName"
             label={t("receivers-account-name")}
             placeholder={t("account-name")}
@@ -178,7 +189,7 @@ export default function TransactionForm({
               setErrors(removeError("acctUnmaskedName", errors));
               setAccountName({ unmasked: value, masked: value });
             }}
-            endContent={
+            startContent={
               isLoading ? (
                 <Spinner aria-label="Loading..." color="default" size="sm" />
               ) : undefined
@@ -196,12 +207,12 @@ export default function TransactionForm({
             value={accountName.unmasked}
           />
           <Input
+            isRequired
             name="amount"
             label={t("amount")}
             labelPlacement="outside"
             placeholder="0.00"
             type="number"
-            required
             onValueChange={() => {
               setErrors(removeError("amount", errors));
             }}
@@ -219,16 +230,13 @@ export default function TransactionForm({
             placeholder=" "
           />
 
-          <Button type="submit" color="primary">
-            {t("transfer")}
-          </Button>
+          <SubmitButton color="primary">{t("transfer")}</SubmitButton>
         </div>
       </form>
       <ConfirmForm
         onClose={handleConfirmClose}
         visible={approveVisible}
         transactionFormResponse={formResponse}
-        translations={translations}
       />
     </>
   );

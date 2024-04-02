@@ -38,7 +38,9 @@
       "buy": "Buy",
       "sell": "Sell"
     },
-    "send": "Send"
+    "send": "Send",
+    "remove": "Хасах",
+    "confirm": "Confirm"
   },
   "devices": {
     "my-devices": "My devices",
@@ -57,6 +59,7 @@
     "otp": "One time password",
     "currency": "Currency",
     "success": "Successful transfer",
-    "transaction-id": "Transaction id"
+    "transaction-id": "Transaction id",
+    "confirm": "Confirm"
   }
 }
