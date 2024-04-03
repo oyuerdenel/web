@@ -5,8 +5,10 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
-import from "@/components/atom/account-list";
+import AccountNode from "@/components/atom/account-list";
 import { useFormatter } from "next-intl";
+import withTranslationsProvider from '@/components/atom/with-translations-provider';
+
 
 export default async function Page() {
   
@@ -44,9 +46,9 @@ export default async function Page() {
 }
 
 const AccountNodeWrapper = ({ account}:{account: Account}) => {
-
+  const AccountNodes = withTranslationsProvider(AccountNode, ['accounts']);
   const format = useFormatter();
-  return <AccountNode account={account} balance={`${format.number(account.balance)} ${account.currency}`} availBalance={`${format.number(account.avail_balance)} ${account.currency}`}/>
+  return <AccountNodes account={account} balance={`${format.number(account.balance)} ${account.currency}`} availBalance={`${format.number(account.avail_balance)} ${account.currency}`}/>
   
 }
 

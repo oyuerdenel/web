@@ -66,6 +66,7 @@ export const APIS = {
   },
   RESET_PASSWORD: { path: "/signup/resetpassword", skipRefreshToken: true },
   ACCOUNT_LIST: { path: "/customer/acclist2" },
+  CHANGE_DISPLAYNAME: { path: "/account/displayname"},
   LOCATIONS: { path: "/info/locations", isSecure: false, method: "GET" },
   BANK_LIST: { path: "/info/banklist", isSecure: false, method: "GET" },
   CURRENCY_LIST: { path: "/info/currencies", isSecure: false, method: "GET" },

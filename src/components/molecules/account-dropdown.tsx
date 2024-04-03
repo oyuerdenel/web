@@ -7,24 +7,20 @@ import { Link } from "@nextui-org/react";
 import { useRouter,redirect } from "next/navigation";
 import RenameModal from "@/components/modal/rename";
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure} from "@nextui-org/react";
-
+import { useTranslations } from "next-intl";
 
 export default function AccountDropDown ({ account }: { account: Account }){
   var router = useRouter();
+  const t = useTranslations("accounts");
   const {isOpen, onOpen, onClose} = useDisclosure();
   const handleAction = (key : any ) => {
     console.log("key: ", key);
     switch(key) {
-      case 'transaction': router.replace("/transaction")
+      case 'transaction': router.replace("/transaction/?callbackUrl="+account.account_no);
         break;
-      case 'history': onOpen()
+      case 'history': 
         break;
-      case 'rename': <RenameModal
-                        account={account}
-                        isOpen={isOpen}
-                        onOpen={onOpen}
-                        onClose={onClose}
-                      />
+      case 'rename': onOpen()
         break;
       case 'close':
         break;
@@ -40,10 +36,10 @@ export default function AccountDropDown ({ account }: { account: Account }){
         </DropdownTrigger>
         <DropdownMenu aria-label="Static Actions" onAction={handleAction}  disabledKeys={["account_number"]}>
           <DropdownItem key="account_number" className="">{account.account_no}</DropdownItem>
-          <DropdownItem key="transaction">Шилжүүлэг</DropdownItem>
-          <DropdownItem key="history">Хуулга</DropdownItem>
-          <DropdownItem key="rename">Харагдах нэр өөрчлөх</DropdownItem>
-          <DropdownItem key="close">Данс хаах</DropdownItem>
+          <DropdownItem key="transaction">{t("transaction")}</DropdownItem>
+          <DropdownItem key="history">{t("history")}</DropdownItem>
+          <DropdownItem key="rename">{t("change-display-name")}</DropdownItem>
+          <DropdownItem key="close">{t("close-account")}</DropdownItem>
         </DropdownMenu>
       </Dropdown> 
       <RenameModal

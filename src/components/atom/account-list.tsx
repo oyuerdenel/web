@@ -3,10 +3,10 @@
 import { Button } from "@/components/atom";
 import withSensitivity from "@/components/atom/with-sensitivity";
 import { Account } from "@/lib/data/types";
-
-import AccountDropDown from "./account-dropdown";
-
+import AccountDropDown from "@/components/molecules/account-dropdown";
+import { useTranslations } from "next-intl";
 export default function AccountNode({ account, balance, availBalance }: { account: Account, balance: string, availBalance: string }) {
+  const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <span {...props} />);
   return (
     <li key={account.account_no} className="flex flex-row items-center content-center px-5 py-3">
@@ -16,11 +16,11 @@ export default function AccountNode({ account, balance, availBalance }: { accoun
       </div>
       <div className="basis-1/3 flex-col pr-5">
         <p className="flex justify-between items-center">
-          <span className="text-xs">Боломжит:</span>
+          <span className="text-xs">{t("available")}</span>
           <Span  className="text-m text-inherit font-medium">{availBalance}</Span>
         </p> 
         <p className="flex justify-between items-center text-xs">
-          <span className="">Үлдэгдэл:</span>
+          <span className="">{t("balance")}</span>
           <Span>{balance}</Span>
         </p>
       </div>

@@ -19,7 +19,16 @@
     "please-relogin": "Please relogin"
   },
   "accounts": {
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "available":"Available",
+    "balance":"Balance",
+    "transaction":"Transaction",
+    "history":"History",
+    "account-number":"Account number",
+    "account-display-name":"Account display name",
+    "change-account-display-name":"Change account display name",
+    "change-display-name":"Change display name",
+    "close-account":"Close account"
   },
   "global": {
     "logo-name": "Bogd bank",
