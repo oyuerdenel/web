@@ -16,7 +16,7 @@ export default function AccountDropDown ({ account }: { account: Account }){
   const handleAction = (key : any ) => {
     console.log("key: ", key);
     switch(key) {
-      case 'transaction': router.replace("/transaction/?callbackUrl="+account.account_no);
+      case 'transaction': router.replace("/transaction/?from_account="+account.account_no);
         break;
       case 'history': 
         break;
