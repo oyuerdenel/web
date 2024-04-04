@@ -5,15 +5,17 @@ import { useEffect, useState } from "react";
 import { Switch } from "@nextui-org/react";
 import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 
-export default function ThemeSwitcher() {
+export default function ThemeSwitcher({themeType}:{themeType: string}) {
   const [mounted, setMounted] = useState(false)
   const { resolvedTheme, setTheme } = useTheme();
 
+  // console.log("localStorage.getItem('theme')", localStorage.getItem('theme'));
+  console.log("useTheme: ", useTheme());
   const handleValueChange = (isSelected: boolean) => {
-    if (isSelected)
-      setTheme('irgen');
+    if (isSelected) 
+      setTheme(themeType + '-light');
     else
-      setTheme('dark');
+      setTheme(themeType + '-dark');
   }
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function ThemeSwitcher() {
 
   return (
     <Switch
-      isSelected={resolvedTheme === 'irgen'}
+      isSelected={resolvedTheme === themeType+'-light'}
       size="lg"
       color="secondary"
       onValueChange={handleValueChange}
@@ -41,4 +43,6 @@ export default function ThemeSwitcher() {
       }
     />
   )
+
 };
+

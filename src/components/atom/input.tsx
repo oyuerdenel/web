@@ -7,7 +7,21 @@ export { type InputProps };
 
 export default function Input({ children, ...props }: InputProps) {
   const { resolvedTheme } = useTheme();
-  if (resolvedTheme === "irgen") {
+  if(resolvedTheme?.includes("citizen")) {
+    
   }
+
   return <NextUIInput {...props}>{children}</NextUIInput>;
+
+  /*
+  return (
+    <Input
+      className={className}
+      radius={resolvedTheme?.includes('citizen') ? 'none' : 'sm'}
+      {...props}
+    >
+      {children}
+    </Input>
+  )
+  */
 }

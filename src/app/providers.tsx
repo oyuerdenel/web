@@ -10,11 +10,11 @@ export default function Providers({ children}: { children: React.ReactNode }) {
     <NextUIProvider>
       <AuthProvider>
         <SensitivityProvider>
-          <NextThemesProvider attribute="class" themes={['irgen', 'light', 'dark']}>
+          <NextThemesProvider attribute="class" themes={['corp-light', 'corp-dark', 'citizen-light', 'citizen-dark',]}>
               {children}
           </NextThemesProvider>
         </SensitivityProvider>
-      </AuthProvider>
+      </AuthProvider> 
     </NextUIProvider>
   )
 }
