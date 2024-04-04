@@ -5,7 +5,7 @@ import { DeviceRow } from "@/components/page/devices/row";
 import { Device } from "@/lib/data/types";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 
-export default function ({ removeLabel, devices }: { removeLabel: string, devices: Device[] }) {
+export default function Devices({ removeLabel, devices }: { removeLabel: string, devices: Device[] }) {
 
   const DeviceRowClient = withTranslationsProvider(DeviceRow, ["global"]);
 

@@ -1,4 +1,4 @@
-export default (WrappedComponent: any, translations: object) => {
+const WithTranslations = (WrappedComponent: any, translations: object) => {
   const t = (key: string): string => {
     if (Object.prototype.hasOwnProperty.call(translations, key)) {
       return translations[key];
@@ -6,5 +6,10 @@ export default (WrappedComponent: any, translations: object) => {
 
     return key;
   };
-  return (props: any) => <WrappedComponent t={t} {...props} />;
+  const WithTranslationsHOC = (props: any) => (
+    <WrappedComponent t={t} {...props} />
+  );
+  return WithTranslationsHOC;
 };
+
+export default WithTranslations;

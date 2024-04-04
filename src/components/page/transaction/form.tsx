@@ -102,7 +102,8 @@ export default function TransactionForm({
   useEffect(() => {
     setErrors(formErrors);
     setApproveVisible(formResponse?.verify);
-  }, [response]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formResponse]);
 
   // fee get account name
   useEffect(() => {

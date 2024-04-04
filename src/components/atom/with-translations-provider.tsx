@@ -2,9 +2,13 @@ import pick from "lodash/pick";
 import { NextIntlClientProvider, useMessages } from "next-intl";
 
 // CLient component wrapper for translations
+const WithTranslationsProvider = (
+  WrappedComponent: any,
+  translations: string[]
+) => {
+  const WithTranslationsProviderHOC = (props: any) => {
 
-export default (WrappedComponent: any, translations: string[]) => {
-  return (props: any) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     const messages = useMessages();
     return (
       <NextIntlClientProvider
@@ -17,4 +21,7 @@ export default (WrappedComponent: any, translations: string[]) => {
       </NextIntlClientProvider>
     );
   };
+  return WithTranslationsProviderHOC;
 };
+
+export default WithTranslationsProvider;

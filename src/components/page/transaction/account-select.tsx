@@ -15,7 +15,7 @@ import { BogdResponse } from "@/type";
 import { useAuth } from "@/components/context/auth";
 import { type Selection } from "@nextui-org/react";
 
-export default function ({
+export default function AccountSelect({
   label,
   defaultAccount,
   onSelectionChange,
@@ -53,6 +53,7 @@ export default function ({
           onOpenAuthRequiredModal("/transaction");
         }
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSelectionChange = (

@@ -3,16 +3,18 @@ import { Input } from ".";
 import { InputProps } from "./input";
 import { ChangeEventHandler } from "react";
 
+export type DebouncedInputProps = InputProps & {
+  delay?: number;
+  onValueChange?: (value: string) => void;
+  onChange?: ChangeEventHandler;
+};
+
 export default function DebouncedInput({
   onChange,
   onValueChange,
   delay = 500,
   ...props
-}: {
-  delay?: number;
-  onValueChange?: (value: string) => void;
-  onChange?: ChangeEventHandler;
-} & InputProps) {
+}: DebouncedInputProps) {
   const debouncedOnChange = useDebouncedCallback(onChange || (() => {}), delay);
   const debouncedOnValueChange = useDebouncedCallback(
     onValueChange || (() => {}),

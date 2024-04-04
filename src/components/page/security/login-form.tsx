@@ -27,6 +27,7 @@ export default function LoginForm({ searchParams }) {
   useEffect(() => {
     setCookie("isCorporate", false, { path: "/", sameSite: "strict" });
     setCookie("roles", [], { path: "/", sameSite: "strict" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [show2FA, setShow2FA] = useState(null);
   const [vId, setVId] = useState("");

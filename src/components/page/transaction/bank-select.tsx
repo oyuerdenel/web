@@ -12,7 +12,7 @@ import { useAuth } from "@/components/context/auth";
 import { fetchBanks } from "@/actions/public";
 import { type Selection } from "@nextui-org/react";
 
-export default function ({
+export default function BankSelect({
   label,
   onSelectionChange,
   ...props
@@ -42,6 +42,7 @@ export default function ({
           onOpenAuthRequiredModal("/transaction");
         }
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSelectionChange = (bankKeys: Selection | Set<React.Key>) => {
