@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import semver from "semver";
-
+const semver = require("semver");
 import { Checkbox } from "@nextui-org/react";
 import { RemoveButton } from "@/components/atom";
 import { removeDevice } from "@/actions/device";
@@ -11,7 +10,9 @@ import { useAuth } from "@/components/context/auth";
 import { AuthError, processResponse } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
-const appImages = {
+const appImages: {
+  [key: string]: any; //indexable болгов
+} = {
   opera: require("@public/images/logos/icons8-opera-50.png"),
   firefox: require("@public/images/logos/icons8-firefox-50.png"),
   chrome: require("@public/images/logos/icons8-chrome-50.png"),
@@ -21,7 +22,9 @@ const appImages = {
   bogd: require("@public/images/logo-48.png"),
 };
 
-const osImages = {
+const osImages: {
+  [key: string]: any; //indexable болгов
+} = {
   windows: require("@public/images/logos/icons8-windows-50.png"),
   ubuntu: require("@public/images/logos/icons8-ubuntu-50.png"),
   macos: require("@public/images/logos/apple-50.png"),

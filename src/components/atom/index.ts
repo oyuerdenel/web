@@ -4,6 +4,5 @@ export { default as RemoveButton } from "./remove-button";
 export { default as Button } from "./button";
 export { default as Input } from "./input";
 export { default as DebouncedInput } from "./debounced-input";
-export { default as Select } from "./select";
 export { default as CurrencySelect } from "./currency-select";
 export { default as SubmitButton } from "./submit-button";

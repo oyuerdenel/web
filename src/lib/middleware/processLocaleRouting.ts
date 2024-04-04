@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import Negotiator from "negotiator";
+var Negotiator = require("negotiator");
 
 import createIntlMiddleware from "next-intl/middleware";
 import { match } from "@formatjs/intl-localematcher";

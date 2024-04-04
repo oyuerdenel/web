@@ -4,10 +4,10 @@ import {
   TransactionFormResponse,
 } from "@/actions/transaction";
 import { Input, Button, CancelButton, SubmitButton } from "@/components/atom";
-import { TransactionFormData } from "@/type/transaction";
+import { TransactionFormData } from "@/types/transaction";
 import { useFormState } from "react-dom";
 import { approveTransaction } from "@/actions/transaction";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
 import {
@@ -27,7 +27,6 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 };
 
 export default function ConfirmForm({
-  transactionFormResponse,
   visible = false,
   onClose = () => {},
   transactionFormData,
@@ -84,10 +83,7 @@ export default function ConfirmForm({
               name="password"
               labelPlacement="outside"
               label={
-                transactionFormResponse?.otpMessage &&
-                transactionFormResponse?.isCorporate
-                  ? t("otp")
-                  : t("transfer-password")
+                otpMessage && isCorporate ? t("otp") : t("transfer-password")
               }
             />
           </ModalBody>

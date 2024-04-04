@@ -9,7 +9,7 @@ import {
   BogdError,
 } from "@/lib/utils";
 import { isCorporate as isCorporateSession } from "@/lib/utils/server";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 import { authOptions } from "@/app/auth.config";
 import { getTranslations } from "next-intl/server";
 import { getServerSession } from "next-auth";
@@ -28,7 +28,7 @@ import {
   type TransactionFormData,
   TransactionConfirm,
   TransactionConfirmSchema,
-} from "@/type/transaction";
+} from "@/types/transaction";
 import { BOGD_BANK_BIC } from "@/global";
 
 export async function doTransaction(

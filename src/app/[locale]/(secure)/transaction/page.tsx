@@ -11,7 +11,7 @@ import withTranslationsProvider from "@/components/atom/with-translations-provid
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: object;
+  searchParams?: { from_account?: string };
 }) {
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");

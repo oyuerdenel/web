@@ -64,7 +64,7 @@ export default function ThemePage() {
       </RadioGroup>
       <p className="text-default-500 text-small">Selected: {selectedTheme}</p>
       <span className="float-right mb-10 mt-5">
-        <ThemeSwitcher themeType={selectedTheme} />
+        <ThemeSwitcher />
       </span>
 
       <div className="flex flex-wrap gap-4 items-center">
@@ -160,43 +160,29 @@ export default function ThemePage() {
 
       <div className="container mx-auto flex justify-center items-center h-screen">
         <div className="w-full max-w-md">
-          <Tabs >
+          <Tabs>
             <Tab id="login" title="Иргэн">
               <div className="mt-6">
-                <Input
-                  label="Email"
-                  placeholder="Enter your email"
-                />
+                <Input label="Email" placeholder="Enter your email" />
                 <Input
                   label="Password"
                   type="password"
                   placeholder="Enter your password"
                   className="mt-4"
                 />
-                <Button
-                  className="mt-4 w-full"
-                >
-                  Нэвтрэх
-                </Button>
+                <Button className="mt-4 w-full">Нэвтрэх</Button>
               </div>
             </Tab>
             <Tab id="register" title="Байгууллага">
               <div className="mt-6">
-                <Input
-                  label="Email"
-                  placeholder="Enter your email"
-                />
+                <Input label="Email" placeholder="Enter your email" />
                 <Input
                   label="Password"
                   type="password"
                   placeholder="Enter your password"
                   className="mt-4"
                 />
-                <Button
-                  className="mt-4 w-full"
-                >
-                  Нэвтрэх
-                </Button>
+                <Button className="mt-4 w-full">Нэвтрэх</Button>
               </div>
             </Tab>
           </Tabs>

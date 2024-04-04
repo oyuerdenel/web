@@ -7,12 +7,28 @@ import { usePathname } from "next/navigation";
 import { refreshToken } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
 
-export const AuthContext = createContext(undefined);
+type AuthContextValue = {
+  refreshTokenTimer: Function;
+  countdownDate: number;
+  setCountdownDate: Function;
+  isAuthRequiredModalOpen: boolean;
+  onOpenAuthRequiredModal: (callbackUrl?: string) => void;
+  onCloseAuthRequiredModal: () => void;
+};
+
+export const AuthContext = createContext<AuthContextValue>({
+  refreshTokenTimer: () => {},
+  countdownDate: 0,
+  setCountdownDate: () => {},
+  isAuthRequiredModalOpen: false,
+  onOpenAuthRequiredModal: (callbackUrl?: string) => {},
+  onCloseAuthRequiredModal: () => {},
+});
 // export const AppConsumer = AuthContext.Consumer;
 
 export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [callbackUrl, setCallbackUrl] = useState(null);
+  const [callbackUrl, setCallbackUrl] = useState(null as string | null);
   const [countdownDate, setCountdownDate] = useState(0);
   const pathname = usePathname();
 
@@ -53,10 +69,5 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   );
 };
 
-export const useAuth: () => {
-  refreshTokenTimer: Function;
-  countdownDate: number;
-  setCountdownDate: Function;
-  isAuthRequiredModalOpen: boolean;
-  onOpenAuthRequiredModal: (callbackUrl?: string) => void;
-} = () => useContext(AuthContext);
+export const useAuth: () => AuthContextValue = () =>
+  useContext(AuthContext) as unknown as AuthContextValue;

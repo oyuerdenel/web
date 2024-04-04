@@ -1,5 +1,5 @@
 "use client";
-import { useContext } from "react";
+import { ReactNode, useContext } from "react";
 import { useSensitivity, SensitivityContext } from "../context/sensitivity";
 import { clsx } from "clsx";
 const WithSensitivity = (WrappedComponent: any) => {
@@ -9,6 +9,7 @@ const WithSensitivity = (WrappedComponent: any) => {
     ...props
   }: {
     className?: string;
+    children: ReactNode;
   }) => (
     <WrappedComponent
       className={clsx(className, { blur: isBlurred })}

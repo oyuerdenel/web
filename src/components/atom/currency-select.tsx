@@ -1,7 +1,6 @@
 "use client";
-import Select from "./select";
 import React from "react";
-import { SelectItem, SelectProps } from "@nextui-org/react";
+import { Select, SelectItem, SelectProps } from "@nextui-org/react";
 import { useState, useEffect } from "react";
 import { fetchCurrencies } from "@/actions/public";
 import { processResponse } from "@/lib/utils/client";
@@ -12,9 +11,9 @@ export default function CurrencySelect({
   const [currencies, setCurrencies] = useState(
     undefined as object[] | undefined
   );
-  const [selectedKeys, setSelected] = useState(new Set([]));
+  const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
-  const handleSelectionChange = (currencies: Selection | Set<React.Key>) => {
+  const handleSelectionChange = (currencies: Set<string>) => {
     setSelected(currencies);
   };
 
@@ -33,16 +32,19 @@ export default function CurrencySelect({
 
   return (
     <Select
-      items={currencies || []}
+      items={currencies || ([] as { code: string }[])}
       isLoading={!currencies}
       selectedKeys={selectedKeys}
       {...props}
     >
-      {(curr) => (
-        <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
-          {curr.code}
-        </SelectItem>
-      )}
+      {(item) => {
+        const curr = item as { code: string };
+        return (
+          <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
+            {curr.code}
+          </SelectItem>
+        );
+      }}
     </Select>
   );
 }

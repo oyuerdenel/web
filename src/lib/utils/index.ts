@@ -1,4 +1,4 @@
-import { BogdResponse } from "../../type";
+import { BogdResponse } from "@/types";
 
 export const encodeFormBody = (body: object) => {
   var formdata = Object.entries(body)
@@ -72,7 +72,7 @@ export enum ErrorCode {
   UnknownError = "unknown-error",
   Unauthorized = "unauthorized",
   ApiSpecificError = "api-specific-error",
-  ValidationError = "validation-error"
+  ValidationError = "validation-error",
 }
 
 export function getJwtPayload(jwt: string) {
@@ -84,7 +84,7 @@ export function getJwtPayload(jwt: string) {
   return payload;
 }
 
-export function errorResponse(error): BogdResponse {
+export function errorResponse(error: any): BogdResponse<any> {
   if (error instanceof AuthError) {
     return {
       error: "auth-error",
@@ -114,13 +114,17 @@ export function dataResponse(
 }
 
 export function processResponse(rsp: BogdResponse<any>): any {
-  if (rsp.error && errorTypes.indexOf(rsp.error) > -1) {
+  if (
+    rsp.error &&
+    typeof rsp.error == "string" &&
+    errorTypes.indexOf(rsp.error) > -1
+  ) {
     switch (rsp.error) {
       case "auth-error":
-        throw new AuthError(rsp.code, rsp.data, rsp.message);
+        throw new AuthError(rsp.code as string, rsp.data, rsp.message);
 
       case "bogd-error":
-        throw new BogdError(rsp.code, rsp.data, rsp.message);
+        throw new BogdError(rsp.code as string, rsp.data, rsp.message);
     }
   } else {
     return rsp.data;

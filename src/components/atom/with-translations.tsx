@@ -1,4 +1,9 @@
-const WithTranslations = (WrappedComponent: any, translations: object) => {
+const WithTranslations = (
+  WrappedComponent: any,
+  translations: {
+    [key: string]: any; //indexable болгов
+  }
+) => {
   const t = (key: string): string => {
     if (Object.prototype.hasOwnProperty.call(translations, key)) {
       return translations[key];

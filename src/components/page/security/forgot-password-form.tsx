@@ -15,7 +15,7 @@ import {
   useDisclosure,
 } from "@nextui-org/react";
 
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 import { requestResetPassword } from "@/actions/security";
 import { useEffect } from "react";
 

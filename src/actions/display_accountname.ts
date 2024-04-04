@@ -19,8 +19,8 @@ import {
   dataResponse,
   getJwtPayload,
 } from "@/lib/utils";
-import { BogdResponse } from "@/type";
-import { ApiObject } from "@/type";
+import { BogdResponse } from "@/types";
+import { ApiObject } from "@/types";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { encode } from "next-auth/jwt";
@@ -33,7 +33,7 @@ export async function change_displayname(
   const rawFormData = {
     account_no: formData.get("account_no"),
     display_name: formData.get("display_name"),
-    
+
   };
   console.log("sorryyyy")
   return request(

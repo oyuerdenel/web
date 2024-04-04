@@ -1,7 +1,9 @@
 import ForgotPasswordForm from '@/components/page/security/forgot-password-form';
 import withTranslationsProvider from '@/components/atom/with-translations-provider';
 
-export default function ForgotPasswordPage({ searchParams }) {
+export default function ForgotPasswordPage({ searchParams }: {
+  searchParams: any;
+}) {
   const TranslatedForgotPasswordForm = withTranslationsProvider(ForgotPasswordForm, ['global', 'security']);
   return (
     <main className="flex items-center justify-center md:h-screen">

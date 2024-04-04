@@ -19,8 +19,8 @@ import {
   dataResponse,
   getJwtPayload,
 } from "@/lib/utils";
-import { BogdResponse } from "@/type";
-import { ApiObject } from "@/type";
+import { BogdResponse } from "@/types";
+import { ApiObject } from "@/types";
 import { getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { encode } from "next-auth/jwt";
@@ -78,10 +78,7 @@ export async function resetPassword(
 export async function refreshToken(): Promise<number> {
   const session = await getServerSession(authOptions);
   const t = await getTranslations("security");
-  if (!session)
-    return errorResponse(
-      new AuthError(ErrorCode.Unauthorized, null, t("please-relogin"))
-    );
+  if (!session?.remoteRefreshToken) return 0;
   const resp = await apiRefreshToken(session?.remoteRefreshToken);
 
   const newToken = {
@@ -173,7 +170,10 @@ export async function getRoles() {
 export async function getSessionExpiresAt() {
   const session = await getServerSession(authOptions);
   var token = null;
-  if (session && (token = getJwtPayload(session?.remoteAccessToken))) {
+  if (
+    session?.remoteAccessToken &&
+    (token = getJwtPayload(session?.remoteAccessToken))
+  ) {
     return token.exp;
   }
   return null;
@@ -182,7 +182,7 @@ export async function getSessionExpiresAt() {
 export async function getClientSession() {
   const session = await getServerSession(authOptions);
   var token = null;
-  if (session) {
+  if (session?.remoteAccessToken) {
     token = getJwtPayload(session?.remoteAccessToken);
     return {
       user: session?.user,

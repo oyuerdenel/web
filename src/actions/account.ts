@@ -10,11 +10,9 @@ import {
   response,
   error,
 } from "@/lib/data/api.server";
-import { cookies } from "next/headers";
 import { errorResponse, dataResponse } from "@/lib/utils";
-import { revalidatePath } from "next/cache";
 import { AccountListResponse, ApiResponse } from "@/lib/data/types";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 
 export const fetchAccounts = async () => {
   try {
@@ -28,14 +26,12 @@ export const fetchAccounts = async () => {
   }
 };
 
-export const fetchAccountName = async (bank, accountNo) => {
+export const fetchAccountName = async (bank: string, accountNo: string) => {
   try {
-    const resp = (await callApi(
-      APIS.CAM_SEARCH_BY_ACCOUNT, {
-        acnt_code: accountNo,
-        bank_code: bank
-      }
-    )) as ApiResponse<AccountListResponse>;
+    const resp = (await callApi(APIS.CAM_SEARCH_BY_ACCOUNT, {
+      acnt_code: accountNo,
+      bank_code: bank,
+    })) as ApiResponse<AccountListResponse>;
     console.log("fetchAccountName resp", resp);
     return dataResponse(resp.data) as BogdResponse<AccountListResponse>;
   } catch (e) {

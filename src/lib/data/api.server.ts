@@ -12,13 +12,13 @@ import {
   options as internalOptions,
 } from "@/lib/data/api";
 import { encode } from "next-auth/jwt";
-import type { CustomRequestInit, BuildPostHeadersFunction } from "./api";
+import type { CustomRequestInit, BuildHeadersFunction } from "./api";
 import {
   encryptData as nodeEncryptData,
   decryptData as nodeDecryptData,
 } from "./crypto.node";
 import { cookies, headers } from "next/headers";
-import { ApiObject } from "@/type";
+import { ApiObject } from "@/types";
 import { UAParser } from "ua-parser-js";
 import { AuthError, ErrorCode } from "@/lib/utils";
 import { getServerSession } from "next-auth/next";
@@ -55,8 +55,9 @@ export async function callApi(
     nodeEncryptData,
     nodeDecryptData
   );
+
   if (api.method?.toLowerCase() != "get") {
-    resp = consumeResponse(resp, api);
+    resp = await consumeResponse(resp, api);
   }
   // console.log("callApi.resp: ", resp);
   return resp;
@@ -110,14 +111,16 @@ const buildHeaders = async (
 
 export const apiRefreshToken = async (
   remoteRefreshToken: string
-): Promise<ApiResponse<any> | null> => {
-  const refreshTokenHeaders: BuildPostHeadersFunction = async (
+): Promise<ApiResponse<any>> => {
+  const refreshTokenHeaders: BuildHeadersFunction = async (
     api: ApiObject,
-    uuid: string,
-    device: string
+    uuid?: string,
+    device?: string
   ) => {
-    const header = await buildHeaders(api, uuid, device);
-
+    const header = (await buildHeaders(api, uuid, device)) as Record<
+      string,
+      string
+    >;
     header.refresh_token = remoteRefreshToken;
     return header;
   };
@@ -135,7 +138,7 @@ const refreshToken = async (): Promise<string | null> => {
   // get current token properties to be overriden
   const token = await getServerSession(authOptions);
 
-  if (!token) return null;
+  if (!token || !token?.remoteRefreshToken) return null;
 
   const resp = await apiRefreshToken(token?.remoteRefreshToken);
   const newToken = {

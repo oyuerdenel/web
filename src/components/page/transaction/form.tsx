@@ -6,7 +6,7 @@ import {
   BankFee,
   CamSearchByAccountResponse,
 } from "@/lib/data/types";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 import { useFormState } from "react-dom";
 import {
   ApproveTransactionResponse,

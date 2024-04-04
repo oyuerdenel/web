@@ -6,17 +6,26 @@ import { useState } from "react";
 import clsx from "clsx";
 import borderColors from "./border-colors";
 
-export default function Button({color,children,className,...props}: ButtonProps) {
+export default function Button({
+  color,
+  children,
+  className,
+  ...props
+}: ButtonProps) {
   const { resolvedTheme } = useTheme();
-  if (!color && resolvedTheme?.includes('citizen')) {
+  if (!color && resolvedTheme?.includes("citizen")) {
     color = "default";
   }
-  
+
   return (
     <NextButton
       className={clsx(
         className,
-        resolvedTheme?.includes('citizen') ? `border-b-4 bg-default rounded-none ${borderColors[color]} text-foreground` : null
+        resolvedTheme?.includes("citizen")
+          ? `border-b-4 bg-default rounded-none ${
+              borderColors[color as string]
+            } text-foreground`
+          : null
       )}
       color={color}
       {...props}

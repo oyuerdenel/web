@@ -7,7 +7,7 @@ import { FiCheckCircle } from "react-icons/fi";
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: object;
+  searchParams?: { trans_id?: string };
 }) {
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");

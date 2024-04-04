@@ -1,4 +1,6 @@
-const BorderColors = {
+const BorderColors: {
+  [key: string]: any; //indexable болгов
+} = {
   default: "border-default",
   primary: "border-primary",
   secondary: "border-secondary",

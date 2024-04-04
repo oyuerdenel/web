@@ -137,12 +137,13 @@ export type Account = {
   get_category: boolean;
   get_statement: boolean;
   can_close: boolean;
+  [key: string]: any; //indexable болгов
 };
 
 export type BankFee = {
-  fee_curr_code: string,  ​​
-  fee_name: string,
-  fee_value: number,
-  max_amount: number,
-  min_amount: number
-}
+  fee_curr_code: string;
+  fee_name: string;
+  fee_value: number;
+  max_amount: number;
+  min_amount: number;
+};

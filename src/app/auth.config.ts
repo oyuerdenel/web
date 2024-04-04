@@ -1,6 +1,6 @@
 //import type { NextAuthConfig } from 'next-auth';
 
-import { NextAuthOptions } from "next-auth";
+import { NextAuthOptions, Session } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { UAParser } from "ua-parser-js";
 
@@ -11,6 +11,9 @@ import { callApi, APIS } from "@/lib/data/api.server";
 import { ErrorCode, BogdError, getJwtPayload } from "@/lib/utils";
 
 import { headers } from "next/headers";
+import { ApiResponse } from "@/lib/data/types";
+import { JWT } from "next-auth/jwt";
+import { User } from "next-auth";
 
 export const authOptions: NextAuthOptions = {
   pages: {
@@ -30,9 +33,11 @@ export const authOptions: NextAuthOptions = {
         saveDevice: {},
       },
       authorize: async (credentials) => {
-        const { vid, saveDevice, ...restCredentials } = credentials;
+        if (!credentials) return null;
+        const vid = credentials["vid"];
+        const saveDevice = credentials["saveDevice"];
 
-        const ua = UAParser(headers().get("User-Agent"));
+        const ua = UAParser(headers().get("User-Agent") || undefined);
 
         let authResponse = await callApi(APIS.LOGIN_NEW_DEVICE, {
           v_id: vid,
@@ -52,9 +57,11 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       authorize: async (credentials) => {
-        const { username, password, ...restCredentials } = credentials;
+        if (!credentials) return null;
+        const username = credentials["username"];
+        const password = credentials["password"];
 
-        const ua = UAParser(headers().get("User-Agent"));
+        const ua = UAParser(headers().get("User-Agent") || undefined);
 
         let authResponse = await callApi(APIS.LOGIN_CORP, {
           username,
@@ -74,12 +81,13 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        // console.log('credentials', credentials)
-        const { username, password, ...restCredentials } = credentials;
+        if (!credentials) return null;
+        const username = credentials["username"];
+        const password = credentials["password"];
 
-        const ua = UAParser(headers().get("User-Agent"));
+        const ua = UAParser(headers().get("User-Agent") || undefined);
 
-        console.log('authorize');
+        console.log("authorize");
         let authResponse = null;
         try {
           authResponse = await callApi(APIS.LOGIN, {
@@ -89,15 +97,15 @@ export const authOptions: NextAuthOptions = {
             app_version: `${ua.browser.name} ${ua.browser.version}`,
           });
           return processAuthResponse(authResponse, password);
-        } catch(e) {
-          console.log('authorize error', e);
+        } catch (e) {
+          console.log("authorize error", e);
+          return null;
         }
-
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user }: { token: JWT; user: User }) {
       // console.log(`jwt({token, user)}: `, token, user);
       if (user) {
         token.roles = user.roles;
@@ -111,15 +119,15 @@ export const authOptions: NextAuthOptions = {
       }
       return token;
     },
-    async session({ session, token }) {
+    async session({ session, token }: { session: Session; token: JWT }) {
       // console.log('session(session, token) \n', session, token);
-      session.user.mobile = token.mobile;
-      session.roles = token.roles;
-      session.accountRoles = token.accountRoles;
-      session.remoteAccessToken = token.remoteAccessToken;
-      session.remoteRefreshToken = token.remoteRefreshToken;
+      session.user.mobile = token.mobile as string;
+      session.roles = token.roles as string[];
+      session.accountRoles = token.accountRoles as { [key: string]: string[] };
+      session.remoteAccessToken = token.remoteAccessToken as string;
+      session.remoteRefreshToken = token.remoteRefreshToken as string;
       if (token.otp) {
-        session.otp = token.otp;
+        session.otp = token.otp as string;
       }
       return session;
     },
@@ -130,10 +138,16 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-function processAuthResponse(authResponse: object, password?: string) {
+function processAuthResponse(
+  authResponse: ApiResponse<any>,
+  password?: string
+) {
   console.log("authResponse: ", authResponse);
   if (!authResponse.success) {
-    throw BogdError.ErrorJson(ErrorCode.RemoteError, authResponse.message);
+    throw BogdError.ErrorJson(
+      ErrorCode.RemoteError,
+      authResponse.message as string
+    );
   }
 
   const { data } = authResponse;
@@ -142,7 +156,8 @@ function processAuthResponse(authResponse: object, password?: string) {
   // }
   const { firstname, lastname, email, mobile } = data.user;
   var payload = getJwtPayload(data.access_token);
-  const user = {
+  const user: User = {
+    id: email,
     name: `${firstname} ${lastname}`,
     email,
     mobile,

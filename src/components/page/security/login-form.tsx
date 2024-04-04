@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { signIn } from "next-auth/react";
+import { SignInResponse, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { FiEyeOff, FiEye } from "react-icons/fi";
 
@@ -17,7 +17,7 @@ import { useAuth } from "@/components/context/auth";
 import { useTranslations } from "next-intl";
 import { useCookies } from "react-cookie";
 
-export default function LoginForm({ searchParams }) {
+export default function LoginForm({ searchParams }: { searchParams: any }) {
   const t = useTranslations("security");
   var errorMessage: string = "";
   var router = useRouter();
@@ -29,7 +29,7 @@ export default function LoginForm({ searchParams }) {
     setCookie("roles", [], { path: "/", sameSite: "strict" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [show2FA, setShow2FA] = useState(null);
+  const [show2FA, setShow2FA] = useState(null as object | null);
   const [vId, setVId] = useState("");
   const [corpLogin, setCorpLogin] = useState(false);
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
@@ -39,10 +39,17 @@ export default function LoginForm({ searchParams }) {
       redirect: false,
     });
 
-    if (!rsp.ok) {
-      const { error } = rsp;
+    if (!rsp?.ok) {
+      if (rsp === undefined) {
+        console.log("undefined response");
+      }
+      const { error } = rsp as SignInResponse;
+      if (!error) {
+        console.log("no error message");
+      }
+
       try {
-        const jsonError = JSON.parse(error);
+        const jsonError = JSON.parse(error as string);
         // @TODO in any other case
         console.log("jsonError: ", jsonError);
       } catch (e) {
@@ -70,7 +77,9 @@ export default function LoginForm({ searchParams }) {
     e.preventDefault();
     try {
       const formData = new FormData(e.target as HTMLFormElement);
-      var object = {};
+      var object = {} as {
+        [key: string]: any;
+      };
       formData.forEach(function (value, key) {
         object[key] = value;
       });
@@ -80,12 +89,17 @@ export default function LoginForm({ searchParams }) {
         redirect: false,
       });
 
-      console.log("rsp", rsp);
+      if (!rsp?.ok) {
+        if (rsp === undefined) {
+          console.log("undefined response");
+        }
+        const { error } = rsp as SignInResponse;
+        if (!error) {
+          console.log("no error message");
+        }
 
-      if (!rsp.ok) {
-        const { error } = rsp;
         try {
-          const jsonError = JSON.parse(error);
+          const jsonError = JSON.parse(error as string);
           // @TODO in any other case
           console.log("jsonError: ", jsonError);
         } catch (e) {
@@ -106,13 +120,15 @@ export default function LoginForm({ searchParams }) {
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
 
+    if (!roles) return false;
+
     setCookie("roles", roles, { path: "/", sameSite: "strict" });
     if (roles.indexOf("CORPORATE") > -1) {
       setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
     }
 
     if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
-    else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user);
+    else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user as object);
     else {
       setCountdownDate(exp * 1000);
       if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
@@ -185,7 +201,7 @@ export default function LoginForm({ searchParams }) {
       {show2FA && (
         <div>
           <ConfirmationChannelChoiceForm
-            onSuccess={(resp) => {
+            onSuccess={(resp: any) => {
               setVId(resp.v_id);
             }}
             userData={show2FA}

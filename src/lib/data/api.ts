@@ -3,7 +3,7 @@
  */
 
 import { ErrorCode, AuthError, BogdError, encodeFormBody } from "@/lib/utils";
-import { ApiObject } from "@/type";
+import { ApiObject } from "@/types";
 import { RequestInit } from "next/dist/server/web/spec-extension/request";
 import { ApiResponse } from "./types";
 import { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
@@ -66,7 +66,7 @@ export const APIS = {
   },
   RESET_PASSWORD: { path: "/signup/resetpassword", skipRefreshToken: true },
   ACCOUNT_LIST: { path: "/customer/acclist2" },
-  CHANGE_DISPLAYNAME: { path: "/account/displayname"},
+  CHANGE_DISPLAYNAME: { path: "/account/displayname" },
   LOCATIONS: { path: "/info/locations", isSecure: false, method: "GET" },
   BANK_LIST: { path: "/info/banklist", isSecure: false, method: "GET" },
   CURRENCY_LIST: { path: "/info/currencies", isSecure: false, method: "GET" },
@@ -78,7 +78,11 @@ export const APIS = {
   TRANSFER_INTERNAL: { path: "/transaction/bankinweb" },
   TRANSFER_EXTERNAL: { path: "/transaction/bankoutweb" },
 
-  INFO_CATEGORY: { path: "/info/rtpconstlist/category", isSecure: false, method: "GET"}
+  INFO_CATEGORY: {
+    path: "/info/rtpconstlist/category",
+    isSecure: false,
+    method: "GET",
+  },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
@@ -116,10 +120,7 @@ export const options = async function (
     unencryptedData = {
       header: await buildHeaders(api, uuid, device),
     };
-    if (!body) {
-      body = {};
-    }
-    unencryptedData.body = body;
+    unencryptedData.body = !body ? {} : body;
     fetchOptions.body = encodeFormBody(await encryptData(unencryptedData));
   }
   fetchOptions.headers = {

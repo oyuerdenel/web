@@ -1,7 +1,6 @@
 "use client";
-import { Select } from "@/components/atom";
 import { Account } from "@/lib/data/types";
-import { SelectItem, SelectProps } from "@nextui-org/react";
+import { Select, SelectItem, SelectProps } from "@nextui-org/react";
 import { useEffect, useState, ReactNode } from "react";
 
 import {
@@ -11,7 +10,7 @@ import {
 } from "@/lib/data/types";
 import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
 import { type Selection } from "@nextui-org/react";
 
@@ -28,7 +27,7 @@ export default function AccountSelect({
 }) {
   const [accounts, setData] = useState([] as Account[]);
   const { onOpenAuthRequiredModal } = useAuth();
-  const [selectedKeys, setSelected] = useState(new Set([]));
+  const [selectedKeys, setSelected] = useState(new Set([] as string[]));
 
   useEffect(() => {
     (fetchAccounts() as Promise<BogdResponse<AccountListResponse>>)
@@ -56,9 +55,7 @@ export default function AccountSelect({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSelectionChange = (
-    selectedAccounts: Selection | Set<React.Key>
-  ) => {
+  const handleSelectionChange = (selectedAccounts: Selection) => {
     if (!!selectedAccounts && selectedAccounts instanceof Set) {
       onSelectionChange(
         accounts.filter(
@@ -71,7 +68,7 @@ export default function AccountSelect({
         )
       );
     }
-    setSelected(selectedAccounts);
+    setSelected(selectedAccounts as Set<string>);
   };
 
   return (
@@ -91,7 +88,7 @@ export default function AccountSelect({
       }
       {...props}
     >
-      {(acct) => (
+      {(acct: Account) => (
         <SelectItem
           key={acct.account_no}
           value={acct.account_no}

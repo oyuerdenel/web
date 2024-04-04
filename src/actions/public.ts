@@ -3,7 +3,7 @@ import { APIS, callApi } from "@/lib/data/api.server";
 
 import { errorResponse, dataResponse } from "@/lib/utils";
 import { BankListResponse, Bank, ApiResponse, CurrencyResponse } from "@/lib/data/types";
-import { ApiObject, BogdResponse } from "@/type";
+import { ApiObject, BogdResponse } from "@/types";
 
 export async function fetchExchangeRates() {
   try {

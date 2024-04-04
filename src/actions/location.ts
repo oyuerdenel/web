@@ -5,7 +5,7 @@ import {
   LocationResponse,
   ApiResponse
 } from "@/lib/data/types";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 
 // Serverees locationii API-g duudaj baina.
 export const fetchLocations = async () => {

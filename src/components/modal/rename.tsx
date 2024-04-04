@@ -12,7 +12,7 @@ import { Button } from "@nextui-org/react";
 import { FiMoreVertical } from "react-icons/fi";
 import { useFormState } from "react-dom";
 import { useEffect } from "react";
-import { BogdResponse } from "@/type";
+import { BogdResponse } from "@/types";
 import { change_displayname } from "@/actions/display_accountname";
 
 const initialState: BogdResponse<any> = {

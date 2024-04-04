@@ -15,7 +15,7 @@ import {
   encryptData as edgeEncryptData,
   decryptData as edgeDecryptData,
 } from "./crypto.edge";
-import { ApiObject } from "@/type";
+import { ApiObject } from "@/types";
 import { UAParser } from "ua-parser-js";
 import { AuthError, ErrorCode } from "@/lib/utils";
 import { authOptions } from "@/app/auth.config";
