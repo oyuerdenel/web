@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Switch } from "@nextui-org/react";
 import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 
+const themes = ["citizen-light", "citizen-dark", "corp-light", "corp-dark"];
+
 export default function ThemeSwitcher() {
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
@@ -19,7 +21,13 @@ export default function ThemeSwitcher() {
   };
 
   useEffect(() => {
-    if (resolvedTheme) setThemeType(resolvedTheme.split("-")[0]);
+    if (resolvedTheme) {
+      if (themes.indexOf(resolvedTheme) > -1)
+        setThemeType(resolvedTheme.split("-")[0]);
+      else {
+        setThemeType("corp");
+      }
+    }
     setMounted(true);
   }, [resolvedTheme]);
 

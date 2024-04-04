@@ -33,6 +33,8 @@ export default function ThemePage() {
   const colors = ["default", "primary", "secondary"];
 
   const { theme, setTheme } = useTheme();
+
+  const lightOrDark = theme?.split("-")[1];
   console.log("localStorage.getItem('theme')", localStorage.getItem("theme"));
 
   return (
@@ -46,23 +48,23 @@ export default function ThemePage() {
             localStorage.getItem("theme")
           );
 
-          //setTheme(e.target.value)
+          setTheme(e.target.value);
         }}
       >
-        <option value="corp">Байгууллага</option>
-        <option value="citizen">Иргэн</option>
+        <option value={`corp-${lightOrDark}`}>Байгууллага</option>
+        <option value={`citizen-${lightOrDark}`}>Иргэн</option>
       </select>
 
       <RadioGroup
         orientation="horizontal"
         defaultValue="corp"
-        value={selectedTheme}
-        onValueChange={setSelectedTheme}
+        value={theme}
+        onValueChange={setTheme}
       >
-        <Radio value="corp">Байгууллага</Radio>
-        <Radio value="citizen">Иргэн</Radio>
+        <Radio value={`corp-${lightOrDark}`}>Байгууллага</Radio>
+        <Radio value={`citizen-${lightOrDark}`}>Иргэн</Radio>
       </RadioGroup>
-      <p className="text-default-500 text-small">Selected: {selectedTheme}</p>
+      <p className="text-default-500 text-small">Selected: {theme}</p>
       <span className="float-right mb-10 mt-5">
         <ThemeSwitcher />
       </span>
