@@ -19,6 +19,7 @@ export const SensitivityProvider = ({
   const [isBlurred, setIsBlurred] = useState(false);
   useEffect(() => {
     setIsBlurred(cookies.blurred);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const handleSetIsBlurred = (val: boolean) => {
     setIsBlurred(val);
