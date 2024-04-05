@@ -19,6 +19,7 @@ FROM base as production
 WORKDIR /app
 
 ENV NODE_ENV=production
+RUN npm install --package-lock-only
 RUN npm ci
 
 RUN addgroup -g 1001 -S nodejs
