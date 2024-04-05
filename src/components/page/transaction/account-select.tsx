@@ -20,17 +20,15 @@ import { useAuth } from "@/components/context/auth";
 import { type Selection } from "@nextui-org/react";
 
 export default function AccountSelect({
-  label,
   defaultAccount,
   onSelectionChange,
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
-  label: string;
   defaultAccount?: string;
   onSelectionChange: (accounts: Account[]) => void;
 }) {
-  const [accounts, setData] = useState([] as Account[]);
+  const [accounts, setData] = useState(undefined as Account[] | undefined);
   const { onOpenAuthRequiredModal } = useAuth();
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
 
@@ -61,7 +59,7 @@ export default function AccountSelect({
   }, []);
 
   const handleSelectionChange = (selectedAccounts: Selection) => {
-    if (!!selectedAccounts && selectedAccounts instanceof Set) {
+    if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
       onSelectionChange(
         accounts.filter(
           (acct) =>
@@ -78,7 +76,8 @@ export default function AccountSelect({
 
   return (
     <Select
-      label={label}
+      // @ts-ignore
+      items={accounts ?? ([] as Account[])}
       labelPlacement="outside"
       placeholder=" "
       className="max-w-xs"
@@ -95,7 +94,7 @@ export default function AccountSelect({
       }
       {...props}
     >
-      {accounts.map((acct: Account) => (
+      {(acct: Account) => (
         <SelectItem
           key={acct.account_no}
           value={acct.account_no}
@@ -103,7 +102,7 @@ export default function AccountSelect({
         >
           {acct.account_no} - {acct.account_name}
         </SelectItem>
-      ))}
+      )}
     </Select>
   );
 }

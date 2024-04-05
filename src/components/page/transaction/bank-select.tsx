@@ -1,5 +1,5 @@
 "use client";
-// import { Select } from "@/components/atom";
+
 import { Bank, BankListResponse } from "@/lib/data/types";
 import {
   Select,
@@ -8,10 +8,8 @@ import {
   SelectProps,
   SelectedItemProps,
 } from "@nextui-org/react";
-import React, { ReactNode, ReducerAction, useEffect, useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 
-import { AccountListResponse } from "@/lib/data/types";
-import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
@@ -25,7 +23,7 @@ export default function BankSelect({
   children?: ReactNode;
   onSelectionChange: (banks: Bank[]) => void;
 }) {
-  const [banks, setData] = useState([] as Bank[]);
+  const [banks, setData] = useState(undefined as Bank[] | undefined);
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
   const { onOpenAuthRequiredModal } = useAuth();
 
@@ -50,8 +48,7 @@ export default function BankSelect({
   }, []);
 
   const handleSelectionChange = (bankKeys: Selection) => {
-    console.log("selected bank: ", bankKeys);
-    if (!!bankKeys && bankKeys instanceof Set) {
+    if (banks && !!bankKeys && bankKeys instanceof Set) {
       onSelectionChange(
         banks.filter(
           (bank) =>
@@ -66,6 +63,8 @@ export default function BankSelect({
 
   return (
     <Select
+      // @ts-ignore
+      items={banks ?? ([] as Bank[])}
       labelPlacement="outside"
       isLoading={!banks}
       placeholder=" "
@@ -89,7 +88,7 @@ export default function BankSelect({
       }
       {...props}
     >
-      {banks.map((bank: Bank) => (
+      {(bank: Bank) => (
         <SelectItem
           key={bank.bic_code}
           value={bank.bic_code}
@@ -104,7 +103,7 @@ export default function BankSelect({
         >
           {bank.bank_name}
         </SelectItem>
-      ))}
+      )}
     </Select>
   );
 }

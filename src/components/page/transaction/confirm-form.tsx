@@ -53,7 +53,6 @@ export default function ConfirmForm({
   const handleModalClose = () => {
     onClose();
   };
-  console.log("response", response);
   if (!transactionFormData) return null;
   return (
     <Modal isOpen={visible} onClose={handleModalClose}>

@@ -1,20 +1,35 @@
 "use client";
 import React from "react";
-import { Select, SelectItem, SelectProps } from "@nextui-org/react";
+import {
+  Select,
+  SelectItem,
+  SelectProps,
+  SelectedItemProps,
+} from "@nextui-org/react";
 import { useState, useEffect } from "react";
 import { fetchCurrencies } from "@/actions/public";
 import { processResponse } from "@/lib/utils/client";
+import { type Selection } from "@nextui-org/react";
+
+type TempCurrency = {
+  code: string;
+};
 
 export default function CurrencySelect({
+  onSelectionChange,
   ...props
 }: Omit<SelectProps, "children">) {
   const [currencies, setCurrencies] = useState(
-    undefined as object[] | undefined
+    undefined as TempCurrency[] | undefined
   );
   const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
-  const handleSelectionChange = (currencies: Set<string>) => {
-    setSelected(currencies);
+  const handleSelectionChange = (selectedCurrencies: Selection) => {
+    console.log("selectedCurrencies", selectedCurrencies);
+    if (!!selectedCurrencies && selectedCurrencies instanceof Set) {
+      setSelected(selectedCurrencies as Set<string>);
+    }
+    if (onSelectionChange) onSelectionChange(selectedCurrencies);
   };
 
   useEffect(() => {
@@ -28,23 +43,28 @@ export default function CurrencySelect({
       handleSelectionChange(selection);
       setCurrencies(resp);
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <Select
-      items={currencies || ([] as { code: string }[])}
+      items={currencies ?? ([] as TempCurrency[])}
       isLoading={!currencies}
       selectedKeys={selectedKeys}
+      onSelectionChange={handleSelectionChange}
       {...props}
     >
-      {(item) => {
-        const curr = item as { code: string };
-        return (
-          <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
-            {curr.code}
-          </SelectItem>
-        );
-      }}
+      {
+        // @ts-ignore
+        (curr: TempCurrency) => {
+          console.log("item", curr);
+          return (
+            <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
+              {curr.code}
+            </SelectItem>
+          );
+        }
+      }
     </Select>
   );
 }
