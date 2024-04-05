@@ -16,6 +16,7 @@ import { JWT } from "next-auth/jwt";
 import { User } from "next-auth";
 
 export const authOptions: NextAuthOptions = {
+  secret: process.env.NEXTAUTH_SECRET,
   pages: {
     signIn: "/",
     // signOut: '/logout',
