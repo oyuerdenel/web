@@ -1,6 +1,11 @@
 "use client";
 import { Account } from "@/lib/data/types";
-import { Select, SelectItem, SelectProps } from "@nextui-org/react";
+import {
+  Select,
+  SelectItem,
+  SelectProps,
+  SelectedItemProps,
+} from "@nextui-org/react";
 import { useEffect, useState, ReactNode } from "react";
 
 import {
@@ -73,7 +78,6 @@ export default function AccountSelect({
 
   return (
     <Select
-      items={accounts || []}
       label={label}
       labelPlacement="outside"
       placeholder=" "
@@ -83,12 +87,15 @@ export default function AccountSelect({
       isLoading={!accounts}
       renderValue={(items) =>
         items.map(
-          (item) => `${item.data?.account_no} - ${item.data?.account_name}`
+          (item) =>
+            `${(item as SelectedItemProps<Account>).data?.account_no} - ${
+              (item as SelectedItemProps<Account>).data?.account_name
+            }`
         )
       }
       {...props}
     >
-      {(acct: Account) => (
+      {accounts.map((acct: Account) => (
         <SelectItem
           key={acct.account_no}
           value={acct.account_no}
@@ -96,7 +103,7 @@ export default function AccountSelect({
         >
           {acct.account_no} - {acct.account_name}
         </SelectItem>
-      )}
+      ))}
     </Select>
   );
 }

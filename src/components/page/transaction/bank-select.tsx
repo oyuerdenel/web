@@ -1,7 +1,13 @@
 "use client";
 // import { Select } from "@/components/atom";
 import { Bank, BankListResponse } from "@/lib/data/types";
-import { Select, SelectItem, Image, SelectProps } from "@nextui-org/react";
+import {
+  Select,
+  SelectItem,
+  Image,
+  SelectProps,
+  SelectedItemProps,
+} from "@nextui-org/react";
 import React, { ReactNode, ReducerAction, useEffect, useState } from "react";
 
 import { AccountListResponse } from "@/lib/data/types";
@@ -60,7 +66,6 @@ export default function BankSelect({
 
   return (
     <Select
-      items={banks || []}
       labelPlacement="outside"
       isLoading={!banks}
       placeholder=" "
@@ -68,20 +73,23 @@ export default function BankSelect({
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
       renderValue={(items) =>
-        items.map((item) => (
-          <div key={item.key} className="flex items-center gap-2">
-            <Image
-              alt={item.data?.bank_name}
-              className="w-6 h-6 object-contain"
-              src={item.data?.logo_url}
-            />
-            <span>{item.data?.bank_name}</span>
-          </div>
-        ))
+        items.map((item) => {
+          const bankItem = item as SelectedItemProps<Bank>;
+          return (
+            <div key={bankItem.key} className="flex items-center gap-2">
+              <Image
+                alt={bankItem.data?.bank_name}
+                className="w-6 h-6 object-contain"
+                src={bankItem.data?.logo_url}
+              />
+              <span>{bankItem.data?.bank_name}</span>
+            </div>
+          );
+        })
       }
       {...props}
     >
-      {(bank: Bank) => (
+      {banks.map((bank: Bank) => (
         <SelectItem
           key={bank.bic_code}
           value={bank.bic_code}
@@ -96,7 +104,7 @@ export default function BankSelect({
         >
           {bank.bank_name}
         </SelectItem>
-      )}
+      ))}
     </Select>
   );
 }
