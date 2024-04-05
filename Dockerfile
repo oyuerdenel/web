@@ -9,6 +9,7 @@ WORKDIR /app
 COPY package*.json ./
 EXPOSE 3000
 RUN update-ca-certificates
+ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 
 FROM base as builder
 WORKDIR /app
@@ -29,6 +30,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/.env* ./
 
 CMD npm start
 
