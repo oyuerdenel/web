@@ -36,16 +36,18 @@ export default function ThemeSwitcher() {
       <Switch
         isSelected={false}
         size="lg"
-        color="secondary"
+        color="primary"
         thumbIcon={<CiTimer />}
       />
     );
+
+  // return <ThemeSwitch/> // Ганц товчлуураар theme солих
 
   return (
     <Switch
       isSelected={resolvedTheme === themeType + "-light"}
       size="lg"
-      color="secondary"
+      color="primary"
       onValueChange={handleValueChange}
       thumbIcon={({ isSelected, className }) => {
         return !!isSelected ? (
@@ -56,4 +58,39 @@ export default function ThemeSwitcher() {
       }}
     />
   );
+}
+
+import {VisuallyHidden, useSwitch} from "@nextui-org/react";
+
+const ThemeSwitch = (props) => {
+  const {
+    Component, 
+    slots, 
+    isSelected, 
+    getBaseProps, 
+    getInputProps, 
+    getWrapperProps
+  } = useSwitch(props);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Component {...getBaseProps()}>
+          <VisuallyHidden>
+            <input {...getInputProps()} />
+          </VisuallyHidden>
+          <div
+            {...getWrapperProps()}
+            className={slots.wrapper({
+              class: [
+                "w-9 h-9",
+                "flex items-center justify-center",
+                "rounded-lg bg-default hover:bg-primary-100",
+              ],
+            })}
+          >
+            {isSelected ? <CiLight/> : <CiDark/>}
+          </div>
+      </Component>
+    </div>
+  )
 }

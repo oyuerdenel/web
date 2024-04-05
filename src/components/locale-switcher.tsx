@@ -32,7 +32,7 @@ export default function LocaleSwitcher() {
       <Button
         isIconOnly
         color={locale == ownLocale ? "primary" : "default"}
-        className="p-1"
+        className="p-0"
         disabled={locale == ownLocale}
         onPress={() => handleChange(ownLocale)}
         {...props}
@@ -44,12 +44,12 @@ export default function LocaleSwitcher() {
 
   return (
     <div className="flex space-x-2">
-      <ButtonGroup radius="sm" size="sm">
+      <ButtonGroup >
         <LocaleButton ownLocale="mn" locale={locale}>
-          <Image src={imgMng} width={30} alt="Mongolian" />
+          <Image src={imgMng} width={24} alt="Mongolian" />
         </LocaleButton>
         <LocaleButton ownLocale="en" locale={locale}>
-          <Image src={imgUsa} width={30} alt="English (US)" />
+          <Image src={imgUsa} width={24} alt="English (US)" />
         </LocaleButton>
       </ButtonGroup>
     </div>

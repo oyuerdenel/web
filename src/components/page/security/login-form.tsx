@@ -3,11 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { SignInResponse, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { FiEyeOff, FiEye } from "react-icons/fi";
+import { TbEyeCheck,TbEyeOff } from "react-icons/tb";
 
 import Link from "next/link";
 import Input from "@/components/atom/input";
 import Button from "@/components/atom/button";
+import { Tabs, Tab } from "@nextui-org/react";
+
 import { Switch } from "@nextui-org/react";
 
 import { getSessionExpiresAt, getClientSession } from "@/actions/security";
@@ -17,7 +19,7 @@ import { useAuth } from "@/components/context/auth";
 import { useTranslations } from "next-intl";
 import { useCookies } from "react-cookie";
 
-export default function LoginForm({ searchParams }: { searchParams: any }) {
+export default function LoginForm({ searchParams, isCorpLogin }: { searchParams: any, isCorpLogin: boolean }) {
   const t = useTranslations("security");
   var errorMessage: string = "";
   var router = useRouter();
@@ -31,7 +33,6 @@ export default function LoginForm({ searchParams }: { searchParams: any }) {
   }, []);
   const [show2FA, setShow2FA] = useState(null as object | null);
   const [vId, setVId] = useState("");
-  const [corpLogin, setCorpLogin] = useState(false);
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
     const rsp = await signIn("2fa_credentials", {
       vid: vId,
@@ -84,7 +85,7 @@ export default function LoginForm({ searchParams }: { searchParams: any }) {
         object[key] = value;
       });
 
-      const rsp = await signIn(corpLogin ? "corp_credentials" : "credentials", {
+      const rsp = await signIn(isCorpLogin ? "corp_credentials" : "credentials", {
         ...object,
         redirect: false,
       });
@@ -147,13 +148,8 @@ export default function LoginForm({ searchParams }: { searchParams: any }) {
   return (
     <div>
       <div>
-        <h3>{t("login")}</h3>
+        <h2 className="ml-3">{t("login")}</h2>
         <form onSubmit={handleSubmit} style={{ width: "100%" }}>
-          Corp Login:{" "}
-          <Switch
-            isSelected={corpLogin}
-            onValueChange={(isSelected) => setCorpLogin(isSelected)}
-          />
           <div className="flex w-full flex-wrap md:flex-row p-3 ">
             <Input
               isRequired
@@ -177,18 +173,16 @@ export default function LoginForm({ searchParams }: { searchParams: any }) {
                   onClick={toggleVisibility}
                 >
                   {isVisible ? (
-                    <FiEye className="text-2xl text-default-400 pointer-events-none" />
+                    <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                   ) : (
-                    <FiEyeOff className="text-2xl text-default-400 pointer-events-none" />
+                    <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
                   )}
                 </button>
               }
             />
           </div>
-          <div className="p-3">
-            <Button color={"secondary"}>
-              <Link href="forgot-password">{t("forgot-password")}</Link>
-            </Button>
+          <div className="p-3 mb-4">
+            <Link href="forgot-password" className="text-xs float-right">{t("forgot-password")}</Link>
           </div>
           <div>
             <Button fullWidth type="submit" color={"primary"}>

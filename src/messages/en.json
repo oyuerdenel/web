@@ -33,6 +33,8 @@
   "global": {
     "logo-name": "Bogd bank",
     "logo-slogan": "INSPIRING TRUST",
+    "corp": "Corporate",
+    "citizen": "Personal",
     "accounts": "Accounts",
     "my-devices": "My devices",
     "statement": "Statement",
