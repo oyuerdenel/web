@@ -6,12 +6,12 @@ RUN cat /usr/local/share/ca-certificates/bogd-lan.crt >> /etc/ssl/certs/ca-certi
 RUN apk add --no-cache \
   g++ make py3-pip libc6-compat ca-certificates
 WORKDIR /app
-COPY package*.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 
 FROM base as builder
 WORKDIR /app
+COPY package*.json ./
 COPY . .
 RUN npm run build
 
@@ -34,9 +34,9 @@ CMD npm start
 
 FROM base as dev
 ENV NODE_ENV=development
-#RUN npm set strict-ssl=false  
+#RUN npm set strict-ssl=false
 #RUN npm config set cafile "/usr/local/share/ca-certificates/bogd-lan.crt"
-#RUN npm config set registry http://registry.npmjs.org/  
+#RUN npm config set registry http://registry.npmjs.org/
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 RUN npm install
 COPY . .
