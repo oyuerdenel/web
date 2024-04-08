@@ -3,11 +3,29 @@
 import LoginForm from "@/components/page/security/login-form";
 import { ThemeSwitcher } from "@/components";
 import React from "react";
-import { TbUserCheck, TbHomeCheck } from "react-icons/tb";
 
 import Logo from "@/components/atom/logo";
 import LocaleSwitcher from "@/components/locale-switcher";
-import { Card, CardBody, CardHeader, Tab, Tabs } from "@nextui-org/react";
+import {
+  Button,
+  Card,
+  CardBody,
+  CardFooter,
+  CardHeader,
+  Link,
+  Tab,
+  Tabs,
+} from "@nextui-org/react";
+import {
+  BiUserCheck,
+  BiHomeSmile,
+  BiPhoneCall,
+  BiLogoPlayStore,
+  BiLogoApple,
+} from "react-icons/bi";
+import { SiHuawei } from "react-icons/si";
+
+
 import { useTranslations } from "next-intl";
 
 export default function LoginPage({ searchParams }) {
@@ -17,19 +35,25 @@ export default function LoginPage({ searchParams }) {
     <Card className="flex items-center justify-center gap-4 py-8 md:h-auto">
       <div className="bg-default-100 p-6 rounded-md">
         <CardHeader className="justify-between">
-            <ThemeSwitcher />
-            <LocaleSwitcher />
+          <ThemeSwitcher />
+          <LocaleSwitcher />
         </CardHeader>
         <CardBody>
           <span className="flex items-center justify-center">
-            <Logo/>
+            <Logo />
           </span>
-          <Tabs aria-label="LoginType" color="primary" fullWidth size="md" className="mt-10">
+          <Tabs
+            aria-label="LoginType"
+            color="primary"
+            fullWidth
+            size="md"
+            className="mt-10"
+          >
             <Tab
               key="citizen"
               title={
                 <div className="flex items-center space-x-2">
-                  <TbUserCheck />
+                  <BiUserCheck />
                   <span>{t_global("citizen")}</span>
                 </div>
               }
@@ -44,7 +68,7 @@ export default function LoginPage({ searchParams }) {
               key="corp"
               title={
                 <div className="flex items-center space-x-2">
-                  <TbHomeCheck />
+                  <BiHomeSmile />
                   <span>{t_global("corp")}</span>
                 </div>
               }
@@ -57,6 +81,57 @@ export default function LoginPage({ searchParams }) {
             </Tab>
           </Tabs>
         </CardBody>
+        <CardFooter>
+          <Button
+              href="tel: 75771199"
+              as={Link}
+              isIconOnly
+              variant="light"
+              aria-label={t_global("contact-phone")}
+              startContent={<BiPhoneCall size={30}/>}
+            >
+            </Button>
+            <span className="ml-4 flex-1">
+              <div>75771199</div>
+              <span className="text-sm">{t_global("contact-phone")}</span>
+            </span>
+            <Button
+              href="https://play.google.com/store/apps/details?id=com.bogdbank.ebank.v2"
+              target="_blank"
+              as={Link}
+              isIconOnly
+              radius="full"
+              variant="light"
+              aria-label="Playstore"
+              className="ml-2"
+            >
+              <BiLogoPlayStore size={30}></BiLogoPlayStore>
+            </Button>
+            <Button
+              href="https://apps.apple.com/us/app/bogd-mobile/id1475442374"
+              target="_blank"
+              as={Link}
+              isIconOnly
+              radius="full"
+              variant="light"
+              aria-label="Apple store"
+              className="ml-2"
+            >
+              <BiLogoApple size={30}></BiLogoApple>
+            </Button>
+            <Button
+              href="https://appgallery.huawei.com/#/app/C104072097"
+              target="_blank"
+              as={Link}
+              isIconOnly
+              radius="full"
+              variant="light"
+              aria-label="Huawei"
+              className="ml-2"
+            >
+              <SiHuawei size={30}></SiHuawei>
+            </Button>
+        </CardFooter>
       </div>
     </Card>
   );
