@@ -45,7 +45,6 @@ export default function AccountDropDown ({ account }: { account: Account }){
       <RenameModal
         account={account}
         isOpen={isOpen}
-        onOpen={onOpen}
         onClose={onClose}
       />
     </>

@@ -7,8 +7,8 @@ import {
 import { errorResponse, dataResponse, BogdError, ErrorCode } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { AccountListResponse, ApiResponse } from "@/lib/data/types";
-import { BogdResponse } from "@/type";
-import { ApiObject } from "@/type";
+import { BogdResponse } from "@/types";
+import { ApiObject } from "@/types";
 
 export const fetchAccounts = async () => {
   try {
@@ -66,9 +66,7 @@ async function request(
   } catch (e) {
     return errorResponse(e);
   }
-  console.log("kkkkkkkkkk", rsp);
   if (rsp?.success) {
-    console.log("error messageeee",rsp.success)
     return dataResponse({
       message: rsp.message,
       success: rsp.success,
