@@ -47,6 +47,13 @@ export default function ConfirmForm({
     const formResponse = processResponse(
       response
     ) as ApproveTransactionResponse;
+
+    if(formResponse.success) {
+      
+    } else {
+      console.log("formResponse.message: ",formResponse.message);
+    }
+
   } catch (e) {
     console.log(e);
   }
