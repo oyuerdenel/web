@@ -14,6 +14,3 @@ export default function Toastifiee({ description }: { description: any }) {
     </div>
   );
 };
-
-
-
