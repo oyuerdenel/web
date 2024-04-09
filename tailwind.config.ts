@@ -36,14 +36,14 @@ const config: Config = {
   plugins: [nextui({
     prefix: "bogd",
     addCommonColors: true, // override common colors (e.g. "blue", "green", "pink").
-    defaultTheme: "light", // default theme from the themes object
-    defaultExtendTheme: "light", // default theme to extend on custom themes
+    defaultTheme: "citizen-light", // default theme from the themes object
+    defaultExtendTheme: "citizen-light", // default theme to extend on custom themes
     fonts: {
       roboto: 'Comic Sans MS',
       manrope: 'Andale Mono',
     },
     layout: {
-        // Бүх theme дээрх ерөнхий default утгууд байршина 
+        // Бүх theme дээрх ерөнхий default утгууд байршина
         spacingUnit: 4, // in px
         disabledOpacity: 0.5, // this value is applied as opacity-[value] when the component is disabled
         dividerWeight: "1px", // h-divider the default height applied to the divider component
@@ -73,7 +73,7 @@ const config: Config = {
     themes: {
       "citizen-light": {
         // Зөвхөн сонгогдсон theme дээрх тохиргоонууд энд байршина, Ерөнхий theme-д тохируулсан утгыг өөрчлөх боломжтой
-        extend: "light", 
+        extend: "light",
         layout: {
           radius: {
             small: "1px", // rounded-small
@@ -81,7 +81,7 @@ const config: Config = {
             large: "4px", // rounded-large
           },
         },
-        colors: { 
+        colors: {
           // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
           primary: {
             50: "#e3fcec",
@@ -110,15 +110,15 @@ const config: Config = {
             800: "#4a2000",
             900: "#1e0800",
             foreground: "#ffffff",
-            DEFAULT: "#f4883b" /// Туслах өнгө 
+            DEFAULT: "#f4883b" /// Туслах өнгө
           },
         }
       },
       "citizen-dark": {
-        extend: "dark", 
+        extend: "dark",
         layout: {
         },
-        colors: { 
+        colors: {
           // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
           primary: {
             50: "#e3fcec",
@@ -147,12 +147,12 @@ const config: Config = {
             800: "#4a2000",
             900: "#1e0800",
             foreground: "#ffffff",
-            DEFAULT: "#f4883b" /// Туслах өнгө 
+            DEFAULT: "#f4883b" /// Туслах өнгө
           },
         }
       },
       "corp-light": {
-        extend: "light", 
+        extend: "light",
         layout: {
           radius: {
             small: "2px", // rounded-small
@@ -179,7 +179,7 @@ const config: Config = {
           // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
           secondary: {
             50: "#f2f2f3",
-            100: "#d7d7d7", /// Ашиглах заавар: <Button className='bg-secondary-100' radius='sm'>Primary</Button> 
+            100: "#d7d7d7", /// Ашиглах заавар: <Button className='bg-secondary-100' radius='sm'>Primary</Button>
             200: "#bcbcbc",
             300: "#a3a3a3",
             400: "#888889",
@@ -189,14 +189,14 @@ const config: Config = {
             800: "#242424",
             900: "#0c0c0d",
             foreground: "#000000",
-            DEFAULT: "#f4f4f5" /// Туслах өнгө 
+            DEFAULT: "#f4f4f5" /// Туслах өнгө
           },
-          background: "#fafafa", // corp-light дээр тусгайлан өнгө ашиглах бол 
+          background: "#fafafa", // corp-light дээр тусгайлан өнгө ашиглах бол
           foreground: "#09090b",
         }
       },
       "corp-dark": {
-        extend: "dark", 
+        extend: "dark",
         layout: {
         },
         colors: {
@@ -228,9 +228,9 @@ const config: Config = {
             800: '#252528',
             900: '#0c0c12',
             foreground: "#fafafa",
-            DEFAULT: "#27272a" /// Туслах өнгө 
+            DEFAULT: "#27272a" /// Туслах өнгө
           },
-          // background: "#09090b", // corp-dark дээр тусгайлан өнгө ашиглах бол 
+          // background: "#09090b", // corp-dark дээр тусгайлан өнгө ашиглах бол
           // foreground: "#fafafa",
         }
       },
