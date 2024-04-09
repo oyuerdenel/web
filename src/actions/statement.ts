@@ -1,41 +1,10 @@
 "use server";
 
-import {
-  APIS,
-  callApi,
-} from "@/lib/data/api.server";
+import { APIS, callApi } from "@/lib/data/api.server";
 import { errorResponse, dataResponse, BogdError, ErrorCode } from "@/lib/utils";
-import { revalidatePath } from "next/cache";
 import { AccountListResponse, ApiResponse,StatementTypeResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import { ApiObject } from "@/types";
-
-export const fetchAccounts = async () => {
-  try {
-    const resp = (await callApi(
-      APIS.ACCOUNT_LIST
-    )) as ApiResponse<AccountListResponse>;
-    //console.log("resp", resp);
-    return dataResponse(resp.data) as BogdResponse<AccountListResponse>;
-  } catch (e) {
-    return errorResponse(e);
-  }
-};
-
-export const fetchAccountName = async (bank: string, accountNo: string) => {
-  try {
-    const resp = (await callApi(
-      APIS.CAM_SEARCH_BY_ACCOUNT, {
-        acnt_code: accountNo,
-        bank_code: bank
-      }
-    )) as ApiResponse<AccountListResponse>;
-    //console.log("fetchAccountName resp", resp);
-    return dataResponse(resp.data) as BogdResponse<AccountListResponse>;
-  } catch (e) {
-    return errorResponse(e);
-  }
-};
 
 export async function statement(
   prevState: BogdResponse<any>,

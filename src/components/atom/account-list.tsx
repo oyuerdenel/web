@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 
 export default function AccountNode({ account, balance, availBalance }: { account: Account, balance: string, availBalance: string }) {
   const t = useTranslations("accounts");
-  const Span = withSensitivity((props: any, ) => <span {...props} />);
+  const Span = withSensitivity((props: any) => <span {...props} />);
   return (
     <li
       key={account.account_no}

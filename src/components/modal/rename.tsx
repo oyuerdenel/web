@@ -29,7 +29,9 @@ export default function RenameModal({ onClose = () => {}, account, ...props } : 
   useEffect(() => {
     if(formResponse?.success){
       onClose();
-      toast({description: formResponse?.message,})
+      toast({
+        className: "top-0 left-0 flex fixed md:max-w-[420px] md:top-4 md:left-4",
+        description: formResponse?.message,})
     }
   }, [response]);
 
