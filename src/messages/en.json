@@ -16,19 +16,20 @@
     "new-password": "New password",
     "one-time-password": "One time password",
     "passwords-do-not-match": "New passwords do not match",
-    "please-relogin": "Please relogin"
+    "please-relogin": "Please relogin",
+    "confirm-new-password": "Confirm new password"
   },
   "accounts": {
     "accounts": "Accounts",
-    "available":"Available",
-    "balance":"Balance",
-    "transaction":"Transaction",
-    "history":"History",
-    "account-number":"Account number",
-    "account-display-name":"Account display name",
-    "change-account-display-name":"Change account display name",
-    "change-display-name":"Change display name",
-    "close-account":"Close account"
+    "available": "Available",
+    "balance": "Balance",
+    "transaction": "Transaction",
+    "history": "History",
+    "account-number": "Account number",
+    "account-display-name": "Account display name",
+    "change-account-display-name": "Change account display name",
+    "change-display-name": "Change display name",
+    "close-account": "Close account"
   },
   "global": {
     "logo-name": "Bogd bank",
