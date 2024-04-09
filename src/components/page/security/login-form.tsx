@@ -222,7 +222,7 @@ export default function LoginForm({
           aria-live="polite"
           aria-atomic="true"
         >
-          !<p className="text-sm text-red-500">{errorMessage}</p>
+          <p className="text-sm text-red-500">{errorMessage}</p>
         </div>
       )}
     </div>
