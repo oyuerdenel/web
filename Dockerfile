@@ -14,6 +14,7 @@ ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 FROM base as builder
 WORKDIR /app
 COPY . .
+RUN npm ci
 RUN npm run build
 
 FROM base as production
