@@ -6,8 +6,7 @@ RUN cat /usr/local/share/ca-certificates/bogd-lan.crt >> /etc/ssl/certs/ca-certi
 RUN apk add --no-cache \
   g++ make py3-pip libc6-compat ca-certificates
 WORKDIR /app
-COPY package.json ./
-COPY package-lock.json ./
+COPY package.json package-lock.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
@@ -16,13 +15,13 @@ FROM base as builder
 WORKDIR /app
 COPY . .
 RUN npm run build
-RUN npx next telemetry disable
 
 FROM base as production
 WORKDIR /app
 
 ENV NODE_ENV=production
 RUN npm ci
+RUN npx next telemetry disable
 
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nextjs -u 1001
