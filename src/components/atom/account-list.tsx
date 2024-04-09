@@ -4,15 +4,8 @@ import withSensitivity from "@/components/atom/with-sensitivity";
 import { Account } from "@/lib/data/types";
 import AccountDropDown from "@/components/molecules/account-dropdown";
 import { useTranslations } from "next-intl";
-export default function AccountNode({
-  account,
-  balance,
-  availBalance,
-}: {
-  account: Account;
-  balance: string;
-  availBalance: string;
-}) {
+
+export default function AccountNode({ account, balance, availBalance }: { account: Account, balance: string, availBalance: string }) {
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <span {...props} />);
   return (

@@ -11,12 +11,17 @@ import Sidebar from '@/components/organism/sidebar';
 import ExchangeRates from '@/components/organism/exrates';
 import SidebarItem from '@/components/organism/sidebar-item';
 import { useTranslations } from 'next-intl';
+import { Inter as FontSans } from "next/font/google"
+import { cn } from "@/lib/tailwindUtils"
 
 // const manrope = Manrope({ 
 //   subsets: ['latin'],
 //   weight: ['400','500','600','700','800']
 // })
-
+const fontSans = FontSans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+})
 export const metadata: Metadata = {
   title: 'Богд банк',
   description: 'Итгэл түгээнэ',
@@ -32,12 +37,17 @@ export default async function RootLayout({
 }) {
 
   const t = await getTranslations('global');
-  const exchangeRates = processResponse(await fetchExchangeRates());
+  //const exchangeRates = processResponse(await fetchExchangeRates());
 
   return (
     <html lang={locale} suppressHydrationWarning >
       {/* <body className={manrope.className}> */}
-      <body>
+      <body
+        className={cn(
+          "min-h-screen bg-background font-sans antialiased",
+          fontSans.variable
+        )}
+        >
         <Providers>
           {children}
           {/*

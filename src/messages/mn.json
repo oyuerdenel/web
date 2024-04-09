@@ -29,7 +29,8 @@
     "account-display-name":"Дансны харагдах нэр",
     "change-account-display-name":"Дансны харагдах нэр солих",
     "change-display-name":"Харагдах нэр солих",
-    "close-account":"Данс хаах"
+    "close-account":"Данс хаах",
+    "save":"Хадгалах"
   },
   "global": {
     "logo-name": "Богд банк",
