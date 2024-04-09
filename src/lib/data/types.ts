@@ -147,3 +147,38 @@ export type BankFee = {
   max_amount: number;
   min_amount: number;
 };
+
+
+export type Statement = {
+  debit: number;
+  credit: number;
+  time: string;
+  currency: string;
+  date: string;
+  order: number;
+  txn_code:string;
+  logo_url: string;
+  terminal_name:string;
+  can_get_email:string;
+  category_id: number;
+  category_name:string;
+  acc_name: string;
+  trans_id: number;
+  jrno: string;
+  acc_no: string;
+  tofrom_acc_no: string;
+  tofrom_acc_name: string;
+  tofrom_bank_name: string;
+  balance_before: number;
+  balance_after: number;
+  description: string;
+};
+
+export type StatementTypeResponse = {
+  transactions: Statement[];
+  end_date: string;
+  income: number;
+  total_balance_before: number;
+  total_balance_after: number;
+  total_pages:number;
+};

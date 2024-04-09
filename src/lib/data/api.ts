@@ -83,6 +83,8 @@ export const APIS = {
     isSecure: false,
     method: "GET",
   },
+  
+  STATEMENT: { path: "/customer/statement/range_v2" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
