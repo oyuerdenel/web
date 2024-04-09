@@ -60,37 +60,37 @@ export default function ThemeSwitcher() {
   );
 }
 
-import {VisuallyHidden, useSwitch} from "@nextui-org/react";
+import { VisuallyHidden, useSwitch } from "@nextui-org/react";
 
-const ThemeSwitch = (props) => {
+const ThemeSwitch = (props: any) => {
   const {
-    Component, 
-    slots, 
-    isSelected, 
-    getBaseProps, 
-    getInputProps, 
-    getWrapperProps
+    Component,
+    slots,
+    isSelected,
+    getBaseProps,
+    getInputProps,
+    getWrapperProps,
   } = useSwitch(props);
 
   return (
     <div className="flex flex-col gap-2">
       <Component {...getBaseProps()}>
-          <VisuallyHidden>
-            <input {...getInputProps()} />
-          </VisuallyHidden>
-          <div
-            {...getWrapperProps()}
-            className={slots.wrapper({
-              class: [
-                "w-9 h-9",
-                "flex items-center justify-center",
-                "rounded-lg bg-default hover:bg-primary-100",
-              ],
-            })}
-          >
-            {isSelected ? <CiLight/> : <CiDark/>}
-          </div>
+        <VisuallyHidden>
+          <input {...getInputProps()} />
+        </VisuallyHidden>
+        <div
+          {...getWrapperProps()}
+          className={slots.wrapper({
+            class: [
+              "w-9 h-9",
+              "flex items-center justify-center",
+              "rounded-lg bg-default hover:bg-primary-100",
+            ],
+          })}
+        >
+          {isSelected ? <CiLight /> : <CiDark />}
+        </div>
       </Component>
     </div>
-  )
-}
+  );
+};
