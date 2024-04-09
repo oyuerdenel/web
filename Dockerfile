@@ -11,6 +11,7 @@ EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 RUN npm ci
+RUN npx next telemetry disable
 
 FROM base as builder
 WORKDIR /app
@@ -21,7 +22,6 @@ FROM base as production
 WORKDIR /app
 
 ENV NODE_ENV=production
-RUN npx next telemetry disable
 
 RUN addgroup -g 1001 -S nodejs
 RUN adduser -S nextjs -u 1001
@@ -34,7 +34,6 @@ COPY --from=builder /app/package-lock.json ./package-lock.json
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.env* ./
 
-RUN npx next telemetry disable
 CMD npm start
 
 FROM base as dev
