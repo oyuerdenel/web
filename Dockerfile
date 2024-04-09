@@ -6,7 +6,8 @@ RUN cat /usr/local/share/ca-certificates/bogd-lan.crt >> /etc/ssl/certs/ca-certi
 RUN apk add --no-cache \
   g++ make py3-pip libc6-compat ca-certificates
 WORKDIR /app
-COPY package*.json ./
+COPY package.json ./
+COPY package-lock.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
@@ -30,6 +31,7 @@ USER nextjs
 COPY --from=builder --chown=nextjs:nodejs /app/.next ./.next
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/package-lock.json ./package-lock.json
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.env* ./
 
