@@ -10,18 +10,17 @@ COPY package.json package-lock.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+RUN npm ci
 
 FROM base as builder
 WORKDIR /app
 COPY . .
-RUN npm ci
 RUN npm run build
 
 FROM base as production
 WORKDIR /app
 
 ENV NODE_ENV=production
-RUN npm ci
 RUN npx next telemetry disable
 
 RUN addgroup -g 1001 -S nodejs
