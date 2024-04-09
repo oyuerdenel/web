@@ -6,6 +6,8 @@ import React from "react";
 
 import Logo from "@/components/atom/logo";
 import LocaleSwitcher from "@/components/locale-switcher";
+const { version } = require('../../../../package.json');
+
 import {
   Button,
   Card,
@@ -31,22 +33,21 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
 
   return (
-    <Card className="flex items-center justify-center gap-4 py-8 md:h-auto">
-      <div className="bg-default-100 p-6 rounded-md">
-        <CardHeader className="justify-between">
-          <ThemeSwitcher />
-          <LocaleSwitcher />
+    <Card className="flex items-center py-8">
+      <CardHeader className="flex items-center justify-between w-[450px]">
+          <ThemeSwitcher/>
+          <LocaleSwitcher/>  
+      </CardHeader>
+      <Card className="bg-white-100 p-6 rounded-md">
+        <CardHeader className="flex items-center justify-center my-6">
+            <Logo />
         </CardHeader>
         <CardBody>
-          <span className="flex items-center justify-center">
-            <Logo />
-          </span>
           <Tabs
             aria-label="LoginType"
             color="primary"
             fullWidth
             size="md"
-            className="mt-10"
           >
             <Tab
               key="citizen"
@@ -130,7 +131,8 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             <SiHuawei size={30}></SiHuawei>
           </Button>
         </CardFooter>
-      </div>
+      </Card>
+      <CardFooter className="flex items-center justify-center my-2 text-xs text-center">{t_global('copyright').toUpperCase()} <br/> {t_global('version')} {version}</CardFooter>
     </Card>
   );
 }

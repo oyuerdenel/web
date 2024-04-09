@@ -8,6 +8,7 @@
     "verify": "Verify",
     "resend": "resend",
     "login": "Login",
+    "sign-up": "Sign up",
     "forgot-password": "Forgot password",
     "username": "Username",
     "password": "Password",
@@ -33,7 +34,9 @@
   },
   "global": {
     "logo-name": "Bogd bank",
-    "logo-slogan": "INSPIRING TRUST",
+    "logo-slogan": "Inspiring trust",
+    "copyright": "Copyright © 2024. Bogd bank - Inspiring trust.",
+    "version": "Version",
     "corp": "Corporate",
     "citizen": "Personal",
     "contact-phone": "Customer Care",

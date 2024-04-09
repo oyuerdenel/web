@@ -201,6 +201,11 @@ export default function LoginForm({
               {t("login")}
             </SubmitButton>
           </div>
+          <div>
+            <Button fullWidth type="submit" color={"primary"} className="mt-2">
+              {t("sign-up")}
+            </Button>
+          </div>
         </form>
       </div>
 
