@@ -11,12 +11,12 @@ COPY package-lock.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
-RUN npx next telemetry disable
 
 FROM base as builder
 WORKDIR /app
 COPY . .
 RUN npm run build
+RUN npx next telemetry disable
 
 FROM base as production
 WORKDIR /app
@@ -35,6 +35,7 @@ COPY --from=builder /app/package-lock.json ./package-lock.json
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.env* ./
 
+RUN npx next telemetry disable
 CMD npm start
 
 FROM base as dev
