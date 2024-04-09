@@ -10,6 +10,7 @@ COPY package*.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+RUN npx next telemetry disable
 
 FROM base as builder
 WORKDIR /app
