@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { SignInResponse, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { TbEyeCheck,TbEyeOff } from "react-icons/tb";
+import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 
 import Link from "next/link";
 import Input from "@/components/atom/input";
@@ -18,10 +18,17 @@ import ConfirmCodeForm from "./confirm-code-form";
 import { useAuth } from "@/components/context/auth";
 import { useTranslations } from "next-intl";
 import { useCookies } from "react-cookie";
+import { SubmitButton } from "@/components/atom";
 
-export default function LoginForm({ searchParams, isCorpLogin }: { searchParams: any, isCorpLogin: boolean }) {
+export default function LoginForm({
+  searchParams,
+  isCorpLogin,
+}: {
+  searchParams: any;
+  isCorpLogin: boolean;
+}) {
   const t = useTranslations("security");
-  var errorMessage: string = "";
+  var [errorMessage, setErrorMessage] = useState("");
   var router = useRouter();
   var { setCountdownDate } = useAuth();
 
@@ -53,12 +60,14 @@ export default function LoginForm({ searchParams, isCorpLogin }: { searchParams:
         const jsonError = JSON.parse(error as string);
         // @TODO in any other case
         console.log("jsonError: ", jsonError);
+        setErrorMessage(jsonError.message);
       } catch (e) {
         if (e instanceof SyntaxError) {
           // @TODO in case not json error
           console.log("json parse: ", error);
         } else {
           console.log("unknown error: ", e);
+          setErrorMessage(e as string);
         }
       }
       return false;
@@ -85,10 +94,13 @@ export default function LoginForm({ searchParams, isCorpLogin }: { searchParams:
         object[key] = value;
       });
 
-      const rsp = await signIn(isCorpLogin ? "corp_credentials" : "credentials", {
-        ...object,
-        redirect: false,
-      });
+      const rsp = await signIn(
+        isCorpLogin ? "corp_credentials" : "credentials",
+        {
+          ...object,
+          redirect: false,
+        }
+      );
 
       if (!rsp?.ok) {
         if (rsp === undefined) {
@@ -101,21 +113,19 @@ export default function LoginForm({ searchParams, isCorpLogin }: { searchParams:
 
         try {
           const jsonError = JSON.parse(error as string);
+          setErrorMessage(jsonError.message);
           // @TODO in any other case
-          console.log("jsonError: ", jsonError);
         } catch (e) {
           if (e instanceof SyntaxError) {
             // @TODO in case not json error
-            console.log("json parse: ", error);
           } else {
-            console.log("unknown error: ", e);
           }
         }
         return false;
       }
     } catch (error: any) {
-      console.log("error", error);
-      errorMessage = error.message;
+      setErrorMessage(error.message);
+      return false;
     }
 
     const clientSession = await getClientSession();
@@ -182,12 +192,14 @@ export default function LoginForm({ searchParams, isCorpLogin }: { searchParams:
             />
           </div>
           <div className="p-3 mb-4">
-            <Link href="forgot-password" className="text-xs float-right">{t("forgot-password")}</Link>
+            <Link href="forgot-password" className="text-xs float-right">
+              {t("forgot-password")}
+            </Link>
           </div>
           <div>
-            <Button fullWidth type="submit" color={"primary"}>
+            <SubmitButton fullWidth color={"primary"}>
               {t("login")}
-            </Button>
+            </SubmitButton>
           </div>
         </form>
       </div>

@@ -90,18 +90,13 @@ export const authOptions: NextAuthOptions = {
 
         console.log("authorize");
         let authResponse = null;
-        try {
-          authResponse = await callApi(APIS.LOGIN, {
-            username,
-            password,
-            os_version: `${ua.os.name} ${ua.os.version}`,
-            app_version: `${ua.browser.name} ${ua.browser.version}`,
-          });
-          return processAuthResponse(authResponse, password);
-        } catch (e) {
-          console.log("authorize error", e);
-          return null;
-        }
+        authResponse = await callApi(APIS.LOGIN, {
+          username,
+          password,
+          os_version: `${ua.os.name} ${ua.os.version}`,
+          app_version: `${ua.browser.name} ${ua.browser.version}`,
+        });
+        return processAuthResponse(authResponse, password);
       },
     }),
   ],
