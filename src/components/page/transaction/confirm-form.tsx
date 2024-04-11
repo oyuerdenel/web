@@ -19,7 +19,7 @@ import {
   ModalHeader,
   useDisclosure,
 } from "@nextui-org/react";
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { BankFee } from "@/lib/data/types";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
@@ -32,6 +32,7 @@ export default function ConfirmForm({
   transactionFormData,
   otpMessage,
   isCorporate,
+  onSuccess = (message, transId) => {},
   ...props
 }: {
   visible: boolean;
@@ -39,24 +40,30 @@ export default function ConfirmForm({
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
   isCorporate: boolean;
+  onSuccess?: (message: string, transId?: number) => void;
 }) {
   const t = useTranslations("transaction");
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);
-  try {
-    const formResponse = processResponse(
-      response
-    ) as ApproveTransactionResponse;
+  const [errorMessage, setErrorMessage] = useState("" as string | undefined);
+  useEffect(() => {
+    try {
+      const formResponse: ApproveTransactionResponse | undefined =
+        processResponse(response) as ApproveTransactionResponse | undefined;
 
-    if(formResponse.success) {
-      
-    } else {
-      console.log("formResponse.message: ",formResponse.message);
+      if (formResponse?.success) {
+        console.log("formResponse", formResponse);
+        onClose();
+        onSuccess(formResponse.message, formResponse.transactionId);
+      } else if (formResponse?.success === false) {
+        setErrorMessage(formResponse?.message);
+        // onSuccess("test", 6516513);
+      }
+    } catch (e) {
+      console.log(e);
     }
+  }, [response, onClose, onSuccess]);
 
-  } catch (e) {
-    console.log(e);
-  }
   const handleModalClose = () => {
     onClose();
   };
@@ -92,6 +99,9 @@ export default function ConfirmForm({
                 otpMessage && isCorporate ? t("otp") : t("transfer-password")
               }
             />
+            {!!errorMessage && (
+              <span className="text-warning">{errorMessage}</span>
+            )}
           </ModalBody>
           <ModalFooter>
             <SubmitButton color="primary">{t("confirm")}</SubmitButton>

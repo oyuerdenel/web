@@ -14,7 +14,13 @@ import {
   doTransaction,
 } from "@/actions/transaction";
 import { fetchAccountName } from "@/actions/account";
-import { ChangeEvent, ChangeEventHandler, useEffect, useState } from "react";
+import {
+  ChangeEvent,
+  ChangeEventHandler,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import {
   Input,
   DebouncedInput,
@@ -89,15 +95,16 @@ export default function TransactionForm({
     formResponse = { verify: false };
   }
 
-  if (
-    formResponse?.success &&
-    formResponse?.verify &&
-    formResponse?.transactionId
-  ) {
-    router.replace(
-      "/transaction/success?trans_id=" + formResponse.transactionId
-    );
-  }
+  const handleConfirmSuccess = useCallback(
+    (message: string, transId?: number) => {
+      if (transId) {
+        router.replace(
+          "/transaction/success?trans_id=" + transId + "&message=" + message
+        );
+      }
+    },
+    [router]
+  );
 
   useEffect(() => {
     setErrors(formErrors);
@@ -150,9 +157,12 @@ export default function TransactionForm({
     setAccountNo((e.target as HTMLInputElement).value as string);
   };
 
-  const handleConfirmClose = (approveResponse: ApproveTransactionResponse) => {
-    setApproveVisible(false);
-  };
+  const handleConfirmClose = useCallback(
+    (approveResponse: ApproveTransactionResponse) => {
+      setApproveVisible(false);
+    },
+    []
+  );
 
   return (
     <>
@@ -303,6 +313,7 @@ export default function TransactionForm({
         transactionFormData={formResponse?.sanitizedFormData}
         otpMessage={formResponse?.otpMessage}
         isCorporate={formResponse?.isCorporate || false}
+        onSuccess={handleConfirmSuccess}
       />
     </>
   );
