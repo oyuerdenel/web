@@ -1,5 +1,4 @@
-
-FROM node:18-alpine as base
+FROM node:20-alpine as base
 
 COPY ./ca-certificates/bogd-lan.crt /usr/local/share/ca-certificates/
 RUN cat /usr/local/share/ca-certificates/bogd-lan.crt >> /etc/ssl/certs/ca-certificates.crt
