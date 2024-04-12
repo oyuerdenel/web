@@ -25,7 +25,6 @@ export default function CurrencySelect({
   const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
   const handleSelectionChange = (selectedCurrencies: Selection) => {
-    console.log("selectedCurrencies", selectedCurrencies);
     if (!!selectedCurrencies && selectedCurrencies instanceof Set) {
       setSelected(selectedCurrencies as Set<string>);
     }
@@ -56,14 +55,11 @@ export default function CurrencySelect({
     >
       {
         // @ts-ignore
-        (curr: TempCurrency) => {
-          console.log("item", curr);
-          return (
-            <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
-              {curr.code}
-            </SelectItem>
-          );
-        }
+        (curr: TempCurrency) => (
+          <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
+            {curr.code}
+          </SelectItem>
+        )
       }
     </Select>
   );

@@ -5,7 +5,7 @@ import { errorTypes, AuthError, BogdError } from "./index";
 import { refreshToken } from "@/actions/security";
 
 export function processResponse(rsp: BogdResponse<any>): any {
-  if (rsp.doRefreshToken) refreshToken().then();
+  if (rsp?.doRefreshToken) refreshToken().then();
 
   if (
     rsp.error &&
