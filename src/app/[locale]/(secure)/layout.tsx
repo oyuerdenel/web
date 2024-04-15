@@ -1,42 +1,65 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
 import { Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
-import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
+import { getServerSession } from "next-auth";
+import { isCorporate } from "@/lib/utils/server";
+import { redirect } from "next/navigation";
+import { authOptions } from "@/app/auth.config";
 
-export default async function Layout({ children }: { children: React.ReactNode }) {
-  const t = await getTranslations('global');
+const ROLE_TRANSFER = "TRANSFER";
+const ROLE_VERIFY_TRANSFER = "VERIFY";
 
-  const links = [
-    {
-      name: t('accounts'),
-      href: '/accounts'
-    },
-    {
-      name: t('transfer'),
-      href: '/transfer'
-    },
-    {
-      name: t('my-devices'),
-      href: '/devices'
-    },
-    {
-      name: 'Test',
-      href: '/test'
-    },
-  ]
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const t = await getTranslations("global");
+  const session = await getServerSession(authOptions);
 
+  if (!session) redirect("/");
+
+  var links = [
+    {
+      name: t("accounts"),
+      href: "/accounts",
+    },
+    !isCorporate(session) || session.roles.indexOf(ROLE_TRANSFER) > -1
+      ? {
+          name: t("transfer"),
+          href: "/transfer",
+        }
+      : undefined,
+    isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
+      ? {
+          name: t("verify-transfer"),
+          href: "/verify-transfer",
+        }
+      : undefined,
+    {
+      name: t("my-devices"),
+      href: "/devices",
+    },
+    {
+      name: "Test",
+      href: "/test",
+    },
+  ];
+  links = links.filter((link) => !!link);
   return (
     <div className="h-full">
       <Navbar>
         <NavbarContent justify="start">
-          {links.map(link =>
-            <NavbarItem key={link.href}>
-              <Link
-                key={link.name}
-                href={link.href} >{link.name}</Link>
-            </NavbarItem>)}
+          {links.map((link) => (
+            <NavbarItem key={link?.href}>
+              <Link key={link?.name} href={link?.href || ""}>
+                {link?.name}
+              </Link>
+            </NavbarItem>
+          ))}
         </NavbarContent>
         <NavbarContent justify="end">
           <NavbarItem>
@@ -53,9 +76,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </NavbarItem>
         </NavbarContent>
       </Navbar>
-      <div className="min-h-full container mx-auto">
-        {children}
-      </div>
+      <div className="min-h-full container mx-auto">{children}</div>
     </div>
   );
 }
