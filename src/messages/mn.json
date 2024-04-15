@@ -46,6 +46,8 @@
     "statement": "Хуулга",
     "cancel": "Болих",
     "transaction": "Гүйлгээ",
+    "transfer": "Гүйлгээ",
+    "verify-transfer": "Гүйлгээ Хянах",
     "exrates": {
       "exchange-rates": "Ханш",
       "currency": "Валют",
@@ -63,7 +65,7 @@
     "my-devices": "Миний төхөөрөмж",
     "remove": "Хасах"
   },
-  "transaction": {
+  "transfer": {
     "outgoing-account": "Шилжүүлэх данс",
     "select-account": "Данс сонгоно уу",
     "receivers-account": "Хүлээн авагчийн данс",

@@ -28,7 +28,7 @@ import {
   type TransactionFormData,
   TransactionConfirm,
   TransactionConfirmSchema,
-} from "@/types/transaction";
+} from "@/types/transfer";
 import { BOGD_BANK_BIC } from "@/global";
 
 export async function doTransaction(

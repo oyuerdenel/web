@@ -2,11 +2,11 @@
 import {
   ApproveTransactionResponse,
   TransactionFormResponse,
-} from "@/actions/transaction";
+} from "@/actions/transfer";
 import { Input, Button, CancelButton, SubmitButton } from "@/components/atom";
-import { TransactionFormData } from "@/types/transaction";
+import { TransactionFormData } from "@/types/transfer";
 import { useFormState } from "react-dom";
-import { approveTransaction } from "@/actions/transaction";
+import { approveTransaction } from "@/actions/transfer";
 import { BogdResponse } from "@/types";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
@@ -42,7 +42,7 @@ export default function ConfirmForm({
   isCorporate: boolean;
   onSuccess?: (message: string, transId?: number) => void;
 }) {
-  const t = useTranslations("transaction");
+  const t = useTranslations("transfer");
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
@@ -76,7 +76,7 @@ export default function ConfirmForm({
           <ModalBody>
             <TransactionDetails transactionFormData={transactionFormData} />
             {!!otpMessage && <span>{otpMessage}</span>}
-            {!!otpMessage && !!isCorporate && (
+            {!!otpMessage && !isCorporate && (
               <Input
                 isRequired
                 name="otp"

@@ -45,6 +45,8 @@
     "statement": "Statement",
     "cancel": "Cancel",
     "transaction": "Transaction",
+    "transfer": "Transfer",
+    "verify-transfer": "Verify Transfer",
     "exrates": {
       "exchange-rates": "Exchange Rates",
       "currency": "Currency",
@@ -62,7 +64,7 @@
     "my-devices": "My devices",
     "remove": "Remove"
   },
-  "transaction": {
+  "transfer": {
     "outgoing-account": "Outgoing account",
     "select-account": "Select account",
     "receivers-account": "Receiving account no",

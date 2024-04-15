@@ -14,8 +14,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
       href: '/accounts'
     },
     {
-      name: t('transaction'),
-      href: '/transaction'
+      name: t('transfer'),
+      href: '/transfer'
     },
     {
       name: t('my-devices'),

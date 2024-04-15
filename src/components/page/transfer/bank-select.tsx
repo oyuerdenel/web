@@ -41,7 +41,7 @@ export default function BankSelect({
       })
       .catch((e) => {
         if (e instanceof AuthError) {
-          onOpenAuthRequiredModal("/transaction");
+          onOpenAuthRequiredModal("/transfer");
         }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps

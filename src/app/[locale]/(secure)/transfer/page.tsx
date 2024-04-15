@@ -5,7 +5,7 @@ import { getTranslations } from "next-intl/server";
 
 import TransactionForm, {
   TransactionFormProps,
-} from "@/components/page/transaction/form";
+} from "@/components/page/transfer/form";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default async function Page({
@@ -15,13 +15,13 @@ export default async function Page({
 }) {
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");
-  const t = await getTranslations("transaction");
+  const t = await getTranslations("transfer");
   const TranslatedTransactionForm = withTranslationsProvider(TransactionForm, [
     "global",
-    "transaction",
+    "transfer",
   ]);
 
-  if (!session) redirect("/?callbackUrl=/transaction");
+  if (!session) redirect("/?callbackUrl=/transfer");
 
   return (
     <div>

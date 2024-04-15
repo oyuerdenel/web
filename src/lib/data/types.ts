@@ -115,6 +115,27 @@ export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY";
 
 export type AccountType = "CA" | "BP";
 
+
+/*
+AccountTypeResponse.id:
+Current(20), // харилцах
+@SerializedName("30")
+Deposit(30),
+@SerializedName("10")
+Loan(10),
+@SerializedName("69")
+Credit(69),
+@SerializedName("75")
+Leasing(75),
+@SerializedName("420")
+CoOwner(420),
+@SerializedName("410")
+Closed(410),
+@SerializedName("40")
+BPoint(40);
+*/
+
+
 export type Account = {
   currency: Currency;
   balance: number;

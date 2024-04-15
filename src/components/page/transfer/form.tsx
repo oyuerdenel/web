@@ -12,7 +12,7 @@ import {
   ApproveTransactionResponse,
   TransactionFormResponse,
   doTransaction,
-} from "@/actions/transaction";
+} from "@/actions/transfer";
 import { fetchAccountName } from "@/actions/account";
 import {
   ChangeEvent,
@@ -31,7 +31,7 @@ import { Spinner } from "@nextui-org/react";
 import { Button } from "@/components/atom";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 
-import { AccountSelect, BankSelect } from "@/components/page/transaction";
+import { AccountSelect, BankSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import { getSystemErrorMap } from "util";
@@ -60,7 +60,7 @@ const blankFee: BankFee = {
 export default function TransactionForm({
   defaultAccount,
 }: TransactionFormProps) {
-  const t = useTranslations("transaction");
+  const t = useTranslations("transfer");
   const [response, formAction] = useFormState(doTransaction, initialState);
 
   const [selectedBank, setSelectedBank] = useState(
@@ -90,18 +90,16 @@ export default function TransactionForm({
     }
 
     if (e instanceof AuthError) {
-      onOpenAuthRequiredModal("/transaction");
+      onOpenAuthRequiredModal("/transfer");
     }
     formResponse = { verify: false };
   }
 
   const handleConfirmSuccess = useCallback(
     (message: string, transId?: number) => {
-      if (transId) {
-        router.replace(
-          "/transaction/success?trans_id=" + transId + "&message=" + message
-        );
-      }
+      router.replace(
+        "/transfer/success?trans_id=" + transId + "&message=" + message
+      );
     },
     [router]
   );
