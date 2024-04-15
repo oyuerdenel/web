@@ -28,15 +28,19 @@ import {
 import { SiHuawei } from "react-icons/si";
 
 import { useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
 
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
+  const {theme} = useTheme();
+
+  const themeColor = theme?.split("-")[1] || "light";
 
   return (
     <Card className="flex items-center py-8">
       <CardHeader className="flex items-center justify-between w-[450px]">
           <ThemeSwitcher/>
-          <LocaleSwitcher/>  
+          <LocaleSwitcher/>
       </CardHeader>
       <Card className="bg-white-100 p-6 rounded-md">
         <CardHeader className="flex items-center justify-center my-6">
@@ -51,6 +55,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
           >
             <Tab
               key="citizen"
+              className={`citizen-${themeColor}`}
               title={
                 <div className="flex items-center space-x-2">
                   <BiUserCheck />
@@ -66,6 +71,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             </Tab>
             <Tab
               key="corp"
+              className={`corp-${themeColor}`}
               title={
                 <div className="flex items-center space-x-2">
                   <BiHomeSmile />
