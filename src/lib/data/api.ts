@@ -85,6 +85,7 @@ export const APIS = {
   },
   
   STATEMENT: { path: "/customer/statement/range_v2" },
+  STATEMENT_LIST: { path: "/customer/statement/recent" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

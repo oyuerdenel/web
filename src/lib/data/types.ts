@@ -170,7 +170,16 @@ export type BankFee = {
 };
 
 
-export type Statement = {
+export type StatementRequestBody = {
+  start_date?: string,
+  end_date?: string,
+  page?: number,
+  page_size?: number,
+  account_no: string,
+}
+
+
+export type Transaction = {
   debit: number;
   credit: number;
   time: string;
@@ -195,11 +204,15 @@ export type Statement = {
   description: string;
 };
 
-export type StatementTypeResponse = {
-  transactions: Statement[];
+export type StatementRecentResponses = {
+  transactions: Transaction[];
+};
+
+export type StatementResponse = {
   end_date: string;
   income: number;
   total_balance_before: number;
   total_balance_after: number;
   total_pages:number;
+  transactions: Transaction[];
 };

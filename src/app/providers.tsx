@@ -4,7 +4,7 @@ import { NextUIProvider } from '@nextui-org/react'
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { AuthProvider } from '@/components/context/auth';
 import { SensitivityProvider } from '@/components/context/sensitivity';
-import { Toaster } from "@/components/ui/toaster"
+import { Toaster } from "@/components/ui/sonner"
 
 export default function Providers({ children}: { children: React.ReactNode }) {
   return (

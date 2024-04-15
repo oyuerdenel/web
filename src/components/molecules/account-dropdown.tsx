@@ -8,6 +8,7 @@ import { useRouter,redirect } from "next/navigation";
 import RenameModal from "@/components/modal/rename";
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, useDisclosure} from "@nextui-org/react";
 import { useTranslations } from "next-intl";
+import { StatementRequestBody } from "@/lib/data/types";
 
 export default function AccountDropDown ({ account }: { account: Account }){
   var router = useRouter();
@@ -18,7 +19,7 @@ export default function AccountDropDown ({ account }: { account: Account }){
     switch(key) {
       case 'transaction': router.replace("/transaction/?from_account="+account.account_no);
         break;
-      case 'history': 
+      case 'history': router.replace("/statement/?from_account="+account.account_no);
         break;
       case 'rename': onOpen()
         break;

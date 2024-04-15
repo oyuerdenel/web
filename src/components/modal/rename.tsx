@@ -8,7 +8,7 @@ import { BogdResponse } from "@/types";
 import { changeDisplayName, changeDisplaynameResponse } from "@/actions/account";
 import { useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
-import { useToast } from "@/components/ui/use-toast"
+import { toast } from "sonner";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -16,7 +16,6 @@ const initialState: BogdResponse<any> = {
 };
 
 export default function RenameModal({ onClose = () => {}, account, ...props } : Omit<ModalProps, "children"> & { account: Account }) {
-  const { toast } = useToast()
   var formResponse: changeDisplaynameResponse;
   const t = useTranslations("accounts");
   const [response, formAction] = useFormState(changeDisplayName, initialState);
@@ -29,9 +28,7 @@ export default function RenameModal({ onClose = () => {}, account, ...props } : 
   useEffect(() => {
     if(formResponse?.success){
       onClose();
-      toast({
-        className: "top-0 left-0 flex fixed md:max-w-[420px] md:top-4 md:left-4",
-        description: formResponse?.message,})
+      toast(formResponse?.message)
     }
   }, [response]);
 

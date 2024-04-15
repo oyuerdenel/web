@@ -1,79 +1,30 @@
-'use client'
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/auth.config";
-import { getTranslations } from "next-intl/server";
-import { fetchAccounts } from "@/actions/account";
-import { AuthError, processResponse } from "@/lib/utils";
-import { AccountListResponse, Account } from "@/lib/data/types";
-import { SubmitButton } from "@/components/atom";
-
-import { redirect } from "next/navigation";
-import { Input } from "@/components/atom";
-import { FiEdit} from "react-icons/fi";
-import { statement } from "@/actions/statement";
-import { BogdResponse } from "@/types";
-import { useFormState } from "react-dom";
-import { useEffect } from "react";
-import { StatementTypeResponse } from "@/lib/data/types";
-
-const initialState: BogdResponse<any> = {
-    error: null,
-    data: {success: false}
-  };
-
-export default function Page() {
-
-  var formResponse: StatementTypeResponse;
-  const [response, formAction] = useFormState(statement, initialState);
-  formResponse = processResponse(response) as StatementTypeResponse;
-
-  useEffect(() => {
-    formResponse.transactions.forEach(console.log);
-  }, [response]);
-
+import { Suspense } from 'react';
+import Search  from './search';
+import StatementList from './table';
+import { StatementRequestBody } from '@/lib/data/types';
+export default async function Page
+({
+  searchParams,
+}: {
+  searchParams?: StatementRequestBody;
+}) {
+  const account_no = searchParams?.account_no || '';
+  const start_date = searchParams?.start_date || '2024-04-08';
+  const end_date = searchParams?.end_date || '2024-04-12';
+  
+  const page = searchParams?.page || 1;
+  const page_size = searchParams?.page_size || 50;
 
   return (
-      <div>
-        <form action={formAction}>
-        <Input
-            size={"lg"}
-            name="account_no"
-            label="Дансны дугаар"
-            defaultValue="8000002401"
-        />
-        <Input
-            size={"lg"}
-            name="start_date"
-            label="Эхлэх хугацаа"
-            defaultValue="2023-04-04"
-        />
-        <Input
-            size={"lg"}
-            name="end_date"
-            label="Дуусах хугацаа"
-            defaultValue="2023-04-06"
-        />
-        <div className="flex justify-end my-3">
-            <SubmitButton color="primary">
-                gggg
-            </SubmitButton>
-        </div>
-        </form>
-        
+    <div className="w-full">
+      <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
+        <Search start_date={start_date} end_date={end_date} />
       </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-    );
+      <Suspense key={account_no+start_date+end_date+page+page_size} fallback={<h2>Loading...</h2>}>
+        <StatementList account_no={account_no} start_date={start_date} end_date={end_date} page={page} page_size={page_size}/>
+      </Suspense>
+    </div>
+  );
 }
+
 
