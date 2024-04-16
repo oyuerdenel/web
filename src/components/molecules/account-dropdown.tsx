@@ -19,7 +19,7 @@ export default function AccountDropDown ({ account }: { account: Account }){
     switch(key) {
       case 'transaction': router.replace("/transaction/?from_account="+account.account_no);
         break;
-      case 'history': router.replace("/statement/?from_account="+account.account_no);
+      case 'statement': router.replace("/statement/?account_no="+account.account_no);
         break;
       case 'rename': onOpen()
         break;
@@ -38,11 +38,11 @@ export default function AccountDropDown ({ account }: { account: Account }){
         <DropdownMenu aria-label="Static Actions" onAction={handleAction}  disabledKeys={["account_number"]}>
           <DropdownItem key="account_number" className="">{account.account_no}</DropdownItem>
           <DropdownItem key="transaction">{t("transaction")}</DropdownItem>
-          <DropdownItem key="history">{t("history")}</DropdownItem>
+          <DropdownItem key="statement">{t("history")}</DropdownItem>
           <DropdownItem key="rename">{t("change-display-name")}</DropdownItem>
           <DropdownItem key="close">{t("close-account")}</DropdownItem>
         </DropdownMenu>
-      </Dropdown> 
+      </Dropdown>
       <RenameModal
         account={account}
         isOpen={isOpen}

@@ -1,30 +1,63 @@
-import { Suspense } from 'react';
-import Search  from './search';
-import StatementList from './table';
-import { StatementRequestBody } from '@/lib/data/types';
-export default async function Page
-({
+import { Suspense } from "react";
+import StatementFilter from "@/components/page/statement/filter";
+import StatementTable from "@/components/page/statement/table";
+import { StatementRequestBody, StatementResponse } from "@/lib/data/types";
+import StatementPagination from "@/components/page/statement/pagination";
+import { AuthError, processResponse } from "@/lib/utils";
+import { fetchStatements } from "@/actions/statement";
+import { redirect } from "next/navigation";
+const lodash = require("lodash");
+
+type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
+const initialValues: StatementRequestBody = {
+  account_no: "",
+  start_date: new Date(Date.now()).toISOString().substring(0, 10),
+  end_date: new Date(Date.now()).toISOString().substring(0, 10),
+  page: 1,
+  page_size: 25,
+  total_page: undefined,
+};
+
+export default async function Page({
   searchParams,
 }: {
   searchParams?: StatementRequestBody;
 }) {
-  const account_no = searchParams?.account_no || '';
-  const start_date = searchParams?.start_date || '2024-04-08';
-  const end_date = searchParams?.end_date || '2024-04-12';
-  
-  const page = searchParams?.page || 1;
-  const page_size = searchParams?.page_size || 50;
+  searchParams = { ...initialValues, ...searchParams };
+  searchParams.page = Number(searchParams.page).valueOf();
+  searchParams.page_size = Number(searchParams.page_size).valueOf();
+  searchParams.total_page = Number(searchParams.total_page).valueOf();
 
+  if (!searchParams.total_page) {
+    const statement_list = processResponse(
+      await fetchStatements(searchParams)
+    ) as ModifiedStatementResponse;
+
+    console.log("statement_list", statement_list);
+
+    searchParams.total_page = Number(statement_list.total_pages).valueOf();
+  }
   return (
     <div className="w-full">
       <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
-        <Search start_date={start_date} end_date={end_date} />
+        <StatementFilter searchParams={searchParams} />
       </div>
-      <Suspense key={account_no+start_date+end_date+page+page_size} fallback={<h2>Loading...</h2>}>
-        <StatementList account_no={account_no} start_date={start_date} end_date={end_date} page={page} page_size={page_size}/>
+      <div className="mt-5 flex w-full justify-center">
+        <StatementPagination searchParams={searchParams} />
+      </div>
+      <Suspense
+        key={
+          searchParams.account_no +
+          searchParams.start_date +
+          searchParams.end_date +
+          searchParams.page +
+          searchParams.page_size +
+          searchParams.total_page
+        }
+        fallback={<h2>Loading...</h2>}
+      >
+        <StatementTable searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
-
-

@@ -176,6 +176,7 @@ export type StatementRequestBody = {
   page?: number,
   page_size?: number,
   account_no: string,
+  total_page?: number
 }
 
 
@@ -215,4 +216,9 @@ export type StatementResponse = {
   total_balance_after: number;
   total_pages:number;
   transactions: Transaction[];
+  rows:number;
+  current_page:number;
+  start_date:string;
+  page_size:number;
+  expenses:number;
 };
