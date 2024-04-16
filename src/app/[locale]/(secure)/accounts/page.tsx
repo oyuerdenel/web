@@ -9,8 +9,6 @@ import AccountNode from "@/components/atom/account-list";
 import { useFormatter } from "next-intl";
 import withTranslationsProvider from '@/components/atom/with-translations-provider';
 export default async function Page() {
-  
-  
   const session = await getServerSession(authOptions);
   if (!session) redirect("/");
 
@@ -18,7 +16,7 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    //accounts.types.forEach(console.log);
+    accounts.types.forEach(console.log);
     return (
       <>
         <h1>{t("accounts")}</h1>

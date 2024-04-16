@@ -15,6 +15,46 @@ export type ApiResponse<type> = {
   doRefreshToken?: boolean;
 };
 
+export type TransactionListResponse = {
+  list: TransactionsByType[];
+};
+
+export type TransactionsByType = {
+  transactions: TransferTransaction[];
+  trans_id: string;
+  trans_type: number;
+  trans_name: string | null;
+  trans_status: string;
+  created_user: string;
+  created_date: string;
+  completed_user: string | null;
+  completed_date: string | null;
+  approved_user_1: string | null;
+  approved_date_1: string | null;
+  approved_user_2: string | null;
+  approved_date_2: string | null;
+};
+
+export type TransferTransaction = {
+  id: number;
+  amount: number;
+  success: boolean;
+  transType: number;
+  invoiceNo: string | number | null;
+  description: string | null;
+  trans_id: string;
+  is_bankin: boolean;
+  src_acc: string;
+  src_curr: string;
+  trg_bank: string;
+  trg_acc: string;
+  trg_curr: string;
+  trg_acc_name: string | null;
+  imp_curr: number;
+  run_date: string | null;
+  return_msg: string | null;
+};
+
 export type CurrencyResponse = {
   curr_list: Currency[];
 };

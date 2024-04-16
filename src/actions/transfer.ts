@@ -30,6 +30,25 @@ import {
   TransactionConfirmSchema,
 } from "@/types/transfer";
 import { BOGD_BANK_BIC } from "@/global";
+import { revalidatePath } from "next/cache";
+
+export async function signTransaction(transId: string) {
+  var response: ApiResponse<any>;
+
+  try {
+    response = await callApi(APIS.UPDATE_PENDING_TRANSACTION, {
+      trans_id: transId,
+      status: "verify",
+    });
+    console.log("transId: ", transId);
+    console.log("response: ", response);
+    revalidatePath("/verify-transfer");
+    return dataResponse(response);
+  } catch (e) {
+    console.log("transaction.rsp: ", response);
+    return errorResponse(e);
+  }
+}
 
 export async function doTransaction(
   prevState: BogdResponse<any>,
