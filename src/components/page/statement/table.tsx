@@ -89,8 +89,8 @@ export default async function StatementTable({
                     <span>{date}</span>
                   </TableCell>
                 </TableRow>
-                {transactions.map((transaction, index) => (
-                  <TableRow key={transaction.trans_id}>
+                {transactions.map((transaction) => (
+                  <TableRow>
                     <TableCell>{transaction.time}</TableCell>
                     <TableCell>
                       <Image
