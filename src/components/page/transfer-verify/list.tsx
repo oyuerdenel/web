@@ -8,9 +8,14 @@ import {
 import { AuthError } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import TransactionVerification from "./transaction-verification";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
-export default async function List() {
+export default async function PendingVerificationTransactionsList() {
   var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
+  const TransactionVerificationWithTranslations = WithTranslationsProvider(
+    TransactionVerification,
+    ["global", "transfer"]
+  );
   try {
     verificationPendingTransactions = (await callApi(
       APIS.GET_TRANSACTIONS_LIST,
@@ -24,7 +29,12 @@ export default async function List() {
     }
   }
 
-  return verificationPendingTransactions.data?.list.map((type) => (
-    <TransactionVerification key={type.trans_id} type={type} />
+
+  if (!verificationPendingTransactions.data?.list?.length ) {
+    return <span>empty list</span>;
+  }
+
+  return verificationPendingTransactions.data?.list?.map((type) => (
+    <TransactionVerificationWithTranslations key={type.trans_id} type={type} />
   ));
 }

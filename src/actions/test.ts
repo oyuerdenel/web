@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 
 export const clearRatesCache = async () => {
   revalidatePath('/accounts');
+  revalidatePath('/verify-transfer');
 }
 
 

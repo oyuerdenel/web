@@ -118,7 +118,7 @@ function TransactionDetails({
 }: {
   transactionFormData: TransactionFormData;
 }) {
-  const t = useTranslations("transaction");
+  const t = useTranslations("transfer");
   const fee: BankFee =
     JSON.parse(transactionFormData?.fee || "{}") || undefined;
   return (

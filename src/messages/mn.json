@@ -22,16 +22,16 @@
   },
   "accounts": {
     "accounts": "Данс",
-    "available":"Боломжит",
-    "balance":"Үлдэгдэл",
-    "transaction":"Шилжүүлэг",
-    "history":"Хуулга",
-    "account-number":"Дансны дугаар",
-    "account-display-name":"Дансны харагдах нэр",
-    "change-account-display-name":"Дансны харагдах нэр солих",
-    "change-display-name":"Харагдах нэр солих",
-    "close-account":"Данс хаах",
-    "save":"Хадгалах"
+    "available": "Боломжит",
+    "balance": "Үлдэгдэл",
+    "transaction": "Шилжүүлэг",
+    "history": "Хуулга",
+    "account-number": "Дансны дугаар",
+    "account-display-name": "Дансны харагдах нэр",
+    "change-account-display-name": "Дансны харагдах нэр солих",
+    "change-display-name": "Харагдах нэр солих",
+    "close-account": "Данс хаах",
+    "save": "Хадгалах"
   },
   "global": {
     "logo-name": "Богд банк",
@@ -83,6 +83,7 @@
     "transaction-id": "Гүйлгээний дугаар",
     "confirm": "Баталгаажуулах",
     "change": "Засах",
-    "fee": "Шимтгэл"
+    "fee": "Шимтгэл",
+    "sdds": ""
   }
 }

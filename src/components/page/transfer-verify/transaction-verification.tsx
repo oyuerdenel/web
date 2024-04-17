@@ -15,6 +15,11 @@ import {
   ModalHeader,
 } from "@nextui-org/react";
 import { signTransaction } from "@/actions/transfer";
+import { BogdResponse } from "@/types";
+import { AuthError, BogdError, processResponse } from "@/lib/utils";
+import { useAuth } from "@/components/context/auth";
+import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export default function TransactionVerification({
   type,
@@ -24,6 +29,8 @@ export default function TransactionVerification({
   const signTransactionWithId = signTransaction.bind(null, type.trans_id);
   const [approveModalIsOpen, setApproveVisible] = useState(false);
   const [pending, setPending] = useState(false);
+  const { onOpenAuthRequiredModal } = useAuth();
+  const t  = useTranslations("transfer");
   const handleApproveButton = () => {
     setApproveVisible(true);
   };
@@ -34,7 +41,20 @@ export default function TransactionVerification({
 
   const handleApprove = async () => {
     setPending(true);
-    await signTransactionWithId();
+    try {
+      const response = (await signTransactionWithId()) as BogdResponse<any>;
+      const processedResponse = processResponse(response);
+      toast.success(t("success"));
+    } catch (e) {
+      console.log("handleApprove.catch: ", e);
+      if (e instanceof AuthError) {
+        onOpenAuthRequiredModal("/verify-transfer");
+      } else if (e instanceof BogdError) {
+        toast.error(e.message);
+      } else {
+        toast.error(e as string);
+      }
+    }
     setPending(false);
     setApproveVisible(false);
   };

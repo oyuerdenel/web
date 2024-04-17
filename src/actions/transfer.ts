@@ -40,10 +40,14 @@ export async function signTransaction(transId: string) {
       trans_id: transId,
       status: "verify",
     });
-    console.log("transId: ", transId);
-    console.log("response: ", response);
-    revalidatePath("/verify-transfer");
-    return dataResponse(response);
+    if (response.success) {
+      revalidatePath("/verify-transfer");
+      return dataResponse(true);
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
   } catch (e) {
     console.log("transaction.rsp: ", response);
     return errorResponse(e);
