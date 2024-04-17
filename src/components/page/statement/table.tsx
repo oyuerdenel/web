@@ -8,7 +8,7 @@ import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { Pagination } from "@nextui-org/react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Image } from "@nextui-org/react";
 import {
   Table,
@@ -83,14 +83,14 @@ export default async function StatementTable({
         {Object.entries(statement_list.groupedData).map(
           ([date, transactions]: [string, Transaction[]]) => {
             return (
-              <>
+              <Fragment key={`group-${date}`}>
                 <TableRow>
                   <TableCell>
                     <span>{date}</span>
                   </TableCell>
                 </TableRow>
                 {transactions.map((transaction, index) => (
-                  <TableRow>
+                  <TableRow key={transaction.trans_id}>
                     <TableCell>{transaction.time}</TableCell>
                     <TableCell>
                       <Image
@@ -111,7 +111,7 @@ export default async function StatementTable({
                     </TableCell>
                   </TableRow>
                 ))}
-              </>
+              </Fragment>
             );
           }
         )}
