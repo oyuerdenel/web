@@ -1,0 +1,35 @@
+stages:
+  - lint
+  - build
+  = deploy
+
+lint:
+  stage: lint
+  script:
+    - echo "Hello World"
+  only:
+    refs:
+      - merge_requests
+
+build:
+  stage: build
+  script:
+    - echo "Hello World"
+  when: manual
+  only:
+    refs:
+      - master
+    variables:
+      - $CI_PROJECT_NAMESPACE == "internet-banking/web"
+
+
+build:
+  stage: deploy
+  script:
+    - echo "Hello World"
+  when: manual
+  only:
+    refs:
+      - master
+    variables:
+      - $CI_PROJECT_NAMESPACE == "internet-banking/web"
