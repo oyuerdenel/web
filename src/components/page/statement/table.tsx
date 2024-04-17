@@ -66,11 +66,11 @@ export default async function StatementTable({
       {Object.entries(statement_list.groupedData).map(
         ([date, transactions]: [string, Transaction[]]) => {
           return (
-            <div>
+            <div key={`group-${date}`}>
               <div className="flex flex-row">
                 <span>{date}</span>
               </div>
-              {transactions.map((transaction, index) => (
+              {transactions.map((transaction) => (
                 <div
                   key={transaction.trans_id}
                   className="flex flex-row pl-10 ml-10 border-l-1 border-foreground-500"
