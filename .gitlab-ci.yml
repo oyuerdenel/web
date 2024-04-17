@@ -18,6 +18,7 @@ lint:
   script:
     - docker build -t builder --target builder .
     - docker run builder npm run lint
+    - docker run builder npx tsc
   only:
     refs:
       - merge_requests
