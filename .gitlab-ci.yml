@@ -7,7 +7,6 @@ lint:
   stage: lint
   script:
     - echo "Hello World"
-    - echo $CI_PROJECT_NAMESPACE
   only:
     refs:
       - merge_requests
@@ -22,7 +21,7 @@ build:
     refs:
       - master
     variables:
-      - $CI_PROJECT_NAMESPACE == "internet-banking/web"
+      - $CI_PROJECT_NAMESPACE == "internet-banking"
 
 
 deploy:
@@ -34,4 +33,4 @@ deploy:
     refs:
       - master
     variables:
-      - $CI_PROJECT_NAMESPACE == "internet-banking/web"
+      - $CI_PROJECT_NAMESPACE == "internet-banking"
