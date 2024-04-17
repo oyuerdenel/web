@@ -115,7 +115,6 @@ export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY";
 
 export type AccountType = "CA" | "BP";
 
-
 /*
 AccountTypeResponse.id:
 Current(20), // харилцах
@@ -134,7 +133,6 @@ Closed(410),
 @SerializedName("40")
 BPoint(40);
 */
-
 
 export type Account = {
   currency: Currency;
@@ -169,16 +167,15 @@ export type BankFee = {
   min_amount: number;
 };
 
-
 export type StatementRequestBody = {
-  start_date?: string,
-  end_date?: string,
-  page?: number,
-  page_size?: number,
-  account_no: string,
-  total_page?: number
-}
-
+  start_date?: string;
+  end_date?: string;
+  page?: number;
+  page_size?: number;
+  account_no: string;
+  total_page?: number;
+  [key: string]: any; //indexable болгов
+};
 
 export type Transaction = {
   debit: number;
@@ -187,12 +184,12 @@ export type Transaction = {
   currency: string;
   date: string;
   order: number;
-  txn_code:string;
+  txn_code: string;
   logo_url: string;
-  terminal_name:string;
-  can_get_email:string;
+  terminal_name: string;
+  can_get_email: string;
   category_id: number;
-  category_name:string;
+  category_name: string;
   acc_name: string;
   trans_id: number;
   jrno: string;
@@ -214,11 +211,11 @@ export type StatementResponse = {
   income: number;
   total_balance_before: number;
   total_balance_after: number;
-  total_pages:number;
+  total_pages: number;
   transactions: Transaction[];
-  rows:number;
-  current_page:number;
-  start_date:string;
-  page_size:number;
-  expenses:number;
+  rows: number;
+  current_page: number;
+  start_date: string;
+  page_size: number;
+  expenses: number;
 };
