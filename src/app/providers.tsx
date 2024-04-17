@@ -12,11 +12,11 @@ export default function Providers({ children}: { children: React.ReactNode }) {
       <AuthProvider>
         <SensitivityProvider>
           <NextThemesProvider attribute="class" themes={['corp-light', 'corp-dark', 'citizen-light', 'citizen-dark',]}>
-              <Toaster />
+              <Toaster richColors position="top-right" closeButton />
               {children}
           </NextThemesProvider>
         </SensitivityProvider>
-      </AuthProvider> 
+      </AuthProvider>
     </NextUIProvider>
   )
-} 
+}
