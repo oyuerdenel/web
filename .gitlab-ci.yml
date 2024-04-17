@@ -16,8 +16,8 @@ stages:
 lint:
   stage: lint
   script:
-    - docker build -t base --target base .
-    - docker run base npm run lint
+    - docker build -t builder --target builder .
+    - docker run builder npm run lint
   only:
     refs:
       - merge_requests
