@@ -16,11 +16,11 @@ export default function StatementFilter({
     const formData = new FormData(e.target as HTMLFormElement);
     const params = new URLSearchParams(searchParams);
 
-
-    if ( formData.get("account_no") != params.get("account_no")
-  || formData.get("start_date") != params.get("start_date")
-  || formData.get("end_date") != params.get("end_date")
-  || formData.get("page_size") != params.get("page_size")
+    if (
+      formData.get("account_no") != params.get("account_no") ||
+      formData.get("start_date") != params.get("start_date") ||
+      formData.get("end_date") != params.get("end_date") ||
+      formData.get("page_size") != params.get("page_size")
     ) {
       params.set("account_no", formData.get("account_no")?.toString() || "");
       params.set("start_date", formData.get("start_date")?.toString() || "");
@@ -39,7 +39,7 @@ export default function StatementFilter({
   return (
     <div className="relative flex flex-1 flex-shrink-0">
       <form onSubmit={handleSearch}>
-        <input hidden value={searchParams?.page_size} name="page_size"/>
+        <input hidden defaultValue={searchParams?.page_size} name="page_size" />
         <Input
           placeholder="дансны дугаар"
           defaultValue={searchParams?.account_no ?? ""}

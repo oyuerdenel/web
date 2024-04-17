@@ -9,6 +9,16 @@ import { processResponse } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { Pagination } from "@nextui-org/react";
 import { useEffect, useState } from "react";
+import { Image } from "@nextui-org/react";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -57,36 +67,55 @@ export default async function StatementTable({
   if (!statement_list) return null;
 
   return (
-    <div>
-      <span>income{statement_list.income}</span>
-      <span>total_balance_before{statement_list.total_balance_before}</span>
-      <span>total_balance_after{statement_list.total_balance_after}</span>
-      <span>total_balance_after{statement_list.current_page}</span>
-      <span>total_balance_after{statement_list.expenses}</span>
-      {Object.entries(statement_list.groupedData).map(
-        ([date, transactions]: [string, Transaction[]]) => {
-          return (
-            <div key={`group-${date}`}>
-              <div className="flex flex-row">
-                <span>{date}</span>
-              </div>
-              {transactions.map((transaction) => (
-                <div
-                  key={transaction.trans_id}
-                  className="flex flex-row pl-10 ml-10 border-l-1 border-foreground-500"
-                >
-                  <div className="basis-1/12">{transaction.time}</div>
-                  <div className="basis-1/12">{transaction.debit} </div>
-                  <div className="basis-1/12">{transaction.credit} </div>
-                  <div className="basis-1/2 ">{transaction.description}</div>
-                  <div className="basis-1/12">{transaction.tofrom_acc_no}</div>
-                  <div className="basis-1/12">{transaction.terminal_name}</div>
-                </div>
-              ))}
-            </div>
-          );
-        }
-      )}
-    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="">Огноо</TableHead>
+          <TableHead className=""></TableHead>
+          <TableHead className="">Дансны дугаар</TableHead>
+          <TableHead className="">Дансны нэр</TableHead>
+          <TableHead className="">Дүн</TableHead>
+          <TableHead className="">Утга</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableCaption>A list of your recent invoices.</TableCaption>
+      <TableBody>
+        {Object.entries(statement_list.groupedData).map(
+          ([date, transactions]: [string, Transaction[]]) => {
+            return (
+              <>
+                <TableRow>
+                  <TableCell>
+                    <span>{date}</span>
+                  </TableCell>
+                </TableRow>
+                {transactions.map((transaction, index) => (
+                  <TableRow>
+                    <TableCell>{transaction.time}</TableCell>
+                    <TableCell>
+                      <Image
+                        alt={transaction.jrno}
+                        className="w-6 h-6 object-contain"
+                        src={transaction.logo_url}
+                      />
+                    </TableCell>
+                    <TableCell>{transaction.tofrom_acc_no}</TableCell>
+                    <TableCell>{transaction.terminal_name}</TableCell>
+                    {transaction.debit > 0 ? (
+                      <TableCell>+{transaction.debit}</TableCell>
+                    ) : (
+                      <TableCell>-{transaction.credit}</TableCell>
+                    )}
+                    <TableCell className="text-right">
+                      {transaction.description}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </>
+            );
+          }
+        )}
+      </TableBody>
+    </Table>
   );
 }
