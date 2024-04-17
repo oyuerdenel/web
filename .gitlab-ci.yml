@@ -7,9 +7,11 @@ lint:
   stage: lint
   script:
     - echo "Hello World"
+    - echo $CI_PROJECT_NAMESPACE
   only:
     refs:
       - merge_requests
+      - master
 
 build:
   stage: build
