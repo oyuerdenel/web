@@ -23,7 +23,7 @@ build:
       - $CI_PROJECT_NAMESPACE == "internet-banking/web"
 
 
-build:
+deploy:
   stage: deploy
   script:
     - echo "Hello World"
