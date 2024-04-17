@@ -33,12 +33,20 @@ import { BOGD_BANK_BIC } from "@/global";
 import { revalidatePath } from "next/cache";
 
 export async function signTransaction(transId: string) {
-  var response: ApiResponse<any>;
+  return updateTransaction(transId, "verify");
+}
+
+export async function cancelTransaction(transId: string) {
+  return updateTransaction(transId, "cancel");
+}
+
+async function updateTransaction(transId: string, status: string) {
+  var response: ApiResponse<any> | undefined = undefined;
 
   try {
     response = await callApi(APIS.UPDATE_PENDING_TRANSACTION, {
       trans_id: transId,
-      status: "verify",
+      status: status,
     });
     if (response.success) {
       revalidatePath("/verify-transfer");
