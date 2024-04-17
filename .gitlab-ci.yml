@@ -1,3 +1,13 @@
+default:
+  image: docker:26.0.1-dind-alpine3.19
+  services:
+    - docker:26.0.1-dind
+  before_script:
+    - docker info
+
+variables:
+  DOCKER_TLS_CERTDIR: "/certs"
+
 stages:
   - lint
   - build
@@ -6,7 +16,8 @@ stages:
 lint:
   stage: lint
   script:
-    - echo "Hello World"
+    - docker build -t base --target base .
+    - docker run base npm run lint
   only:
     refs:
       - merge_requests
