@@ -53,7 +53,7 @@ Deploy:Staging:
   stage: deploy
   before_script:
     - mkdir ~/.ssh
-    - echo "$SSH_ID_PRIVATE" > ~/.ssh/id_rsa
+    - echo "$SSH_ID_PRIVATE" | base64 -d > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - ssh-keyscan -H $SSH_HOST > ~/.ssh/known_hosts
   script:
