@@ -51,8 +51,15 @@ Build:Prod:
 
 Deploy:Staging:
   stage: deploy
+  before_script:
+    - echo "$SSH_ID_PRIVATE" | base64 -d > ~/.ssh/id_rsa
+    - ssh-keyscan -H $SSH_HOST > ~/.ssh/known_hosts
   script:
-    - echo "Hello World"
+    - ssh $SSH_USER@$SSH_HOST "docker pull $DOCKER_REGISTRY/bb-ib:staging"
+    - ssh $SSH_USER@$SSH_HOST "docker container rm -f bb-ib || true"
+    - ssh $SSH_USER@$SSH_HOST "docker run -d --name bb-ib --restart always -p 3000:3000 $DOCKER_REGISTRY/bb-ib:staging"
+  after_script:
+    - rm -rf ~/.ssh
   only:
     refs:
       - master
