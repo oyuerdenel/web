@@ -1,5 +1,4 @@
 default:
-  image: 192.168.10.21:5000/docker:26.0.1-dind-alpine3.19
   services:
     - name: docker:26.0.1-dind
       alias: docker
