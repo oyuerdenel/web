@@ -6,7 +6,7 @@ import { useRouter, usePathname } from "@/i18n";
 import { useLocale } from "next-intl";
 
 const imgMng = require("@public/images/flag-mongolia-48.png");
-const imgUsa = require("/images/flag-usa-48.png");
+const imgUsa = require("@public/images/flag-usa-48.png");
 import { ReactNode } from "react";
 
 export default function LocaleSwitcher() {
