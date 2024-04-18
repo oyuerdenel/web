@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useFormatter } from "next-intl";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -30,7 +31,6 @@ const initialValues: StatementRequestBody = {
   page_size: 25,
   total_page: 1,
 };
-
 export default async function StatementTable({
   searchParams,
   onFetchedData = () => {},
@@ -67,18 +67,20 @@ export default async function StatementTable({
   if (!statement_list) return null;
 
   return (
-    <Table>
+    <Table className="border border-foreground-300">
       <TableHeader>
-        <TableRow>
+        <TableRow className="border border-foreground-300">
           <TableHead className="">Огноо</TableHead>
           <TableHead className=""></TableHead>
           <TableHead className="">Дансны дугаар</TableHead>
           <TableHead className="">Дансны нэр</TableHead>
-          <TableHead className="">Дүн</TableHead>
+          <TableHead className="text-center">Орлого</TableHead>
+          <TableHead className="text-center">Зарлага</TableHead>
+          <TableHead className="">Валют</TableHead>
           <TableHead className="">Утга</TableHead>
+          <TableHead className="">Үлдэгдэл</TableHead>
         </TableRow>
       </TableHeader>
-      <TableCaption>A list of your recent invoices.</TableCaption>
       <TableBody>
         {Object.entries(statement_list.groupedData).map(
           ([date, transactions]: [string, Transaction[]]) => {
@@ -90,7 +92,7 @@ export default async function StatementTable({
                   </TableCell>
                 </TableRow>
                 {transactions.map((transaction) => (
-                  <TableRow>
+                  <TableRow className="border-b-0">
                     <TableCell>{transaction.time}</TableCell>
                     <TableCell>
                       <Image
@@ -101,13 +103,24 @@ export default async function StatementTable({
                     </TableCell>
                     <TableCell>{transaction.tofrom_acc_no}</TableCell>
                     <TableCell>{transaction.terminal_name}</TableCell>
-                    {transaction.debit > 0 ? (
-                      <TableCell>+{transaction.debit}</TableCell>
-                    ) : (
-                      <TableCell>-{transaction.credit}</TableCell>
-                    )}
+                    <TableCell className="text-green-600 text-right">
+                      {transaction.debit == 0 ? (
+                        "-"
+                      ) : (
+                        <FormatWrapper value={transaction.debit} />
+                      )}
+                    </TableCell>
+                    <TableCell className="text-red-600 text-right">
+                      {transaction.credit == 0 ? (
+                        "-"
+                      ) : (
+                        <FormatWrapper value={transaction.credit} />
+                      )}
+                    </TableCell>
+                    <TableCell>{transaction.currency}</TableCell>
+                    <TableCell>{transaction.description}</TableCell>
                     <TableCell className="text-right">
-                      {transaction.description}
+                      <FormatWrapper value={transaction.balance_after} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -119,3 +132,8 @@ export default async function StatementTable({
     </Table>
   );
 }
+const FormatWrapper = ({ value }: { value: number }) => {
+  const format = useFormatter();
+  console.log("formatWrapper:", typeof value);
+  return <>{`${format.number(value)}`}</>;
+};

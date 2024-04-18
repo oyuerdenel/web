@@ -14,6 +14,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@nextui-org/date-picker": "^2.0.2",
     "@nextui-org/react": "^2.2.10",
     "@radix-ui/react-toast": "^1.1.5",
     "@types/ua-parser-js": "^0.7.39",

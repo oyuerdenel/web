@@ -6,6 +6,7 @@ import StatementPagination from "@/components/page/statement/pagination";
 import { AuthError, processResponse } from "@/lib/utils";
 import { fetchStatements } from "@/actions/statement";
 import { redirect } from "next/navigation";
+import Skeleton from "@/components/page/statement/skeleton";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -42,9 +43,6 @@ export default async function Page({
       <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
         <StatementFilter searchParams={searchParams} />
       </div>
-      <div className="mt-5 flex w-full justify-center">
-        <StatementPagination searchParams={searchParams} />
-      </div>
       <Suspense
         key={
           searchParams.account_no +
@@ -54,7 +52,7 @@ export default async function Page({
           searchParams.page_size +
           searchParams.total_page
         }
-        fallback={<h2>Loading...</h2>}
+        fallback={<Skeleton />}
       >
         <StatementTable searchParams={searchParams} />
       </Suspense>
