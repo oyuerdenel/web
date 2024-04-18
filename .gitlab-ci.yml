@@ -34,7 +34,7 @@ Build:Staging:
       API_HOST=https://apiv21.ebogdbank.com/main
       ENC_SECRET=${EXTERNAL_ENC_SECRET}
       ENABLE_EMAIL_2FA=false" >> .env.prod
-    - docker build -t prod --target production .
+    - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
     - docker push $DOCKER_REGISTRY/bb-ib:staging
   when: manual
   only:
