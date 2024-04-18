@@ -1,5 +1,6 @@
 variables:
   DOCKER_REGISTRY: 192.168.10.21:5000
+  DOCKER_TLS_CERTDIR: "/certs"
 
 default:
   services:
@@ -8,9 +9,6 @@ default:
       command: ["--insecure-registry=${DOCKER_REGISTRY}"]
   before_script:
     - docker info
-
-variables:
-  DOCKER_TLS_CERTDIR: "/certs"
 
 stages:
   - lint
