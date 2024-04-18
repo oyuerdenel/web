@@ -5,8 +5,8 @@ import { Button, ButtonGroup } from "@nextui-org/react";
 import { useRouter, usePathname } from "@/i18n";
 import { useLocale } from "next-intl";
 
-const imgMng = "/images/flag-mongolia-48.png";
-const imgUsa = "/images/flag-usa-48.png";
+const imgMng = require("@public/images/flag-mongolia-48.png");
+const imgUsa = require("/images/flag-usa-48.png");
 import { ReactNode } from "react";
 
 export default function LocaleSwitcher() {
@@ -44,7 +44,7 @@ export default function LocaleSwitcher() {
 
   return (
     <div className="flex space-x-2">
-      <ButtonGroup >
+      <ButtonGroup>
         <LocaleButton ownLocale="mn" locale={locale}>
           <Image src={imgMng} width={24} alt="Mongolian" />
         </LocaleButton>
