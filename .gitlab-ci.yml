@@ -2,10 +2,6 @@ variables:
   DOCKER_REGISTRY: 192.168.10.21:5000
   DOCKER_TLS_CERTDIR: "/certs"
 
-default:
-  before_script:
-    - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_PASS $DOCKER_REGISTRY
-
 stages:
   - lint
   - build
