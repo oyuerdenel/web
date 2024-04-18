@@ -27,13 +27,13 @@ lint:
 Build:Staging:
   stage: build
   script:
-    - echo "NEXTAUTH_URL=http://localhost:3000
-      NEXTAUTH_SECRET=${NEXT_SECRET}
-      NEXT_WEBPACK_USEPOLLING=0
+    - echo "NEXTAUTH_URL=http://localhost:3000\n
+      NEXTAUTH_SECRET=${NEXT_SECRET}\n
+      NEXT_WEBPACK_USEPOLLING=0\n
 
-      API_HOST=https://apiv21.ebogdbank.com/main
-      ENC_SECRET=${EXTERNAL_ENC_SECRET}
-      ENABLE_EMAIL_2FA=false" >> .env.prod
+      API_HOST=https://apiv21.ebogdbank.com/main\n
+      ENC_SECRET=${EXTERNAL_ENC_SECRET}\n
+      ENABLE_EMAIL_2FA=false" >> .env.production
     - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
     - docker push $DOCKER_REGISTRY/bb-ib:staging
   when: manual
