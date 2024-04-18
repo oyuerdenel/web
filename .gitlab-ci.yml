@@ -10,9 +10,9 @@ stages:
 lint:
   stage: lint
   script:
-    - docker build -t prep --target prep .
-    - docker run prep npm run lint
-    - docker run prep npx tsc
+    - docker build -t dev --target dev .
+    - docker run dev npm run lint
+    - docker run dev npx tsc
   only:
     refs:
       - merge_requests
@@ -23,11 +23,11 @@ Build:Staging:
   script:
     - |
       cat > .env.production << EOF
-      NEXTAUTH_URL=http://localhost:3000 
-      NEXTAUTH_SECRET=${NEXTAUTH_SECRET} 
-      NEXT_WEBPACK_USEPOLLING=0 
-      API_HOST=https://apiv21.ebogdbank.com/main 
-      ENC_SECRET=${EXTERNAL_ENC_SECRET} 
+      NEXTAUTH_URL=http://localhost:3000
+      NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      NEXT_WEBPACK_USEPOLLING=0
+      API_HOST=https://apiv21.ebogdbank.com/main
+      ENC_SECRET=${EXTERNAL_ENC_SECRET}
       ENABLE_EMAIL_2FA=false
       EOF
     - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
