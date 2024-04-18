@@ -38,7 +38,6 @@ Build:Staging:
       EOF
     - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
     - docker push $DOCKER_REGISTRY/bb-ib:staging
-  when: manual
   only:
     refs:
       - master
@@ -60,7 +59,6 @@ Deploy:Staging:
   stage: deploy
   script:
     - echo "Hello World"
-  when: manual
   only:
     refs:
       - master
