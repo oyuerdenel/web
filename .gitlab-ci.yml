@@ -1,5 +1,5 @@
 default:
-  image: docker:26.0.1-dind-alpine3.19
+  image: 192.168.10.21:5000/docker:26.0.1-dind-alpine3.19
   services:
     - docker:26.0.1-dind
   before_script:
@@ -28,12 +28,12 @@ Build:Staging:
   stage: build
   script:
     - echo "NEXTAUTH_URL=http://localhost:3000
-          NEXTAUTH_SECRET=$NEXT_SECRET
-          NEXT_WEBPACK_USEPOLLING=0
+      NEXTAUTH_SECRET=${NEXT_SECRET}
+      NEXT_WEBPACK_USEPOLLING=0
 
-          API_HOST=https://apiv21.ebogdbank.com/main
-          ENC_SECRET=$EXTERNAL_ENC_SECRET
-          ENABLE_EMAIL_2FA=false" >> .env.prod
+      API_HOST=https://apiv21.ebogdbank.com/main
+      ENC_SECRET=${EXTERNAL_ENC_SECRET}
+      ENABLE_EMAIL_2FA=false" >> .env.prod
     - docker build -t prod --target production .
   when: manual
   only:
