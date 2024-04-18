@@ -17,8 +17,6 @@ WORKDIR /app
 COPY . .
 
 FROM prep as builder
-WORKDIR /app
-COPY . .
 RUN npm run build
 
 FROM base as production
