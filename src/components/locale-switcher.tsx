@@ -5,8 +5,8 @@ import { Button, ButtonGroup } from "@nextui-org/react";
 import { useRouter, usePathname } from "@/i18n";
 import { useLocale } from "next-intl";
 
-import imgMng from "@public/images/flag-mongolia-48.png";
-import imgUsa from "@public/images/flag-usa-48.png";
+const imgMng = "/images/flag-mongolia-48.png";
+const imgUsa = "/images/flag-usa-48.png";
 import { ReactNode } from "react";
 
 export default function LocaleSwitcher() {
