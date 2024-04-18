@@ -12,7 +12,11 @@ ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
 RUN npm ci
 RUN npx next telemetry disable
 
-FROM base as builder
+FROM base as prep
+WORKDIR /app
+COPY . .
+
+FROM prep as builder
 WORKDIR /app
 COPY . .
 RUN npm run build

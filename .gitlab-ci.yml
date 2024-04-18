@@ -16,9 +16,9 @@ stages:
 lint:
   stage: lint
   script:
-    - docker build -t builder --target builder .
-    - docker run builder npm run lint
-    - docker run builder npx tsc
+    - docker build -t prep --target prep .
+    - docker run prep npm run lint
+    - docker run prep npx tsc
   only:
     refs:
       - merge_requests
