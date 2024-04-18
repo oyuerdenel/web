@@ -27,7 +27,14 @@ lint:
 Build:Staging:
   stage: build
   script:
-    - echo "Hello World"
+    - echo "NEXTAUTH_URL=http://localhost:3000
+          NEXTAUTH_SECRET=$NEXT_SECRET
+          NEXT_WEBPACK_USEPOLLING=0
+
+          API_HOST=https://apiv21.ebogdbank.com/main
+          ENC_SECRET=$EXTERNAL_ENC_SECRET
+          ENABLE_EMAIL_2FA=false" >> .env.prod
+    - docker build -t prod --target production .
   when: manual
   only:
     refs:
