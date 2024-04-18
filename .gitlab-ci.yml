@@ -76,6 +76,8 @@ Deploy:Prod:
   script:
     - echo "Hello World"
   when: manual
+  needs:
+    ["Build:Prod"]
   only:
     refs:
       - master
