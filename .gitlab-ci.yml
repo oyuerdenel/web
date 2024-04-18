@@ -18,7 +18,7 @@ lint:
   script:
     - docker build -t prep --target prep .
     - docker run prep npm run lint
-    - docker run prep npm i
+    - docker run prep ls -la ./public/images
     - docker run prep npx tsc
   only:
     refs:
