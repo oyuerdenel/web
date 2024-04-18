@@ -1,8 +1,11 @@
+variables:
+  DOCKER_REGISTRY: 192.168.10.21:5000
+
 default:
   services:
     - name: docker:26.0.1-dind
       alias: docker
-      command: ["--insecure-registry=192.168.10.21:5000"]
+      command: ["--insecure-registry=${DOCKER_REGISTRY}"]
   before_script:
     - docker info
 
@@ -36,6 +39,7 @@ Build:Staging:
       ENC_SECRET=${EXTERNAL_ENC_SECRET}
       ENABLE_EMAIL_2FA=false" >> .env.prod
     - docker build -t prod --target production .
+    - docker push $DOCKER_REGISTRY/bb-ib:staging
   when: manual
   only:
     refs:
