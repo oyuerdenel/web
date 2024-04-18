@@ -1,7 +1,9 @@
 default:
   image: 192.168.10.21:5000/docker:26.0.1-dind-alpine3.19
   services:
-    - docker:26.0.1-dind
+    - name: docker:26.0.1-dind
+      alias: docker
+      command: ["--insecure-registry=192.168.10.21:5000"]
   before_script:
     - docker info
 
