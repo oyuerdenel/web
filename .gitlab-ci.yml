@@ -3,10 +3,6 @@ variables:
   DOCKER_TLS_CERTDIR: "/certs"
 
 default:
-  services:
-    - name: docker:26.0.1-dind
-      alias: docker
-      command: ["--insecure-registry=${DOCKER_REGISTRY}"]
   before_script:
     - docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_PASS $DOCKER_REGISTRY
 
