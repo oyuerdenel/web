@@ -24,7 +24,7 @@ lint:
       - merge_requests
       - master
 
-build:
+Build:Staging:
   stage: build
   script:
     - echo "Hello World"
@@ -35,8 +35,29 @@ build:
     variables:
       - $CI_PROJECT_NAMESPACE == "internet-banking"
 
+Build:Prod:
+  stage: build
+  script:
+    - echo "Hello World"
+  when: manual
+  only:
+    refs:
+      - master
+    variables:
+      - $CI_PROJECT_NAMESPACE == "internet-banking"
 
-deploy:
+Deploy:Staging:
+  stage: deploy
+  script:
+    - echo "Hello World"
+  when: manual
+  only:
+    refs:
+      - master
+    variables:
+      - $CI_PROJECT_NAMESPACE == "internet-banking"
+
+Deploy:Prod:
   stage: deploy
   script:
     - echo "Hello World"
