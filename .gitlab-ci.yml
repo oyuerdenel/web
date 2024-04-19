@@ -77,17 +77,16 @@ Deploy:Staging:
     - rm -rf ~/.ssh
   needs:
     ["Build:Staging"]
-  only:
-    refs:
-      - master
-    variables:
-      - $CI_PROJECT_NAMESPACE == "internet-banking"
-    changes:
-      - src/**
-      - public/**
-      - '**/*.ts'
-      - '**/*.tsx'
-      - package-lock.json""
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+      changes:
+        - src/**
+        - public/**
+        - '**/*.ts'
+        - '**/*.tsx'
+        - package-lock.json
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+      when: manual
 
 Deploy:Prod:
   stage: deploy
