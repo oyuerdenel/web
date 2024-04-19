@@ -71,7 +71,7 @@ export default async function StatementTable({
                 </TableRow>
                 {transactions.map((transaction) => (
                   <TableRow className="flex border-b-0" key={transaction.jrno}>
-                    <TableCell className={`${TableWidth.date}`}>
+                    <TableCell className={`${TableWidth.time}`}>
                       {transaction.time}
                     </TableCell>
                     <TableCell className={`${TableWidth.logo}`}>
@@ -100,7 +100,7 @@ export default async function StatementTable({
                       )}
                     </TableCell>
                     <TableCell
-                      className={`text-alert-600 ${TableWidth.credit} text-right`}
+                      className={`text-danger-600 ${TableWidth.credit} text-right`}
                     >
                       {transaction.credit == 0 ? (
                         "-"

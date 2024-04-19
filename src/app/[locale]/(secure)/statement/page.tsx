@@ -56,7 +56,6 @@ export default async function Page({
           }
           fallback={<StatementSkeleton />}
         >
-          <StatementSkeleton />
           <StatementTable searchParams={searchParams} />
         </Suspense>
       </StatementPagination>

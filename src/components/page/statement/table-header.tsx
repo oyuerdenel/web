@@ -2,22 +2,23 @@ import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
 
 export const TableWidth = {
-  date: "basis-[6%] justify-center",
-  logo: "basis-[4%] justify-center",
+  date: "basis-[8%] justify-center",
+  time: "basis-[6%] justify-center",
+  logo: "basis-[5%] justify-center",
   account_no: "basis-[10%] justify-start",
   account_name: "basis-[19%] justify-start",
   currency: "basis-[8%] justify-center",
-  debit: "basis-[5%]  justify-end",
-  credit: "basis-[8%] justify-end",
+  debit: "basis-[6%] justify-end",
+  credit: "basis-[6%] justify-end",
   description: "basis-[30%] justify-start",
   balance_after: "basis-[10%] justify-end",
 };
 
 export default function StatementTableHeader() {
   return (
-    <TableHeader>
+    <TableHeader className="rounded bg-foreground-100">
       <TableRow className="flex">
-        <Head className={TableWidth.date}>Огноо</Head>
+        <Head className={TableWidth.time}>Огноо</Head>
         <Head className={TableWidth.logo}></Head>
         <Head className={TableWidth.account_no}>Дансны дугаар</Head>
         <Head className={TableWidth.account_name}>Дансны нэр</Head>
