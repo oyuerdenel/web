@@ -3,6 +3,7 @@
 import { StatementRequestBody } from "@/lib/data/types";
 import { Pagination } from "@nextui-org/react";
 import { usePathname, useRouter } from "next/navigation";
+import { ReactNode } from "react";
 
 const initialValues: StatementRequestBody = {
   account_no: "",
@@ -15,8 +16,10 @@ const initialValues: StatementRequestBody = {
 
 export default function StatementPagination({
   searchParams,
+  children,
 }: {
   searchParams: StatementRequestBody;
+  children: ReactNode
 }) {
   const pathname = usePathname();
   const { replace } = useRouter();
@@ -35,7 +38,13 @@ export default function StatementPagination({
   };
 
   return (
-    <div className="mt-5 flex w-full justify-center">
+    <div className="mt-5 flex-col flex items-center">
+      <Pagination
+        total={searchParams?.total_page ?? 1}
+        page={searchParams.page}
+        onChange={handlePaginationChange}
+      />
+      {children}
       <Pagination
         total={searchParams?.total_page ?? 1}
         page={searchParams.page}

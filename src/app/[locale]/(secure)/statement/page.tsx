@@ -44,22 +44,21 @@ export default async function Page({
       <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
         <StatementFilter searchParams={searchParams} />
       </div>
-      <div className="mt-5 flex w-full justify-center">
-        <StatementPagination searchParams={searchParams} />
-      </div>
-      <Suspense
-        key={
-          searchParams.account_no +
-          searchParams.start_date +
-          searchParams.end_date +
-          searchParams.page +
-          searchParams.page_size +
-          searchParams.total_page
-        }
-        fallback={<StatementSkeleton />}
-      >
-        <StatementTable searchParams={searchParams} />
-      </Suspense>
+      <StatementPagination searchParams={searchParams}>
+        <Suspense
+          key={
+            searchParams.account_no +
+            searchParams.start_date +
+            searchParams.end_date +
+            searchParams.page +
+            searchParams.page_size +
+            searchParams.total_page
+          }
+          fallback={<StatementSkeleton />}
+        >
+          <StatementTable searchParams={searchParams} />
+        </Suspense>
+      </StatementPagination>
     </div>
   );
 }
