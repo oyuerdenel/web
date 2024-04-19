@@ -140,11 +140,10 @@ export default function LoginForm({
     setCookie("roles", roles, { path: "/", sameSite: "strict" });
     if (roles.indexOf("CORPORATE") > -1) {
       setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
-      setTheme("corp-"+themeColor);
+      setTheme("corp-" + themeColor);
     } else {
-      setTheme("citizen-"+themeColor);
+      setTheme("citizen-" + themeColor);
     }
-
 
     if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
     else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user as object);
@@ -210,7 +209,12 @@ export default function LoginForm({
             </SubmitButton>
           </div>
           <div>
-            <Button fullWidth type="submit" color={"primary"} className="mt-2">
+            <Button
+              fullWidth
+              type="submit"
+              color={"secondary"}
+              className="mt-2"
+            >
               {t("sign-up")}
             </Button>
           </div>
