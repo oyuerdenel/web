@@ -21,6 +21,8 @@ lint:
         - '**/*.ts'
         - '**/*.tsx'
         - package-lock.json
+    - if: $CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
 
 Build:Staging:
   stage: build
