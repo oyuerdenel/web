@@ -19,6 +19,7 @@ import { useAuth } from "@/components/context/auth";
 import { useTranslations } from "next-intl";
 import { useCookies } from "react-cookie";
 import { SubmitButton } from "@/components/atom";
+import { useTheme } from "next-themes";
 
 export default function LoginForm({
   searchParams,
@@ -31,6 +32,9 @@ export default function LoginForm({
   var [errorMessage, setErrorMessage] = useState("");
   var router = useRouter();
   var { setCountdownDate } = useAuth();
+  const { theme, setTheme } = useTheme();
+
+  const themeColor = theme?.split("-")[1] || "light";
 
   const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
   useEffect(() => {
@@ -136,7 +140,11 @@ export default function LoginForm({
     setCookie("roles", roles, { path: "/", sameSite: "strict" });
     if (roles.indexOf("CORPORATE") > -1) {
       setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
+      setTheme("corp-"+themeColor);
+    } else {
+      setTheme("citizen-"+themeColor);
     }
+
 
     if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
     else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user as object);
