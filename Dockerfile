@@ -9,6 +9,7 @@ COPY package.json package-lock.json ./
 EXPOSE 3000
 RUN update-ca-certificates
 ARG NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+RUN npm install -g npm@10.5.2
 RUN npm ci
 RUN npx next telemetry disable
 

@@ -6,7 +6,7 @@ import React from "react";
 
 import Logo from "@/components/atom/logo";
 import LocaleSwitcher from "@/components/locale-switcher";
-const { version } = require('../../../../package.json');
+const { version } = require("../../../../package.json");
 
 import {
   Button,
@@ -32,27 +32,22 @@ import { useTheme } from "next-themes";
 
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
-  const {theme} = useTheme();
+  const { theme } = useTheme();
 
   const themeColor = theme?.split("-")[1] || "light";
 
   return (
     <Card className="flex items-center py-8">
       <CardHeader className="flex items-center justify-between w-[450px]">
-          <ThemeSwitcher/>
-          <LocaleSwitcher/>
+        <ThemeSwitcher />
+        <LocaleSwitcher />
       </CardHeader>
       <Card className="bg-white-100 p-6 rounded-md">
         <CardHeader className="flex items-center justify-center my-6">
-            <Logo />
+          <Logo />
         </CardHeader>
         <CardBody>
-          <Tabs
-            aria-label="LoginType"
-            color="primary"
-            fullWidth
-            size="md"
-          >
+          <Tabs aria-label="LoginType" color="primary" fullWidth size="md">
             <Tab
               key="citizen"
               className={`citizen-${themeColor}`}
@@ -138,7 +133,10 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
           </Button>
         </CardFooter>
       </Card>
-      <CardFooter className="flex items-center justify-center my-2 text-xs text-center">{t_global('copyright').toUpperCase()} <br/> {t_global('version')} {version}</CardFooter>
+      <CardFooter className="flex items-center justify-center my-2 text-xs text-center">
+        {t_global("copyright").toUpperCase()} <br /> {t_global("version")}{" "}
+        {`${version}.${process.env.NEXT_PUBLIC_BUILD_NUMBER}`}
+      </CardFooter>
     </Card>
   );
 }
