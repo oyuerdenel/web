@@ -14,7 +14,7 @@ lint:
     - docker run prep npm run lint
     - docker run prep npx tsc
   rules:
-    - if: $CI_COMMIT_MESSAGE !~ /See merge request/ && ($CI_COMMIT_REF_NAME != "master" || $CI_PIPELINE_SOURCE == "merge_request_event")
+    - if: $CI_COMMIT_MESSAGE !~ /See merge request/ && ($CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event")
       changes:
         - src/**
         - public/**
@@ -37,17 +37,16 @@ Build:Staging:
       EOF
     - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
     - docker push $DOCKER_REGISTRY/bb-ib:staging
-  only:
-    refs:
-      - master
-    variables:
-      - $CI_PROJECT_NAMESPACE == "internet-banking"
-    changes:
-      - src/**
-      - public/**
-      - '**/*.ts'
-      - '**/*.tsx'
-      - package-lock.json""
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+      changes:
+        - src/**
+        - public/**
+        - '**/*.ts'
+        - '**/*.tsx'
+        - package-lock.json
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+      when: manual
 
 Build:Prod:
   stage: build
@@ -59,12 +58,6 @@ Build:Prod:
       - master
     variables:
       - $CI_PROJECT_NAMESPACE == "internet-banking"
-    changes:
-      - src/**
-      - public/**
-      - '**/*.ts'
-      - '**/*.tsx'
-      - package-lock.json""
 
 Deploy:Staging:
   stage: deploy
@@ -106,9 +99,3 @@ Deploy:Prod:
       - master
     variables:
       - $CI_PROJECT_NAMESPACE == "internet-banking"
-    changes:
-      - src/**
-      - public/**
-      - '**/*.ts'
-      - '**/*.tsx'
-      - package-lock.json""
