@@ -62,8 +62,8 @@ export default function ConfirmationChannelChoiceForm({
             </Radio>
           ))}
         </RadioGroup>
-        <Button type="submit">send</Button>
-        <Button onPress={onCancel} color="secondary">
+        <Button type="submit" color="primary">send</Button>
+        <Button onPress={onCancel}>
           cancel
         </Button>
       </form>

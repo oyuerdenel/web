@@ -53,12 +53,12 @@ export default function ConfirmCodeForm({
             {t("remember-this-device")}
           </Checkbox>
         </div>
-        <div>
-          <Button type="submit">{t("verify")}</Button>
-          <CancelButton color="secondary" onPress={onCancel} />
+        <div className="flex gap-1">
+          <CancelButton onPress={onCancel} />
           <Button variant="bordered" onPress={onResend}>
             {t("resend")}
           </Button>
+          <Button type="submit" color="primary">{t("verify")}</Button>
         </div>
       </form>
     </div>

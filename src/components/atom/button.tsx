@@ -12,8 +12,8 @@ export default function Button({
   className,
   ...props
 }: ButtonProps) {
-  const { resolvedTheme } = useTheme();
-  if (!color && resolvedTheme?.includes("citizen")) {
+  const { theme } = useTheme();
+  if (!color && theme?.includes("citizen")) {
     color = "default";
   }
 
@@ -21,7 +21,7 @@ export default function Button({
     <NextButton
       className={clsx(
         className,
-        resolvedTheme?.includes("citizen")
+        theme?.includes("citizen")
           ? `border-b-4 bg-default rounded-none ${
               borderColors[color as string]
             } text-foreground`
