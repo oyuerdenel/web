@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import { useFormatter } from "next-intl";
 import { TableWidth } from "./table-width";
+import Span from "@/components/atom/sensitive-span";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -174,5 +175,5 @@ export default async function StatementTable({
 }
 const FormatWrapper = ({ value }: { value: number }) => {
   const format = useFormatter();
-  return <>{`${format.number(value)}`}</>;
+  return <Span>{`${format.number(value)}`}</Span>;
 };
