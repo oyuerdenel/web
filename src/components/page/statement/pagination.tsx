@@ -38,7 +38,7 @@ export default function StatementPagination({
     <div className="mt-5 flex w-full justify-center">
       <Pagination
         total={searchParams?.total_page ?? 1}
-        initialPage={1}
+        page={searchParams.page}
         onChange={handlePaginationChange}
       />
     </div>
