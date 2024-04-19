@@ -13,12 +13,8 @@ lint:
     - docker build -t prep --target prep .
     - docker run prep npm run lint
     - docker run prep npx tsc
-  only:
-    refs:
-      - merge_requests
-      - master
   rules:
-    - if: '! $CI_COMMIT_MESSAGE =~ /See merge request/'
+    - if: '! $CI_COMMIT_MESSAGE =~ /See merge request/ && $CI_COMMIT_REF_NAME != "master" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 Build:Staging:
   stage: build
