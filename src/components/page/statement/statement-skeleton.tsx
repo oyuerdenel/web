@@ -1,100 +1,69 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-  TableHead,
-} from "@/components/ui/table";
-import { Skeleton, Card } from "@nextui-org/react";
-import { TableWidth } from "./table-width";
+import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import StatementTableHeader from "./table-header";
+import { TableWidth } from "./table-header";
+import { Skeleton } from "@nextui-org/react";
 export default function statementSkeleton() {
   return (
-    <Table className="border border-foreground-300">
-      <TableHeader>
-        <TableRow className="flex border-b-0">
-          <TableHead
-            className={`${TableWidth.date} text-right flex items-center justify-center`}
-          >
-            Огноо
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.logo} text-right flex items-center justify-center`}
-          ></TableHead>
-          <TableHead
-            className={`${TableWidth.account_no} text-right flex items-center justify-center`}
-          >
-            Дансны дугаар
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.account_name} text-right flex items-center justify-center`}
-          >
-            Дансны нэр
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.debit} text-right flex items-center justify-center`}
-          >
-            Орлого
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.credit} text-right flex items-center justify-center`}
-          >
-            Зарлага
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.currency} text-right flex items-center justify-center`}
-          >
-            Валют
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.description} text-right flex items-center justify-center`}
-          >
-            Утга
-          </TableHead>
-          <TableHead
-            className={`${TableWidth.balance_after} text-right flex items-center justify-center`}
-          >
-            Үлдэгдэл
-          </TableHead>
-        </TableRow>
-      </TableHeader>
+    <Table className="border border-foreground-300 rounded-full">
+      <StatementTableHeader />
       <TableBody>
-        {Array.from({ length: 5 }, (v, i) => (
-          <TableRow className="flex border-b-0 align-middle" key={i}>
-            <TableCell className={`${TableWidth.date} text-right`}>
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell className={`${TableWidth.logo}`}>
-              <Skeleton className="h-6 rounded" />
-            </TableCell>
-            <TableCell className={`${TableWidth.account_no}`}>
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell className={`${TableWidth.account_name}`}>
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell className={`${TableWidth.currency}`}>
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell
-              className={`text-green-600 text-right ${TableWidth.debit}`}
-            >
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell
-              className={`text-red-600 text-right ${TableWidth.credit}`}
-            >
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell className={`${TableWidth.description}`}>
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-            <TableCell className={`text-right ${TableWidth.balance_after}`}>
-              <Skeleton className="h-3 rounded" />
-            </TableCell>
-          </TableRow>
+        <TableRow className="flex items-center">
+          <TableCell className={`${TableWidth.date} `}>
+            <Skeleton className="h-3 rounded my-1.5 w-10/12" />
+          </TableCell>
+        </TableRow>
+        {Array.from({ length: 5 }, (v: number, i: number) => (
+          <SkeletonRow key={i} />
+        ))}
+        <TableRow className="flex items-center">
+          <TableCell className={`${TableWidth.date} `}>
+            <Skeleton className="h-3 rounded my-1.5 w-10/12" />
+          </TableCell>
+        </TableRow>
+        {Array.from({ length: 2 }, (v: number, i: number) => (
+          <SkeletonRow key={i} />
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+function SkeletonRow() {
+  const rnd = Math.floor(Math.random() * 4);
+  console.log("rnd", rnd);
+  return (
+    <TableRow className="flex items-center">
+      <TableCell className={`${TableWidth.time}`}>
+        <Skeleton className="h-3 rounded w-10/12" />
+      </TableCell>
+      <TableCell className={`${TableWidth.logo}`}>
+        <Skeleton className="h-6 w-6 rounded mr-auto" />
+      </TableCell>
+      <TableCell className={`${TableWidth.account_no}`}>
+        <Skeleton className="h-3 rounded w-7/12" />
+      </TableCell>
+      <TableCell className={`${TableWidth.account_name}`}>
+        <Skeleton className="h-3 rounded" />
+      </TableCell>
+      <TableCell className={`${TableWidth.currency}`}>
+        <Skeleton className="h-3 rounded w-1/3 self-center mx-auto" />
+      </TableCell>
+      <TableCell className={`${TableWidth.debit}`}>
+        {rnd === 0 ? (
+          <Skeleton className="h-3 rounded w-2/3 ml-auto bg-success-100 after:bg-success-100 before:via-success-200 before:border-success-200/30" />
+        ) : null}
+      </TableCell>
+      <TableCell className={`${TableWidth.credit}`}>
+        {rnd !== 0 ? (
+          <Skeleton className="h-3 rounded w-2/3 ml-auto bg-danger-100 after:bg-danger-100 before:via-danger-200 before:border-danger-200/30" />
+        ) : null}
+      </TableCell>
+      <TableCell className={`${TableWidth.description}`}>
+        <Skeleton className="h-3 rounded" />
+      </TableCell>
+      <TableCell className={`${TableWidth.balance_after}`}>
+        <Skeleton className="h-3 rounded w-1/2 ml-auto" />
+      </TableCell>
+    </TableRow>
   );
 }
