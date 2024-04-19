@@ -6,6 +6,7 @@ import StatementPagination from "@/components/page/statement/pagination";
 import { AuthError, processResponse } from "@/lib/utils";
 import { fetchStatements } from "@/actions/statement";
 import { redirect } from "next/navigation";
+import StatementSkeleton from "@/components/page/statement/statement-skeleton";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -54,7 +55,7 @@ export default async function Page({
           searchParams.page_size +
           searchParams.total_page
         }
-        fallback={<h2>Loading...</h2>}
+        fallback={<StatementSkeleton />}
       >
         <StatementTable searchParams={searchParams} />
       </Suspense>

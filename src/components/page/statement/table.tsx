@@ -7,18 +7,18 @@ import {
 import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils";
 import { redirect } from "next/navigation";
-import { Pagination } from "@nextui-org/react";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 import { Image } from "@nextui-org/react";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useFormatter } from "next-intl";
+import { TableWidth } from "./table-width";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -30,7 +30,6 @@ const initialValues: StatementRequestBody = {
   page_size: 25,
   total_page: 1,
 };
-
 export default async function StatementTable({
   searchParams,
   onFetchedData = () => {},
@@ -44,8 +43,6 @@ export default async function StatementTable({
   searchParams.page = Number(searchParams.page).valueOf();
   searchParams.total_page = Number(searchParams.total_page).valueOf();
   searchParams.page_size = Number(searchParams.page_size).valueOf();
-
-  console.log("StatementPage.searchParams: ", searchParams);
 
   var statement_list: ModifiedStatementResponse | undefined = undefined;
   try {
@@ -67,18 +64,54 @@ export default async function StatementTable({
   if (!statement_list) return null;
 
   return (
-    <Table>
+    <Table className="border border-foreground-300">
       <TableHeader>
-        <TableRow>
-          <TableHead className="">Огноо</TableHead>
-          <TableHead className=""></TableHead>
-          <TableHead className="">Дансны дугаар</TableHead>
-          <TableHead className="">Дансны нэр</TableHead>
-          <TableHead className="">Дүн</TableHead>
-          <TableHead className="">Утга</TableHead>
+        <TableRow className="flex">
+          <TableHead
+            className={`${TableWidth.date} flex items-center justify-center`}
+          >
+            Огноо
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.logo} flex items-center justify-center`}
+          ></TableHead>
+          <TableHead
+            className={` ${TableWidth.account_no} flex items-center justify-start`}
+          >
+            Дансны дугаар
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.account_name} flex items-center justify-start`}
+          >
+            Дансны нэр
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.currency} flex items-center justify-start`}
+          >
+            Валют
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.debit} text-center flex items-center justify-center`}
+          >
+            Орлого
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.credit} flex items-center justify-center`}
+          >
+            Зарлага
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.description} flex items-center justify-start`}
+          >
+            Утга
+          </TableHead>
+          <TableHead
+            className={`${TableWidth.balance_after} flex items-center justify-end`}
+          >
+            Үлдэгдэл
+          </TableHead>
         </TableRow>
       </TableHeader>
-      <TableCaption>A list of your recent invoices.</TableCaption>
       <TableBody>
         {Object.entries(statement_list.groupedData).map(
           ([date, transactions]: [string, Transaction[]]) => {
@@ -89,25 +122,52 @@ export default async function StatementTable({
                     <span>{date}</span>
                   </TableCell>
                 </TableRow>
-                {transactions.map((transaction, index) => (
-                  <TableRow key={transaction.trans_id}>
-                    <TableCell>{transaction.time}</TableCell>
-                    <TableCell>
+                {transactions.map((transaction) => (
+                  <TableRow className="flex border-b-0" key={transaction.jrno}>
+                    <TableCell className={`${TableWidth.date} text-center`}>
+                      {transaction.time}
+                    </TableCell>
+                    <TableCell className={`${TableWidth.logo} justify-center`}>
                       <Image
                         alt={transaction.jrno}
                         className="w-6 h-6 object-contain"
                         src={transaction.logo_url}
                       />
                     </TableCell>
-                    <TableCell>{transaction.tofrom_acc_no}</TableCell>
-                    <TableCell>{transaction.terminal_name}</TableCell>
-                    {transaction.debit > 0 ? (
-                      <TableCell>+{transaction.debit}</TableCell>
-                    ) : (
-                      <TableCell>-{transaction.credit}</TableCell>
-                    )}
-                    <TableCell className="text-right">
+                    <TableCell className={`${TableWidth.account_no} text-left`}>
+                      {transaction.tofrom_acc_no}
+                    </TableCell>
+                    <TableCell className={`${TableWidth.account_name}`}>
+                      {transaction.terminal_name}
+                    </TableCell>
+                    <TableCell className={`${TableWidth.currency}`}>
+                      {transaction.currency}
+                    </TableCell>
+                    <TableCell
+                      className={`text-green-600 text-right ${TableWidth.debit}`}
+                    >
+                      {transaction.debit == 0 ? (
+                        "-"
+                      ) : (
+                        <FormatWrapper value={transaction.debit} />
+                      )}
+                    </TableCell>
+                    <TableCell
+                      className={`text-red-600 text-right ${TableWidth.credit}`}
+                    >
+                      {transaction.credit == 0 ? (
+                        "-"
+                      ) : (
+                        <FormatWrapper value={transaction.credit} />
+                      )}
+                    </TableCell>
+                    <TableCell className={`${TableWidth.description}`}>
                       {transaction.description}
+                    </TableCell>
+                    <TableCell
+                      className={`text-right ${TableWidth.balance_after}`}
+                    >
+                      <FormatWrapper value={transaction.balance_after} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -119,3 +179,7 @@ export default async function StatementTable({
     </Table>
   );
 }
+const FormatWrapper = ({ value }: { value: number }) => {
+  const format = useFormatter();
+  return <>{`${format.number(value)}`}</>;
+};

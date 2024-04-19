@@ -30,7 +30,8 @@
     "account-display-name": "Account display name",
     "change-account-display-name": "Change account display name",
     "change-display-name": "Change display name",
-    "close-account": "Close account"
+    "close-account": "Close account",
+    "save":"Save"
   },
   "global": {
     "logo-name": "Bogd bank",
