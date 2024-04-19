@@ -123,7 +123,7 @@ export default async function StatementTable({
                   </TableCell>
                 </TableRow>
                 {transactions.map((transaction) => (
-                  <TableRow className="flex border-b-0">
+                  <TableRow className="flex border-b-0" key={transaction.jrno}>
                     <TableCell className={`${TableWidth.date} text-center`}>
                       {transaction.time}
                     </TableCell>
