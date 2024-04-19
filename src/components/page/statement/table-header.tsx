@@ -1,0 +1,46 @@
+import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ReactNode } from "react";
+
+export const TableWidth = {
+  date: "basis-[6%] justify-center",
+  logo: "basis-[4%] justify-center",
+  account_no: "basis-[10%] justify-start",
+  account_name: "basis-[19%] justify-start",
+  currency: "basis-[8%] justify-center",
+  debit: "basis-[5%]  justify-end",
+  credit: "basis-[8%] justify-end",
+  description: "basis-[30%] justify-start",
+  balance_after: "basis-[10%] justify-end",
+};
+
+export default function StatementTableHeader() {
+  return (
+    <TableHeader>
+      <TableRow className="flex">
+        <Head className={TableWidth.date}>Огноо</Head>
+        <Head className={TableWidth.logo}></Head>
+        <Head className={TableWidth.account_no}>Дансны дугаар</Head>
+        <Head className={TableWidth.account_name}>Дансны нэр</Head>
+        <Head className={TableWidth.currency}>Валют</Head>
+        <Head className={TableWidth.debit}>Орлого</Head>
+        <Head className={TableWidth.credit}>Зарлага</Head>
+        <Head className={TableWidth.description}>Утга</Head>
+        <Head className={TableWidth.balance_after}>Үлдэгдэл</Head>
+      </TableRow>
+    </TableHeader>
+  );
+}
+
+function Head({
+  className,
+  children,
+}: {
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <TableHead className={`flex items-center ${className}`}>
+      {children}
+    </TableHead>
+  );
+}
