@@ -10,10 +10,11 @@ import {
 } from "@nextui-org/react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { Key } from "react";
 
 export default function NavProfile({ user }: { user: User }) {
   const { push } = useRouter();
-  const handleAction = (key: string) => {
+  const handleAction = (key: Key) => {
     switch (key) {
       case "devices":
         push("/devices");

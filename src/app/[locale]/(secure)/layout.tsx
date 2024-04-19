@@ -41,10 +41,6 @@ export default async function Layout({
         }
       : undefined,
     {
-      name: t("my-devices"),
-      href: "/devices",
-    },
-    {
       name: "Test",
       href: "/test",
     },
