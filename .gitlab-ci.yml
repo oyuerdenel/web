@@ -17,6 +17,8 @@ lint:
     refs:
       - merge_requests
       - master
+  rules:
+    - if: '! $CI_COMMIT_MESSAGE =~ /See merge request/'
 
 Build:Staging:
   stage: build
