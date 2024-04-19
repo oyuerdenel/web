@@ -34,16 +34,9 @@ export default async function StatementTable({
   searchParams,
   onFetchedData = () => {},
 }: {
-  searchParams?: StatementRequestBody;
+  searchParams: StatementRequestBody;
   onFetchedData?: (totalPages: number) => void;
 }) {
-  // console.log("StatementTable.searchParams: ", searchParams)
-
-  searchParams = { ...initialValues, ...searchParams };
-  searchParams.page = Number(searchParams.page).valueOf();
-  searchParams.total_page = Number(searchParams.total_page).valueOf();
-  searchParams.page_size = Number(searchParams.page_size).valueOf();
-
   var statement_list: ModifiedStatementResponse | undefined = undefined;
   try {
     statement_list = processResponse(

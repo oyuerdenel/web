@@ -16,14 +16,14 @@ const initialValues: StatementRequestBody = {
 export default function StatementPagination({
   searchParams,
 }: {
-  searchParams?: StatementRequestBody;
+  searchParams: StatementRequestBody;
 }) {
   const pathname = usePathname();
   const { replace } = useRouter();
 
   const handlePaginationChange = (page: number) => {
     searchParams = {
-      ...(searchParams ?? initialValues),
+      ...searchParams,
       page,
     };
 

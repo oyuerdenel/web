@@ -49,6 +49,19 @@ export class BogdError extends Error {
   }
 }
 
+
+export var isNumber = function isNumber(value: any) {
+  return typeof value === 'number' && isFinite(value);
+}
+
+export var isNumberObject = function isNumberObject(n: any) {
+  return (Object.prototype.toString.apply(n) === '[object Number]');
+}
+
+export var isCustomNumber = function isCustomNumber(n: any){
+  return isNumber(n) || isNumberObject(n);
+}
+
 export class AuthError extends BogdError {}
 
 export enum ErrorCode {

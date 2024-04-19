@@ -26,11 +26,9 @@ export default function StatementFilter({
       params.set("start_date", formData.get("start_date")?.toString() || "");
       params.set("end_date", formData.get("end_date")?.toString() || "");
       params.set("page_size", formData.get("page_size")?.toString() || "");
-      params.delete("total_page");
-      params.delete("page");
-    } else {
-      params.delete("account_no");
     }
+    params.delete("total_page");
+    params.delete("page");
     replace(`${pathname}?${params.toString()}`);
     // onChange(params)
     return false;

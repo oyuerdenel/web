@@ -3,7 +3,7 @@ import StatementFilter from "@/components/page/statement/filter";
 import StatementTable from "@/components/page/statement/table";
 import { StatementRequestBody, StatementResponse } from "@/lib/data/types";
 import StatementPagination from "@/components/page/statement/pagination";
-import { AuthError, processResponse } from "@/lib/utils";
+import { AuthError, isCustomNumber, processResponse } from "@/lib/utils";
 import { fetchStatements } from "@/actions/statement";
 import { redirect } from "next/navigation";
 import StatementSkeleton from "@/components/page/statement/statement-skeleton";
@@ -16,7 +16,6 @@ const initialValues: StatementRequestBody = {
   end_date: new Date(Date.now()).toISOString().substring(0, 10),
   page: 1,
   page_size: 25,
-  total_page: undefined,
 };
 
 export default async function Page({
@@ -27,16 +26,18 @@ export default async function Page({
   searchParams = { ...initialValues, ...searchParams };
   searchParams.page = Number(searchParams.page).valueOf();
   searchParams.page_size = Number(searchParams.page_size).valueOf();
-  searchParams.total_page = Number(searchParams.total_page).valueOf();
+  if (isCustomNumber(searchParams?.total_page)) {
+    searchParams.total_page = Number(searchParams.total_page).valueOf();
+  }
 
   if (!searchParams.total_page) {
     const statement_list = processResponse(
       await fetchStatements(searchParams)
     ) as ModifiedStatementResponse;
 
-    console.log("statement_list", statement_list);
-
-    searchParams.total_page = Number(statement_list.total_pages).valueOf();
+    if (isCustomNumber(statement_list?.total_pages)) {
+      searchParams.total_page = Number(statement_list.total_pages).valueOf();
+    }
   }
   return (
     <div className="w-full">
