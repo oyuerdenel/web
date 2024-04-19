@@ -8,6 +8,7 @@ import { getServerSession } from "next-auth";
 import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
+import NavProfile from "@/components/molecules/nav-profile";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -73,6 +74,9 @@ export default async function Layout({
           </NavbarItem>
           <NavbarItem>
             <LocaleSwitcher />
+          </NavbarItem>
+          <NavbarItem>
+            <NavProfile user={session.user} />
           </NavbarItem>
         </NavbarContent>
       </Navbar>
