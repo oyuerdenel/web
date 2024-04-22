@@ -57,20 +57,23 @@ export default async function StatementTable({
   if (!statement_list) return null;
 
   return (
-    <Table className="border border-foreground-300">
+    <Table className="border border-foreground-200">
       <StatementTableHeader />
       <TableBody>
         {Object.entries(statement_list.groupedData).map(
           ([date, transactions]: [string, Transaction[]]) => {
             return (
               <Fragment key={`group-${date}`}>
-                <TableRow>
+                <TableRow className="border-b-1 border-b-foreground-200">
                   <TableCell>
-                    <span>{date}</span>
+                    <span className="leading-6">{date}</span>
                   </TableCell>
                 </TableRow>
                 {transactions.map((transaction) => (
-                  <TableRow className="flex border-b-0" key={transaction.jrno}>
+                  <TableRow
+                    className="flex border-b-1 border-b-foreground-200"
+                    key={transaction.jrno}
+                  >
                     <TableCell className={`${TableWidth.time}`}>
                       {transaction.time}
                     </TableCell>

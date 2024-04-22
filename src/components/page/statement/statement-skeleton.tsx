@@ -30,7 +30,6 @@ export default function statementSkeleton() {
 
 function SkeletonRow() {
   const rnd = Math.floor(Math.random() * 4);
-  console.log("rnd", rnd);
   return (
     <TableRow className="flex items-center">
       <TableCell className={`${TableWidth.time}`}>
