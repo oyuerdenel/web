@@ -14,7 +14,7 @@ lint:
     - docker run prep npm run lint
     - docker run prep npx tsc
   rules:
-    - if: $CI_COMMIT_MESSAGE != /See merge request/ && $CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_MESSAGE =~ /See merge request/ && $CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
         - src/**
         - public/**
