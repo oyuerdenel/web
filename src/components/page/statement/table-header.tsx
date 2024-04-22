@@ -16,7 +16,7 @@ export const TableWidth = {
 
 export default function StatementTableHeader() {
   return (
-    <TableHeader className="rounded bg-foreground-100">
+    <TableHeader className="bg-foreground-200 border-b-1">
       <TableRow className="flex">
         <Head className={TableWidth.time}>Огноо</Head>
         <Head className={TableWidth.logo}></Head>
