@@ -23,14 +23,13 @@ export default async function PendingVerificationTransactionsList() {
     )) as ApiResponse<TransactionListResponse>;
   } catch (e) {
     if (e instanceof AuthError) {
-      redirect("/?callbackUrl=/verify-transfer");
+      redirect("/?callbackUrl=/transfer/verify");
     } else {
       throw e;
     }
   }
 
-
-  if (!verificationPendingTransactions.data?.list?.length ) {
+  if (!verificationPendingTransactions.data?.list?.length) {
     return <span>empty list</span>;
   }
 

@@ -48,6 +48,8 @@
     "transaction": "Гүйлгээ",
     "transfer": "Гүйлгээ",
     "verify-transfer": "Гүйлгээ Хянах",
+    "transfer-history": "Гүйлгээний Түүх",
+    "pending-transfers": "Хүлээгдэж буй",
     "exrates": {
       "exchange-rates": "Ханш",
       "currency": "Валют",

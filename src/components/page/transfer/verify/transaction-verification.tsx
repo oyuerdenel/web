@@ -20,6 +20,7 @@ import { AuthError, BogdError, processResponse } from "@/lib/utils";
 import { useAuth } from "@/components/context/auth";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import CorporateTransaction from "../corp-transaction";
 
 export default function TransactionVerification({
   type,
@@ -30,7 +31,7 @@ export default function TransactionVerification({
   const [approveModalIsOpen, setApproveVisible] = useState(false);
   const [pending, setPending] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
-  const t  = useTranslations("transfer");
+  const t = useTranslations("transfer");
   const handleApproveButton = () => {
     setApproveVisible(true);
   };
@@ -60,79 +61,26 @@ export default function TransactionVerification({
   };
 
   return (
-    <>
-      <div>
-        <div>
-          Төлөв: <span>{type.trans_status}</span>
-        </div>
-        <div>
-          Зарлага үүсгэсэн: <span>{type.created_user}</span>
-        </div>
-        <div>
-          Огноо: <span>{type.created_date}</span>
-        </div>
-      </div>
-      <table className="border-separate border-spacing-1 ml-5">
-        <thead>
-          <tr>
-            <Th rowSpan={2}>Зарлагадах Данс</Th>
-            <Th colSpan={3}>Хаашаа</Th>
-            <Th rowSpan={2}>Дүн</Th>
-            <Th rowSpan={2}>Утга</Th>
-          </tr>
-          <tr>
-            <Th>Банк</Th>
-            <Th>Данс</Th>
-            <Th>Валют</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {type.transactions.map((txn) => (
-            <Transaction key={txn.id} txn={txn} />
-          ))}
-          <tr className="text-right">
-            <td colSpan={6}>
-              <Button className="mb-5">Гүйлгээг Цуцлах</Button>
-              <Button
-                color="primary"
-                className="mb-5 ml-1"
-                onPress={handleApproveButton}
-              >
-                Гүйлгээг Зөвшөөрөх
-              </Button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <CorporateTransaction type={type}>
+      <tr className="text-right">
+        <td colSpan={6}>
+          <Button className="mb-5">Гүйлгээг Цуцлах</Button>
+          <Button
+            color="primary"
+            className="mb-5 ml-1"
+            onPress={handleApproveButton}
+          >
+            Гүйлгээг Зөвшөөрөх
+          </Button>
+        </td>
+      </tr>
       <ApproveTransferModal
         isOpen={approveModalIsOpen}
         onClose={handleApproveModalClose}
         onApprove={handleApprove}
         pending={pending}
       />
-    </>
-  );
-}
-
-function Transaction({ txn }: { txn: TransferTransaction }) {
-  return (
-    <tr>
-      <td>{txn.src_acc}</td>
-      <td>{txn.trg_bank}</td>
-      <td>{txn.trg_acc}</td>
-      <td>{txn.trg_curr}</td>
-      <td className="text-right">{txn.amount}</td>
-      <td>{txn.description}</td>
-    </tr>
-  );
-}
-
-function Th({ className = "", ...props }) {
-  return (
-    <th
-      className={"bg-default-100 p-1 text-sm font-thin" + className}
-      {...props}
-    />
+    </CorporateTransaction>
   );
 }
 

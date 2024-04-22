@@ -1,0 +1,34 @@
+import { APIS, callApi } from "@/lib/data/api.server";
+import { ApiResponse, TransactionListResponse } from "@/lib/data/types";
+import { AuthError } from "@/lib/utils";
+import { redirect } from "next/navigation";
+import ReadTransaction from "./read-transaction";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+
+export default async function PendingVerificationTransactionsList() {
+  var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
+  const ReadTransactionWithTranslations = WithTranslationsProvider(
+    ReadTransaction,
+    ["global", "transfer"]
+  );
+  try {
+    verificationPendingTransactions = (await callApi(
+      APIS.GET_TRANSACTIONS_LIST,
+      { list_type: "read" }
+    )) as ApiResponse<TransactionListResponse>;
+  } catch (e) {
+    if (e instanceof AuthError) {
+      redirect("/?callbackUrl=/transfer/read");
+    } else {
+      throw e;
+    }
+  }
+
+  if (!verificationPendingTransactions.data?.list?.length) {
+    return <span>empty list</span>;
+  }
+
+  return verificationPendingTransactions.data?.list?.map((type) => (
+    <ReadTransactionWithTranslations key={type.trans_id} type={type} />
+  ));
+}

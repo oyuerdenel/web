@@ -37,7 +37,19 @@ export default async function Layout({
     isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
       ? {
           name: t("verify-transfer"),
-          href: "/verify-transfer",
+          href: "/transfer/verify",
+        }
+      : undefined,
+      isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
+        ? {
+            name: t("pending-transfers"),
+            href: "/transfer/pending",
+          }
+        : undefined,
+    isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
+      ? {
+          name: t("transfer-history"),
+          href: "/transfer/read",
         }
       : undefined,
     {

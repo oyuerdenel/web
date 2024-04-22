@@ -31,7 +31,7 @@
     "change-account-display-name": "Change account display name",
     "change-display-name": "Change display name",
     "close-account": "Close account",
-    "save":"Save"
+    "save": "Save"
   },
   "global": {
     "logo-name": "Bogd bank",
@@ -48,6 +48,8 @@
     "transaction": "Transaction",
     "transfer": "Transfer",
     "verify-transfer": "Verify Transfer",
+    "transfer-history": "Transfer History",
+    "pending-transfers": "Pending Transfers",
     "exrates": {
       "exchange-rates": "Exchange Rates",
       "currency": "Currency",
