@@ -40,8 +40,12 @@ export default function CorporateTransaction({
           </tr>
         </thead>
         <tbody>
-          {type.transactions.map((txn) => (
-            <Transaction key={txn.id} txn={txn} hasSuccessful={hasSuccessful} />
+          {type.transactions.map((txn, index) => (
+            <Transaction
+              key={txn.trans_id + "-i" + index}
+              txn={txn}
+              hasSuccessful={hasSuccessful}
+            />
           ))}
           {children}
         </tbody>

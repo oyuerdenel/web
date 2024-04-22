@@ -12,6 +12,7 @@ import NavProfile from "@/components/molecules/nav-profile";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
+const ROLE_READ = "READ";
 
 export default async function Layout({
   children,
@@ -28,28 +29,13 @@ export default async function Layout({
       name: t("accounts"),
       href: "/accounts",
     },
-    !isCorporate(session) || session.roles.indexOf(ROLE_TRANSFER) > -1
+    !isCorporate(session) ||
+    session.roles.indexOf(ROLE_TRANSFER) > -1 ||
+    session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1 ||
+    session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
       ? {
           name: t("transfer"),
           href: "/transfer",
-        }
-      : undefined,
-    isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
-      ? {
-          name: t("verify-transfer"),
-          href: "/transfer/verify",
-        }
-      : undefined,
-      isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
-        ? {
-            name: t("pending-transfers"),
-            href: "/transfer/pending",
-          }
-        : undefined,
-    isCorporate(session) && session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
-      ? {
-          name: t("transfer-history"),
-          href: "/transfer/read",
         }
       : undefined,
     {
