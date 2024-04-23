@@ -5,7 +5,6 @@ import { useTheme } from "next-themes";
 import { useState } from "react";
 import clsx from "clsx";
 import borderColors from "./border-colors";
-import styles from "./button.module.css";
 
 export default function Button({
   color,
@@ -17,7 +16,6 @@ export default function Button({
   if (!color && theme?.includes("citizen")) {
     color = "default";
   }
-  var styles_ = styles;
 
   return (
     <NextButton
