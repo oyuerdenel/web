@@ -44,7 +44,7 @@ export default async function RootLayout({
       {/* <body className={manrope.className}> */}
       <body
         className={cn(
-          "bg-background font-sans antialiased container",
+          "bg-background font-sans antialiased",
           fontSans.variable
         )}
         >
