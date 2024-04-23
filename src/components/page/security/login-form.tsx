@@ -164,62 +164,55 @@ export default function LoginForm({
 
   return (
     <div>
-      <div>
-        <h2 className="ml-3">{t("login")}</h2>
-        <form onSubmit={handleSubmit} style={{ width: "100%" }}>
-          <div className="flex w-full flex-wrap md:flex-row p-3 ">
-            <Input
-              isRequired
-              type="text"
-              name="username"
-              label={t("username")}
-              fullWidth
-              className="mb-3"
-            />
-            {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-            <Input
-              isRequired
-              type={isVisible ? "text" : "password"}
-              name="password"
-              label={t("password")}
-              fullWidth
-              endContent={
-                <button
-                  className="focus:outline-none"
-                  type="button"
-                  onClick={toggleVisibility}
-                >
-                  {isVisible ? (
-                    <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
-                  ) : (
-                    <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
-                  )}
-                </button>
-              }
-            />
-          </div>
-          <div className="p-3 mb-4">
-            <Link href="forgot-password" className="text-xs float-right">
-              {t("forgot-password")}
-            </Link>
-          </div>
-          <div>
-            <SubmitButton fullWidth color={"primary"}>
-              {t("login")}
-            </SubmitButton>
-          </div>
-          <div>
-            <Button
-              fullWidth
-              type="submit"
-              color={"secondary"}
-              className="mt-2"
-            >
-              {t("sign-up")}
-            </Button>
-          </div>
-        </form>
-      </div>
+      <h2 className="ml-3">{t("login")}</h2>
+      <form onSubmit={handleSubmit} style={{ width: "100%" }}>
+        <div className="flex w-full flex-wrap md:flex-row p-3 ">
+          <Input
+            isRequired
+            type="text"
+            name="username"
+            label={t("username")}
+            fullWidth
+            className="mb-3"
+          />
+          {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
+          <Input
+            isRequired
+            type={isVisible ? "text" : "password"}
+            name="password"
+            label={t("password")}
+            fullWidth
+            endContent={
+              <button
+                className="focus:outline-none"
+                type="button"
+                onClick={toggleVisibility}
+              >
+                {isVisible ? (
+                  <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
+                ) : (
+                  <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
+                )}
+              </button>
+            }
+          />
+        </div>
+        <div className="p-3 mb-4">
+          <Link href="forgot-password" className="text-xs float-right">
+            {t("forgot-password")}
+          </Link>
+        </div>
+        <div>
+          <SubmitButton fullWidth color={"primary"}>
+            {t("login")}
+          </SubmitButton>
+        </div>
+        <div>
+          <Button fullWidth type="submit" color={"secondary"} className="mt-2">
+            {t("sign-up")}
+          </Button>
+        </div>
+      </form>
 
       {show2FA && (
         <div>

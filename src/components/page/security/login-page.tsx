@@ -2,7 +2,7 @@
 
 import LoginForm from "@/components/page/security/login-form";
 import { ThemeSwitcher } from "@/components";
-import React from "react";
+import React, { useEffect } from "react";
 
 import Logo from "@/components/atom/logo";
 import LocaleSwitcher from "@/components/locale-switcher";
@@ -32,9 +32,18 @@ import { useTheme } from "next-themes";
 
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
-  const { theme } = useTheme();
+  const { theme, setTheme } = useTheme();
 
-  const themeColor = theme?.split("-")[1] || "light";
+  useEffect(() => {
+    setTheme("light");
+  }, [setTheme]);
+
+  console.log("theme", theme);
+
+  const themeColor =
+    (theme?.includes("-") && theme?.split("-")[1]) || theme || "light";
+
+  console.log("themeColor", themeColor);
 
   return (
     <Card className="flex items-center py-8">
@@ -47,7 +56,13 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
           <Logo />
         </CardHeader>
         <CardBody>
-          <Tabs aria-label="LoginType" color="primary" fullWidth size="md">
+          <Tabs
+            aria-label="LoginType"
+            color="primary"
+            fullWidth
+            size="md"
+            defaultSelectedKey="citizen"
+          >
             <Tab
               key="citizen"
               className={`citizen-${themeColor}`}
