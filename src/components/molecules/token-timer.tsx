@@ -2,6 +2,9 @@
 import Countdown from "react-countdown";
 import { useAuth } from "@/components/context/auth";
 import { usePathname, useSearchParams } from "next/navigation";
+import { LuRefreshCw } from "react-icons/lu";
+
+import { Button } from "../atom";
 
 export default function TokenTimer({ ...props }) {
   const pathname = usePathname();
@@ -13,8 +16,7 @@ export default function TokenTimer({ ...props }) {
 
   if (!countdownDate) return null;
   return (
-    <span {...props}>
-      Холболт салах хугацаа{" "}
+    <span {...props} className="flex gap-4 items-center font-semibold text-default-500">
       <Countdown
         key={`timer_${countdownDate}`}
         date={countdownDate}
@@ -23,6 +25,18 @@ export default function TokenTimer({ ...props }) {
         }}
         renderer={renderer}
       />
+      <Button
+        color="default" 
+        variant="ghost"
+        radius="full"
+        size="sm"
+        isIconOnly
+        onPress={() => {
+          console.log("Reset token timer");
+        }}
+      >
+        <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
+      </Button>
     </span>
   );
 }
@@ -41,3 +55,6 @@ const renderer = ({
     </span>
   );
 };
+function resetTimer() {
+  throw new Error("Function not implemented.");
+}

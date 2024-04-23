@@ -1,6 +1,6 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
-import { Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
+import { Navbar, NavbarBrand, NavbarContent, NavbarItem } from "@nextui-org/react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
@@ -9,6 +9,7 @@ import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 import NavProfile from "@/components/molecules/nav-profile";
+import Logo from "@/components/atom/logo";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -46,20 +47,23 @@ export default async function Layout({
   links = links.filter((link) => !!link);
   return (
     <div className="h-full">
-      <Navbar>
-        <NavbarContent justify="start">
-          {links.map((link) => (
-            <NavbarItem key={link?.href}>
-              <Link key={link?.name} href={link?.href || ""}>
-                {link?.name}
-              </Link>
-            </NavbarItem>
-          ))}
-        </NavbarContent>
+      <Navbar className="bg-default-100" maxWidth={'2xl'}>
         <NavbarContent justify="end">
           <NavbarItem>
             <ThemeSwitcher />
           </NavbarItem>
+          <NavbarItem>
+            <LocaleSwitcher />
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+      <Navbar disableAnimation isBordered maxWidth={'2xl'}>
+        <NavbarContent justify="start" >
+          <NavbarBrand>
+            <Logo />
+          </NavbarBrand>
+        </NavbarContent>
+        <NavbarContent justify="end">  
           <NavbarItem>
             <TokenTimer />
           </NavbarItem>
@@ -67,11 +71,19 @@ export default async function Layout({
             <SensitivityToggle />
           </NavbarItem>
           <NavbarItem>
-            <LocaleSwitcher />
-          </NavbarItem>
-          <NavbarItem>
             <NavProfile user={session.user} />
           </NavbarItem>
+        </NavbarContent>
+      </Navbar>
+      <Navbar className="bg-background-100" maxWidth={'2xl'}>
+        <NavbarContent justify="start">
+          {links.map((link) => (
+            <NavbarItem key={link?.href} className="text-color">
+              <Link key={link?.name} href={link?.href || ""}>
+                {link?.name}
+              </Link>
+            </NavbarItem>
+          ))}
         </NavbarContent>
       </Navbar>
       <div className="min-h-full container mx-auto">{children}</div>
