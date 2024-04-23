@@ -15,3 +15,10 @@
       src: url(../../public/fonts/bogd.ttf) format('ttf');
     }
   }
+
+
+*,
+::before,
+::after {
+  border-color: inherit; /* 2 */
+}
