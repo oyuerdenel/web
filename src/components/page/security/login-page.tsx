@@ -38,12 +38,8 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
     setTheme("light");
   }, [setTheme]);
 
-  console.log("theme", theme);
-
   const themeColor =
     (theme?.includes("-") && theme?.split("-")[1]) || theme || "light";
-
-  console.log("themeColor", themeColor);
 
   return (
     <Card className="flex items-center py-8">

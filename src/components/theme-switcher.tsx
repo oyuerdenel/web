@@ -16,6 +16,11 @@ export default function ThemeSwitcher() {
   console.log("useTheme: ", resolvedTheme);
 
   const handleValueChange = (isSelected: boolean) => {
+    if (!themeType) {
+      setTheme(isSelected ? "light" : "dark");
+      return;
+    }
+
     if (isSelected) setTheme(themeType + "-light");
     else setTheme(themeType + "-dark");
   };
@@ -25,7 +30,7 @@ export default function ThemeSwitcher() {
       if (themes.indexOf(resolvedTheme) > -1)
         setThemeType(resolvedTheme.split("-")[0]);
       else {
-        setThemeType("corp");
+        setThemeType(undefined);
       }
     }
     setMounted(true);
@@ -45,7 +50,7 @@ export default function ThemeSwitcher() {
 
   return (
     <Switch
-      isSelected={resolvedTheme === themeType + "-light"}
+      isSelected={resolvedTheme?.includes("light")}
       size="lg"
       color="primary"
       onValueChange={handleValueChange}
@@ -59,38 +64,3 @@ export default function ThemeSwitcher() {
     />
   );
 }
-
-import { VisuallyHidden, useSwitch } from "@nextui-org/react";
-
-const ThemeSwitch = (props: any) => {
-  const {
-    Component,
-    slots,
-    isSelected,
-    getBaseProps,
-    getInputProps,
-    getWrapperProps,
-  } = useSwitch(props);
-
-  return (
-    <div className="flex flex-col gap-2">
-      <Component {...getBaseProps()}>
-        <VisuallyHidden>
-          <input {...getInputProps()} />
-        </VisuallyHidden>
-        <div
-          {...getWrapperProps()}
-          className={slots.wrapper({
-            class: [
-              "w-9 h-9",
-              "flex items-center justify-center",
-              "rounded-lg bg-default hover:bg-primary-100",
-            ],
-          })}
-        >
-          {isSelected ? <CiLight /> : <CiDark />}
-        </div>
-      </Component>
-    </div>
-  );
-};
