@@ -42,7 +42,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
     (theme?.includes("-") && theme?.split("-")[1]) || theme || "light";
 
   return (
-    <div className="flex flex-col justify-center items-center py-8 gap-3 h-screen">
+    <div className="flex flex-col justify-center items-center gap-5 mt-10 min-w-min">
       <div className="flex items-center justify-between w-[450px]">
         <ThemeSwitcher />
         <LocaleSwitcher />

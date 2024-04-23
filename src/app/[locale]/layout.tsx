@@ -14,7 +14,7 @@ import { useTranslations } from 'next-intl';
 import { Inter as FontSans } from "next/font/google"
 import { cn } from "@/lib/tailwindUtils"
 
-// const manrope = Manrope({ 
+// const manrope = Manrope({
 //   subsets: ['latin'],
 //   weight: ['400','500','600','700','800']
 // })
@@ -44,7 +44,7 @@ export default async function RootLayout({
       {/* <body className={manrope.className}> */}
       <body
         className={cn(
-          "min-h-screen bg-background font-sans antialiased",
+          "bg-background font-sans antialiased container",
           fontSans.variable
         )}
         >
