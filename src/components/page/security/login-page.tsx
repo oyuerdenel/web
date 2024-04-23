@@ -42,11 +42,11 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
     (theme?.includes("-") && theme?.split("-")[1]) || theme || "light";
 
   return (
-    <Card className="flex items-center py-8">
-      <CardHeader className="flex items-center justify-between w-[450px]">
+    <div className="flex flex-col justify-center items-center py-8 gap-3 h-screen">
+      <div className="flex items-center justify-between w-[450px]">
         <ThemeSwitcher />
         <LocaleSwitcher />
-      </CardHeader>
+      </div>
       <Card className="bg-white-100 p-6 rounded-md">
         <CardHeader className="flex items-center justify-center my-6">
           <Logo />
@@ -144,10 +144,10 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
           </Button>
         </CardFooter>
       </Card>
-      <CardFooter className="flex items-center justify-center my-2 text-xs text-center">
+      <div className="flex items-center justify-center my-2 text-xs text-center">
         {t_global("copyright").toUpperCase()} <br /> {t_global("version")}{" "}
         {`${version}.${process.env.NEXT_PUBLIC_BUILD_NUMBER}`}
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }
