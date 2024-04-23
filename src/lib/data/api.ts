@@ -9,7 +9,7 @@ import { ApiResponse } from "./types";
 import { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
 import { GET } from "@/app/api/auth/[...nextauth]/route";
 
-export const HOST = <string>process.env.API_HOST;
+export const HOST = process.env.API_HOST as string;
 export const REFRESH_TOKEN_API_PATH = "/authentication/token";
 export interface CustomRequestInit extends RequestInit {
   uuid?: string;
@@ -173,7 +173,7 @@ export const error = async (e: unknown, response: any) => {
   if (!(e instanceof Error)) {
     e = new Error(e as string);
   }
-  return new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
+  return new BogdError(ErrorCode.FetchError, null, (e as Error).message);
 };
 
 /**
@@ -302,7 +302,7 @@ const doFetch = async (
     if (!(typeof e === "string")) {
       e = new Error(e as string);
     }
-    throw new BogdError(ErrorCode.FetchError, null, (<Error>e).message);
+    throw new BogdError(ErrorCode.FetchError, null, (e as Error).message);
   }
   if (!response?.ok) {
     console.debug("response NOT ok");
