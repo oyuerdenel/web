@@ -5,6 +5,7 @@ import {
   Bank,
   BankFee,
   CamSearchByAccountResponse,
+  Template,
 } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import { useFormState } from "react-dom";
@@ -40,6 +41,8 @@ import { AuthError, BogdError, ErrorCode } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC } from "@/global";
+import ChooseTemplate from "./choose-template";
+import ChooseAccountBook from "./choose-account-book";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -162,8 +165,16 @@ export default function TransactionForm({
     []
   );
 
+  const handleChooseTemplate = useCallback((template: Template) => {
+    console.log("template", template);
+  }, []);
+
   return (
     <>
+      <div className="flex gap-2">
+        <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
+        <ChooseAccountBook />
+      </div>
       <form action={formAction}>
         <div className="flex flex-col">
           <AccountSelect

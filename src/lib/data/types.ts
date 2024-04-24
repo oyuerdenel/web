@@ -19,6 +19,24 @@ export type TransactionListResponse = {
   list: TransactionsByType[];
 };
 
+export type TemplateList = {
+  template_list: Template[];
+};
+
+export type Template = {
+  template_name: string;
+  curr_code: string;
+  amount: number;
+  to_bank: string;
+  to_cust_name: string;
+  logo_url: string;
+  to_acc: string;
+  from_acc: string;
+  is_bankin: boolean;
+  description: string;
+  template_id: number;
+};
+
 export type TransactionsByType = {
   transactions: TransferTransaction[];
   trans_id: string;

@@ -20,6 +20,7 @@ import {
   TransactionDifferentBankRequestBody,
   TransactionRequestBody,
   TransactionResponse,
+  TemplateList,
 } from "@/lib/data/types";
 import { z } from "zod";
 import { fetchCurrencies } from "./public";
@@ -51,6 +52,24 @@ async function updateTransaction(transId: string, status: string) {
     if (response.success) {
       revalidatePath("/verify-transfer");
       return dataResponse(true);
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    console.log("transaction.rsp: ", response);
+    return errorResponse(e);
+  }
+}
+
+export async function fetchTransactionTemplates() {
+  var response: ApiResponse<TemplateList> | undefined = undefined;
+
+  try {
+    response = (await callApi(APIS.TEMPLATE_LIST)) as ApiResponse<TemplateList>;
+    if (response.success) {
+      return dataResponse(response.data?.template_list);
     } else {
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)
