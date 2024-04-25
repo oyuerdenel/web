@@ -91,7 +91,8 @@ export const APIS = {
   UPDATE_PENDING_TRANSACTION: { path: "/corporate/update_trans" },
 
   TEMPLATE_LIST: { path: "/transaction/template" },
-  PAYEE_LIST: { path: "/transaction/payees" }
+  PAYEE_LIST: { path: "/transaction/payees" },
+  EDIT_PAYEE: { path: "/transaction/editpayee" }
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

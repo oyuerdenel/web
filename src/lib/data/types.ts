@@ -20,10 +20,20 @@ export type TransactionListResponse = {
 };
 
 export type PayeeList = {
-  payee_list: Payee[]
-}
+  payee_list: Payee[];
+};
 
 export type Payee = any;
+
+export type EditPayeeRequestBody = {
+  is_del: 1 | 0;
+  payee_name: string;
+
+  to_cust_name: string;
+  to_acc: string;
+  to_bank: string;
+  is_bankin: 1 | 0;
+};
 
 export type TemplateList = {
   template_list: Template[];

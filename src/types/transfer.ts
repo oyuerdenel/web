@@ -14,6 +14,9 @@ export const TransactionFormSchema = z.object({
   bankLogoUrl: z.optional(z.string().nullable()),
   bankName: z.optional(z.string().nullable()),
   fee: z.optional(z.string().nullable()),
+
+  savePayee: z.boolean().nullable(),
+  payeeName: z.optional(z.string().nullable())
 });
 
 export type TransactionFormData = z.infer<typeof TransactionFormSchema>;

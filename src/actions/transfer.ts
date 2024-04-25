@@ -22,6 +22,7 @@ import {
   TransactionResponse,
   TemplateList,
   PayeeList,
+  EditPayeeRequestBody,
 } from "@/lib/data/types";
 import { z } from "zod";
 import { fetchCurrencies } from "./public";
@@ -135,6 +136,8 @@ export async function doTransaction(
     description: formData.get("description"),
     otp: formData.get("otp"),
     password: formData.get("password"),
+    savePayee: !!formData.get("save_payee"),
+    payeeName: formData.get("payee_name"),
   });
 
   if (!parse.success) {
@@ -145,7 +148,6 @@ export async function doTransaction(
 
   const { data } = parse;
   var rsp;
-  console.log("rsp", rsp);
   const isCorporate = isCorporateSession(session);
 
   try {
@@ -156,6 +158,7 @@ export async function doTransaction(
         amount: data.amount,
       });
     }
+
     return dataResponse({
       verify: true,
       isCorporate,
@@ -223,7 +226,19 @@ export async function approveTransaction(
 
     transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, interbankBody);
   }
-  console.log("transaction.rsp with password: ", transactionResp);
+
+  const editPayeeBody = {
+    is_del: 0,
+    payee_name: transactionFormData.payeeName,
+
+    to_cust_name: transactionFormData.acctUnmaskedName,
+    to_acc: transactionFormData.accountNo,
+    to_bank: transactionFormData.bankId,
+    is_bankin: transactionFormData.bank === BOGD_BANK_BIC ? 1 : 0,
+  } as EditPayeeRequestBody;
+
+  const payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
+  console.log("payeersp", payeersp);
 
   return dataResponse({
     message: transactionResp.message,
