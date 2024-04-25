@@ -19,6 +19,12 @@ export type TransactionListResponse = {
   list: TransactionsByType[];
 };
 
+export type PayeeList = {
+  payee_list: Payee[]
+}
+
+export type Payee = any;
+
 export type TemplateList = {
   template_list: Template[];
 };

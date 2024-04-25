@@ -1,5 +1,113 @@
-import { Button } from "@/components/atom";
+"use client";
 
-export default function ChooseAccountBook() {
-  return (<Button>Дансны дэвтрээс</Button>);
+import { fetchTransactionPayees } from "@/actions/transfer";
+import { Button } from "@/components/atom";
+import { useAuth } from "@/components/context/auth";
+import { Payee } from "@/lib/data/types";
+import { AuthError } from "@/lib/utils";
+import { processResponse } from "@/lib/utils/client";
+import { BogdResponse } from "@/types";
+import { useCallback, useState } from "react";
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Accordion,
+  AccordionItem,
+  Image,
+  Card,
+  Skeleton,
+  CardBody,
+} from "@nextui-org/react";
+import ModalBodySkeleton from "./transfer-template-skeleton";
+
+export default function ChooseAccountBook({
+  onChooseAccount = (acct: Payee) => {},
+}: {
+  onChooseAccount?: (acct: Payee) => void;
+}) {
+  const [visible, setVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [payees, setPayees] = useState([] as Payee[]);
+  const { onOpenAuthRequiredModal } = useAuth();
+
+  const onOpenChange = useCallback((isOpen: boolean) => {
+    setVisible(isOpen);
+  }, []);
+
+  const handleOpenModal = useCallback(() => {
+    setVisible(true);
+    setLoading(true);
+    (fetchTransactionPayees() as Promise<BogdResponse<Payee[]>>)
+      .then((rsp) => {
+        var payees = processResponse(rsp) as Payee[];
+        setPayees(payees);
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          onOpenAuthRequiredModal("/transfer");
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  const handleChooseAccount = useCallback((acct: Payee) => {
+    setVisible(false);
+    onChooseAccount(acct);
+  }, []);
+
+  return (
+    <>
+      <Button onPress={handleOpenModal}>Дансны дэвтрээс</Button>
+      <Modal
+        isOpen={visible}
+        onOpenChange={onOpenChange}
+        scrollBehavior="inside"
+        backdrop="blur"
+      >
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <ModalHeader>Дансны дэвтэр</ModalHeader>
+              <ModalBody>
+                {loading && <ModalBodySkeleton length={15} />}
+                {!loading && payees.length > 0 && (
+                  <Accordion variant="splitted">
+                    {payees.map((payee, index) => (
+                      <AccordionItem
+                        key={payee.template_id}
+                        startContent={
+                          <Image
+                            alt={payee.to_bank}
+                            className="w-6 h-6 object-contain"
+                            src={payee.logo_url}
+                          />
+                        }
+                        title={payee.template_name}
+                        subtitle={payee.description}
+                      >
+                        {<span key={index}>{index}</span>}
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                )}
+                {!loading && payees.length == 0 && (
+                  <span>Дансны дэвтэр хоосон байна</span>
+                )}
+              </ModalBody>
+              <ModalFooter>
+                <Button color="danger" variant="light" onPress={onClose}>
+                  Close
+                </Button>
+              </ModalFooter>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+    </>
+  );
 }

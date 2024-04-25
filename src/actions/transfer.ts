@@ -21,6 +21,7 @@ import {
   TransactionRequestBody,
   TransactionResponse,
   TemplateList,
+  PayeeList,
 } from "@/lib/data/types";
 import { z } from "zod";
 import { fetchCurrencies } from "./public";
@@ -70,6 +71,27 @@ export async function fetchTransactionTemplates() {
     response = (await callApi(APIS.TEMPLATE_LIST)) as ApiResponse<TemplateList>;
     if (response.success) {
       return dataResponse(response.data?.template_list);
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    console.log("transaction.rsp: ", response);
+    return errorResponse(e);
+  }
+}
+
+export async function fetchTransactionPayees() {
+  var response: ApiResponse<PayeeList> | undefined = undefined;
+
+  try {
+    response = (await callApi(APIS.PAYEE_LIST, {
+      foo: "bar",
+    })) as ApiResponse<PayeeList>;
+    if (response.success) {
+      console.log(response.data?.payee_list);
+      return dataResponse(response.data?.payee_list);
     } else {
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)

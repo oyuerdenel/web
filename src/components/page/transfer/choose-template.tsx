@@ -21,7 +21,7 @@ import {
   Skeleton,
   CardBody,
 } from "@nextui-org/react";
-import { number } from "zod";
+import ModalBodySkeleton from "./transfer-template-skeleton";
 
 export default function ChooseTemplate({
   onChooseTemplate = () => {},
@@ -75,7 +75,7 @@ export default function ChooseTemplate({
               <ModalHeader>Гүйлгээний заграв сонгох</ModalHeader>
               <ModalBody>
                 {loading && <ModalBodySkeleton length={15} />}
-                {!loading && (
+                {!loading && templates.length > 0 && (
                   <Accordion variant="splitted">
                     {templates.map((template) => (
                       <AccordionItem
@@ -98,6 +98,7 @@ export default function ChooseTemplate({
                     ))}
                   </Accordion>
                 )}
+                {!loading && templates.length == 0 && <span>Гүйлгээний загвар бахйгүй</span>}
               </ModalBody>
               <ModalFooter>
                 <Button color="danger" variant="light" onPress={onClose}>
@@ -109,51 +110,6 @@ export default function ChooseTemplate({
         </ModalContent>
       </Modal>
     </>
-  );
-}
-
-function getRandomWidth(min = 1, max = 12) {
-  var denominator = 12;
-  var numenator = Math.round(Math.random() * (max - min) + min);
-
-  for (var i = 6; i >= 2; i--) {
-    if (i === 5) continue;
-    if (numenator % i == 0) {
-      numenator = numenator / i;
-      denominator = denominator / i;
-      break;
-    }
-  }
-
-  return `w-${numenator}/${denominator}`;
-}
-
-function ModalBodySkeleton({ length = 7 }: { length?: number }) {
-  return (
-    <div className="flex flex-col gap-2">
-      {Array.from({ length }, (v: number, index: number) => (
-        <Card className="mx-2">
-          <CardBody className="flex flex-row items-center justify-around">
-            <Skeleton className="h-6 w-6 rounded before:border-t-0 mx-1" />
-            <div className="flex flex-col gap-2 flex-1  ml-2 my-3">
-              <Skeleton
-                className={`h-4 rounded before:border-t-0 ${getRandomWidth(
-                  2,
-                  7
-                )}`}
-              />
-              <Skeleton
-                className={`h-3 rounded before:border-t-0 ${getRandomWidth(
-                  3,
-                  9
-                )}`}
-              />
-            </div>
-            <div className="w-4"></div>
-          </CardBody>
-        </Card>
-      ))}
-    </div>
   );
 }
 
