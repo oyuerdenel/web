@@ -28,7 +28,7 @@ import {
   CurrencySelect,
   SubmitButton,
 } from "@/components/atom";
-import { Spinner } from "@nextui-org/react";
+import { Checkbox, Spinner } from "@nextui-org/react";
 import { Button } from "@/components/atom";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 
@@ -43,6 +43,7 @@ import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC } from "@/global";
 import ChooseTemplate from "./choose-template";
 import ChooseAccountBook from "./choose-account-book";
+import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -280,6 +281,13 @@ export default function TransactionForm({
             name="acctUnmaskedName"
             value={accountName.unmasked}
           />
+          <CollapsibleTriggered trigger={(handleOpenChange: OnOpenChanged) =>
+            (<Checkbox value="1" name="savePayee" onValueChange={handleOpenChange}>Дансны дэвтэрт хадгалах</Checkbox>)
+          }>
+            <Input name="payee_name" label="Дансны дэвтрийн нэр"
+            labelPlacement="outside"
+            placeholder="Нэр"/>
+          </CollapsibleTriggered>
           <Input
             isRequired
             name="amount"
@@ -313,6 +321,13 @@ export default function TransactionForm({
             placeholder=" "
           />
 
+          <CollapsibleTriggered trigger={(handleOpenChange: OnOpenChanged) =>
+            (<Checkbox value="1" name="saveTemplate" onValueChange={handleOpenChange}>Гүйлгээний загвар хадгалах</Checkbox>)
+          }>
+            <Input name="template_name" label="Гүйлгээний загварын нэр"
+            labelPlacement="outside"
+            placeholder="Нэр"/>
+          </CollapsibleTriggered>
           <SubmitButton color="primary">{t("transfer")}</SubmitButton>
         </div>
       </form>
