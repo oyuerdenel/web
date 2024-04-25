@@ -11,7 +11,7 @@ export default async function Page({
 }) {
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");
-  const t = await getTranslations("transaction");
+  const t = await getTranslations("transfer");
 
   if (!session) redirect("/?callbackUrl=/transfer");
   var message = searchParams?.message;
