@@ -23,7 +23,16 @@ export type PayeeList = {
   payee_list: Payee[];
 };
 
-export type Payee = any;
+export type Payee = {
+  notes: string;
+  to_bank: string;
+  to_cust_name: string;
+  is_new: boolean;
+  to_acc: string;
+  payee_name: string;
+  is_bankin: 1 | 0;
+  payee_id: number;
+};
 
 export type EditPayeeRequestBody = {
   is_del: 1 | 0;

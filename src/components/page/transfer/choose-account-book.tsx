@@ -24,9 +24,9 @@ import {
 import ModalBodySkeleton from "./transfer-template-skeleton";
 
 export default function ChooseAccountBook({
-  onChooseAccount = (acct: Payee) => {},
+  onChoosePayee = (acct: Payee) => {},
 }: {
-  onChooseAccount?: (acct: Payee) => void;
+  onChoosePayee?: (acct: Payee) => void;
 }) {
   const [visible, setVisible] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -57,9 +57,9 @@ export default function ChooseAccountBook({
       //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleChooseAccount = useCallback((acct: Payee) => {
+  const handleChoosePayee = useCallback((acct: Payee) => {
     setVisible(false);
-    onChooseAccount(acct);
+    onChoosePayee(acct);
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -82,18 +82,18 @@ export default function ChooseAccountBook({
                   <Accordion variant="splitted">
                     {payees.map((payee, index) => (
                       <AccordionItem
-                        key={payee.template_id}
+                        key={payee.payee_id}
                         startContent={
                           <Image
-                            alt={payee.to_bank}
+                            alt={payee.notes}
                             className="w-6 h-6 object-contain"
-                            src={payee.logo_url}
+                            src={payee.notes}
                           />
                         }
-                        title={payee.template_name}
-                        subtitle={payee.description}
+                        title={payee.payee_name}
+                        subtitle={payee.to_acc}
                       >
-                        {<span key={index}>{index}</span>}
+                        <TemplateDisplayContent payee={payee} onPress={handleChoosePayee}/>
                       </AccordionItem>
                     ))}
                   </Accordion>
@@ -112,5 +112,34 @@ export default function ChooseAccountBook({
         </ModalContent>
       </Modal>
     </>
+  );
+}
+
+function TemplateDisplayContent({
+  payee,
+  onPress = () => {},
+}: {
+  payee: Payee;
+  onPress?: Function;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="text-center">хаашааа</div>
+      <div className="flex justify-between">
+        <span>acct</span>
+        <span>{payee.to_acc}</span>
+      </div>
+      <div className="flex justify-between">
+        <span>acct name</span>
+        <span>{payee.to_cust_name}</span>
+      </div>
+      <Button
+        onPress={() => {
+          onPress(payee);
+        }}
+      >
+        Сонгох
+      </Button>
+    </div>
   );
 }
