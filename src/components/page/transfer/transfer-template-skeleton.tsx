@@ -4,7 +4,7 @@ export default function ModalBodySkeleton({ length = 7 }: { length?: number }) {
   return (
     <div className="flex flex-col gap-2">
       {Array.from({ length }, (v: number, index: number) => (
-        <Card className="mx-2">
+        <Card className="mx-2" key={index}>
           <CardBody className="flex flex-row items-center justify-around">
             <Skeleton className="h-6 w-6 rounded before:border-t-0 mx-1" />
             <div className="flex flex-col gap-2 flex-1  ml-2 my-3">

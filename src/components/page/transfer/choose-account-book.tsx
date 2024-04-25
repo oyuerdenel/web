@@ -35,6 +35,7 @@ export default function ChooseAccountBook({
 
   const onOpenChange = useCallback((isOpen: boolean) => {
     setVisible(isOpen);
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleOpenModal = useCallback(() => {
@@ -53,11 +54,13 @@ export default function ChooseAccountBook({
       .finally(() => {
         setLoading(false);
       });
+      //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChooseAccount = useCallback((acct: Payee) => {
     setVisible(false);
     onChooseAccount(acct);
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

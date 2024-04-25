@@ -35,6 +35,7 @@ export default function ChooseTemplate({
 
   const onOpenChange = useCallback((isOpen: boolean) => {
     setVisible(isOpen);
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleOpenModal = useCallback(() => {
@@ -53,11 +54,13 @@ export default function ChooseTemplate({
       .finally(() => {
         setLoading(false);
       });
+      //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChooseTemplate = useCallback((template: Template) => {
     setVisible(false);
     onChooseTemplate(template);
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -98,7 +101,9 @@ export default function ChooseTemplate({
                     ))}
                   </Accordion>
                 )}
-                {!loading && templates.length == 0 && <span>Гүйлгээний загвар бахйгүй</span>}
+                {!loading && templates.length == 0 && (
+                  <span>Гүйлгээний загвар бахйгүй</span>
+                )}
               </ModalBody>
               <ModalFooter>
                 <Button color="danger" variant="light" onPress={onClose}>
