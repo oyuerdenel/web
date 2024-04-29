@@ -2,9 +2,12 @@
 
 import {
   Account,
+  AccountListResponse,
+  AccountTypeResponse,
   Bank,
   BankFee,
   CamSearchByAccountResponse,
+  Payee,
   Template,
 } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
@@ -14,7 +17,7 @@ import {
   TransactionFormResponse,
   doTransaction,
 } from "@/actions/transfer";
-import { fetchAccountName } from "@/actions/account";
+import { fetchAccountName, fetchAccounts } from "@/actions/account";
 import {
   ChangeEvent,
   ChangeEventHandler,
@@ -46,6 +49,7 @@ import ChooseAccountBook from "./choose-account-book";
 import CollapsibleTriggered, {
   OnOpenChanged,
 } from "@/components/molecules/collapsible-triggered";
+import { fetchBanks } from "@/actions/public";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -176,13 +180,62 @@ export default function TransactionForm({
 
   const handleChooseTemplate = useCallback((template: Template) => {
     console.log("template", template);
+    Promise.all([
+      fetchAccounts() as Promise<BogdResponse<AccountListResponse>>,
+      fetchBanks() as Promise<BogdResponse<Bank[]>>,
+    ])
+      .then(([acct_rsp, bank_rsp]) => {
+        const accounts = reduceToAccounts(
+          processResponse(acct_rsp) as AccountListResponse
+        );
+        const banks = processResponse(bank_rsp) as Bank[];
+        const selectedAccount = accounts.find(
+          (acct) => acct.account_no == template.from_acc
+        );
+
+        setAccountName({
+          unmasked: template.to_cust_name,
+          masked: template.to_cust_name,
+        });
+        setAmount(template.amount);
+        setAccountNo(template.to_acc);
+        setCurrency(template.curr_code);
+        setDescription(template.description);
+        setSelectedAcct(selectedAccount);
+        setSelectedBank(
+          banks.find((bank) => bank.bank_code === template.to_bank)
+        );
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          onOpenAuthRequiredModal("/transfer");
+        }
+      });
+  }, []);
+
+  const handleChoosePayee = useCallback((payee: Payee) => {
+    console.log("payee", payee);
+    (fetchBanks() as Promise<BogdResponse<Bank[]>>).then((bank_rsp) => {
+      const banks = processResponse(bank_rsp) as Bank[];
+      console.log("banks", banks);
+      console.log(
+        "bank: ",
+        banks.find((bank) => bank.bank_code === payee.to_bank)
+      );
+      setSelectedBank(banks.find((bank) => bank.bank_code === payee.to_bank));
+      setAccountNo(payee.to_acc);
+      setAccountName({
+        unmasked: payee.to_cust_name,
+        masked: payee.to_cust_name,
+      });
+    });
   }, []);
 
   return (
     <>
       <div className="flex gap-2">
         <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
-        <ChooseAccountBook />
+        <ChooseAccountBook onChoosePayee={handleChoosePayee} />
       </div>
       <form action={formAction}>
         <div className="flex flex-col">
@@ -200,7 +253,9 @@ export default function TransactionForm({
               else setSelectedAcct(undefined);
             }}
             isInvalid={!!getError("account", errors)}
-            value={selectedAcct?.account_no}
+            selectedKeys={
+              selectedAcct ? new Set([selectedAcct.account_no] as string[]) : []
+            }
           />
           <BankSelect
             isRequired
@@ -216,7 +271,9 @@ export default function TransactionForm({
               getError("bankId", errors) ? "Банк сонгоно уу" : undefined
             }
             isInvalid={!!getError("bankId", errors)}
-            value={selectedBank?.bic_code}
+            selectedKeys={
+              selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
+            }
           />
           <input
             type="hidden"
@@ -340,7 +397,7 @@ export default function TransactionForm({
           <Input
             isReadOnly
             type="number"
-            value={fee.fee_value.toString() || "0"}
+            value={fee?.fee_value.toString() || "0"}
             label={fee.fee_name || t("fee")}
             labelPlacement="outside"
           />
@@ -410,4 +467,10 @@ function removeError(name: string, errors: ZodError[] | undefined) {
   );
 
   return tmpErrors;
+}
+
+function reduceToAccounts(response: AccountListResponse): Account[] {
+  return response.types
+    .map((type: AccountTypeResponse) => type.accounts)
+    .flat();
 }

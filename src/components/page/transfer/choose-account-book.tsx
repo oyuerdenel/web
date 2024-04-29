@@ -120,7 +120,7 @@ function TemplateDisplayContent({
   onPress = () => {},
 }: {
   payee: Payee;
-  onPress?: Function;
+  onPress?: (payee: Payee) => void;
 }) {
   return (
     <div className="flex flex-col gap-1">
