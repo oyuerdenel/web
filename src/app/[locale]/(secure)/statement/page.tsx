@@ -42,9 +42,9 @@ export default async function Page({
       }
     }
 
-    if (isCustomNumber(statement_list?.total_pages)) {
+    /*if (isCustomNumber(statement_list?.total_pages)) {
       searchParams.total_page = Number(statement_list.total_pages).valueOf();
-    }
+    }*/
   }
   return (
     <div className="w-full">
