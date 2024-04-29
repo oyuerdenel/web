@@ -1,18 +1,26 @@
 "use client";
-import { useSearchParams, usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody } from "@/lib/data/types";
+import { useState } from "react";
 import * as React from "react";
-import { addDays, format } from "date-fns";
-import { cn } from "@/lib/tailwindUtils";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { formatDate } from "date-fns";
 import {
   Popover,
-  PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { DateRange } from "react-day-picker";
+  PopoverContent,
+  Button,
+} from "@nextui-org/react";
+import { Calendar } from "@/components/ui/calendar";
+import { useLocale } from "next-intl";
+import { mn, enUS } from "date-fns/locale";
+import { Account } from "@/lib/data/types";
+import { AccountSelect } from "../transfer";
+import { IconDropdown, IconLeft } from "react-day-picker";
+import { FiCheckCircle } from "react-icons/fi";
+import { LuCalendarDays } from "react-icons/lu";
+import { TiArrowRight } from "react-icons/ti";
+import { useTranslations } from "next-intl";
 export default function StatementFilter({
   searchParams,
 }: {
@@ -20,13 +28,19 @@ export default function StatementFilter({
 }) {
   const pathname = usePathname();
   const { replace } = useRouter();
+  const current_locale = useLocale();
+  var locales = mn;
 
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: new Date(2022, 0, 20),
-    to: addDays(new Date(2022, 0, 20), 20),
+  if (current_locale == "mn") {
+    locales = mn;
+  } else {
+    locales = enUS;
+  }
+
+  const [value, setValue] = React.useState({
+    from: new Date(searchParams?.start_date || Date.now()),
+    to: new Date(searchParams?.end_date || Date.now()),
   });
-
-  console.log("Filter.searchParams", searchParams);
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
@@ -42,69 +56,92 @@ export default function StatementFilter({
       params.set("start_date", formData.get("start_date")?.toString() || "");
       params.set("end_date", formData.get("end_date")?.toString() || "");
       params.set("page_size", formData.get("page_size")?.toString() || "");
+      console.log("params", params.toString());
     }
     params.delete("total_page");
     params.delete("page");
+    console.log("value.from", formatDate(value?.from, "yyyy-MM-dd"));
+    console.log("value.to", formatDate(value?.to, "yyyy-MM-dd"));
+
     replace(`${pathname}?${params.toString()}`);
     // onChange(params)
     return false;
   }
+  const onDateChanged = (value: any) => {
+    console.log("new value", value);
+    setValue(value);
+  };
 
+  const [selectedAcct, setSelectedAcct] = useState(
+    undefined as Account | undefined
+  );
   return (
-    <div className="relative flex flex-1 flex-shrink-0">
-      <form onSubmit={handleSearch}>
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button
-              id="date"
-              variant={"outline"}
-              className={cn(
-                "w-[300px] justify-start text-left font-normal",
-                !date && "text-muted-foreground"
-              )}
-            >
-              {date?.from ? (
-                date.to ? (
-                  <>
-                    {format(date.from, "LLL dd, y")} -{" "}
-                    {format(date.to, "LLL dd, y")}
-                  </>
-                ) : (
-                  format(date.from, "LLL dd, y")
-                )
-              ) : (
-                <span>Pick a date</span>
-              )}
+    <form onSubmit={handleSearch} className="flex flex-row space-x-8">
+      <div className="flex-nowrap">
+        <AccountSelect
+          label={"данс"}
+          useFilter={false}
+          isRequired
+          name="account_no"
+          defaultAccount={searchParams?.page_size?.toString()}
+          onSelectionChange={(accts) => {
+            setSelectedAcct(accts[0]);
+          }}
+        />
+      </div>
+      <div>
+        <div>Огноо</div>
+        <Popover placement="top" showArrow>
+          <PopoverTrigger className="">
+            <Button color="default">
+              {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
+              <TiArrowRight size={15} />{" "}
+              {formatDate(value?.to || new Date(Date.now()), "yyyy-MM-dd")}
+              <LuCalendarDays size={15} />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
+          <PopoverContent>
             <Calendar
-              initialFocus
+              locale={locales}
+              className="px-1 py-2"
               mode="range"
-              defaultMonth={date?.from}
-              selected={date}
-              onSelect={setDate}
+              selected={value}
+              onSelect={onDateChanged}
               numberOfMonths={2}
+              components={{
+                IconLeft: ({ ...props }) => <FiCheckCircle size={25} />,
+                IconRight: ({ ...props }) => <FiCheckCircle size={25} />,
+              }}
             />
           </PopoverContent>
         </Popover>
-        <span>from{date?.from?.getFullYear()}</span>
-        <span>from{date?.to?.toJSON()}</span>
+      </div>
+      <div className="self-end">
         <input hidden defaultValue={searchParams?.page_size} name="page_size" />
-        <Input
-          placeholder="дансны дугаар"
-          defaultValue={searchParams?.account_no ?? ""}
-          name="account_no"
-        />
-        <Input
-          defaultValue={searchParams?.start_date ?? ""}
+        <input
+          hidden
+          value={formatDate(value?.from, "yyyy-MM-dd")}
           name="start_date"
         />
-        <Input defaultValue={searchParams?.end_date ?? ""} name="end_date" />
+        <input
+          hidden
+          value={formatDate(value?.to, "yyyy-MM-dd")}
+          name="end_date"
+        />
         <SubmitButton type="submit" color="primary">
           хайх
         </SubmitButton>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }
+const customComponents = {
+  IconDropdown: ({ ...props }) => (
+    <div style={{ border: "1px solid red" }} {...props}>
+      {/* Your custom icon dropdown component */}
+      Icon Dropdown
+      <FiCheckCircle size={25} />
+    </div>
+  ),
+  // Other custom components if needed
+};

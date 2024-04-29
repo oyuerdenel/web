@@ -1,5 +1,5 @@
 "use client";
-import { Account } from "@/lib/data/types";
+import { Account, AccountType } from "@/lib/data/types";
 import {
   Select,
   SelectItem,
@@ -22,10 +22,12 @@ import { type Selection } from "@nextui-org/react";
 export default function AccountSelect({
   defaultAccount,
   onSelectionChange,
+  useFilter = true,
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   defaultAccount?: string;
+  useFilter?: boolean;
   onSelectionChange: (accounts: Account[]) => void;
 }) {
   const [accounts, setData] = useState(undefined as Account[] | undefined);
@@ -35,9 +37,15 @@ export default function AccountSelect({
   useEffect(() => {
     (fetchAccounts() as Promise<BogdResponse<AccountListResponse>>)
       .then((data) => {
-        const accounts = reduceToAccounts(
-          processResponse(data) as AccountListResponse
-        );
+        const accounts_temp = processResponse(data) as AccountListResponse;
+        var accounts;
+        if (useFilter) {
+          accounts = reduceToAccounts(accounts_temp);
+        } else {
+          accounts = accounts_temp.types
+            .map((type: AccountTypeResponse) => type.accounts)
+            .flat();
+        }
         if (defaultAccount) {
           const selectedAccount = accounts.find(
             (acct) => acct.account_no == defaultAccount

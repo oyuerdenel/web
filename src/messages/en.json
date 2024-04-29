@@ -86,5 +86,14 @@
     "confirm": "Confirm",
     "change": "Change",
     "fee": "Fee"
+  },
+  "statement": {
+    "empty": "No statement found",
+    "date": "Date",
+    "amount": "Amount",
+    "transfered-account": "Transfered account",
+    "transfered-name": "Transfered name",
+    "currency": "Currency",
+    "note": "Note"
   }
 }
