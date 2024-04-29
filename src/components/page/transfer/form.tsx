@@ -211,6 +211,7 @@ export default function TransactionForm({
           onOpenAuthRequiredModal("/transfer");
         }
       });
+      // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChoosePayee = useCallback((payee: Payee) => {

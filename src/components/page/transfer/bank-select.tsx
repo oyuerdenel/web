@@ -64,6 +64,7 @@ export default function BankSelect({
         handleSelectionChange(selection);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [banks]);
 
   return (
