@@ -28,10 +28,10 @@ import {
   CurrencySelect,
   SubmitButton,
 } from "@/components/atom";
-import { Checkbox, Spinner } from "@nextui-org/react";
+import { Checkbox, Spinner, type Selection } from "@nextui-org/react";
 import { Button } from "@/components/atom";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
-
+import { useDebouncedCallback } from "use-debounce";
 import { AccountSelect, BankSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
@@ -43,7 +43,11 @@ import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC } from "@/global";
 import ChooseTemplate from "./choose-template";
 import ChooseAccountBook from "./choose-account-book";
-import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
+import CollapsibleTriggered, {
+  OnOpenChanged,
+} from "@/components/molecules/collapsible-triggered";
+
+const DEBOUNCE_DELAY = 500;
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -75,8 +79,11 @@ export default function TransactionForm({
   );
   const [accountNo, setAccountNo] = useState("");
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
-  const [fee, setFee] = useState(blankFee);
   const [amount, setAmount] = useState(0);
+  const [description, setDescription] = useState("");
+  const [currency, setCurrency] = useState("MNT");
+
+  const [fee, setFee] = useState(blankFee);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [approveVisible, setApproveVisible] = useState(false);
@@ -115,8 +122,8 @@ export default function TransactionForm({
   }, [formResponse]);
 
   // fee get account name
-  useEffect(() => {
-    if (!!accountNo && accountNo?.length > 6 && selectedBank) {
+  const pullAccountName = useDebouncedCallback(() => {
+    if (accountNo.length > 6 && selectedBank) {
       setIsLoading(true);
       fetchAccountName(selectedBank.bic_code, accountNo)
         .then((rsp: BogdResponse<CamSearchByAccountResponse>) => {
@@ -132,7 +139,7 @@ export default function TransactionForm({
           setIsLoading(false);
         });
     }
-  }, [selectedBank, accountNo]);
+  }, DEBOUNCE_DELAY);
 
   // calculate fees
   useEffect(() => {
@@ -154,9 +161,10 @@ export default function TransactionForm({
     }
   }, [amount, selectedAcct, selectedBank]);
 
-  const handleAccountNoChange = (e: ChangeEvent) => {
+  const handleAccountNoChange = (value: string) => {
     setErrors(removeError("accountNo", errors));
-    setAccountNo((e.target as HTMLInputElement).value as string);
+    setAccountNo(value as string);
+    pullAccountName();
   };
 
   const handleConfirmClose = useCallback(
@@ -192,6 +200,7 @@ export default function TransactionForm({
               else setSelectedAcct(undefined);
             }}
             isInvalid={!!getError("account", errors)}
+            value={selectedAcct?.account_no}
           />
           <BankSelect
             isRequired
@@ -201,11 +210,13 @@ export default function TransactionForm({
               setErrors(removeError("bankId", errors));
               if (banks.length > 0) setSelectedBank(banks[0]);
               else setSelectedBank(undefined);
+              pullAccountName();
             }}
             errorMessage={
               getError("bankId", errors) ? "Банк сонгоно уу" : undefined
             }
             isInvalid={!!getError("bankId", errors)}
+            value={selectedBank?.bic_code}
           />
           <input
             type="hidden"
@@ -224,13 +235,13 @@ export default function TransactionForm({
           />
           <input type="hidden" name="fee" value={JSON.stringify(fee)} />
           <div className="flex flex-row items-start">
-            <DebouncedInput
+            <Input
               isRequired
               name="accountNo"
               label={t("receivers-account")}
               placeholder="000000000"
               labelPlacement="outside"
-              onChange={handleAccountNoChange}
+              onValueChange={handleAccountNoChange}
               type="number"
               errorMessage={
                 getError("accountNo", errors)
@@ -238,19 +249,27 @@ export default function TransactionForm({
                   : undefined
               }
               isInvalid={!!getError("accountNo", errors)}
+              value={accountNo}
             />
             <CurrencySelect
               isRequired
               label={t("currency")}
               labelPlacement="outside"
               name="currency"
-              onSelectionChange={() => {
+              onSelectionChange={(selection: Selection) => {
                 setErrors(removeError("currency", errors));
+                const currencies = Array.from(
+                  (selection as Set<React.Key>).values()
+                ) as string[];
+                if (!!currencies && currencies.length > 0) {
+                  setCurrency(currencies[0]);
+                }
               }}
               errorMessage={
                 getError("currency", errors) ? "Валют сонгоно уу" : undefined
               }
               isInvalid={!!getError("currency", errors)}
+              value={currency}
             />
           </div>
           <Input
@@ -281,12 +300,23 @@ export default function TransactionForm({
             name="acctUnmaskedName"
             value={accountName.unmasked}
           />
-          <CollapsibleTriggered trigger={(handleOpenChange: OnOpenChanged) =>
-            (<Checkbox value="1" name="savePayee" onValueChange={handleOpenChange}>Дансны дэвтэрт хадгалах</Checkbox>)
-          }>
-            <Input name="payee_name" label="Дансны дэвтрийн нэр"
-            labelPlacement="outside"
-            placeholder="Нэр"/>
+          <CollapsibleTriggered
+            trigger={(handleOpenChange: OnOpenChanged) => (
+              <Checkbox
+                value="1"
+                name="savePayee"
+                onValueChange={handleOpenChange}
+              >
+                Дансны дэвтэрт хадгалах
+              </Checkbox>
+            )}
+          >
+            <Input
+              name="payee_name"
+              label="Дансны дэвтрийн нэр"
+              labelPlacement="outside"
+              placeholder="Нэр"
+            />
           </CollapsibleTriggered>
           <Input
             isRequired
@@ -319,14 +349,27 @@ export default function TransactionForm({
             label={t("transaction-description")}
             labelPlacement="outside"
             placeholder=" "
+            onValueChange={setDescription}
+            value={description}
           />
 
-          <CollapsibleTriggered trigger={(handleOpenChange: OnOpenChanged) =>
-            (<Checkbox value="1" name="saveTemplate" onValueChange={handleOpenChange}>Гүйлгээний загвар хадгалах</Checkbox>)
-          }>
-            <Input name="template_name" label="Гүйлгээний загварын нэр"
-            labelPlacement="outside"
-            placeholder="Нэр"/>
+          <CollapsibleTriggered
+            trigger={(handleOpenChange: OnOpenChanged) => (
+              <Checkbox
+                value="1"
+                name="saveTemplate"
+                onValueChange={handleOpenChange}
+              >
+                Гүйлгээний загвар хадгалах
+              </Checkbox>
+            )}
+          >
+            <Input
+              name="template_name"
+              label="Гүйлгээний загварын нэр"
+              labelPlacement="outside"
+              placeholder="Нэр"
+            />
           </CollapsibleTriggered>
           <SubmitButton color="primary">{t("transfer")}</SubmitButton>
         </div>

@@ -8,7 +8,7 @@ import {
   SelectProps,
   SelectedItemProps,
 } from "@nextui-org/react";
-import React, { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, useCallback, useEffect, useState } from "react";
 
 import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
@@ -23,32 +23,12 @@ export default function BankSelect({
   children?: ReactNode;
   onSelectionChange: (banks: Bank[]) => void;
 }) {
-  const [banks, setData] = useState(undefined as Bank[] | undefined);
+  const [banks, setBanks] = useState(undefined as Bank[] | undefined);
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
   const { onOpenAuthRequiredModal } = useAuth();
 
-  useEffect(() => {
-    (fetchBanks() as Promise<BogdResponse<Bank[]>>)
-      .then((data) => {
-        var banks = processResponse(data) as Bank[];
-        var selected = banks.find((bank) => bank.is_bogd);
-        setData(banks);
-        if (selected) {
-          var selection = new Set<string>();
-          selection.add(selected?.bic_code);
-          handleSelectionChange(selection);
-        }
-      })
-      .catch((e) => {
-        if (e instanceof AuthError) {
-          onOpenAuthRequiredModal("/transfer");
-        }
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleSelectionChange = (bankKeys: Selection) => {
-    if (banks && !!bankKeys && bankKeys instanceof Set) {
+    if (banks && !!bankKeys) {
       onSelectionChange(
         banks.filter(
           (bank) =>
@@ -60,6 +40,31 @@ export default function BankSelect({
     }
     setSelected(bankKeys as Set<string>);
   };
+
+  useEffect(() => {
+    (fetchBanks() as Promise<BogdResponse<Bank[]>>)
+      .then((data) => {
+        var banks = processResponse(data) as Bank[];
+        setBanks(banks);
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          onOpenAuthRequiredModal("/transfer");
+        }
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (banks?.length && banks.length > 0) {
+      var selected = banks.find((bank) => bank.is_bogd);
+      if (selected) {
+        var selection = new Set<string>();
+        selection.add(selected?.bic_code);
+        handleSelectionChange(selection);
+      }
+    }
+  }, [banks]);
 
   return (
     <Select
