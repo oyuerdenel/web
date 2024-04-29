@@ -62,6 +62,18 @@ export type Template = {
   template_id: number;
 };
 
+export type EditTemplateBody = {
+  is_del: 0 | 1;
+  template_name: string;
+  curr_code: string;
+  amount: number;
+  to_bank: string;
+  to_cust_name: string;
+  to_acc: string;
+  from_acc: string;
+  description: string;
+};
+
 export type TransactionsByType = {
   transactions: TransferTransaction[];
   trans_id: string;

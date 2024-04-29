@@ -23,6 +23,7 @@ import {
   TemplateList,
   PayeeList,
   EditPayeeRequestBody,
+  EditTemplateBody,
 } from "@/lib/data/types";
 import { z } from "zod";
 import { fetchCurrencies } from "./public";
@@ -136,8 +137,10 @@ export async function doTransaction(
     description: formData.get("description"),
     otp: formData.get("otp"),
     password: formData.get("password"),
-    savePayee: !!formData.get("save_payee"),
+    savePayee: !!formData.get("savePayee"),
     payeeName: formData.get("payee_name"),
+    saveTemplate: !!formData.get("saveTemplate"),
+    templateName: formData.get("template_name"),
   });
 
   if (!parse.success) {
@@ -227,18 +230,38 @@ export async function approveTransaction(
     transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, interbankBody);
   }
 
-  const editPayeeBody = {
-    is_del: 0,
-    payee_name: transactionFormData.payeeName,
+  if (transactionFormData.savePayee) {
+    const editPayeeBody = {
+      is_del: 0,
+      payee_name: transactionFormData.payeeName,
 
-    to_cust_name: transactionFormData.acctUnmaskedName,
-    to_acc: transactionFormData.accountNo,
-    to_bank: transactionFormData.bankId,
-    is_bankin: transactionFormData.bank === BOGD_BANK_BIC ? 1 : 0,
-  } as EditPayeeRequestBody;
+      to_cust_name: transactionFormData.acctUnmaskedName,
+      to_acc: transactionFormData.accountNo,
+      to_bank: transactionFormData.bankId,
+      is_bankin: transactionFormData.bank === BOGD_BANK_BIC ? 1 : 0,
+    } as EditPayeeRequestBody;
 
-  const payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
-  console.log("payeersp", payeersp);
+    const payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
+    console.log("payeersp", payeersp);
+  }
+
+  if (transactionFormData.saveTemplate) {
+    const editTemplateBody = {
+      is_del: 0,
+      template_name: transactionFormData.templateName,
+
+      to_cust_name: transactionFormData.acctUnmaskedName,
+      to_acc: transactionFormData.accountNo,
+      to_bank: transactionFormData.bankId,
+      from_acc: transactionFormData.account,
+      curr_code: transactionFormData.currency,
+      amount: transactionFormData.amount,
+      description: transactionFormData.description
+    } as EditTemplateBody;
+
+    const payeersp = await callApi(APIS.EDIT_TEMPLATE, editTemplateBody);
+    console.log("tempalte rsp: ", payeersp);
+  }
 
   return dataResponse({
     message: transactionResp.message,
