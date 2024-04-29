@@ -31,9 +31,16 @@ export default async function Page({
   }
 
   if (!searchParams.total_page) {
-    const statement_list = processResponse(
-      await fetchStatements(searchParams)
-    ) as ModifiedStatementResponse;
+    var statement_list: ModifiedStatementResponse;
+    try {
+      statement_list = processResponse(
+        await fetchStatements(searchParams)
+      ) as ModifiedStatementResponse;
+    } catch (e) {
+      if (e instanceof AuthError) {
+        redirect("/?callbackUrl=/accounts");
+      }
+    }
 
     if (isCustomNumber(statement_list?.total_pages)) {
       searchParams.total_page = Number(statement_list.total_pages).valueOf();
@@ -41,9 +48,7 @@ export default async function Page({
   }
   return (
     <div className="w-full">
-      <div className="mt-4 flex items-center justify-between gap-2 md:mt-8">
-        <StatementFilter searchParams={searchParams} />
-      </div>
+      <StatementFilter searchParams={searchParams} />
       <StatementPagination searchParams={searchParams}>
         <Suspense
           key={

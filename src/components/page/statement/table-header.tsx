@@ -16,8 +16,8 @@ export const TableWidth = {
 
 export default function StatementTableHeader() {
   return (
-    <TableHeader className="bg-foreground-200 border-b-1">
-      <TableRow className="flex">
+    <TableHeader className="bg-primary border border-primary">
+      <TableRow className="flex border-b-primary">
         <Head className={TableWidth.time}>Огноо</Head>
         <Head className={TableWidth.logo}></Head>
         <Head className={TableWidth.account_no}>Дансны дугаар</Head>
@@ -40,7 +40,9 @@ function Head({
   children?: ReactNode;
 }) {
   return (
-    <TableHead className={`flex items-center ${className}`}>
+    <TableHead
+      className={`flex items-center text-white text-sm font-normal ${className}`}
+    >
       {children}
     </TableHead>
   );

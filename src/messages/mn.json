@@ -87,5 +87,14 @@
     "change": "Засах",
     "fee": "Шимтгэл",
     "sdds": ""
+  },
+  "statement": {
+    "empty": "Тохирох гүйлгээ олдсонгүй",
+    "date": "Огноо",
+    "amount": "Amount",
+    "currency": "Валют",
+    "transfered-account": "Харьцсан данс",
+    "transfered-name": "Харьцсан дансны нэр",
+    "note": "Утга"
   }
 }
