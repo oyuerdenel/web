@@ -16,11 +16,9 @@ import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { Account } from "@/lib/data/types";
 import { AccountSelect } from "../transfer";
-import { IconDropdown, IconLeft } from "react-day-picker";
 import { FiCheckCircle } from "react-icons/fi";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
-import { useTranslations } from "next-intl";
 export default function StatementFilter({
   searchParams,
 }: {
@@ -30,9 +28,6 @@ export default function StatementFilter({
   const { replace } = useRouter();
   const current_locale = useLocale();
   var locales = mn;
-
-  const bookedDays = [new Date(2024, 5, 8), new Date(2024, 5, 9)];
-  const bookedStyle = { border: "2px solid currentColor" };
 
   if (current_locale == "mn") {
     locales = mn;
@@ -73,9 +68,6 @@ export default function StatementFilter({
   const onDateChanged = (value: any) => {
     console.log("new value", value);
 
-    if (value.from === value.to) {
-      console.log("equal", value);
-    }
     setValue(value);
   };
 
@@ -111,15 +103,13 @@ export default function StatementFilter({
           <PopoverContent>
             <Calendar
               locale={locales}
-              className="px-1 py-2"
               mode="range"
               selected={value}
               onSelect={onDateChanged}
               numberOfMonths={2}
-              defaultMonth={new Date(2024, 3, 8)}
-              disabled={(date) =>
-                date > new Date() || date < new Date("2024-03-01")
-              }
+              disabled={(date) => date > new Date(Date.now())}
+              modifiersStyles={{ disabled: { color: "grey" } }}
+              defaultMonth={new Date(Date.now())}
             />
           </PopoverContent>
         </Popover>
@@ -143,13 +133,3 @@ export default function StatementFilter({
     </form>
   );
 }
-const customComponents = {
-  IconDropdown: ({ ...props }) => (
-    <div style={{ border: "1px solid red" }} {...props}>
-      {/* Your custom icon dropdown component */}
-      Icon Dropdown
-      <FiCheckCircle size={25} />
-    </div>
-  ),
-  // Other custom components if needed
-};
