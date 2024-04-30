@@ -75,7 +75,7 @@ export default function ChooseTemplate({
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader>Гүйлгээний заграв сонгох</ModalHeader>
+              <ModalHeader>Гүйлгээний загвар сонгох</ModalHeader>
               <ModalBody>
                 {loading && <ModalBodySkeleton length={15} />}
                 {!loading && templates.length > 0 && (

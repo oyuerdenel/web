@@ -58,7 +58,7 @@ const config: Config = {
   darkMode: "class",
   theme: {
     fontFamily: {
-      iconBogdbank: ["bogd", 'sans-serif'],
+      bogdIcon: ["bogd", "sans-serif"],
       //sans: ['Lato',]
     },
     opacity: {

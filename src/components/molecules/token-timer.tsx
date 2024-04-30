@@ -4,7 +4,8 @@ import { useAuth } from "@/components/context/auth";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LuRefreshCw } from "react-icons/lu";
 
-import { Button } from "../atom";
+//import { Button } from "../atom";
+import { Tooltip, Button } from "@nextui-org/react";
 
 export default function TokenTimer({ ...props }) {
   const pathname = usePathname();
@@ -25,18 +26,20 @@ export default function TokenTimer({ ...props }) {
         }}
         renderer={renderer}
       />
-      <Button
-        color="default" 
-        variant="ghost"
-        radius="full"
-        size="sm"
-        isIconOnly
-        onPress={() => {
-          console.log("Reset token timer");
-        }}
-      >
-        <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
-      </Button>
+      <Tooltip showArrow={true} content="Цаг шинэчлэх">
+        <Button
+          color="default" 
+          variant="ghost"
+          radius="full"
+          size="sm"
+          isIconOnly
+          onPress={() => {
+            console.log("Reset token timer");
+          }}
+        >
+          <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
+        </Button>
+      </Tooltip>
     </span>
   );
 }
