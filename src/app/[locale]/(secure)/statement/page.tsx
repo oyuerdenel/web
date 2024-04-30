@@ -42,9 +42,15 @@ export default async function Page({
       }
     }
 
-    /*if (isCustomNumber(statement_list?.total_pages)) {
-      searchParams.total_page = Number(statement_list.total_pages).valueOf();
-    }*/
+    if (!searchParams.total_page) {
+      const statement_list = processResponse(
+        await fetchStatements(searchParams)
+      ) as ModifiedStatementResponse;
+
+      if (isCustomNumber(statement_list?.total_pages)) {
+        searchParams.total_page = Number(statement_list.total_pages).valueOf();
+      }
+    }
   }
   return (
     <div className="w-full">

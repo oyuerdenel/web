@@ -31,6 +31,9 @@ export default function StatementFilter({
   const current_locale = useLocale();
   var locales = mn;
 
+  const bookedDays = [new Date(2024, 5, 8), new Date(2024, 5, 9)];
+  const bookedStyle = { border: "2px solid currentColor" };
+
   if (current_locale == "mn") {
     locales = mn;
   } else {
@@ -69,6 +72,10 @@ export default function StatementFilter({
   }
   const onDateChanged = (value: any) => {
     console.log("new value", value);
+
+    if (value.from === value.to) {
+      console.log("equal", value);
+    }
     setValue(value);
   };
 
@@ -76,21 +83,22 @@ export default function StatementFilter({
     undefined as Account | undefined
   );
   return (
-    <form onSubmit={handleSearch} className="flex flex-row space-x-8">
-      <div className="flex-nowrap">
-        <AccountSelect
-          label={"данс"}
-          useFilter={false}
-          isRequired
-          name="account_no"
-          defaultAccount={searchParams?.page_size?.toString()}
-          onSelectionChange={(accts) => {
-            setSelectedAcct(accts[0]);
-          }}
-        />
-      </div>
+    <form
+      onSubmit={handleSearch}
+      className="flex flex-row space-x-10 items-end"
+    >
+      <AccountSelect
+        label={"данс"}
+        useFilter={false}
+        isRequired
+        name="account_no"
+        defaultAccount={searchParams?.account_no?.toString()}
+        onSelectionChange={(accts) => {
+          setSelectedAcct(accts[0]);
+        }}
+      />
       <div>
-        <div>Огноо</div>
+        <div className="text-xs">огноо</div>
         <Popover placement="top" showArrow>
           <PopoverTrigger className="">
             <Button color="default">
@@ -108,10 +116,10 @@ export default function StatementFilter({
               selected={value}
               onSelect={onDateChanged}
               numberOfMonths={2}
-              components={{
-                IconLeft: ({ ...props }) => <FiCheckCircle size={25} />,
-                IconRight: ({ ...props }) => <FiCheckCircle size={25} />,
-              }}
+              defaultMonth={new Date(2024, 3, 8)}
+              disabled={(date) =>
+                date > new Date() || date < new Date("2024-03-01")
+              }
             />
           </PopoverContent>
         </Popover>
