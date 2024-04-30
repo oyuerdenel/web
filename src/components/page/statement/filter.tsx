@@ -16,11 +16,9 @@ import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { Account } from "@/lib/data/types";
 import { AccountSelect } from "../transfer";
-import { IconDropdown, IconLeft } from "react-day-picker";
 import { FiCheckCircle } from "react-icons/fi";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
-import { useTranslations } from "next-intl";
 export default function StatementFilter({
   searchParams,
 }: {
@@ -69,6 +67,7 @@ export default function StatementFilter({
   }
   const onDateChanged = (value: any) => {
     console.log("new value", value);
+
     setValue(value);
   };
 
@@ -76,21 +75,22 @@ export default function StatementFilter({
     undefined as Account | undefined
   );
   return (
-    <form onSubmit={handleSearch} className="flex flex-row space-x-8">
-      <div className="flex-nowrap">
-        <AccountSelect
-          label={"данс"}
-          useFilter={false}
-          isRequired
-          name="account_no"
-          defaultAccount={searchParams?.page_size?.toString()}
-          onSelectionChange={(accts) => {
-            setSelectedAcct(accts[0]);
-          }}
-        />
-      </div>
+    <form
+      onSubmit={handleSearch}
+      className="flex flex-row space-x-10 items-end"
+    >
+      <AccountSelect
+        label={"данс"}
+        useFilter={false}
+        isRequired
+        name="account_no"
+        defaultAccount={searchParams?.account_no?.toString()}
+        onSelectionChange={(accts) => {
+          setSelectedAcct(accts[0]);
+        }}
+      />
       <div>
-        <div>Огноо</div>
+        <div className="text-xs">огноо</div>
         <Popover placement="top" showArrow>
           <PopoverTrigger className="">
             <Button color="default">
@@ -103,15 +103,13 @@ export default function StatementFilter({
           <PopoverContent>
             <Calendar
               locale={locales}
-              className="px-1 py-2"
               mode="range"
               selected={value}
               onSelect={onDateChanged}
               numberOfMonths={2}
-              components={{
-                IconLeft: ({ ...props }) => <FiCheckCircle size={25} />,
-                IconRight: ({ ...props }) => <FiCheckCircle size={25} />,
-              }}
+              disabled={(date) => date > new Date(Date.now())}
+              modifiersStyles={{ disabled: { color: "grey" } }}
+              defaultMonth={new Date(Date.now())}
             />
           </PopoverContent>
         </Popover>
@@ -135,13 +133,3 @@ export default function StatementFilter({
     </form>
   );
 }
-const customComponents = {
-  IconDropdown: ({ ...props }) => (
-    <div style={{ border: "1px solid red" }} {...props}>
-      {/* Your custom icon dropdown component */}
-      Icon Dropdown
-      <FiCheckCircle size={25} />
-    </div>
-  ),
-  // Other custom components if needed
-};
