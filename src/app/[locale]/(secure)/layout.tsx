@@ -17,8 +17,11 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 import NavProfile from "@/components/molecules/nav-profile";
 
-import iconHome from '@public/images/home.svg';
-import iconTransaction from '@public/images/transaction.svg';
+//import iconHome from 'public/images/home.svg';
+//import iconTransaction from '@public/images/transaction.svg';
+
+import iconHome from '../../../../public/images/home.svg';
+import iconTransaction from '../../../../public/images/transaction.svg';
 import Image from 'next/image';
 
 import Logo from "@/components/atom/logo";
