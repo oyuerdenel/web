@@ -109,6 +109,7 @@ export const authOptions: NextAuthOptions = {
         token.remoteAccessToken = user.remoteAccessToken;
         token.remoteRefreshToken = user.remoteRefreshToken;
         token.mobile = user.mobile;
+        token.companyName = user.companyName;
         if (user.otp) {
           token.otp = user.otp;
         }
@@ -118,6 +119,7 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }: { session: Session; token: JWT }) {
       // console.log('session(session, token) \n', session, token);
       session.user.mobile = token.mobile as string;
+      session.user.companyName = token.companyName as string;
       session.roles = token.roles as string[];
       session.accountRoles = token.accountRoles as { [key: string]: string[] };
       session.remoteAccessToken = token.remoteAccessToken as string;
@@ -158,6 +160,7 @@ function processAuthResponse(
     email,
     mobile,
     roles: payload.scopes,
+    companyName: data.company_name,
     accountRoles: {
       "8000021900": [
         "ROLE_ADMIN",

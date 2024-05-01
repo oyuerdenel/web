@@ -64,61 +64,72 @@ export default async function Layout({
   return (
     <div className="h-full">
       <Navbar
-            isBordered
-            maxWidth={"full"}
-            className="bg-default-100 mb-2 rounded leading-[80px]"
-          >
-            <NavbarContent justify="start" className="">
-              <NavbarItem className="flex items-center justify-center">
-                <Logo />
-              </NavbarItem>
-              <NavbarItem>
-                <span>ALTANZURKH LLC</span>
-              </NavbarItem>
-              <NavbarItem>
-                <SensitivityToggle />
-              </NavbarItem>
-            </NavbarContent>
-            <NavbarContent justify="end">
-              <NavbarItem>
-                <TokenTimer />
-              </NavbarItem>
-              <NavbarItem>
-                <NavProfile user={session.user} />
-              </NavbarItem>
-              <NavbarItem>
-                <ThemeSwitcher />
-              </NavbarItem>
-              <NavbarItem>
-                <LocaleSwitcher />
-              </NavbarItem>
-            </NavbarContent>
-          </Navbar>
+        isBordered
+        maxWidth={"full"}
+        className="bg-default-100 mb-2 rounded leading-[80px]"
+      >
+        <NavbarContent justify="start" className="">
+          <NavbarItem className="flex items-center justify-center">
+            <Logo />
+          </NavbarItem>
+          {session.user.companyName && (
+            <NavbarItem>
+              <span>{session.user.companyName}</span>
+            </NavbarItem>
+          )}
+          <NavbarItem>
+            <SensitivityToggle />
+          </NavbarItem>
+        </NavbarContent>
+        <NavbarContent justify="end">
+          <NavbarItem>
+            <TokenTimer />
+          </NavbarItem>
+          <NavbarItem>
+            <NavProfile user={session.user} />
+          </NavbarItem>
+          <NavbarItem>
+            <ThemeSwitcher />
+          </NavbarItem>
+          <NavbarItem>
+            <LocaleSwitcher />
+          </NavbarItem>
+        </NavbarContent>
+      </Navbar>
       <ResizablePanelGroup
         direction="horizontal"
         className="min-h-[800px] max-w-full rounded border"
         style={{
           width: "calc(100% - 1rem)",
-          margin: "0 0.5rem "
+          margin: "0 0.5rem ",
         }}
       >
         <ResizablePanel collapsible={true} collapsedSize={15} minSize={10}>
           <div className="flex h-full p-2">
             <span className="font-semibold ">
               {links.map((link) => (
-                  <div key={link?.href} className="text-color p-2">
-                    <div className={`font-bogdIcon text-[20px] font-normal before:content-['${link?.icon}'] float-left text-foreground-400`}></div>
-                    <Link key={link?.name} href={link?.href || ""}>
-                      {link?.name}
-                    </Link>
-                  </div>
-                ))}
+                <div key={link?.href} className="text-color p-2">
+                  <div
+                    className={`font-bogdIcon text-[20px] font-normal before:content-['${link?.icon}'] float-left text-foreground-400`}
+                  ></div>
+                  <Link key={link?.name} href={link?.href || ""}>
+                    {link?.name}
+                  </Link>
+                </div>
+              ))}
             </span>
           </div>
         </ResizablePanel>
-        <ResizableHandle withHandle className="bg-default"/>
-        <ResizablePanel maxSize={95} minSize={90} defaultChecked={true} defaultSize={85}>
-          <div className="min-h-full container mx-auto items-center p-1">{children}</div>
+        <ResizableHandle withHandle className="bg-default" />
+        <ResizablePanel
+          maxSize={95}
+          minSize={90}
+          defaultChecked={true}
+          defaultSize={85}
+        >
+          <div className="min-h-full container mx-auto items-center p-1">
+            {children}
+          </div>
         </ResizablePanel>
       </ResizablePanelGroup>
     </div>
