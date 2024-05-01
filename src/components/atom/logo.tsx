@@ -11,7 +11,7 @@ export default function Logo() {
       <LogoIcon
         width={LOGO_IMAGE_DIMENSION}
         height={LOGO_IMAGE_DIMENSION}
-        className="hover:rotate-[120deg] ease-in-out duration-300 float-left fill-bogdPrimary origin-[50%_50%] leading-[60px]"
+        className="hover:rotate-[120deg] hover:drop-shadow-md ease-in-out duration-300 float-left fill-bogdPrimary origin-[50%_50%] leading-[60px]"
       />
       <span className="ml-2.5 mt-[4px] inline-block">
         <span className="text-[24px] uppercase font-bold leading-[40px]">
