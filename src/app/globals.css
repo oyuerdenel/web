@@ -6,3 +6,7 @@
   font-family: "bogd";
   src: url(../../public/fonts/bogd.ttf) format('ttf');
 }
+
+*, ::after, ::before {
+  border: 0 solid hsl(var(--bogd-default-200))
+}

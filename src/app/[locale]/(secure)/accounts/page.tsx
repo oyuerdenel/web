@@ -20,7 +20,7 @@ export default async function Page() {
     return (
       <>
         <h1>{t("accounts")}</h1>
-        <div className="max-w-4xl border border-foreground-300 p-5" >
+        <div className="max-w-4xl border p-5" >
           {accounts.types.map((type) => (
             <div key={type.id} className="">
               <h3>{type.name}</h3>
