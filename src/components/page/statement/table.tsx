@@ -55,10 +55,6 @@ export default async function StatementTable({
       statement_list.transactions,
       "date"
     );
-    console.log(
-      "statement_list.groupedData.length",
-      statement_list.transactions.length
-    );
     searchParams.total_page = statement_list.total_pages;
     onFetchedData(statement_list.total_pages);
   } catch (e) {
