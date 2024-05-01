@@ -77,10 +77,10 @@ export default function StatementFilter({
   return (
     <form
       onSubmit={handleSearch}
-      className="flex flex-row space-x-10 items-end"
+      className="flex flex-row space-x-10 items-end m-4"
     >
       <AccountSelect
-        label={"данс"}
+        label={"Данс"}
         useFilter={false}
         isRequired
         name="account_no"
@@ -89,8 +89,8 @@ export default function StatementFilter({
           setSelectedAcct(accts[0]);
         }}
       />
-      <div>
-        <div className="text-xs">огноо</div>
+      <div className="flex relative">
+        <div className="text-xs absolute -top-[25px]">Огноо</div>
         <Popover placement="top" showArrow>
           <PopoverTrigger className="">
             <Button color="default">

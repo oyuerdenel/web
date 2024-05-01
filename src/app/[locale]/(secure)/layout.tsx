@@ -16,6 +16,11 @@ import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 import NavProfile from "@/components/molecules/nav-profile";
+
+import iconHome from '@public/images/home.svg';
+import iconTransaction from '@public/images/transaction.svg';
+import Image from 'next/image';
+
 import Logo from "@/components/atom/logo";
 import {
   ResizableHandle,
@@ -42,7 +47,7 @@ export default async function Layout({
     {
       name: t("accounts"),
       href: "/accounts",
-      icon: "\\e903",
+      icon: iconHome,
     },
     !isCorporate(session) ||
     session.roles.indexOf(ROLE_TRANSFER) > -1 ||
@@ -51,13 +56,13 @@ export default async function Layout({
       ? {
           name: t("transfer"),
           href: "/transfer",
-          icon: "\\e911",
+          icon: iconTransaction,
         }
       : undefined,
     {
       name: "Test",
       href: "/test",
-      icon: "\\e9A5",
+      icon: iconTransaction,
     },
   ];
   links = links.filter((link) => !!link);
@@ -68,8 +73,8 @@ export default async function Layout({
         maxWidth={"full"}
         className="bg-default-100 mb-2 rounded leading-[80px]"
       >
-        <NavbarContent justify="start" className="">
-          <NavbarItem className="flex items-center justify-center">
+        <NavbarContent justify="start">
+          <NavbarItem>
             <Logo />
           </NavbarItem>
           {session.user.companyName && (
@@ -108,11 +113,9 @@ export default async function Layout({
           <div className="flex h-full p-2">
             <span className="font-semibold ">
               {links.map((link) => (
-                <div key={link?.href} className="text-color p-2">
-                  <div
-                    className={`font-bogdIcon text-[20px] font-normal before:content-['${link?.icon}'] float-left text-foreground-400`}
-                  ></div>
-                  <Link key={link?.name} href={link?.href || ""}>
+                <div key={link?.href} className="text-color p-2 flex items-center justify-start">
+                  <Image priority src={link?.icon} alt={""} width={25} height={25} />
+                  <Link key={link?.name} href={link?.href || ""} className="ml-2">
                     {link?.name}
                   </Link>
                 </div>
