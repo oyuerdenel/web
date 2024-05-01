@@ -9,11 +9,19 @@ import { processResponse } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { Fragment } from "react";
 import { Image } from "@nextui-org/react";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableRow,
+} from "@/components/ui/table";
 import { useFormatter } from "next-intl";
 import StatementTableHeader from "./table-header";
 import { TableWidth } from "./table-header";
 import Span from "@/components/atom/sensitive-span";
+import { useTransition } from "react";
+import { getTranslations } from "next-intl/server";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -32,6 +40,7 @@ export default async function StatementTable({
   searchParams: StatementRequestBody;
   onFetchedData?: (totalPages: number) => void;
 }) {
+  const t = await getTranslations("statement");
   searchParams = { ...initialValues, ...searchParams };
   searchParams.page = Number(searchParams.page).valueOf();
   searchParams.total_page = Number(searchParams.total_page).valueOf();
@@ -46,6 +55,10 @@ export default async function StatementTable({
       statement_list.transactions,
       "date"
     );
+    console.log(
+      "statement_list.groupedData.length",
+      statement_list.transactions.length
+    );
     searchParams.total_page = statement_list.total_pages;
     onFetchedData(statement_list.total_pages);
   } catch (e) {
@@ -57,73 +70,83 @@ export default async function StatementTable({
   if (!statement_list) return null;
 
   return (
-    <Table className="border border-foreground-200">
+    <Table className="border border-foreground-200 my-3">
       <StatementTableHeader />
       <TableBody>
-        {Object.entries(statement_list.groupedData).map(
-          ([date, transactions]: [string, Transaction[]]) => {
-            return (
-              <Fragment key={`group-${date}`}>
-                <TableRow className="border-b-1 border-b-foreground-200">
-                  <TableCell>
-                    <span className="leading-6">{date}</span>
-                  </TableCell>
-                </TableRow>
-                {transactions.map((transaction) => (
-                  <TableRow
-                    className="flex border-b-1 border-b-foreground-200"
-                    key={transaction.jrno}
-                  >
-                    <TableCell className={`${TableWidth.time}`}>
-                      {transaction.time}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.logo}`}>
-                      <Image
-                        alt={transaction.jrno}
-                        className="w-6 h-6 object-contain"
-                        src={transaction.logo_url}
-                      />
-                    </TableCell>
-                    <TableCell className={`${TableWidth.account_no}`}>
-                      {transaction.tofrom_acc_no}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.account_name}`}>
-                      {transaction.terminal_name}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.currency} text-center`}>
-                      {transaction.currency}
-                    </TableCell>
-                    <TableCell
-                      className={`text-success-600 ${TableWidth.debit} text-right`}
-                    >
-                      {transaction.debit == 0 ? (
-                        "-"
-                      ) : (
-                        <FormatWrapper value={transaction.debit} />
-                      )}
-                    </TableCell>
-                    <TableCell
-                      className={`text-danger-600 ${TableWidth.credit} text-right`}
-                    >
-                      {transaction.credit == 0 ? (
-                        "-"
-                      ) : (
-                        <FormatWrapper value={transaction.credit} />
-                      )}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.description}`}>
-                      {transaction.description}
-                    </TableCell>
-                    <TableCell
-                      className={`${TableWidth.balance_after} text-right`}
-                    >
-                      <FormatWrapper value={transaction.balance_after} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </Fragment>
-            );
-          }
+        {statement_list.transactions.length > 0 ? (
+          <>
+            {Object.entries(statement_list.groupedData).map(
+              ([date, transactions]: [string, Transaction[]]) => {
+                return (
+                  <Fragment key={`group-${date}`}>
+                    <TableRow className="border-b-1 border-b-foreground-200">
+                      <TableCell>
+                        <span className="leading-6">{date}</span>
+                      </TableCell>
+                    </TableRow>
+                    {transactions.map((transaction) => (
+                      <TableRow
+                        className="flex border-b-1 border-b-foreground-200"
+                        key={transaction.jrno}
+                      >
+                        <TableCell className={`${TableWidth.time}`}>
+                          {transaction.time}
+                        </TableCell>
+                        <TableCell className={`${TableWidth.logo}`}>
+                          <Image
+                            alt={transaction.jrno}
+                            className="w-6 h-6 object-contain"
+                            src={transaction.logo_url}
+                          />
+                        </TableCell>
+                        <TableCell className={`${TableWidth.account_no}`}>
+                          {transaction.tofrom_acc_no}
+                        </TableCell>
+                        <TableCell className={`${TableWidth.account_name}`}>
+                          {transaction.terminal_name}
+                        </TableCell>
+                        <TableCell
+                          className={`${TableWidth.currency} text-center`}
+                        >
+                          {transaction.currency}
+                        </TableCell>
+                        <TableCell
+                          className={`text-success-600 ${TableWidth.debit} text-right`}
+                        >
+                          {transaction.debit == 0 ? (
+                            "-"
+                          ) : (
+                            <FormatWrapper value={transaction.debit} />
+                          )}
+                        </TableCell>
+                        <TableCell
+                          className={`text-danger-600 ${TableWidth.credit} text-right`}
+                        >
+                          {transaction.credit == 0 ? (
+                            "-"
+                          ) : (
+                            <FormatWrapper value={transaction.credit} />
+                          )}
+                        </TableCell>
+                        <TableCell className={`${TableWidth.description}`}>
+                          {transaction.description}
+                        </TableCell>
+                        <TableCell
+                          className={`${TableWidth.balance_after} text-right`}
+                        >
+                          <FormatWrapper value={transaction.balance_after} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </Fragment>
+                );
+              }
+            )}
+          </>
+        ) : (
+          <TableRow>
+            <TableCell className="h-48 text-center">{t("empty")}</TableCell>
+          </TableRow>
         )}
       </TableBody>
     </Table>
