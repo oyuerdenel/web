@@ -66,7 +66,7 @@ export default async function Layout({
       <Navbar
             isBordered
             maxWidth={"full"}
-            className="bg-default-100 m-2 rounded leading-[80px]"
+            className="bg-default-100 mb-2 rounded leading-[80px]"
           >
             <NavbarContent justify="start" className="">
               <NavbarItem className="flex items-center justify-center">
@@ -96,7 +96,11 @@ export default async function Layout({
           </Navbar>
       <ResizablePanelGroup
         direction="horizontal"
-        className="min-h-[800px] max-w-full rounded border mx-2"
+        className="min-h-[800px] max-w-full rounded border"
+        style={{
+          width: "calc(100% - 1rem)",
+          margin: "0 0.5rem "
+        }}
       >
         <ResizablePanel collapsible={true} collapsedSize={15} minSize={10}>
           <div className="flex h-full p-2">
@@ -116,7 +120,7 @@ export default async function Layout({
         <ResizablePanel maxSize={95} minSize={90} defaultChecked={true} defaultSize={85}>
           <div className="min-h-full container mx-auto items-center p-1">{children}</div>
         </ResizablePanel>
-      </ResizablePanelGroup> 
+      </ResizablePanelGroup>
     </div>
   );
 }
