@@ -11,7 +11,8 @@
     "linux-build": "NODE_TLS_REJECT_UNAUTHORIZED=0 next build",
     "start": "next start",
     "linux-start": "NODE_TLS_REJECT_UNAUTHORIZED=0 next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "patch-package"
   },
   "dependencies": {
     "@nextui-org/react": "^2.3.5",
@@ -30,6 +31,7 @@
     "next-auth": "^4.24.7",
     "next-intl": "^3.9.1",
     "next-themes": "^0.2.1",
+    "patch-package": "^8.0.0",
     "react": "^18",
     "react-cookie": "^7.1.0",
     "react-countdown": "^2.3.5",
