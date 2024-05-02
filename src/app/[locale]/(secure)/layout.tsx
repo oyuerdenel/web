@@ -1,10 +1,7 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
 import {
-  Card,
-  CardHeader,
   Navbar,
-  NavbarBrand,
   NavbarContent,
   NavbarItem,
 } from "@nextui-org/react";
@@ -17,12 +14,11 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 import NavProfile from "@/components/molecules/nav-profile";
 
-//import iconHome from 'public/images/home.svg';
+//import iconHome from '@public/images/home.svg';
 //import iconTransaction from '@public/images/transaction.svg';
 
 const iconHome = require("@public/images/home.svg");
 const iconTransaction = require("@public/images/transaction.svg");
-import Image from "next/image";
 
 import Logo from "@/components/atom/logo";
 import {
@@ -30,7 +26,7 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { TbArrowsDiff } from "react-icons/tb";
+import SidebarItem from "./sidemenu";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -112,40 +108,17 @@ export default async function Layout({
           margin: "0 0.5rem ",
         }}
       >
-        <ResizablePanel collapsible={true} collapsedSize={15} minSize={10}>
-          <div className="flex h-full p-2">
-            <span className="font-semibold ">
+        <ResizablePanel collapsible={true} collapsedSize={2.5} minSize={10} maxSize={10}>
+          <div className="flex h-full p-3">
+            <span className="font-semibold">
               {links.map((link) => (
-                <div
-                  key={link?.href}
-                  className="text-color p-2 flex items-center justify-start"
-                >
-                  <Image
-                    priority
-                    src={link?.icon}
-                    alt={""}
-                    width={25}
-                    height={25}
-                  />
-                  <Link
-                    key={link?.name}
-                    href={link?.href || ""}
-                    className="ml-2"
-                  >
-                    {link?.name}
-                  </Link>
-                </div>
+                <SidebarItem link={link?.href || ""} name={link?.name || ""} icon={link?.icon || ""} />
               ))}
             </span>
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle className="bg-default" />
-        <ResizablePanel
-          maxSize={95}
-          minSize={90}
-          defaultChecked={true}
-          defaultSize={85}
-        >
+        <ResizablePanel>
           <div className="min-h-full container mx-auto items-center p-1">
             {children}
           </div>
