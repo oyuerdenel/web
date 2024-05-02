@@ -16,13 +16,11 @@ lint:
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event"
       changes:
-        - src/**
-        - public/**
+        - 'src/**/*'
+        - 'public/**/*'
         - '**/*.ts'
         - '**/*.tsx'
         - package-lock.json
-    - if: $CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: manual
 
 Build:Staging:
   stage: build
@@ -42,8 +40,8 @@ Build:Staging:
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       changes:
-        - src/**
-        - public/**
+        - 'src/**/*'
+        - 'public/**/*'
         - '**/*.ts'
         - '**/*.tsx'
         - package-lock.json
@@ -80,8 +78,8 @@ Deploy:Staging:
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       changes:
-        - src/**
-        - public/**
+        - 'src/**/*'
+        - 'public/**/*'
         - '**/*.ts'
         - '**/*.tsx'
         - package-lock.json
