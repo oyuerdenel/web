@@ -42,6 +42,12 @@ export default function CorporateTab() {
           href: "/transfer/read",
         }
       : undefined,
+    cookies.roles?.indexOf(ROLE_TRANSFER) > -1
+      ? {
+          name: t("batch-transfer"),
+          href: "/transfer/batch",
+        }
+      : undefined,
   ];
 
   links = links.filter((link) => !!link);
