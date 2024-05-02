@@ -17,7 +17,10 @@ export default function TokenTimer({ ...props }) {
 
   if (!countdownDate) return null;
   return (
-    <span {...props} className="flex gap-4 items-center font-semibold text-default-500">
+    <span
+      {...props}
+      className="flex gap-4 items-center font-semibold text-default-500"
+    >
       <Countdown
         key={`timer_${countdownDate}`}
         date={countdownDate}
@@ -28,13 +31,13 @@ export default function TokenTimer({ ...props }) {
       />
       <Tooltip showArrow={true} content="Цаг шинэчлэх">
         <Button
-          color="default" 
+          color="default"
           variant="ghost"
           radius="full"
           size="sm"
           isIconOnly
           onPress={() => {
-            console.log("Reset token timer");
+            // console.log("Reset token timer");
           }}
         >
           <LuRefreshCw className="text-base text-default-500 pointer-events-none" />

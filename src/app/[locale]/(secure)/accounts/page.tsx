@@ -16,7 +16,7 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    accounts.types.forEach(console.log);
+    //accounts.types.forEach(console.log);
     return (
       <>
         <h1>{t("accounts")}</h1>

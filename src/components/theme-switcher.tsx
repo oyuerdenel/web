@@ -13,7 +13,7 @@ export default function ThemeSwitcher() {
   const [themeType, setThemeType] = useState(undefined as string | undefined);
 
   // console.log("localStorage.getItem('theme')", localStorage.getItem('theme'));
-  console.log("useTheme: ", resolvedTheme);
+  // console.log("useTheme: ", resolvedTheme);
 
   const handleValueChange = (isSelected: boolean) => {
     if (!themeType) {

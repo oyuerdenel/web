@@ -53,24 +53,24 @@ export default function LoginForm({
 
     if (!rsp?.ok) {
       if (rsp === undefined) {
-        console.log("undefined response");
+        // console.log("undefined response");
       }
       const { error } = rsp as SignInResponse;
       if (!error) {
-        console.log("no error message");
+        // console.log("no error message");
       }
 
       try {
         const jsonError = JSON.parse(error as string);
         // @TODO in any other case
-        console.log("jsonError: ", jsonError);
+        // console.log("jsonError: ", jsonError);
         setErrorMessage(jsonError.message);
       } catch (e) {
         if (e instanceof SyntaxError) {
           // @TODO in case not json error
-          console.log("json parse: ", error);
+          // console.log("json parse: ", error);
         } else {
-          console.log("unknown error: ", e);
+          // console.log("unknown error: ", e);
           setErrorMessage(e as string);
         }
       }
@@ -84,7 +84,7 @@ export default function LoginForm({
     } else {
       router.replace("/accounts");
     }
-    console.log("2fa_credentials rsp: ", rsp);
+    // console.log("2fa_credentials rsp: ", rsp);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -108,11 +108,11 @@ export default function LoginForm({
 
       if (!rsp?.ok) {
         if (rsp === undefined) {
-          console.log("undefined response");
+          // console.log("undefined response");
         }
         const { error } = rsp as SignInResponse;
         if (!error) {
-          console.log("no error message");
+          // console.log("no error message");
         }
 
         try {

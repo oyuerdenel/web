@@ -62,7 +62,7 @@ async function updateTransaction(transId: string, status: "verify" | "cancel") {
       );
     }
   } catch (e) {
-    console.log("transaction.rsp: ", response);
+    //console.log("transaction.rsp: ", response);
     return errorResponse(e);
   }
 }
@@ -80,7 +80,7 @@ export async function fetchTransactionTemplates() {
       );
     }
   } catch (e) {
-    console.log("transaction.rsp: ", response);
+    // console.log("transaction.rsp: ", response);
     return errorResponse(e);
   }
 }
@@ -93,7 +93,7 @@ export async function fetchTransactionPayees() {
       foo: "bar",
     })) as ApiResponse<PayeeList>;
     if (response.success) {
-      console.log(response.data?.payee_list);
+      // console.log(response.data?.payee_list);
       return dataResponse(response.data?.payee_list);
     } else {
       return errorResponse(
@@ -101,7 +101,7 @@ export async function fetchTransactionPayees() {
       );
     }
   } catch (e) {
-    console.log("transaction.rsp: ", response);
+    // console.log("transaction.rsp: ", response);
     return errorResponse(e);
   }
 }
@@ -118,7 +118,7 @@ export async function doTransaction(
       new AuthError(ErrorCode.Unauthorized, null, t("please-relogin"))
     );
 
-  console.log("transaction.formData: ", formData);
+  // console.log("transaction.formData: ", formData);
 
   const currencies = processResponse(await fetchCurrencies()) as Currency[];
   // console.log("transaction.currencies: ", currencies);
@@ -170,7 +170,7 @@ export async function doTransaction(
       sanitizedFormData: data,
     }) as BogdResponse<TransactionFormResponse>;
   } catch (e) {
-    console.log("transaction.rsp: ", rsp);
+    // console.log("transaction.rsp: ", rsp);
     return errorResponse(e);
   }
 }
@@ -206,7 +206,7 @@ export async function approveTransaction(
   const { data: confirmFormData } = parse;
   const { transactionFormData } = confirmFormData;
 
-  console.log("confirmFormData", confirmFormData);
+  // console.log("confirmFormData", confirmFormData);
 
   var body: TransactionRequestBody;
   body = {
@@ -243,7 +243,7 @@ export async function approveTransaction(
     } as EditPayeeRequestBody;
 
     const payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
-    console.log("payeersp", payeersp);
+    // console.log("payeersp", payeersp);
   }
 
   if (transactionFormData.saveTemplate) {
@@ -261,7 +261,7 @@ export async function approveTransaction(
     } as EditTemplateBody;
 
     const payeersp = await callApi(APIS.EDIT_TEMPLATE, editTemplateBody);
-    console.log("tempalte rsp: ", payeersp);
+    // console.log("tempalte rsp: ", payeersp);
   }
 
   return dataResponse({

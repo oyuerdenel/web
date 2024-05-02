@@ -114,7 +114,7 @@ async function request(
   } catch (e) {
     return errorResponse(e);
   }
-  console.log("rsp: ", rsp);
+  // console.log("rsp: ", rsp);
   if (rsp?.success) {
     return dataResponse(mutate(rsp));
   }

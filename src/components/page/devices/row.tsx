@@ -71,9 +71,9 @@ export function DeviceRow({ device }: { device: Device }) {
               try {
                 processResponse(await removeDevice(device.uuid));
               } catch (e) {
-                console.log("e", e);
+                // console.log("e", e);
                 if (e instanceof AuthError) {
-                  console.log("AuthError", e as AuthError);
+                  // console.log("AuthError", e as AuthError);
                   onOpenAuthRequiredModal("/devices");
                 }
               }

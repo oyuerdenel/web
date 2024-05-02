@@ -138,9 +138,9 @@ export const options = async function (
   fetchOptions.headers = {
     "Content-Type": "application/x-www-form-urlencoded",
   };
-  console.log(`${method.toLowerCase()}.external(${api.path})`);
+  // console.log(`${method.toLowerCase()}.external(${api.path})`);
   if (method.toLowerCase() != "get") {
-    console.log(`  body: `, unencryptedData);
+    // console.log(`  body: `, unencryptedData);
   }
   fetchOptions.method = method;
   return fetchOptions;
@@ -148,10 +148,10 @@ export const options = async function (
 
 export const response = async (fetchResponse: any, api: ApiObject) => {
   if (!fetchResponse?.ok) {
-    console.debug("response NOT ok");
-    console.debug("url:", HOST + api.path);
+    // console.debug("response NOT ok");
+    // console.debug("url:", HOST + api.path);
     const error_rsp_txt = await fetchResponse.text();
-    console.debug("response.text: ", error_rsp_txt);
+    // console.debug("response.text: ", error_rsp_txt);
     if (fetchResponse.status === 401) {
       throw new AuthError(
         ErrorCode.TokenExpired,
@@ -169,9 +169,9 @@ export const response = async (fetchResponse: any, api: ApiObject) => {
 };
 
 export const error = async (e: unknown, response: any) => {
-  console.debug("fetch error", e);
+  // console.debug("fetch error", e);
   if (response) {
-    console.debug("response.text: ", await response.text());
+    // console.debug("response.text: ", await response.text());
   }
   if (e instanceof BogdError) {
     return e;
@@ -241,7 +241,7 @@ export const postApi = async (
     body: data,
   };
 
-  console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
+  // console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
   /**
    * encrypt data for server External
    */
@@ -269,7 +269,7 @@ export const getApi = async (
   delete options.device;
   const header = await buildHeaders(api, uuid, device);
   options.headers = { ...header, ...options.headers };
-  console.debug("get.unencryptedData(", api.path, ") ");
+  // console.debug("get.unencryptedData(", api.path, ") ");
   return doFetch("GET", api, undefined, options);
 };
 
@@ -300,10 +300,10 @@ const doFetch = async (
       ...options,
     });
   } catch (e) {
-    console.debug("fetch error");
-    console.debug("url:", HOST + api.path);
+    // console.debug("fetch error");
+    // console.debug("url:", HOST + api.path);
     if (response) {
-      console.debug("response.text: ", await response.text());
+      // console.debug("response.text: ", await response.text());
     }
     if (!(typeof e === "string")) {
       e = new Error(e as string);
@@ -311,14 +311,14 @@ const doFetch = async (
     throw new BogdError(ErrorCode.FetchError, null, (e as Error).message);
   }
   if (!response?.ok) {
-    console.debug("response NOT ok");
-    console.debug("url:", HOST + api.path);
+    // console.debug("response NOT ok");
+    // console.debug("url:", HOST + api.path);
     const error_rsp_txt = await response.text();
-    console.debug("response.text: ", error_rsp_txt);
+    // console.debug("response.text: ", error_rsp_txt);
     if (decryptData) {
       try {
         const json = await decryptData(JSON.parse(error_rsp_txt));
-        console.log("response.json: ", json);
+        // console.log("response.json: ", json);
       } catch (e) {}
     }
 

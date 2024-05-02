@@ -168,7 +168,7 @@ const consumeResponse = async (response: any, api: ApiObject): Promise<any> => {
     !api?.skipRefreshToken &&
     (!Object.prototype.hasOwnProperty.call(api, "isSecure") || api?.isSecure)
   ) {
-    console.log("refreshToken on ", api.path);
+    // console.log("refreshToken on ", api.path);
     // var session = await getServerSession(authOptions);
     // response._set_cookie = await refreshToken(session?.remoteRefreshToken);
     response.doRefreshToken = true;
