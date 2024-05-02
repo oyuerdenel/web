@@ -62,12 +62,13 @@ export default async function Layout({
     },
   ] as SidebarObject[]
   links = links.filter((link) => !!link);
+  const NAV_BAR_HEIGHT = 80;
   return (
     <div className="h-full">
       <Navbar
         isBordered
         maxWidth={"full"}
-        className="bg-default-100 mb-2 rounded leading-[80px]"
+        className={`bg-default-100 rounded leading-[${NAV_BAR_HEIGHT}px]`}
       >
         <NavbarContent justify="start">
           <NavbarItem>
@@ -99,10 +100,10 @@ export default async function Layout({
       </Navbar>
       <ResizablePanelGroup
         direction="horizontal"
-        className="min-h-[800px] max-w-full rounded border"
+        className={`min-h-[calc(100vh-${NAV_BAR_HEIGHT}px)] max-w-full rounded border`}
         style={{
           width: "calc(100% - 1rem)",
-          margin: "0 0.5rem ",
+          margin: "0.5rem ",
         }}
       >
         <ResizablePanel collapsible={true} collapsedSize={2.5} minSize={10} maxSize={10}>
@@ -116,7 +117,7 @@ export default async function Layout({
         </ResizablePanel>
         <ResizableHandle withHandle className="bg-default" />
         <ResizablePanel>
-          <div className="min-h-full container mx-auto items-center p-1">
+          <div className="min-h-full container items-center mx-8 my-4">
             {children}
           </div>
         </ResizablePanel>
