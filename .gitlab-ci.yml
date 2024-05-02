@@ -14,7 +14,7 @@ lint:
     - docker run prep npm run lint
     - docker run prep npx tsc
   rules:
-    - if: $CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: ($CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event")  && $CI_PROJECT_NAMESPACE == "internet-banking"
       changes:
         - 'src/**/*'
         - 'public/**/*'
@@ -38,7 +38,7 @@ Build:Staging:
     - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
     - docker push $DOCKER_REGISTRY/bb-ib:staging
   rules:
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
       changes:
         - 'src/**/*'
         - 'public/**/*'
@@ -76,7 +76,7 @@ Deploy:Staging:
   needs:
     ["Build:Staging"]
   rules:
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
       changes:
         - 'src/**/*'
         - 'public/**/*'
