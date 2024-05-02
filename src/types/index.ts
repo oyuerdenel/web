@@ -13,3 +13,8 @@ export type ApiObject = {
   skipRefreshToken?: boolean;
 };
 
+export type SidebarObject = {
+  name: string;
+  link: string;
+  icon?: string;
+};

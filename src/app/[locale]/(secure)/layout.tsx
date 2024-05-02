@@ -5,7 +5,6 @@ import {
   NavbarContent,
   NavbarItem,
 } from "@nextui-org/react";
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 import { getServerSession } from "next-auth";
@@ -14,19 +13,17 @@ import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 import NavProfile from "@/components/molecules/nav-profile";
 
-//import iconHome from '@public/images/home.svg';
-//import iconTransaction from '@public/images/transaction.svg';
-
 const iconHome = require("@public/images/home.svg");
 const iconTransaction = require("@public/images/transaction.svg");
-
 import Logo from "@/components/atom/logo";
+
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import SidebarItem from "./sidemenu";
+import { SidebarObject } from "@/types";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -45,7 +42,7 @@ export default async function Layout({
   var links = [
     {
       name: t("accounts"),
-      href: "/accounts",
+      link: "/accounts",
       icon: iconHome,
     },
     !isCorporate(session) ||
@@ -54,16 +51,16 @@ export default async function Layout({
     session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
       ? {
           name: t("transfer"),
-          href: "/transfer",
+          link: "/transfer",
           icon: iconTransaction,
         }
       : undefined,
     {
       name: "Test",
-      href: "/test",
+      link: "/test",
       icon: iconTransaction,
     },
-  ];
+  ] as SidebarObject[]
   links = links.filter((link) => !!link);
   return (
     <div className="h-full">
@@ -112,7 +109,7 @@ export default async function Layout({
           <div className="flex h-full p-3">
             <span className="font-semibold">
               {links.map((link) => (
-                <SidebarItem link={link?.href || ""} name={link?.name || ""} icon={link?.icon || ""} />
+                <SidebarItem itemParams={link} key={"sidebarItem"} />
               ))}
             </span>
           </div>
