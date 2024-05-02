@@ -24,6 +24,7 @@ import { BankFee } from "@/lib/data/types";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
+  data: null
 };
 
 export default function ConfirmForm({

@@ -49,18 +49,17 @@ export class BogdError extends Error {
   }
 }
 
-
 export var isNumber = function isNumber(value: any) {
-  return typeof value === 'number' && isFinite(value);
-}
+  return typeof value === "number" && isFinite(value);
+};
 
 export var isNumberObject = function isNumberObject(n: any) {
-  return (Object.prototype.toString.apply(n) === '[object Number]');
-}
+  return Object.prototype.toString.apply(n) === "[object Number]";
+};
 
-export var isCustomNumber = function isCustomNumber(n: any){
+export var isCustomNumber = function isCustomNumber(n: any) {
   return isNumber(n) || isNumberObject(n);
-}
+};
 
 export class AuthError extends BogdError {}
 
@@ -117,16 +116,16 @@ export function errorResponse(error: any): BogdResponse<any> {
   }
 }
 
-export function dataResponse(
-  data: any,
+export function dataResponse<Type>(
+  data: Type,
   { doRefreshToken }: { doRefreshToken?: boolean } | undefined = {
     doRefreshToken: false,
   }
-): BogdResponse<any> {
+): BogdResponse<Type> {
   return { error: null, data, doRefreshToken };
 }
 
-export function processResponse(rsp: BogdResponse<any>): any {
+export function processResponse<Type>(rsp: BogdResponse<Type>): Type {
   if (
     rsp.error &&
     typeof rsp.error == "string" &&
@@ -138,6 +137,13 @@ export function processResponse(rsp: BogdResponse<any>): any {
 
       case "bogd-error":
         throw new BogdError(rsp.code as string, rsp.data, rsp.message);
+
+      default:
+        throw new BogdError(
+          "unknown-error",
+          {},
+          "Алдаа гарлаа, дахин оролдоно уу"
+        );
     }
   } else {
     return rsp.data;

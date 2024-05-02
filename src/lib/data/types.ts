@@ -11,7 +11,7 @@ export interface ExchangeRate {
 export type ApiResponse<type> = {
   success: boolean;
   message?: string;
-  data?: type;
+  data: type;
   doRefreshToken?: boolean;
 };
 
@@ -73,6 +73,11 @@ export type EditTemplateBody = {
   from_acc: string;
   description: string;
 };
+
+export type PendingTransactionUpdateRequest = {
+  trans_id: string,
+  status: "verify" | "cancel"
+}
 
 export type TransactionsByType = {
   transactions: TransferTransaction[];

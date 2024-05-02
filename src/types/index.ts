@@ -1,7 +1,7 @@
 export type BogdResponse<type> = {
   error?: string | null;
   code?: string;
-  data?: type;
+  data: type;
   message?: string;
   doRefreshToken?: boolean;
 };

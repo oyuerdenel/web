@@ -55,6 +55,7 @@ const DEBOUNCE_DELAY = 500;
 
 const initialState: BogdResponse<any> = {
   error: null,
+  data: null
 };
 
 export type TransactionFormProps = {

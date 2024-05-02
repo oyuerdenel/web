@@ -21,6 +21,7 @@ import { useEffect } from "react";
 
 const initialState: BogdResponse<any> = {
   error: null,
+  data: null
 };
 
 export default function ResetPasswordForm() {

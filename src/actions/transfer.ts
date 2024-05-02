@@ -24,6 +24,7 @@ import {
   PayeeList,
   EditPayeeRequestBody,
   EditTemplateBody,
+  PendingTransactionUpdateRequest,
 } from "@/lib/data/types";
 import { z } from "zod";
 import { fetchCurrencies } from "./public";
@@ -44,14 +45,14 @@ export async function cancelTransaction(transId: string) {
   return updateTransaction(transId, "cancel");
 }
 
-async function updateTransaction(transId: string, status: string) {
+async function updateTransaction(transId: string, status: "verify" | "cancel") {
   var response: ApiResponse<any> | undefined = undefined;
 
   try {
     response = await callApi(APIS.UPDATE_PENDING_TRANSACTION, {
       trans_id: transId,
       status: status,
-    });
+    } as PendingTransactionUpdateRequest);
     if (response.success) {
       revalidatePath("/verify-transfer");
       return dataResponse(true);
@@ -256,7 +257,7 @@ export async function approveTransaction(
       from_acc: transactionFormData.account,
       curr_code: transactionFormData.currency,
       amount: transactionFormData.amount,
-      description: transactionFormData.description
+      description: transactionFormData.description,
     } as EditTemplateBody;
 
     const payeersp = await callApi(APIS.EDIT_TEMPLATE, editTemplateBody);
@@ -284,4 +285,4 @@ export type ApproveTransactionResponse = {
   message: string;
   success: boolean;
   transactionId?: number;
-};
+} | null;

@@ -23,10 +23,18 @@ import { UAParser } from "ua-parser-js";
 import { AuthError, ErrorCode } from "@/lib/utils";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
-import { ApiResponse } from "./types";
+import { ApiResponse, StatementRequestBody, StatementResponse } from "./types";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
+
+export default {
+  getStatementList: (body: StatementRequestBody) => {
+    return callApi(APIS.STATEMENT, body) as Promise<
+      ApiResponse<StatementResponse>
+    >;
+  },
+};
 
 export async function options(api: ApiObject, options: CustomRequestInit = {}) {
   return internalOptions(api, options, buildHeaders, nodeEncryptData);

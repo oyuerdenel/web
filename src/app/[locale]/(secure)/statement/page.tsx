@@ -33,7 +33,7 @@ export default async function Page({
   if (!searchParams.total_page) {
     var statement_list: ModifiedStatementResponse;
     try {
-      statement_list = processResponse(
+      statement_list = processResponse<StatementResponse>(
         await fetchStatements(searchParams)
       ) as ModifiedStatementResponse;
     } catch (e) {
