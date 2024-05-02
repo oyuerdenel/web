@@ -88,7 +88,7 @@ export const authOptions: NextAuthOptions = {
 
         const ua = UAParser(headers().get("User-Agent") || undefined);
 
-        console.log("authorize");
+        // console.log("authorize");
         let authResponse = null;
         authResponse = await callApi(APIS.LOGIN, {
           username,
@@ -140,7 +140,7 @@ function processAuthResponse(
   authResponse: ApiResponse<any>,
   password?: string
 ) {
-  console.log("authResponse: ", authResponse);
+  // console.log("authResponse: ", authResponse);
   if (!authResponse.success) {
     throw BogdError.ErrorJson(
       ErrorCode.RemoteError,

@@ -1,9 +1,6 @@
 "use server";
 
-import {
-  APIS,
-  callApi,
-} from "@/lib/data/api.server";
+import { APIS, callApi } from "@/lib/data/api.server";
 import { errorResponse, dataResponse, BogdError, ErrorCode } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { AccountListResponse, ApiResponse } from "@/lib/data/types";
@@ -24,12 +21,10 @@ export const fetchAccounts = async () => {
 
 export const fetchAccountName = async (bank: string, accountNo: string) => {
   try {
-    const resp = (await callApi(
-      APIS.CAM_SEARCH_BY_ACCOUNT, {
-        acnt_code: accountNo,
-        bank_code: bank
-      }
-    )) as ApiResponse<AccountListResponse>;
+    const resp = (await callApi(APIS.CAM_SEARCH_BY_ACCOUNT, {
+      acnt_code: accountNo,
+      bank_code: bank,
+    })) as ApiResponse<AccountListResponse>;
     //console.log("fetchAccountName resp", resp);
     return dataResponse(resp.data) as BogdResponse<AccountListResponse>;
   } catch (e) {
@@ -45,21 +40,20 @@ export async function changeDisplayName(
     account_no: formData.get("account_no"),
     display_name: formData.get("display_name"),
   };
-  var rsp =  request(
-    (rsp) => ({ message: rsp.message}),
+  var rsp = request(
+    (rsp) => ({ message: rsp.message }),
     APIS.CHANGE_DISPLAYNAME,
     rawFormData
   );
-  revalidatePath('/accounts');
+  revalidatePath("/accounts");
   return rsp;
 }
 
 async function request(
   mutate: (response: ApiResponse<any>) => any,
   api: ApiObject,
-  data: object,
+  data: object
 ) {
-
   let rsp: ApiResponse<any> = { success: false, data: null, message: "" };
   try {
     rsp = await callApi(api, data);
@@ -74,7 +68,6 @@ async function request(
   }
   return errorResponse(new BogdError(ErrorCode.RemoteError, null, rsp.message));
 }
-
 
 export type changeDisplaynameResponse = {
   message?: string;

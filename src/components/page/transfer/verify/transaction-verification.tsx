@@ -47,7 +47,7 @@ export default function TransactionVerification({
       const processedResponse = processResponse(response);
       toast.success(t("success"));
     } catch (e) {
-      console.log("handleApprove.catch: ", e);
+      // console.log("handleApprove.catch: ", e);
       if (e instanceof AuthError) {
         onOpenAuthRequiredModal("/verify-transfer");
       } else if (e instanceof BogdError) {

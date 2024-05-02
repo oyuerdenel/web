@@ -8,7 +8,7 @@ import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { useTranslations } from "next-intl";
 
 import { CancelButton } from "@/components/atom";
-import  Button  from "@/components/atom/button"
+import Button from "@/components/atom/button";
 
 export default function ConfirmCodeForm({
   vId = "",
@@ -30,10 +30,10 @@ export default function ConfirmCodeForm({
     const formData = new FormData(e.target as HTMLFormElement);
     try {
       const resp = await processResponse(await confirmCode(formData));
-      console.log("formData", formData);
+      // console.log("formData", formData);
       onSuccess(formData.get("remember_this_device") ?? false);
     } catch (e) {
-      console.log(e);
+      // console.log(e);
       setCode("");
       onError(e);
     }
@@ -58,7 +58,9 @@ export default function ConfirmCodeForm({
           <Button variant="bordered" onPress={onResend}>
             {t("resend")}
           </Button>
-          <Button type="submit" color="primary">{t("verify")}</Button>
+          <Button type="submit" color="primary">
+            {t("verify")}
+          </Button>
         </div>
       </form>
     </div>

@@ -53,7 +53,7 @@ export default function ConfirmForm({
         processResponse(response) as ApproveTransactionResponse | undefined;
 
       if (formResponse?.success) {
-        console.log("formResponse", formResponse);
+        // console.log("formResponse", formResponse);
         onClose();
         onSuccess(formResponse.message, formResponse.transactionId);
       } else if (formResponse?.success === false) {
@@ -61,7 +61,7 @@ export default function ConfirmForm({
         // onSuccess("test", 6516513);
       }
     } catch (e) {
-      console.log(e);
+      // console.log(e);
     }
   }, [response, onClose, onSuccess]);
 

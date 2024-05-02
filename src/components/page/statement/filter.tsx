@@ -18,6 +18,8 @@ import { Account } from "@/lib/data/types";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
+import { Button as MyButton } from "@nextui-org/react";
+import { useDisclosure } from "@nextui-org/react";
 export default function StatementFilter({
   searchParams,
 }: {
@@ -33,6 +35,8 @@ export default function StatementFilter({
   } else {
     locales = enUS;
   }
+
+  const { onClose } = useDisclosure();
 
   const [value, setValue] = React.useState({
     from: new Date(searchParams?.start_date || Date.now()),
@@ -77,6 +81,13 @@ export default function StatementFilter({
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
+  const handleModalClose = () => {
+    onClose();
+  };
+  const handleClosePopover = () => {
+    onClose();
+  };
+
   return (
     <form
       onSubmit={handleSearch}
@@ -104,6 +115,14 @@ export default function StatementFilter({
             </Button>
           </PopoverTrigger>
           <PopoverContent>
+            <button
+              color="danger"
+              onClick={() => {
+                onClose(); // Close the popover
+              }}
+            >
+              Close
+            </button>
             <Calendar
               locale={locales}
               mode="range"

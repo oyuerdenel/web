@@ -24,7 +24,7 @@ export const fetchRecentStatements = async () => {
     const resp = (await callApi(
       APIS.STATEMENT_LIST
     )) as ApiResponse<Transaction>;
-    console.log("resp", resp);
+    // console.log("resp", resp);
     return dataResponse(resp.data) as BogdResponse<Transaction>;
   } catch (e) {
     return errorResponse(e);

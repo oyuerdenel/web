@@ -35,18 +35,15 @@ export default function ThemePage() {
   const { theme, setTheme } = useTheme();
 
   const lightOrDark = theme?.split("-")[1];
-  console.log("localStorage.getItem('theme')", localStorage.getItem("theme"));
+  // console.log("localStorage.getItem('theme')", localStorage.getItem("theme"));
 
   return (
     <div className="flex h-full flex-col items-center justify-center">
       <select
         value={theme}
         onChange={(e) => {
-          console.log("e.target.value: ", e.target.value);
-          console.log(
-            "localStorage.getItem('theme')",
-            localStorage.getItem("theme")
-          );
+          // console.log("e.target.value: ", e.target.value);
+          // console.log("localStorage.getItem('theme')",localStorage.getItem("theme"));
 
           setTheme(e.target.value);
         }}

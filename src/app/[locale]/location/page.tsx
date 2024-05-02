@@ -1,9 +1,17 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { getTranslations } from "next-intl/server";
-import { Image, Table, TableHeader, TableBody, TableRow, TableCell, TableColumn } from '@nextui-org/react';
+import {
+  Image,
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableCell,
+  TableColumn,
+} from "@nextui-org/react";
 import { AuthError, processResponse } from "@/lib/utils";
-import { LocationResponse} from "@/lib/data/types";
+import { LocationResponse } from "@/lib/data/types";
 import { redirect } from "next/navigation";
 import { fetchLocations } from "@/actions/location";
 /**
@@ -11,14 +19,14 @@ import { fetchLocations } from "@/actions/location";
  */
 
 export default async function Page() {
- const session = await getServerSession(authOptions);
+  const session = await getServerSession(authOptions);
 
   const t = await getTranslations("accounts");
   let locations: LocationResponse;
-    locations = processResponse(await fetchLocations()) as LocationResponse;
-    //locations.loc_list.forEach(console.log);
-    
-    /*<li key={`${loc.latitude}-${loc.longitude}-${loc.loc_name}`}>
+  locations = processResponse(await fetchLocations()) as LocationResponse;
+  //locations.loc_list.forEach(console.log);
+
+  /*<li key={`${loc.latitude}-${loc.longitude}-${loc.loc_name}`}>
               <h3>{loc.bus_hours}</h3>
               <h3>{loc.address}</h3>
               <h3>{loc.phone}</h3>
@@ -33,10 +41,5 @@ export default async function Page() {
               
             </li>
             */
-    return (
-      <div>
-        Locations
-      </div>
-        
-    );
+  return <div>Locations</div>;
 }
