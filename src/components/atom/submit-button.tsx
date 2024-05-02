@@ -7,6 +7,7 @@ import { useFormStatus } from "react-dom";
 export default function SubmitButton({
   isDisabled = undefined,
   isLoading = undefined,
+  color = "primary",
   ...props
 }: ButtonProps) {
   const { pending } = useFormStatus();

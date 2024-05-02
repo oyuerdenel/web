@@ -61,7 +61,8 @@
     },
     "send": "Send",
     "remove": "Хасах",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "batch-transfer": "Batch transfer"
   },
   "devices": {
     "my-devices": "My devices",
