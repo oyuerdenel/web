@@ -9,19 +9,12 @@ import { processResponse } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import { Fragment } from "react";
 import { Image } from "@nextui-org/react";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableRow,
-} from "@/components/ui/table";
+import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useFormatter } from "next-intl";
-import StatementTableHeader from "./table-header";
-import { TableWidth } from "./table-header";
+import { TableWidth } from "./custom-table";
 import Span from "@/components/atom/sensitive-span";
-import { useTransition } from "react";
 import { getTranslations } from "next-intl/server";
+import CustomTable from "./custom-table";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -66,8 +59,7 @@ export default async function StatementTable({
   if (!statement_list) return null;
 
   return (
-    <Table className="border border-foreground-200 my-3">
-      <StatementTableHeader />
+    <CustomTable>
       <TableBody>
         {statement_list.transactions.length > 0 ? (
           <>
@@ -145,7 +137,7 @@ export default async function StatementTable({
           </TableRow>
         )}
       </TableBody>
-    </Table>
+    </CustomTable>
   );
 }
 const FormatWrapper = ({ value }: { value: number }) => {

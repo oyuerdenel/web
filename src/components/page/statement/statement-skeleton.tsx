@@ -1,11 +1,10 @@
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
-import StatementTableHeader from "./table-header";
-import { TableWidth } from "./table-header";
+import { TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { TableWidth } from "./custom-table";
 import { Skeleton } from "@nextui-org/react";
+import CustomTable from "./custom-table";
 export default function statementSkeleton() {
   return (
-    <Table className="border border-foreground-300 rounded-full">
-      <StatementTableHeader />
+    <CustomTable>
       <TableBody>
         <TableRow className="flex items-center">
           <TableCell className={`${TableWidth.date} `}>
@@ -24,7 +23,7 @@ export default function statementSkeleton() {
           <SkeletonRow key={i} />
         ))}
       </TableBody>
-    </Table>
+    </CustomTable>
   );
 }
 
