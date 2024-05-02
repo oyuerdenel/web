@@ -7,7 +7,7 @@ import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
 import AccountNode from "@/components/atom/account-list";
 import { useFormatter } from "next-intl";
-import withTranslationsProvider from '@/components/atom/with-translations-provider';
+import withTranslationsProvider from "@/components/atom/with-translations-provider";
 export default async function Page() {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/");
@@ -20,7 +20,7 @@ export default async function Page() {
     return (
       <>
         <h1>{t("accounts")}</h1>
-        <div className="max-w-4xl border p-5" >
+        <div className="max-w-4xl border border-foreground-300 p-5">
           {accounts.types.map((type) => (
             <div key={type.id} className="">
               <h3>{type.name}</h3>

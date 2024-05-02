@@ -20,9 +20,9 @@ import NavProfile from "@/components/molecules/nav-profile";
 //import iconHome from 'public/images/home.svg';
 //import iconTransaction from '@public/images/transaction.svg';
 
-import iconHome from '../../../../public/images/home.svg';
-import iconTransaction from '../../../../public/images/transaction.svg';
-import Image from 'next/image';
+const iconHome = require("@public/images/home.svg");
+const iconTransaction = require("@public/images/transaction.svg");
+import Image from "next/image";
 
 import Logo from "@/components/atom/logo";
 import {
@@ -116,9 +116,22 @@ export default async function Layout({
           <div className="flex h-full p-2">
             <span className="font-semibold ">
               {links.map((link) => (
-                <div key={link?.href} className="text-color p-2 flex items-center justify-start">
-                  <Image priority src={link?.icon} alt={""} width={25} height={25} />
-                  <Link key={link?.name} href={link?.href || ""} className="ml-2">
+                <div
+                  key={link?.href}
+                  className="text-color p-2 flex items-center justify-start"
+                >
+                  <Image
+                    priority
+                    src={link?.icon}
+                    alt={""}
+                    width={25}
+                    height={25}
+                  />
+                  <Link
+                    key={link?.name}
+                    href={link?.href || ""}
+                    className="ml-2"
+                  >
                     {link?.name}
                   </Link>
                 </div>

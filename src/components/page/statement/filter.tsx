@@ -16,7 +16,6 @@ import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { Account } from "@/lib/data/types";
 import { AccountSelect } from "../transfer";
-import { FiCheckCircle } from "react-icons/fi";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
 export default function StatementFilter({
@@ -54,21 +53,25 @@ export default function StatementFilter({
       params.set("start_date", formData.get("start_date")?.toString() || "");
       params.set("end_date", formData.get("end_date")?.toString() || "");
       params.set("page_size", formData.get("page_size")?.toString() || "");
-      console.log("params", params.toString());
     }
     params.delete("total_page");
     params.delete("page");
-    console.log("value.from", formatDate(value?.from, "yyyy-MM-dd"));
-    console.log("value.to", formatDate(value?.to, "yyyy-MM-dd"));
 
     replace(`${pathname}?${params.toString()}`);
     // onChange(params)
     return false;
   }
-  const onDateChanged = (value: any) => {
-    console.log("new value", value);
-
-    setValue(value);
+  const onDateChanged = (settablevalue: any) => {
+    if (
+      !!settablevalue &&
+      settablevalue.to === undefined &&
+      !!settablevalue.from
+    ) {
+      var newValue = { from: settablevalue.from, to: settablevalue.from };
+      setValue(newValue);
+      return;
+    }
+    setValue(settablevalue);
   };
 
   const [selectedAcct, setSelectedAcct] = useState(
@@ -105,11 +108,12 @@ export default function StatementFilter({
               locale={locales}
               mode="range"
               selected={value}
-              onSelect={onDateChanged}
               numberOfMonths={2}
               disabled={(date) => date > new Date(Date.now())}
               modifiersStyles={{ disabled: { color: "grey" } }}
-              defaultMonth={new Date(Date.now())}
+              defaultMonth={value?.from}
+              initialFocus
+              onSelect={onDateChanged}
             />
           </PopoverContent>
         </Popover>
@@ -118,13 +122,15 @@ export default function StatementFilter({
         <input hidden defaultValue={searchParams?.page_size} name="page_size" />
         <input
           hidden
-          value={formatDate(value?.from, "yyyy-MM-dd")}
+          value={value?.from ? formatDate(value?.from, "yyyy-MM-dd") : ""}
           name="start_date"
+          readOnly
         />
         <input
           hidden
-          value={formatDate(value?.to, "yyyy-MM-dd")}
+          value={value?.to ? formatDate(value?.to, "yyyy-MM-dd") : ""}
           name="end_date"
+          readOnly
         />
         <SubmitButton type="submit" color="primary">
           хайх
