@@ -10,6 +10,7 @@ import {
 import { Transaction } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import XLSX from "xlsx";
+import { Row } from "@/types/excel";
 
 export const fetchStatements = async (body: StatementRequestBody) => {
   try {
@@ -32,6 +33,19 @@ export const fetchRecentStatements = async () => {
   }
 };
 
+const headerArray = [
+  "transferType",
+  "fromAcct",
+  "currency",
+  "toBank",
+  "toAcctNo",
+  "toAcctName",
+  "toCurrency",
+  "description",
+  "currencyChoice",
+  "amount",
+];
+
 export const uploadBatchXlsx = async (
   prevState: TransferBatchUploadFormState,
   formData: FormData
@@ -40,18 +54,29 @@ export const uploadBatchXlsx = async (
   if (!file) {
     return { message: null, error: "файл байхгүй" };
   }
-
   try {
     const book = XLSX.read(await file.arrayBuffer());
+    const rawData = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], {
+      header: headerArray,
+    }) as Row[];
+
+    rawData.splice(0, 1);
+    rawData.splice(
+      rawData.findIndex((row) => (row.toBank as string) === "Тайлбар")
+    );
+    rawData.forEach((row) => {
+      row.amount = +row.amount;
+      row.transferType = +row.transferType as 1 | 2;
+      row.currencyChoice = +row.currencyChoice as 1 | 2;
+    });
+
     return {
       message: "success",
-      data: XLSX.utils.sheet_to_html(book.Sheets[book.SheetNames[0]]),
+      data: rawData,
     };
   } catch (e) {
     return { message: null, error: (e as Error).message };
   }
-
-  return { message: null, error: undefined };
 };
 
 export type TransferBatchUploadFormState = {
