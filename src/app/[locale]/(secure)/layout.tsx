@@ -12,9 +12,6 @@ import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 import NavProfile from "@/components/molecules/nav-profile";
-
-const iconHome = require("@public/images/home.svg");
-const iconTransaction = require("@public/images/transaction.svg");
 import Logo from "@/components/atom/logo";
 
 import {
@@ -43,7 +40,7 @@ export default async function Layout({
     {
       name: t("accounts"),
       link: "/accounts",
-      icon: iconHome,
+      icon: "home.svg",
     },
     !isCorporate(session) ||
     session.roles.indexOf(ROLE_TRANSFER) > -1 ||
@@ -52,23 +49,23 @@ export default async function Layout({
       ? {
           name: t("transfer"),
           link: "/transfer",
-          icon: iconTransaction,
+          icon: "transaction.svg",
         }
       : undefined,
     {
       name: "Test",
       link: "/test",
-      icon: iconTransaction,
+      icon: "transaction.svg",
     },
   ] as SidebarObject[]
   links = links.filter((link) => !!link);
-  const NAV_BAR_HEIGHT = 80;
+  const NAV_BAR_HEIGHT = "80px";
   return (
     <div className="h-full">
       <Navbar
         isBordered
         maxWidth={"full"}
-        className={`bg-default-100 rounded leading-[${NAV_BAR_HEIGHT}px]`}
+        className={`bg-default-100 rounded leading-[${NAV_BAR_HEIGHT}]`}
       >
         <NavbarContent justify="start">
           <NavbarItem>
@@ -100,13 +97,13 @@ export default async function Layout({
       </Navbar>
       <ResizablePanelGroup
         direction="horizontal"
-        className={`min-h-[calc(100vh-${NAV_BAR_HEIGHT}px)] max-w-full rounded border`}
+        className={`min-h-[calc(100vh-${NAV_BAR_HEIGHT})] max-w-full rounded border`}
         style={{
           width: "calc(100% - 1rem)",
           margin: "0.5rem ",
         }}
       >
-        <ResizablePanel collapsible={true} collapsedSize={2.5} minSize={10} maxSize={10}>
+        <ResizablePanel collapsible={true} collapsedSize={2.5} minSize={10} maxSize={10} defaultSize={10}>
           <div className="flex h-full p-3">
             <span className="font-semibold">
               {links.map((link) => (
@@ -115,8 +112,8 @@ export default async function Layout({
             </span>
           </div>
         </ResizablePanel>
-        <ResizableHandle withHandle className="bg-default" />
-        <ResizablePanel>
+        <ResizableHandle withHandle className="bg-default"/>
+        <ResizablePanel defaultSize={90}>
           <div className="min-h-full container items-center mx-8 my-4">
             {children}
           </div>

@@ -16,5 +16,5 @@ export type ApiObject = {
 export type SidebarObject = {
   name: string;
   link: string;
-  icon?: any;
+  icon?: string;
 };
