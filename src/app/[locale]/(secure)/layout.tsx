@@ -1,10 +1,6 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
-import {
-  Navbar,
-  NavbarContent,
-  NavbarItem,
-} from "@nextui-org/react";
+import { Divider, Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
 import { getTranslations } from "next-intl/server";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 import { getServerSession } from "next-auth";
@@ -19,8 +15,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import SidebarItem from "./sidemenu";
 import { SidebarObject } from "@/types";
+import SidebarMenu from "./sidemenu/sidemenu";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -57,27 +53,18 @@ export default async function Layout({
       link: "/test",
       icon: "transaction.svg",
     },
-  ] as SidebarObject[]
+  ] as SidebarObject[];
   links = links.filter((link) => !!link);
-  const NAV_BAR_HEIGHT = "80px";
   return (
     <div className="h-full">
       <Navbar
         isBordered
         maxWidth={"full"}
-        className={`bg-default-100 rounded leading-[${NAV_BAR_HEIGHT}]`}
+        className={`bg-default-100 rounded leading-[80px]`}
       >
         <NavbarContent justify="start">
           <NavbarItem>
             <Logo />
-          </NavbarItem>
-          {session.user.companyName && (
-            <NavbarItem>
-              <span>{session.user.companyName}</span>
-            </NavbarItem>
-          )}
-          <NavbarItem>
-            <SensitivityToggle />
           </NavbarItem>
         </NavbarContent>
         <NavbarContent justify="end">
@@ -97,22 +84,22 @@ export default async function Layout({
       </Navbar>
       <ResizablePanelGroup
         direction="horizontal"
-        className={`min-h-[calc(100vh-${NAV_BAR_HEIGHT})] max-w-full rounded border`}
+        className={`min-h-[calc(100vh-80px)] max-w-full rounded border`}
         style={{
           width: "calc(100% - 1rem)",
           margin: "0.5rem ",
         }}
       >
-        <ResizablePanel collapsible={true} collapsedSize={2.5} minSize={10} maxSize={10} defaultSize={10}>
-          <div className="flex h-full p-3">
-            <span className="font-semibold">
-              {links.map((link) => (
-                <SidebarItem itemParams={link} key={"sidebarItem"} />
-              ))}
-            </span>
-          </div>
+        <ResizablePanel
+          collapsible={true}
+          collapsedSize={2.5}
+          minSize={10}
+          maxSize={12}
+          defaultSize={10}
+        >
+          <SidebarMenu items={links} companyName={session.user.companyName} key={"sidebar-menu"} />
         </ResizablePanel>
-        <ResizableHandle withHandle className="bg-default"/>
+        <ResizableHandle withHandle className="bg-default" />
         <ResizablePanel defaultSize={90}>
           <div className="min-h-full container items-center mx-8 my-4">
             {children}

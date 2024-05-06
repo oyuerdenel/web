@@ -5,12 +5,7 @@ import { StatementRequestBody } from "@/lib/data/types";
 import { useState } from "react";
 import * as React from "react";
 import { formatDate } from "date-fns";
-import {
-  Popover,
-  PopoverTrigger,
-  PopoverContent,
-  Button,
-} from "@nextui-org/react";
+
 import { Calendar } from "@/components/ui/calendar";
 import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
@@ -18,8 +13,17 @@ import { Account } from "@/lib/data/types";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
-import { Button as MyButton } from "@nextui-org/react";
-import { useDisclosure } from "@nextui-org/react";
+import { Button as MyButton, Popover, PopoverContent, PopoverTrigger } from "@nextui-org/react";
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button,
+  useDisclosure,
+} from "@nextui-org/react";
+
 export default function StatementFilter({
   searchParams,
 }: {
@@ -88,6 +92,8 @@ export default function StatementFilter({
     onClose();
   };
 
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+
   return (
     <form
       onSubmit={handleSearch}
@@ -105,55 +111,76 @@ export default function StatementFilter({
       />
       <div className="flex relative">
         <div className="text-xs absolute -top-[25px]">Огноо</div>
-        <Popover placement="top" showArrow>
-          <PopoverTrigger className="">
-            <Button color="default">
-              {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
-              <TiArrowRight size={15} />{" "}
-              {formatDate(value?.to || new Date(Date.now()), "yyyy-MM-dd")}
-              <LuCalendarDays size={15} />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent>
-            <button
-              color="danger"
-              onClick={() => {
-                onClose(); // Close the popover
-              }}
-            >
-              Close
-            </button>
-            <Calendar
-              locale={locales}
-              mode="range"
-              selected={value}
-              numberOfMonths={2}
-              disabled={(date) => date > new Date(Date.now())}
-              modifiersStyles={{ disabled: { color: "grey" } }}
-              defaultMonth={value?.from}
-              initialFocus
-              onSelect={onDateChanged}
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-      <div className="self-end">
-        <input hidden defaultValue={searchParams?.page_size} name="page_size" />
-        <input
-          hidden
-          value={value?.from ? formatDate(value?.from, "yyyy-MM-dd") : ""}
-          name="start_date"
-          readOnly
-        />
-        <input
-          hidden
-          value={value?.to ? formatDate(value?.to, "yyyy-MM-dd") : ""}
-          name="end_date"
-          readOnly
-        />
-        <SubmitButton type="submit" color="primary">
-          хайх
-        </SubmitButton>
+        {/* <Popover placement="bottom" showArrow={true}>
+      <PopoverTrigger>
+        <Button>Open Popover</Button>
+      </PopoverTrigger>
+      <PopoverContent>
+        <div className="px-1 py-2">
+          <div className="text-small font-bold">Popover Content</div>
+          <div className="text-tiny">This is the popover content</div>
+        </div>
+      </PopoverContent>
+    </Popover>>
+< */}
+        <Button color="default" onPress={onOpen}>
+          {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
+          <TiArrowRight size={15} />{" "}
+          {formatDate(value?.to || new Date(Date.now()), "yyyy-MM-dd")}
+          <LuCalendarDays size={15} />
+        </Button>
+        <Modal isOpen={isOpen} onClose={handleModalClose} size="xl" hideCloseButton placement="top">
+          <ModalContent>
+            {(onClose) => (
+              <>
+                <ModalHeader className="flex flex-col gap-1">
+                  Хугацаа сонгох
+                </ModalHeader>
+                <ModalBody>
+                  <Calendar
+                    locale={locales}
+                    mode="range"
+                    selected={value}
+                    numberOfMonths={2}
+                    disabled={(date) => date > new Date(Date.now())}
+                    modifiersStyles={{ disabled: { color: "grey" } }}
+                    defaultMonth={value?.from}
+                    initialFocus
+                    onSelect={onDateChanged}
+                  />
+                  <div className="self-end">
+                    <input
+                      hidden
+                      defaultValue={searchParams?.page_size}
+                      name="page_size"
+                    />
+                    <input
+                      hidden
+                      value={
+                        value?.from ? formatDate(value?.from, "yyyy-MM-dd") : ""
+                      }
+                      name="start_date"
+                      readOnly
+                    />
+                    <input
+                      hidden
+                      value={
+                        value?.to ? formatDate(value?.to, "yyyy-MM-dd") : ""
+                      }
+                      name="end_date"
+                      readOnly
+                    />
+                  </div>
+                </ModalBody>
+                <ModalFooter>
+                  <SubmitButton onPress={handleModalClose} type="submit">
+                    Хайх
+                  </SubmitButton>
+                </ModalFooter>
+              </>
+            )}
+          </ModalContent>
+        </Modal>
       </div>
     </form>
   );

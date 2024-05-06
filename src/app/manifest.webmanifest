@@ -1,0 +1,14 @@
+{
+  "name": "Богд банк хувьцаат компани",
+  "short_name": "Богд банк",
+  "description": "Богд банк - Итгэл түгээнэ",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
