@@ -1,7 +1,7 @@
 "use server";
 
 import Api, { APIS, callApi } from "@/lib/data/api.server";
-import { errorResponse, dataResponse } from "@/lib/utils";
+import { errorResponse, dataResponse, AuthError, BogdError } from "@/lib/utils";
 import {
   ApiResponse,
   StatementRequestBody,
@@ -11,6 +11,7 @@ import { Transaction } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import XLSX from "xlsx";
 import { Row } from "@/types/excel";
+import { redirect } from "next/navigation";
 
 export const fetchStatements = async (body: StatementRequestBody) => {
   try {
@@ -33,16 +34,48 @@ export const fetchRecentStatements = async () => {
   }
 };
 
+export const validateBatchTransfer = async (
+  prevState: TransferBatchUploadFormState,
+  formData: FormData
+) => {
+  const title = formData.get("title") as string;
+  if (!title) {
+    return { error: "title required" };
+  }
+  const password = formData.get("password") as string;
+  if (!password) {
+    return { error: "password required" };
+  }
+  const data = formData.get("data") as string;
+  if (!data) {
+    return { error: "data is empty" };
+  }
+
+  try {
+    const rsp = await Api.insertBulkTransfer(data, title, password);
+
+    console.log("data: ", data);
+    if (!rsp.success) {
+      return { error: rsp.message };
+    }
+    console.log("rsp", rsp);
+  } catch (e) {
+    if (e instanceof AuthError) {
+      redirect("/?callbackUrl=/transfer/batch");
+    }
+  }
+};
+
 const headerArray = [
-  "transferType",
-  "fromAcct",
-  "currency",
-  "toBank",
-  "toAcctNo",
-  "toAcctName",
-  "toCurrency",
+  "type",
+  "senderAccount",
+  "senderCurrency",
+  "recieverBank",
+  "recieverAccount",
+  "recieverName",
+  "recieverCurrency",
   "description",
-  "currencyChoice",
+  "importantAmount",
   "amount",
 ];
 
@@ -62,19 +95,33 @@ export const uploadBatchXlsx = async (
 
     rawData.splice(0, 1);
     rawData.splice(
-      rawData.findIndex((row) => (row.toBank as string) === "Тайлбар")
+      rawData.findIndex((row) => (row.recieverBank as string) === "Тайлбар")
     );
     rawData.forEach((row) => {
       row.amount = +row.amount;
-      row.transferType = +row.transferType as 1 | 2;
-      row.currencyChoice = +row.currencyChoice as 1 | 2;
+      row.type = +row.type as 1 | 2;
+      row.importantAmount = +row.importantAmount as 1 | 2;
     });
 
+    const rsp = await Api.getCorporateOtp();
+    if (!rsp.success) {
+      return {
+        message: "error",
+        error: rsp.message,
+      };
+    }
+    console.log("rsp", rsp);
     return {
-      message: "success",
+      message: rsp.message,
       data: rawData,
     };
   } catch (e) {
+    if (e instanceof BogdError) {
+      return {
+        message: "error",
+        error: (e as BogdError).message,
+      };
+    }
     return { message: null, error: (e as Error).message };
   }
 };

@@ -1,6 +1,7 @@
 "use client";
 import {
   TransferBatchUploadFormState,
+  validateBatchTransfer,
   uploadBatchXlsx,
 } from "@/actions/statement";
 import { SubmitButton } from "@/components/atom";
@@ -12,21 +13,49 @@ const initialFormState = { message: null } as TransferBatchUploadFormState;
 
 export default function TransferBatchForm() {
   const [state, dispatch] = useFormState(uploadBatchXlsx, initialFormState);
+  const [secondState, dispatchBatch] = useFormState(
+    validateBatchTransfer,
+    initialFormState
+  );
   console.log(state?.data);
   return (
-    <form action={dispatch}>
-      <Input
-        isRequired
-        accept=".xls,.xlsx"
-        type="file"
-        name="batch-file"
-        placeholder="file upload"
-        label="Excel file сонгоно уу"
-        labelPlacement="outside"
-      />
-      {state?.error && <span className="text-danger">{state.error}</span>}
-      {state?.data && <ValidateBatchTransfer data={state.data} />}
-      <SubmitButton>send</SubmitButton>
-    </form>
+    <>
+      <form action={dispatch}>
+        <Input
+          isRequired
+          accept=".xls,.xlsx"
+          type="file"
+          name="batch-file"
+          placeholder="file upload"
+          label="Excel file сонгоно уу"
+          labelPlacement="outside"
+        />
+        {state?.error && <span className="text-danger">{state.error}</span>}
+        <SubmitButton>send</SubmitButton>
+      </form>
+      <form action={dispatchBatch}>
+        <input type="hidden" value={JSON.stringify(state.data)} name="data" />
+        {state?.data && <ValidateBatchTransfer data={state.data} />}
+        <Input
+          isRequired
+          type="text"
+          name="title"
+          label="Гарчиг"
+          labelPlacement="outside"
+        />
+        <Input
+          isRequired
+          type="password"
+          name="password"
+          label="Нэг удаагийн нууц үг"
+          placeholder="нууц үг"
+          labelPlacement="outside"
+        />
+        {secondState?.error && (
+          <div className="text-danger">{secondState.error}</div>
+        )}
+        <SubmitButton>send</SubmitButton>
+      </form>
+    </>
   );
 }
