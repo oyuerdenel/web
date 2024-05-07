@@ -97,7 +97,11 @@ export default async function Layout({
           maxSize={12}
           defaultSize={10}
         >
-          <SidebarMenu items={links} companyName={session.user.companyName} key={"sidebar-menu"} />
+          <SidebarMenu
+            items={links}
+            companyName={session.user.companyName}
+            key={"sidebar-menu"}
+          />
         </ResizablePanel>
         <ResizableHandle withHandle className="bg-default" />
         <ResizablePanel defaultSize={90}>

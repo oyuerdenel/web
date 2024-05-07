@@ -21,13 +21,16 @@ export default function SidebarMenu({
   return (
     <div>
       <Listbox aria-label="Listbox company" variant="light">
-        <ListboxItem key={"company-name"} showDivider endContent={<SensitivityToggle />}>           
-          <Company name={companyName}></Company>
-        </ListboxItem>   
+        <ListboxItem
+          key={"company-name"}
+          showDivider
+          textValue={companyName}
+          endContent={<SensitivityToggle />}
+          startContent={<Company name={companyName} />}
+        />
       </Listbox>
       <div className="flex h-full">
         <Listbox aria-label="Listbox menu with icons" variant="flat">
-
           {items.map((item) => {
             const icon = require("@public/images/" + item.icon);
 
@@ -36,7 +39,13 @@ export default function SidebarMenu({
                 selectedIcon
                 key={item.link}
                 startContent={
-                  <Image priority src={icon} alt={""} width={25} height={25} />
+                  <Image
+                    priority
+                    src={icon}
+                    alt={item.icon}
+                    width={25}
+                    height={25}
+                  />
                 }
                 endContent={item.link === pathname ? <TbCheck /> : ""}
                 textValue={item.name}

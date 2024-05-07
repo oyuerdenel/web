@@ -11,7 +11,6 @@ import { Transaction } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import XLSX from "xlsx";
 import { Row } from "@/types/excel";
-import { redirect } from "next/navigation";
 
 export const fetchStatements = async (body: StatementRequestBody) => {
   try {
@@ -73,7 +72,7 @@ export const validateBatchTransfer = async (
     return { message: rsp.message as string };
   } catch (e) {
     if (e instanceof AuthError) {
-      redirect("/?callbackUrl=/transfer/batch");
+      return { message: null, error: (e as AuthError).message };
     } else if (e instanceof BogdError) {
       return {
         message: null,
