@@ -40,28 +40,50 @@ export const validateBatchTransfer = async (
 ) => {
   const title = formData.get("title") as string;
   if (!title) {
-    return { error: "title required" };
+    return {
+      message: null,
+      error: "title required",
+    } as TransferBatchUploadFormState;
   }
   const password = formData.get("password") as string;
   if (!password) {
-    return { error: "password required" };
+    return {
+      message: null,
+      error: "password required",
+    } as TransferBatchUploadFormState;
   }
   const data = formData.get("data") as string;
   if (!data) {
-    return { error: "data is empty" };
+    return {
+      message: null,
+      error: "data is empty",
+    } as TransferBatchUploadFormState;
   }
 
   try {
     const rsp = await Api.insertBulkTransfer(data, title, password);
 
-    console.log("data: ", data);
     if (!rsp.success) {
-      return { error: rsp.message };
+      return {
+        message: null,
+        error: rsp.message as string,
+      } as TransferBatchUploadFormState;
     }
-    console.log("rsp", rsp);
+
+    return { message: rsp.message as string };
   } catch (e) {
     if (e instanceof AuthError) {
       redirect("/?callbackUrl=/transfer/batch");
+    } else if (e instanceof BogdError) {
+      return {
+        message: null,
+        error: (e as BogdError).message,
+      } as TransferBatchUploadFormState;
+    } else {
+      return {
+        message: null,
+        error: e as string,
+      } as TransferBatchUploadFormState;
     }
   }
 };
@@ -110,7 +132,6 @@ export const uploadBatchXlsx = async (
         error: rsp.message,
       };
     }
-    console.log("rsp", rsp);
     return {
       message: rsp.message,
       data: rawData,
