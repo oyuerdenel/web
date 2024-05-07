@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/atom";
 import { Input } from "@nextui-org/react";
 import { useFormState } from "react-dom";
 import ValidateBatchTransfer from "./validate";
+import Link from "next/link";
 
 const initialFormState = { message: null } as TransferBatchUploadFormState;
 
@@ -20,6 +21,21 @@ export default function TransferBatchForm() {
   return (
     <>
       <form action={dispatch}>
+        <a
+          href="/BulkTranTemplate.xlsx"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Татаж авах a
+        </a>
+
+        <Link
+          href="/BulkTranTemplate.xlsx"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Татаж авах Link
+        </Link>
         <Input
           isRequired
           accept=".xls,.xlsx"
