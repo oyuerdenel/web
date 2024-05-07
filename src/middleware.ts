@@ -38,9 +38,6 @@ export default withAuth(
 
 export const config = {
   matcher: [
-    // Skip all internal paths (_next)
-    '/((?!api|_next).*)',
-    // Optional: only run on root (/) URL
-    // '/'
+    '/((?!api|static|.*\\..*|_next).*)',
   ],
 }

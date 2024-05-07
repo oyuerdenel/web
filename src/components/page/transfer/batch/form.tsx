@@ -26,16 +26,8 @@ export default function TransferBatchForm() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Татаж авах a
+          Жишээ xlsx татаж авах
         </a>
-
-        <Link
-          href="/BulkTranTemplate.xlsx"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Татаж авах Link
-        </Link>
         <Input
           isRequired
           accept=".xls,.xlsx"
