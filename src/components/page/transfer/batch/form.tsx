@@ -17,7 +17,6 @@ export default function TransferBatchForm() {
     validateBatchTransfer,
     initialFormState
   );
-  console.log(state?.data);
   return (
     <>
       <form action={dispatch}>
