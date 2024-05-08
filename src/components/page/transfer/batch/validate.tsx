@@ -1,48 +1,127 @@
 "use client";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Row } from "@/types/excel";
+import { Row, RowSchema } from "@/types/excel";
+import { Tooltip } from "@nextui-org/react";
+import clsx from "clsx";
+import { ReactNode } from "react";
+import { ZodError, ZodIssue } from "zod";
 
 export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Гүйлгээний төрөл</TableHead>
-          <TableHead>Шилжүүлэх данс</TableHead>
-          <TableHead>Шилжүүлэх дансны валют</TableHead>
-          <TableHead>Хүлээн авах банк/салбар</TableHead>
-          <TableHead>Хүлээн авах данс</TableHead>
-          <TableHead>Хүлээн авагчийн нэр</TableHead>
-          <TableHead>Хүлээн авах дансны валют</TableHead>
-          <TableHead>Гүйлгээний утга</TableHead>
-          <TableHead>Чухал дүн</TableHead>
-          <TableHead>Гүйлгээний дүн</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.map((row, index) => (
-          <TableRow key={`row_${index}`}>
-            <TableCell>{row.type}</TableCell>
-            <TableCell>{row.senderAccount}</TableCell>
-            <TableCell>{row.senderCurrency}</TableCell>
-            <TableCell>{row.recieverBank}</TableCell>
-            <TableCell>{row.recieverAccount}</TableCell>
-            <TableCell>{row.recieverName}</TableCell>
-            <TableCell>{row.recieverCurrency}</TableCell>
-            <TableCell>{row.description}</TableCell>
-            <TableCell>{row.importantAmount}</TableCell>
-            <TableCell>{row.amount}</TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+    <table className="border-spacing-px border-separate">
+      <thead>
+        <tr>
+          <Thead>Гүйлгээний төрөл</Thead>
+          <Thead>Шилжүүлэх данс</Thead>
+          <Thead>Шилжүүлэх дансны валют</Thead>
+          <Thead>Хүлээн авах банк/салбар</Thead>
+          <Thead>Хүлээн авах данс</Thead>
+          <Thead>Хүлээн авагчийн нэр</Thead>
+          <Thead>Хүлээн авах дансны валют</Thead>
+          <Thead>Гүйлгээний утга</Thead>
+          <Thead>Чухал дүн</Thead>
+          <Thead>Гүйлгээний дүн</Thead>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((row, index) => {
+          const zodparse = RowSchema.safeParse(row);
+          return (
+            <tr
+              key={`row_${index}`}
+              className={clsx(
+                {
+                  "bg-danger-50": !zodparse.success,
+                },
+                "p-1"
+              )}
+            >
+              <Cell issues={zodparse.error.issues} propKey="type">
+                {row.type}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="senderCurrency">
+                {row.senderCurrency}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="senderAccount">
+                {row.senderAccount}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="recieverBank">
+                {row.recieverBank}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="recieverAccount">
+                {row.recieverAccount}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="recieverName">
+                {row.recieverName}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="recieverCurrency">
+                {row.recieverCurrency}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="description">
+                {row.description}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="importantAmount">
+                {row.importantAmount}
+              </Cell>
+              <Cell issues={zodparse.error.issues} propKey="amount">
+                {row.amount}
+              </Cell>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
+
+const Cell = ({
+  issues,
+  children,
+  propKey,
+  ...props
+}: {
+  issues: ZodIssue[];
+  propKey: string;
+  children: ReactNode;
+}) => {
+  const errors = issues
+    .filter((issue) => issue.path[0] == propKey)
+    .map((issue) => issue.message);
+  return (
+    <td
+      className={clsx(
+        {
+          "border-danger-500 border-2": errors && errors.length > 0,
+        },
+        "text-sm"
+      )}
+      {...props}
+    >
+      {errors && errors.length > 0 && (
+        <Tooltip
+          placement={"top-start"}
+          content={errors.map((error) => (
+            <div>{error}</div>
+          ))}
+          color="danger"
+        >
+          {children}
+        </Tooltip>
+      )}
+      {(!errors || errors.length == 0) && children}
+    </td>
+  );
+};
+
+const Thead = ({
+  children,
+  className,
+  ...props
+}: {
+  children: ReactNode;
+  className?: string;
+}) => (
+  <th className="font-normal text-sm p-2" {...props}>
+    {children}
+  </th>
+);

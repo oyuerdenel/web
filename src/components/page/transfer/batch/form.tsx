@@ -3,7 +3,7 @@ import {
   TransferBatchUploadFormState,
   validateBatchTransfer,
   uploadBatchXlsx,
-} from "@/actions/statement";
+} from "@/actions/transfer";
 import { SubmitButton } from "@/components/atom";
 import { Input } from "@nextui-org/react";
 import { useFormState } from "react-dom";
@@ -45,7 +45,11 @@ export default function TransferBatchForm() {
         <SubmitButton>send</SubmitButton>
       </form>
       <form action={dispatchBatch}>
-        <input type="hidden" value={JSON.stringify(state.data)} name="data" />
+        <input
+          type="hidden"
+          value={state.data ? JSON.stringify(state.data?.data) : ""}
+          name="data"
+        />
         {state?.data && <ValidateBatchTransfer data={state.data} />}
         <Input
           isRequired
