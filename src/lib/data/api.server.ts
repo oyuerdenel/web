@@ -29,7 +29,7 @@ import { redirect } from "next/navigation";
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
 
-export default {
+const Api = {
   getStatementList: (body: StatementRequestBody) => {
     return callApi(APIS.STATEMENT, body) as Promise<
       ApiResponse<StatementResponse>
@@ -55,6 +55,8 @@ export default {
     }
   },
 };
+
+export default Api;
 
 export async function options(api: ApiObject, options: CustomRequestInit = {}) {
   return internalOptions(api, options, buildHeaders, nodeEncryptData);

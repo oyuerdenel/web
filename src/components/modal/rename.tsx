@@ -46,6 +46,7 @@ export default function RenameModal({
       onClose();
       toast(formResponse?.message);
     }
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, [response]);
 
   return (
