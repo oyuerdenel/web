@@ -17,7 +17,6 @@ export default async function TransferLayout({
   ]);
   if (!session) redirect("/?callbackUrl=/transfer");
 
-  console.log("session", session);
   if (isCorporate(session)) {
     return (
       <div>

@@ -123,6 +123,7 @@ const parseZodIssues = (issues: ZodIssue[]) => {
 };
 
 const getZodErrorMessage = (issue: ZodIssue) => {
+  // eslint-disable-next-line react-hooks/rules-of-hooks
   const t = useTranslations("transfer.errors");
   switch (issue.code) {
     case "invalid_union":
