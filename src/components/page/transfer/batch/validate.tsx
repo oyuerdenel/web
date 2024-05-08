@@ -43,11 +43,11 @@ export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
               <Cell issues={issues} propKey="type">
                 {row.type}
               </Cell>
-              <Cell issues={issues} propKey="senderCurrency">
-                {row.senderCurrency}
-              </Cell>
               <Cell issues={issues} propKey="senderAccount">
                 {row.senderAccount}
+              </Cell>
+              <Cell issues={issues} propKey="senderCurrency">
+                {row.senderCurrency}
               </Cell>
               <Cell issues={issues} propKey="recieverBank">
                 {row.recieverBank}
