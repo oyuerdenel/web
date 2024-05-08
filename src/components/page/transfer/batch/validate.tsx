@@ -26,6 +26,11 @@ export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
       <tbody>
         {data.map((row, index) => {
           const zodparse = RowSchema.safeParse(row);
+          var issues: ZodIssue[];
+          if (!zodparse.success) {
+            issues = zodparse.error.issues;
+          }
+
           return (
             <tr
               key={`row_${index}`}
@@ -36,34 +41,34 @@ export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
                 "p-1"
               )}
             >
-              <Cell issues={zodparse.error.issues} propKey="type">
+              <Cell issues={issues} propKey="type">
                 {row.type}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="senderCurrency">
+              <Cell issues={issues} propKey="senderCurrency">
                 {row.senderCurrency}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="senderAccount">
+              <Cell issues={issues} propKey="senderAccount">
                 {row.senderAccount}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="recieverBank">
+              <Cell issues={issues} propKey="recieverBank">
                 {row.recieverBank}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="recieverAccount">
+              <Cell issues={issues} propKey="recieverAccount">
                 {row.recieverAccount}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="recieverName">
+              <Cell issues={issues} propKey="recieverName">
                 {row.recieverName}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="recieverCurrency">
+              <Cell issues={issues} propKey="recieverCurrency">
                 {row.recieverCurrency}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="description">
+              <Cell issues={issues} propKey="description">
                 {row.description}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="importantAmount">
+              <Cell issues={issues} propKey="importantAmount">
                 {row.importantAmount}
               </Cell>
-              <Cell issues={zodparse.error.issues} propKey="amount">
+              <Cell issues={issues} propKey="amount">
                 {row.amount}
               </Cell>
             </tr>
@@ -80,13 +85,16 @@ const Cell = ({
   propKey,
   ...props
 }: {
-  issues: ZodIssue[];
+  issues?: ZodIssue[];
   propKey: string;
   children: ReactNode;
 }) => {
-  const errors = issues
-    .filter((issue) => issue.path[0] == propKey)
-    .map((issue) => issue.message);
+  var errors: string[] | undefined = undefined;
+  if (issues && issues?.length > 0) {
+    errors = issues
+      .filter((issue) => issue.path[0] == propKey)
+      .map((issue) => issue.message);
+  }
   return (
     <td
       className={clsx(
