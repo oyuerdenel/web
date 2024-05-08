@@ -1,6 +1,6 @@
 "use client";
 
-import { BANKS } from "@/global";
+import { CiWarning } from "react-icons/ci";
 import { Row, RowSchema } from "@/types/excel";
 import { Tooltip } from "@nextui-org/react";
 import clsx from "clsx";
@@ -93,22 +93,17 @@ const Cell = ({
     errors = issues.filter((issue) => issue.path[0] == propKey);
   }
   return (
-    <td
-      className={clsx(
-        {
-          "border-danger-500 border-2": errors && errors.length > 0,
-        },
-        "text-sm"
-      )}
-      {...props}
-    >
+    <td className={clsx("text-sm")} {...props}>
       {errors && errors.length > 0 && (
         <Tooltip
           placement={"top-start"}
           content={parseZodIssues(errors)}
           color="danger"
         >
-          {children}
+          <div>
+            <CiWarning className="text-danger inline-block mb-1" size="1.1em" />
+            {children}
+          </div>
         </Tooltip>
       )}
       {(!errors || errors.length == 0) && children}
