@@ -86,7 +86,13 @@
     "transaction-id": "Transaction id",
     "confirm": "Confirm",
     "change": "Change",
-    "fee": "Fee"
+    "fee": "Fee",
+    "errors": {
+      "transfer-important-amount": "1 for senders's currency, 2 for receiver's currency",
+      "invalid-bank-code": "Invalid bank code",
+      "invalid-currency": "Currency must be exactly 3 characters long (MNT)",
+      "transfer-type": "Use 1 for intra-bank transfer (Bogd Bank) or 2 for others"
+    }
   },
   "statement": {
     "empty": "No statement found",

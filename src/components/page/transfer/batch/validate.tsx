@@ -1,10 +1,12 @@
 "use client";
 
+import { BANKS } from "@/global";
 import { Row, RowSchema } from "@/types/excel";
 import { Tooltip } from "@nextui-org/react";
 import clsx from "clsx";
+import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
-import { ZodError, ZodIssue } from "zod";
+import { ZodIssue } from "zod";
 
 export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
   return (
@@ -26,7 +28,7 @@ export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
       <tbody>
         {data.map((row, index) => {
           const zodparse = RowSchema.safeParse(row);
-          var issues: ZodIssue[];
+          var issues: ZodIssue[] | undefined = undefined;
           if (!zodparse.success) {
             issues = zodparse.error.issues;
           }
@@ -34,12 +36,9 @@ export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
           return (
             <tr
               key={`row_${index}`}
-              className={clsx(
-                {
-                  "bg-danger-50": !zodparse.success,
-                },
-                "p-1"
-              )}
+              className={clsx({
+                "bg-danger-50": !zodparse.success,
+              })}
             >
               <Cell issues={issues} propKey="type">
                 {row.type}
@@ -89,11 +88,9 @@ const Cell = ({
   propKey: string;
   children: ReactNode;
 }) => {
-  var errors: string[] | undefined = undefined;
+  var errors: ZodIssue[] | undefined = undefined;
   if (issues && issues?.length > 0) {
-    errors = issues
-      .filter((issue) => issue.path[0] == propKey)
-      .map((issue) => issue.message);
+    errors = issues.filter((issue) => issue.path[0] == propKey);
   }
   return (
     <td
@@ -108,9 +105,7 @@ const Cell = ({
       {errors && errors.length > 0 && (
         <Tooltip
           placement={"top-start"}
-          content={errors.map((error) => (
-            <div>{error}</div>
-          ))}
+          content={parseZodIssues(errors)}
           color="danger"
         >
           {children}
@@ -119,6 +114,29 @@ const Cell = ({
       {(!errors || errors.length == 0) && children}
     </td>
   );
+};
+
+const parseZodIssues = (issues: ZodIssue[]) => {
+  return issues.map((issue) => (
+    <div key={issue.path.join("-")}>{getZodErrorMessage(issue)}</div>
+  ));
+};
+
+const getZodErrorMessage = (issue: ZodIssue) => {
+  const t = useTranslations("transfer.errors");
+  switch (issue.code) {
+    case "invalid_union":
+      if (issue.path.includes("type")) return t("transfer-type");
+      else return t("transfer-important-amount");
+    case "invalid_enum_value":
+      return t("invalid-bank-code");
+    case "too_small":
+      if (issue.exact) {
+        return t("invalid-currency");
+      }
+    default:
+      return issue.message;
+  }
 };
 
 const Thead = ({

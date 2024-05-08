@@ -47,7 +47,7 @@ export default function TransferBatchForm() {
       <form action={dispatchBatch}>
         <input
           type="hidden"
-          value={state.data ? JSON.stringify(state.data?.data) : ""}
+          value={state.data ? JSON.stringify(state.data) : ""}
           name="data"
         />
         {state?.data && <ValidateBatchTransfer data={state.data} />}
