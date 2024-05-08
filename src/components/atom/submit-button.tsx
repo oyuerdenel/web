@@ -15,6 +15,7 @@ export default function SubmitButton({
   return (
     <Button
       type="submit"
+      color={color}
       isDisabled={isDisabled === undefined ? pending : isDisabled}
       isLoading={isLoading === undefined ? pending : isLoading}
       {...props}
