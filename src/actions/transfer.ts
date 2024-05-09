@@ -298,21 +298,58 @@ export const validateBatchTransfer = async (
   if (!title) {
     return {
       message: null,
-      error: "title required",
+      error: "title-required",
     } as TransferBatchUploadFormState;
   }
   const password = formData.get("password") as string;
   if (!password) {
     return {
       message: null,
-      error: "password required",
+      error: "password-required",
     } as TransferBatchUploadFormState;
   }
   const data = formData.get("data") as string;
   if (!data) {
     return {
       message: null,
-      error: "data is empty",
+      error: "empty-data",
+    } as TransferBatchUploadFormState;
+  }
+
+  var jsonData: Row[] | undefined = undefined;
+  try {
+    jsonData = JSON.parse(data);
+  } catch (e) {
+    return {
+      message: null,
+      error: "invalid-json",
+    } as TransferBatchUploadFormState;
+  }
+
+  if (!Array.isArray(jsonData)) {
+    return {
+      message: null,
+      error: "expected-array",
+    } as TransferBatchUploadFormState;
+  }
+
+  var index = jsonData?.length as number;
+  while (index >= 0) {
+    const row = jsonData[index];
+    const parsed = RowSchema.safeParse(row);
+    if (!parsed.success) {
+      jsonData.splice(index, 1);
+    } else {
+      jsonData.splice(index, 1, parsed.data);
+    }
+
+    index -= 1;
+  }
+
+  if (jsonData.length == 0) {
+    return {
+      message: null,
+      error: "no-valid-row",
     } as TransferBatchUploadFormState;
   }
 
@@ -390,7 +427,7 @@ export const uploadBatchXlsx = async (
     }
     return {
       message: rsp.message,
-      data: rawData
+      data: rawData,
     };
   } catch (e) {
     if (e instanceof BogdError) {
