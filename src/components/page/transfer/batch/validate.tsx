@@ -88,16 +88,16 @@ const Cell = ({
   propKey: string;
   children: ReactNode;
 }) => {
-  var errors: ZodIssue[] | undefined = undefined;
+  var zodIssues: ZodIssue[] | undefined = undefined;
   if (issues && issues?.length > 0) {
-    errors = issues.filter((issue) => issue.path[0] == propKey);
+    zodIssues = issues.filter((issue) => issue.path[0] == propKey);
   }
   return (
     <td className={clsx("text-sm")} {...props}>
-      {errors && errors.length > 0 && (
+      {zodIssues && zodIssues.length > 0 && (
         <Tooltip
           placement={"top-start"}
-          content={parseZodIssues(errors)}
+          content={parseZodIssues(zodIssues)}
           color="danger"
         >
           <div>
@@ -106,7 +106,7 @@ const Cell = ({
           </div>
         </Tooltip>
       )}
-      {(!errors || errors.length == 0) && children}
+      {(!zodIssues || zodIssues.length == 0) && children}
     </td>
   );
 };
