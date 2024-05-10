@@ -26,12 +26,10 @@ import {
   EditTemplateBody,
   PendingTransactionUpdateRequest,
 } from "@/lib/data/types";
-import { ZodIssue, z } from "zod";
 import { fetchCurrencies } from "./public";
 import {
   TransactionFormSchema,
   type TransactionFormData,
-  TransactionConfirm,
   TransactionConfirmSchema,
 } from "@/types/transfer";
 import { BOGD_BANK_BIC } from "@/global";
@@ -325,7 +323,7 @@ const sanitizeData = (
   return { jsonData, title, password };
 };
 
-export const validateBulkTransfer = async (
+export const transferBulk = async (
   prevState: TransferBulkUploadFormState,
   formData: FormData
 ) => {
@@ -410,7 +408,7 @@ export const uploadBulkXlsx = async (
 ) => {
   const file = formData.get("bulk-file") as File;
   if (!file) {
-    return { message: null, error: "файл байхгүй" };
+    return { message: null, error: "no-file-uploaded" };
   }
   try {
     const book = XLSX.read(await file.arrayBuffer());

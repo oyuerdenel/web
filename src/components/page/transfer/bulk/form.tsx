@@ -1,13 +1,13 @@
 "use client";
 import {
   TransferBulkUploadFormState,
-  validateBulkTransfer,
+  transferBulk,
   uploadBulkXlsx,
 } from "@/actions/transfer";
 import { SubmitButton } from "@/components/atom";
 import { Input } from "@nextui-org/react";
 import { useFormState } from "react-dom";
-import ValidateBulkTransfer from "./validate";
+import ReviewBulkTransfer from "./review";
 import { redirect } from "next/navigation";
 
 const initialFormState = { message: null } as TransferBulkUploadFormState;
@@ -15,7 +15,7 @@ const initialFormState = { message: null } as TransferBulkUploadFormState;
 export default function TransferBulkForm() {
   const [state, dispatch] = useFormState(uploadBulkXlsx, initialFormState);
   const [secondState, dispatchBulk] = useFormState(
-    validateBulkTransfer,
+    transferBulk,
     initialFormState
   );
 
@@ -50,7 +50,7 @@ export default function TransferBulkForm() {
           value={state.data ? JSON.stringify(state.data) : ""}
           name="data"
         />
-        {state?.data && <ValidateBulkTransfer data={state.data} />}
+        {state?.data && <ReviewBulkTransfer data={state.data} />}
         <Input
           isRequired
           type="text"
