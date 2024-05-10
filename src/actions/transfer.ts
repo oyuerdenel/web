@@ -290,50 +290,56 @@ export type ApproveTransactionResponse = {
   transactionId?: number;
 } | null;
 
+const sanitizeData = (
+  formData: FormData
+): { jsonData: Row[]; title: string; password: string } => {
+  const title = formData.get("title") as string;
+  if (!title) {
+    throw new Error("title-required");
+  }
+
+  const password = formData.get("password") as string;
+  if (!password) {
+    throw new Error("password-required");
+  }
+  const data = formData.get("data") as string;
+  if (!data) {
+    throw new Error("empty-data");
+  }
+
+  var jsonData: Row[];
+  try {
+    jsonData = JSON.parse(data);
+  } catch (e) {
+    throw new Error("invalid-json");
+  }
+
+  if (!jsonData) {
+    throw new Error("empty-data");
+  }
+
+  if (!Array.isArray(jsonData)) {
+    throw new Error("expected-array");
+  }
+
+  return { jsonData, title, password };
+};
+
 export const validateBatchTransfer = async (
   prevState: TransferBatchUploadFormState,
   formData: FormData
 ) => {
-  const title = formData.get("title") as string;
-  if (!title) {
-    return {
-      message: null,
-      error: "title-required",
-    } as TransferBatchUploadFormState;
-  }
-  const password = formData.get("password") as string;
-  if (!password) {
-    return {
-      message: null,
-      error: "password-required",
-    } as TransferBatchUploadFormState;
-  }
-  const data = formData.get("data") as string;
-  if (!data) {
-    return {
-      message: null,
-      error: "empty-data",
-    } as TransferBatchUploadFormState;
-  }
-
-  var jsonData: Row[] | undefined = undefined;
+  var params: any;
   try {
-    jsonData = JSON.parse(data);
+    params = sanitizeData(formData);
   } catch (e) {
     return {
       message: null,
-      error: "invalid-json",
+      error: (e as Error).message,
     } as TransferBatchUploadFormState;
   }
-
-  if (!Array.isArray(jsonData)) {
-    return {
-      message: null,
-      error: "expected-array",
-    } as TransferBatchUploadFormState;
-  }
-
-  var index = jsonData?.length as number;
+  var { jsonData, title, password } = params;
+  var index = jsonData.length as number;
   while (index >= 0) {
     const row = jsonData[index];
     const parsed = RowSchema.safeParse(row);
@@ -354,7 +360,11 @@ export const validateBatchTransfer = async (
   }
 
   try {
-    const rsp = await Api.insertBulkTransfer(data, title, password);
+    const rsp = await Api.insertBulkTransfer(
+      JSON.stringify(jsonData),
+      title,
+      password
+    );
 
     if (!rsp.success) {
       return {
