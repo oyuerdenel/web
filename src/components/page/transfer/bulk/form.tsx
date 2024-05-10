@@ -1,26 +1,26 @@
 "use client";
 import {
-  TransferBatchUploadFormState,
-  validateBatchTransfer,
-  uploadBatchXlsx,
+  TransferBulkUploadFormState,
+  validateBulkTransfer,
+  uploadBulkXlsx,
 } from "@/actions/transfer";
 import { SubmitButton } from "@/components/atom";
 import { Input } from "@nextui-org/react";
 import { useFormState } from "react-dom";
-import ValidateBatchTransfer from "./validate";
+import ValidateBulkTransfer from "./validate";
 import { redirect } from "next/navigation";
 
-const initialFormState = { message: null } as TransferBatchUploadFormState;
+const initialFormState = { message: null } as TransferBulkUploadFormState;
 
-export default function TransferBatchForm() {
-  const [state, dispatch] = useFormState(uploadBatchXlsx, initialFormState);
-  const [secondState, dispatchBatch] = useFormState(
-    validateBatchTransfer,
+export default function TransferBulkForm() {
+  const [state, dispatch] = useFormState(uploadBulkXlsx, initialFormState);
+  const [secondState, dispatchBulk] = useFormState(
+    validateBulkTransfer,
     initialFormState
   );
 
   if (secondState?.message && !secondState?.error) {
-    redirect("/transfer/batch/success?message=" + secondState?.message);
+    redirect("/transfer/bulk/success?message=" + secondState?.message);
   }
   return (
     <>
@@ -36,7 +36,7 @@ export default function TransferBatchForm() {
           isRequired
           accept=".xls,.xlsx"
           type="file"
-          name="batch-file"
+          name="bulk-file"
           placeholder="file upload"
           label="Excel file сонгоно уу"
           labelPlacement="outside"
@@ -44,13 +44,13 @@ export default function TransferBatchForm() {
         {state?.error && <span className="text-danger">{state.error}</span>}
         <SubmitButton>send</SubmitButton>
       </form>
-      <form action={dispatchBatch}>
+      <form action={dispatchBulk}>
         <input
           type="hidden"
           value={state.data ? JSON.stringify(state.data) : ""}
           name="data"
         />
-        {state?.data && <ValidateBatchTransfer data={state.data} />}
+        {state?.data && <ValidateBulkTransfer data={state.data} />}
         <Input
           isRequired
           type="text"

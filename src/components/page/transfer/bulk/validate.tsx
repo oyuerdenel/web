@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import { ZodIssue } from "zod";
 
-export default function ValidateBatchTransfer({ data }: { data: Row[] }) {
+export default function ValidateBulkTransfer({ data }: { data: Row[] }) {
   return (
     <table className="border-spacing-px border-separate">
       <thead>

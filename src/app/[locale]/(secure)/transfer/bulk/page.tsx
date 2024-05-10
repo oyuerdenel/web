@@ -1,13 +1,13 @@
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import TransferBatchForm from "@/components/page/transfer/batch/form";
+import TransferBulkForm from "@/components/page/transfer/bulk/form";
 
 const initialFormState = { message: null, errors: {} };
 
 export default function Page() {
-  const TranslatedTransferBatchForm = WithTranslationsProvider(
-    TransferBatchForm,
+  const TranslatedTransferBulkForm = WithTranslationsProvider(
+    TransferBulkForm,
     ["global", "transfer", "transfer.errors"]
   );
 
-  return <TranslatedTransferBatchForm />;
+  return <TranslatedTransferBulkForm />;
 }

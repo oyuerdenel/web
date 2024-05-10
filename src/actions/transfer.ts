@@ -325,8 +325,8 @@ const sanitizeData = (
   return { jsonData, title, password };
 };
 
-export const validateBatchTransfer = async (
-  prevState: TransferBatchUploadFormState,
+export const validateBulkTransfer = async (
+  prevState: TransferBulkUploadFormState,
   formData: FormData
 ) => {
   var params: any;
@@ -336,7 +336,7 @@ export const validateBatchTransfer = async (
     return {
       message: null,
       error: (e as Error).message,
-    } as TransferBatchUploadFormState;
+    } as TransferBulkUploadFormState;
   }
   var { jsonData, title, password } = params;
   var index = jsonData.length as number;
@@ -356,7 +356,7 @@ export const validateBatchTransfer = async (
     return {
       message: null,
       error: "no-valid-row",
-    } as TransferBatchUploadFormState;
+    } as TransferBulkUploadFormState;
   }
 
   try {
@@ -370,7 +370,7 @@ export const validateBatchTransfer = async (
       return {
         message: null,
         error: rsp.message as string,
-      } as TransferBatchUploadFormState;
+      } as TransferBulkUploadFormState;
     }
 
     return { message: rsp.message as string };
@@ -381,12 +381,12 @@ export const validateBatchTransfer = async (
       return {
         message: null,
         error: (e as BogdError).message,
-      } as TransferBatchUploadFormState;
+      } as TransferBulkUploadFormState;
     } else {
       return {
         message: null,
         error: e as string,
-      } as TransferBatchUploadFormState;
+      } as TransferBulkUploadFormState;
     }
   }
 };
@@ -404,11 +404,11 @@ const headerArray = [
   "amount",
 ];
 
-export const uploadBatchXlsx = async (
-  prevState: TransferBatchUploadFormState,
+export const uploadBulkXlsx = async (
+  prevState: TransferBulkUploadFormState,
   formData: FormData
 ) => {
-  const file = formData.get("batch-file") as File;
+  const file = formData.get("bulk-file") as File;
   if (!file) {
     return { message: null, error: "файл байхгүй" };
   }
@@ -450,7 +450,7 @@ export const uploadBatchXlsx = async (
   }
 };
 
-export type TransferBatchUploadFormState = {
+export type TransferBulkUploadFormState = {
   error?: string | undefined;
   message?: string | null;
   data?: any;

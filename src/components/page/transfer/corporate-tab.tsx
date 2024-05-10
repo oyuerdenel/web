@@ -41,8 +41,8 @@ export default function CorporateTab({ roles }: { roles: string[] }) {
       : undefined,
     roles?.indexOf(ROLE_TRANSFER) > -1
       ? {
-          name: t("batch-transfer"),
-          href: "/transfer/batch",
+          name: t("bulk-transfer"),
+          href: "/transfer/bulk",
         }
       : undefined,
   ];
