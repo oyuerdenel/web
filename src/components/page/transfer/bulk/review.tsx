@@ -12,6 +12,7 @@ import React from "react";
 export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
   var issueCount = 0;
   var totalAmount = 0;
+  var totalErronousAmount = 0;
 
   const formatter = useFormatter();
   return (
@@ -38,9 +39,10 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
           if (!zodparse.success) {
             issues = zodparse.error.issues;
             issueCount++;
+            totalErronousAmount += row.amount;
+          } else {
+            totalAmount += row.amount;
           }
-
-          totalAmount += row.amount;
 
           return (
             <tr
@@ -87,7 +89,15 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
       <tfoot>
         <tr>
           <SmCell colSpan={10} className="text-right">
-            Нийт дүн:
+            Нийт алдаатай дүн:
+          </SmCell>
+          <SmCell className="text-right text-danger">
+            {formatter.number(totalErronousAmount)}
+          </SmCell>
+        </tr>
+        <tr>
+          <SmCell colSpan={10} className="text-right">
+            Нийт алдаагүй дүн:
           </SmCell>
           <SmCell className="text-right">
             {formatter.number(totalAmount)}
