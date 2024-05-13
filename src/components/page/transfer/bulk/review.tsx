@@ -118,6 +118,7 @@ const SmCell = React.forwardRef<
 >(({ className, ...props }, ref) => {
   return <td ref={ref} className={clsx("text-sm", className)} {...props} />;
 });
+SmCell.displayName = "SmCell";
 
 const Cell = ({
   issues,
