@@ -11,9 +11,8 @@ import {
 import { isCorporate as isCorporateSession } from "@/lib/utils/server";
 import { BogdResponse } from "@/types";
 import { authOptions } from "@/app/auth.config";
-import { getTranslations } from "next-intl/server";
 import { getServerSession } from "next-auth";
-import Api, { APIS, callApi } from "@/lib/data/api.server";
+import { APIS, callApi } from "@/lib/data/api.server";
 import {
   ApiResponse,
   Currency,
@@ -26,7 +25,7 @@ import {
   EditTemplateBody,
   PendingTransactionUpdateRequest,
 } from "@/lib/data/types";
-import { fetchCurrencies } from "./public";
+import { fetchCurrencies } from "../public";
 import {
   TransactionFormSchema,
   type TransactionFormData,
@@ -34,9 +33,6 @@ import {
 } from "@/types/transfer";
 import { BOGD_BANK_BIC } from "@/global";
 import { revalidatePath } from "next/cache";
-
-import XLSX from "xlsx";
-import { Row, RowSchema } from "@/types/excel";
 
 export async function signTransaction(transId: string) {
   return updateTransaction(transId, "verify");
@@ -112,11 +108,10 @@ export async function doTransaction(
   formData: FormData
 ) {
   const session = await getServerSession(authOptions);
-  const t = await getTranslations("security");
 
   if (!session)
     return errorResponse(
-      new AuthError(ErrorCode.Unauthorized, null, t("please-relogin"))
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
     );
 
   // console.log("transaction.formData: ", formData);
@@ -182,10 +177,9 @@ export async function approveTransaction(
 ) {
   var transactionResp: ApiResponse<TransactionResponse>;
   const session = await getServerSession(authOptions);
-  const t = await getTranslations("security");
   if (!session)
     return errorResponse(
-      new AuthError(ErrorCode.Unauthorized, null, t("please-relogin"))
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
     );
   // const infoResp = (await callApi(
   //   APIS.INFO_CATEGORY
@@ -243,8 +237,16 @@ export async function approveTransaction(
       is_bankin: transactionFormData.bank === BOGD_BANK_BIC ? 1 : 0,
     } as EditPayeeRequestBody;
 
-    const payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
-    // console.log("payeersp", payeersp);
+    try {
+      const payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
+    } catch (e) {
+      /**
+       * do nothing if error occurs
+       * алдаа гарсан ч гүйлгээ явж л байвал хамаагүй
+       *
+       * гэхдээ энэ алдааг мэдэгдэх хэрэгтэй болно
+       */
+    }
   }
 
   if (transactionFormData.saveTemplate) {
@@ -261,8 +263,16 @@ export async function approveTransaction(
       description: transactionFormData.description,
     } as EditTemplateBody;
 
-    const payeersp = await callApi(APIS.EDIT_TEMPLATE, editTemplateBody);
-    // console.log("tempalte rsp: ", payeersp);
+    try {
+      const payeersp = await callApi(APIS.EDIT_TEMPLATE, editTemplateBody);
+    } catch (e) {
+      /**
+       * do nothing if error occurs
+       * алдаа гарсан ч гүйлгээ явж л байвал хамаагүй
+       *
+       * гэхдээ энэ алдааг мэдэгдэх хэрэгтэй болно
+       */
+    }
   }
 
   return dataResponse({
@@ -287,169 +297,3 @@ export type ApproveTransactionResponse = {
   success: boolean;
   transactionId?: number;
 } | null;
-
-const sanitizeData = (
-  formData: FormData
-): { jsonData: Row[]; title: string; password: string } => {
-  const title = formData.get("title") as string;
-  if (!title) {
-    throw new Error("title-required");
-  }
-
-  const password = formData.get("password") as string;
-  if (!password) {
-    throw new Error("password-required");
-  }
-  const data = formData.get("data") as string;
-  if (!data) {
-    throw new Error("empty-data");
-  }
-
-  var jsonData: Row[];
-  try {
-    jsonData = JSON.parse(data);
-  } catch (e) {
-    throw new Error("invalid-json");
-  }
-
-  if (!jsonData) {
-    throw new Error("empty-data");
-  }
-
-  if (!Array.isArray(jsonData)) {
-    throw new Error("expected-array");
-  }
-
-  return { jsonData, title, password };
-};
-
-export const transferBulk = async (
-  prevState: TransferBulkUploadFormState,
-  formData: FormData
-) => {
-  var params: any;
-  try {
-    params = sanitizeData(formData);
-  } catch (e) {
-    return {
-      message: null,
-      error: (e as Error).message,
-    } as TransferBulkUploadFormState;
-  }
-  var { jsonData, title, password } = params;
-  var index = jsonData.length as number;
-  while (index >= 0) {
-    const row = jsonData[index];
-    const parsed = RowSchema.safeParse(row);
-    if (!parsed.success) {
-      jsonData.splice(index, 1);
-    } else {
-      jsonData.splice(index, 1, parsed.data);
-    }
-
-    index -= 1;
-  }
-
-  if (jsonData.length == 0) {
-    return {
-      message: null,
-      error: "no-valid-row",
-    } as TransferBulkUploadFormState;
-  }
-
-  try {
-    const rsp = await Api.insertBulkTransfer(
-      JSON.stringify(jsonData),
-      title,
-      password
-    );
-
-    if (!rsp.success) {
-      return {
-        message: null,
-        error: rsp.message as string,
-      } as TransferBulkUploadFormState;
-    }
-
-    return { message: rsp.message as string };
-  } catch (e) {
-    if (e instanceof AuthError) {
-      return { message: null, error: (e as AuthError).message };
-    } else if (e instanceof BogdError) {
-      return {
-        message: null,
-        error: (e as BogdError).message,
-      } as TransferBulkUploadFormState;
-    } else {
-      return {
-        message: null,
-        error: e as string,
-      } as TransferBulkUploadFormState;
-    }
-  }
-};
-
-const headerArray = [
-  "type",
-  "senderAccount",
-  "senderCurrency",
-  "recieverBank",
-  "recieverAccount",
-  "recieverName",
-  "recieverCurrency",
-  "description",
-  "importantAmount",
-  "amount",
-];
-
-export const uploadBulkXlsx = async (
-  prevState: TransferBulkUploadFormState,
-  formData: FormData
-) => {
-  const file = formData.get("bulk-file") as File;
-  if (!file) {
-    return { message: null, error: "no-file-uploaded" };
-  }
-  try {
-    const book = XLSX.read(await file.arrayBuffer());
-    const rawData = XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], {
-      header: headerArray,
-    }) as Row[];
-
-    rawData.splice(0, 1);
-    rawData.splice(
-      rawData.findIndex((row) => (row.recieverBank as string) === "Тайлбар")
-    );
-    rawData.forEach((row) => {
-      row.amount = +row.amount;
-      row.type = +row.type as 1 | 2;
-      row.importantAmount = +row.importantAmount as 1 | 2;
-    });
-
-    const rsp = await Api.getCorporateOtp();
-    if (!rsp.success) {
-      return {
-        message: "error",
-        error: rsp.message,
-      };
-    }
-    return {
-      message: rsp.message,
-      data: rawData,
-    };
-  } catch (e) {
-    if (e instanceof BogdError) {
-      return {
-        message: "error",
-        error: (e as BogdError).message,
-      };
-    }
-    return { message: null, error: (e as Error).message };
-  }
-};
-
-export type TransferBulkUploadFormState = {
-  error?: string | undefined;
-  message?: string | null;
-  data?: any;
-};

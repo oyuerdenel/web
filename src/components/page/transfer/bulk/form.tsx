@@ -3,7 +3,7 @@ import {
   TransferBulkUploadFormState,
   transferBulk,
   uploadBulkXlsx,
-} from "@/actions/transfer";
+} from "@/actions/transfer/bulk";
 import { SubmitButton } from "@/components/atom";
 import { Input } from "@nextui-org/react";
 import { useFormState } from "react-dom";
