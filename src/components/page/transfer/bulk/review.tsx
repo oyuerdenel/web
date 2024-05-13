@@ -136,7 +136,7 @@ const Cell = ({
     zodIssues = issues.filter((issue) => issue.path[0] == propKey);
   }
   return (
-    <SmCell {...props}>
+    <SmCell {...props} className={className}>
       {zodIssues && zodIssues.length > 0 && (
         <Tooltip
           placement={"top-start"}
