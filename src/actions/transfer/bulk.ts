@@ -3,7 +3,7 @@
 import { AuthError, BogdError } from "@/lib/utils";
 import Api from "@/lib/data/api.server";
 
-import XLSX from "xlsx";
+import XLSX from "xlsx-js-style";
 import { Row, RowSchema } from "@/types/excel";
 
 export const transferBulk = async (

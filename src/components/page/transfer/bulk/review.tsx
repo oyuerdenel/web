@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import { ZodIssue } from "zod";
+import React from "react";
 
 export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
   var issueCount = 0;
@@ -85,40 +86,49 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
       </tbody>
       <tfoot>
         <tr>
-          <td colSpan={10} className="text-sm text-right">
+          <SmCell colSpan={10} className="text-right">
             Нийт дүн:
-          </td>
-          <td className="text-right">{formatter.number(totalAmount)}</td>
+          </SmCell>
+          <SmCell className="text-right">
+            {formatter.number(totalAmount)}
+          </SmCell>
         </tr>
         <tr>
-          <td colSpan={9} className="text-sm text-right">
+          <SmCell colSpan={9} className="text-right">
             Нийт алдаатай мөр:
-          </td>
-          <td colSpan={2} className="text-danger">
+          </SmCell>
+          <SmCell colSpan={2} className="text-danger">
             {issueCount}
-          </td>
+          </SmCell>
         </tr>
         <tr>
-          <td colSpan={9} className="text-sm text-right">
+          <SmCell colSpan={9} className="text-right">
             Нийт мөр:
-          </td>
-          <td colSpan={2}>{data.length}</td>
+          </SmCell>
+          <SmCell colSpan={2}>{data.length}</SmCell>
         </tr>
       </tfoot>
     </table>
   );
 }
 
+const SmCell = React.forwardRef<
+  HTMLTableCellElement,
+  React.TdHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => {
+  return <td ref={ref} className={clsx("text-sm", className)} {...props} />;
+});
+
 const Cell = ({
   issues,
+  className,
   children,
   propKey,
-  className,
   ...props
 }: {
   issues?: ZodIssue[];
-  propKey: string;
   className?: string;
+  propKey: string;
   children: ReactNode;
 }) => {
   var zodIssues: ZodIssue[] | undefined = undefined;
@@ -126,7 +136,7 @@ const Cell = ({
     zodIssues = issues.filter((issue) => issue.path[0] == propKey);
   }
   return (
-    <td className={clsx("text-sm", className)} {...props}>
+    <SmCell {...props}>
       {zodIssues && zodIssues.length > 0 && (
         <Tooltip
           placement={"top-start"}
@@ -140,7 +150,7 @@ const Cell = ({
         </Tooltip>
       )}
       {(!zodIssues || zodIssues.length == 0) && children}
-    </td>
+    </SmCell>
   );
 };
 
