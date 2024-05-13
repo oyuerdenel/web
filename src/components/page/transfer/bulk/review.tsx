@@ -4,13 +4,15 @@ import { CiWarning } from "react-icons/ci";
 import { Row, RowSchema } from "@/types/excel";
 import { Tooltip } from "@nextui-org/react";
 import clsx from "clsx";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import { ZodIssue } from "zod";
 
 export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
   var issueCount = 0;
   var totalAmount = 0;
+
+  const formatter = useFormatter();
   return (
     <table className="border-spacing-px border-separate">
       <thead>
@@ -74,8 +76,8 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
               <Cell issues={issues} propKey="importantAmount">
                 {row.importantAmount}
               </Cell>
-              <Cell issues={issues} propKey="amount">
-                {row.amount}
+              <Cell issues={issues} className="text-right" propKey="amount">
+                {formatter.number(row.amount)}
               </Cell>
             </tr>
           );
@@ -86,13 +88,15 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
           <td colSpan={10} className="text-sm text-right">
             Нийт дүн:
           </td>
-          <td>{totalAmount}</td>
+          <td className="text-right">{formatter.number(totalAmount)}</td>
         </tr>
         <tr>
           <td colSpan={9} className="text-sm text-right">
             Нийт алдаатай мөр:
           </td>
-          <td colSpan={2}>{issueCount}</td>
+          <td colSpan={2} className="text-danger">
+            {issueCount}
+          </td>
         </tr>
         <tr>
           <td colSpan={9} className="text-sm text-right">
@@ -109,10 +113,12 @@ const Cell = ({
   issues,
   children,
   propKey,
+  className,
   ...props
 }: {
   issues?: ZodIssue[];
   propKey: string;
+  className?: string;
   children: ReactNode;
 }) => {
   var zodIssues: ZodIssue[] | undefined = undefined;
@@ -120,7 +126,7 @@ const Cell = ({
     zodIssues = issues.filter((issue) => issue.path[0] == propKey);
   }
   return (
-    <td className={clsx("text-sm")} {...props}>
+    <td className={clsx("text-sm", className)} {...props}>
       {zodIssues && zodIssues.length > 0 && (
         <Tooltip
           placement={"top-start"}
