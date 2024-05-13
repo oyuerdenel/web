@@ -10,7 +10,6 @@ export default function ExcelButton({
   productExports: String;
   searchParams: StatementRequestBody;
 }) {
-  console.log("searchparams", searchParams);
   return (
     <div>
       <button
