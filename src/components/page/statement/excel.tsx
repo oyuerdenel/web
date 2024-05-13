@@ -62,9 +62,6 @@ export const onGetExporProduct = async (
       XLSX.utils.book_append_sheet(workbook, worksheet, worksheetname);
       XLSX.writeFile(workbook, `${title}.xlsx`);
     } else {
-      console.log("");
     }
-  } catch (error: any) {
-    console.log("", error.message);
-  }
+  } catch (error: any) {}
 };
