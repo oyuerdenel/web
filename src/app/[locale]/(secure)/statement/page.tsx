@@ -57,8 +57,8 @@ export default async function Page({
     <div className="w-full">
       <StatementFilter searchParams={searchParams} />
       <ExcelButton
-        products={"Products"}
-        productExports={"productExports"}
+        products={"Bogdbank"}
+        productExports={"sheet"}
         searchParams={searchParams}
       />
       <StatementPagination searchParams={searchParams}>

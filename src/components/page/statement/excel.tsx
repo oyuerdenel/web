@@ -11,35 +11,34 @@ export const onGetExporProduct = async (
   searchParams?: any
 ) => {
   let row = [
-    {
-      v: "sdfr: 24        ",
-      t: "s",
-      s: {
-        font: {
-          name: "Courier",
-          sz: 24,
-          TableWidth: 100,
-          innerWidth: 100,
-          outerWidth: 100,
-        },
+    [
+      {
+        v: "sdfr: 24",
       },
-    },
-    {
-      v: "bosdfsdfsdfr",
-      t: "s",
-      s: { font: { bold: true, color: { rgb: "FF0000" } } },
-    },
-    {
-      v: "fsdfsdfsdor",
-      t: "s",
-      s: { fill: { fgColor: { rgb: "E9E9E9" } } },
-    },
-    { v: "line\nbreak", t: "s", s: { alignment: { wrapText: true } } },
-    {
-      v: "fsdfsdfsdor",
-      t: "s",
-      s: {},
-    },
+      {
+        v: "bosdfsdfsdfr",
+      },
+      {
+        v: "fsdfsdfsdor",
+      },
+      {
+        v: "fsdfsdfsdor",
+      },
+    ],
+    [
+      {
+        v: "sdfr: 24",
+      },
+      {
+        v: "bodflskhhhhhhhhhhhhhhhhhhgsdfr",
+      },
+      {
+        v: "or",
+      },
+      {
+        v: "fs",
+      },
+    ],
   ];
   try {
     const statement_list = processResponse(
@@ -49,18 +48,50 @@ export const onGetExporProduct = async (
 
     if (transactions && Array.isArray(transactions)) {
       const dataToExport = transactions.map((pro: any) => ({
-        title: {
-          v: `${pro.time}`,
+        Огноо: {
+          v: `${pro.date}:${pro.time}`,
           t: "s",
           s: { font: { bold: true, color: { rgb: "FF0000" } } },
         },
-        description: pro.description,
+        Орлого: {
+          v: `${pro.debit}`,
+          t: "s",
+          s: { font: { bold: true, color: { rgb: "FF0000" } } },
+        },
+        Зарлага: {
+          v: `${pro.credit}`,
+          t: "s",
+          s: { font: { bold: true, color: { rgb: "FF0000" } } },
+        },
+        Үлдэгдэл: {
+          v: `${pro.balance_after}`,
+          t: "s",
+          s: { font: { bold: true, color: { rgb: "FF0000" } } },
+        },
+        Данс: {
+          v: `${pro.account_no}`,
+          t: "s",
+          s: { font: { bold: true, color: { rgb: "FF0000" } } },
+        },
+        Нэр: {
+          v: `${pro.account_name}`,
+          t: "s",
+          s: { font: { bold: true, color: { rgb: "FF0000" } } },
+        },
+        Утга: {
+          v: `${pro.description}`,
+          t: "s",
+          s: { font: { bold: true, color: { rgb: "FF0000" } } },
+        },
       }));
       const workbook = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([dataToExport]);
       const worksheet = XLSX.utils?.json_to_sheet(dataToExport);
       XLSX.utils.book_append_sheet(workbook, worksheet, worksheetname);
-      XLSX.writeFile(workbook, `${title}.xlsx`);
+      XLSX.writeFile(workbook, `${title}.xlsx`, {
+        cellStyles: true,
+        compression: false,
+      });
     } else {
     }
   } catch (error: any) {}

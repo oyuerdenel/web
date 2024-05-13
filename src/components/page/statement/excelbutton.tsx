@@ -1,6 +1,7 @@
 "use client";
 import { onGetExporProduct } from "./excel";
 import { StatementRequestBody } from "@/lib/data/types";
+import { Button } from "@/components/atom";
 export default function ExcelButton({
   products,
   productExports,
@@ -12,7 +13,7 @@ export default function ExcelButton({
 }) {
   return (
     <div>
-      <button
+      <Button
         onClick={() =>
           onGetExporProduct(
             products.toString(),
@@ -20,8 +21,9 @@ export default function ExcelButton({
             searchParams
           )
         }
-        className="group relative h-12 overflow-hidden rounded-md bg-blue-500 px-6 text-neutral-50 transition hover:bg-blue-600"
-      />
+      >
+        Excel
+      </Button>
     </div>
   );
 }
