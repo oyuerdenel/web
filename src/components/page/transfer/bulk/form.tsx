@@ -45,12 +45,8 @@ export default function TransferBulkForm() {
         <SubmitButton>send</SubmitButton>
       </form>
       <form action={dispatchBulk}>
-        <input
-          type="hidden"
-          value={state.data ? JSON.stringify(state.data) : ""}
-          name="data"
-        />
-        {state?.data && <ReviewBulkTransfer data={state.data} />}
+        <input type="hidden" value={state.data ? state.data : ""} name="data" />
+        {state?.data && <ReviewBulkTransfer data={JSON.parse(state.data)} />}
         <Input
           isRequired
           type="text"

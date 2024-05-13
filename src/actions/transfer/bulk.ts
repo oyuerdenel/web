@@ -153,7 +153,7 @@ export const uploadBulkXlsx = async (
     }
     return {
       message: rsp.message,
-      data: rawData,
+      data: JSON.stringify(rawData),
     };
   } catch (e) {
     if (e instanceof BogdError) {

@@ -9,10 +9,13 @@ import { ReactNode } from "react";
 import { ZodIssue } from "zod";
 
 export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
+  var issueCount = 0;
+  var totalAmount = 0;
   return (
     <table className="border-spacing-px border-separate">
       <thead>
         <tr>
+          <Thead>№</Thead>
           <Thead>Гүйлгээний төрөл</Thead>
           <Thead>Шилжүүлэх данс</Thead>
           <Thead>Шилжүүлэх дансны валют</Thead>
@@ -31,7 +34,10 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
           var issues: ZodIssue[] | undefined = undefined;
           if (!zodparse.success) {
             issues = zodparse.error.issues;
+            issueCount++;
           }
+
+          totalAmount += row.amount;
 
           return (
             <tr
@@ -40,6 +46,7 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
                 "bg-danger-50": !zodparse.success,
               })}
             >
+              <td className="text-sm border-r text-right">{index + 1}</td>
               <Cell issues={issues} propKey="type">
                 {row.type}
               </Cell>
@@ -74,6 +81,26 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
           );
         })}
       </tbody>
+      <tfoot>
+        <tr>
+          <td colSpan={10} className="text-sm text-right">
+            Нийт дүн:
+          </td>
+          <td>{totalAmount}</td>
+        </tr>
+        <tr>
+          <td colSpan={9} className="text-sm text-right">
+            Нийт алдаатай мөр:
+          </td>
+          <td colSpan={2}>{issueCount}</td>
+        </tr>
+        <tr>
+          <td colSpan={9} className="text-sm text-right">
+            Нийт мөр:
+          </td>
+          <td colSpan={2}>{data.length}</td>
+        </tr>
+      </tfoot>
     </table>
   );
 }
