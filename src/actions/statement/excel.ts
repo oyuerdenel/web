@@ -18,7 +18,6 @@ const displayHeaders = [
   "Орлого",
   "Зарлага",
   "Үлдэгдэл",
-  "Үлдэгдэл",
   "Данс",
   "Нэр",
   "Утга",
@@ -45,12 +44,12 @@ export const getExcelStatement = async (
         debit: {
           v: `${txn.debit}`,
           t: "n",
-          s: { font: { color: { rgb: "FF0000" } } },
+          s: {},
         },
         credit: {
           v: `${txn.credit}`,
           t: "n",
-          s: {},
+          s: { font: { color: { rgb: "FF0000" } } },
         },
         balance_after: {
           v: `${txn.balance_after}`,
