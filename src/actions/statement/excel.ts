@@ -1,8 +1,10 @@
+"use server";
+
 import * as XLSX from "xlsx-js-style";
 import { StatementRequestBody, StatementResponse } from "@/lib/data/types";
-import { fetchStatements } from "@/actions/statement";
 import { processResponse } from "@/lib/utils";
 import { Work_Sans } from "next/font/google";
+import Api from "@/lib/data/api.server";
 
 const writeHeaders = [
   "datetime",
@@ -26,12 +28,17 @@ const displayHeaders = [
 export const getExcelStatement = async (
   title?: string,
   worksheetname?: string,
-  searchParams?: any
+  searchParams?: StatementRequestBody
 ) => {
   try {
+    if (!searchParams) return;
+
+    const { start_date, end_date, acc_no } = searchParams;
+    if (!start_date || !end_date || !acc_no) return;
     const statement_list = processResponse(
-      await fetchStatements(searchParams)
+      await Api.getStatementByRange(start_date, end_date, acc_no)
     ) as StatementResponse;
+    console.log("statement_list", statement_list);
     const transactions = statement_list.transactions;
 
     if (transactions && Array.isArray(transactions)) {

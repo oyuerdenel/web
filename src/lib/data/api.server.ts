@@ -54,6 +54,17 @@ const Api = {
       }
     }
   },
+
+  getStatementByRange: (
+    account_no: string,
+    start_date: string,
+    end_date: string
+  ) => {
+    return callApi(
+      { path: "/customer/statement/range" },
+      { account_no, start_date, end_date }
+    );
+  },
 };
 
 export default Api;

@@ -1,7 +1,7 @@
 "use client";
-import { getExcelStatement } from "@/actions/statement/excel";
+
 import { StatementRequestBody } from "@/lib/data/types";
-import { Button } from "@/components/atom";
+import { Button, Link } from "@nextui-org/react";
 import { FaFileExcel } from "react-icons/fa6";
 export default function ExcelButton({
   products,
@@ -14,13 +14,9 @@ export default function ExcelButton({
 }) {
   return (
     <Button
-      onClick={() =>
-        getExcelStatement(
-          products.toString(),
-          productExports.toString(),
-          searchParams
-        )
-      }
+      as={Link}
+      target="_blank"
+      href={`/statement/xlsx?start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`}
     >
       <FaFileExcel size={20} color="#1d6f42" />
       Excel

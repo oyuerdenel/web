@@ -7,8 +7,8 @@ import { AuthError, isCustomNumber, processResponse } from "@/lib/utils";
 import { fetchStatements } from "@/actions/statement";
 import { redirect } from "next/navigation";
 import StatementSkeleton from "@/components/page/statement/statement-skeleton";
-import ExcelButton from "@/components/page/statement/excelbutton";
-import PdfButton from "@/components/page/statement/pdfbutton";
+import ExcelButton from "@/components/page/statement/excel-button";
+import PdfButton from "@/components/page/statement/pdf-button";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
