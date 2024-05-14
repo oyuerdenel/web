@@ -8,6 +8,7 @@ import { fetchStatements } from "@/actions/statement";
 import { redirect } from "next/navigation";
 import StatementSkeleton from "@/components/page/statement/statement-skeleton";
 import ExcelButton from "@/components/page/statement/excelbutton";
+import PdfButton from "@/components/page/statement/pdfbutton";
 const lodash = require("lodash");
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
@@ -56,11 +57,18 @@ export default async function Page({
   return (
     <div className="w-full">
       <StatementFilter searchParams={searchParams} />
-      <ExcelButton
-        products={"Bogdbank"}
-        productExports={"sheet"}
-        searchParams={searchParams}
-      />
+      <div>
+        <ExcelButton
+          products={"Bogdbank"}
+          productExports={"sheet"}
+          searchParams={searchParams}
+        />
+        <PdfButton
+          products={"Bogdbank"}
+          productExports={"sheet"}
+          searchParams={searchParams}
+        />
+      </div>
       <StatementPagination searchParams={searchParams}>
         <Suspense
           key={
