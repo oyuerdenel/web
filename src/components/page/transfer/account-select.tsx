@@ -21,14 +21,14 @@ import { type Selection } from "@nextui-org/react";
 
 export default function AccountSelect({
   defaultAccount,
-  onSelectionChange,
+  onSelectionChange = () => {},
   useFilter = true,
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   defaultAccount?: string;
   useFilter?: boolean;
-  onSelectionChange: (accounts: Account[]) => void;
+  onSelectionChange?: (accounts: Account[]) => void;
 }) {
   const [accounts, setData] = useState(undefined as Account[] | undefined);
   const { onOpenAuthRequiredModal } = useAuth();

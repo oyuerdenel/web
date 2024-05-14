@@ -60,7 +60,7 @@ export default async function StatementTable({
     <>
       <StatementHeader>
         <TableBody>
-          {statement_list.transactions.length > 0 ? (
+          {statement_list?.transactions?.length > 0 ? (
             <>
               {Object.entries(statement_list.groupedData).map(
                 ([date, transactions]: [string, Transaction[]]) => {

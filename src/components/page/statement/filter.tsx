@@ -9,11 +9,9 @@ import { formatDate } from "date-fns";
 import { Calendar } from "@/components/ui/calendar";
 import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
-import { Account } from "@/lib/data/types";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
-import { Button as MyButton, Popover, PopoverContent, PopoverTrigger } from "@nextui-org/react";
 import {
   Modal,
   ModalContent,
@@ -32,6 +30,7 @@ export default function StatementFilter({
   const pathname = usePathname();
   const { replace } = useRouter();
   const current_locale = useLocale();
+  const formRef = React.useRef<HTMLFormElement | null>(null);
   var locales = mn;
 
   if (current_locale == "mn") {
@@ -40,17 +39,20 @@ export default function StatementFilter({
     locales = enUS;
   }
 
-  const { onClose } = useDisclosure();
-
   const [value, setValue] = React.useState({
     from: new Date(searchParams?.start_date || Date.now()),
     to: new Date(searchParams?.end_date || Date.now()),
   });
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
-    const formData = new FormData(e.target as HTMLFormElement);
-    const params = new URLSearchParams(searchParams);
+    doSearch(e.target as HTMLFormElement);
+    // onChange(params)
+    return false;
+  }
 
+  function doSearch(form: HTMLFormElement) {
+    const formData = new FormData(form);
+    const params = new URLSearchParams(searchParams);
     if (
       formData.get("account_no") != params.get("account_no") ||
       formData.get("start_date") != params.get("start_date") ||
@@ -66,9 +68,8 @@ export default function StatementFilter({
     params.delete("page");
 
     replace(`${pathname}?${params.toString()}`);
-    // onChange(params)
-    return false;
   }
+
   const onDateChanged = (settablevalue: any) => {
     if (
       !!settablevalue &&
@@ -82,22 +83,24 @@ export default function StatementFilter({
     setValue(settablevalue);
   };
 
-  const [selectedAcct, setSelectedAcct] = useState(
-    undefined as Account | undefined
-  );
   const handleModalClose = () => {
     onClose();
   };
-  const handleClosePopover = () => {
-    onClose();
-  };
 
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const handleOpenChange = React.useCallback((isOpen: boolean) => {
+    if (formRef.current && !isOpen) {
+      doSearch(formRef.current);
+    }
+    //eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const { isOpen, onOpen, onClose } = useDisclosure();
 
   return (
     <form
       onSubmit={handleSearch}
       className="flex flex-row space-x-10 items-end m-4"
+      ref={formRef}
     >
       <AccountSelect
         label={"Данс"}
@@ -105,31 +108,23 @@ export default function StatementFilter({
         isRequired
         name="account_no"
         defaultAccount={searchParams?.account_no?.toString()}
-        onSelectionChange={(accts) => {
-          setSelectedAcct(accts[0]);
-        }}
       />
       <div className="flex relative">
         <div className="text-xs absolute -top-[25px]">Огноо</div>
-        {/* <Popover placement="bottom" showArrow={true}>
-      <PopoverTrigger>
-        <Button>Open Popover</Button>
-      </PopoverTrigger>
-      <PopoverContent>
-        <div className="px-1 py-2">
-          <div className="text-small font-bold">Popover Content</div>
-          <div className="text-tiny">This is the popover content</div>
-        </div>
-      </PopoverContent>
-    </Popover>>
-< */}
         <Button color="default" onPress={onOpen}>
           {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
           <TiArrowRight size={15} />{" "}
           {formatDate(value?.to || new Date(Date.now()), "yyyy-MM-dd")}
           <LuCalendarDays size={15} />
         </Button>
-        <Modal isOpen={isOpen} onClose={handleModalClose} size="xl" hideCloseButton placement="top">
+        <Modal
+          isOpen={isOpen}
+          onClose={handleModalClose}
+          onOpenChange={handleOpenChange}
+          size="xl"
+          hideCloseButton
+          placement="top"
+        >
           <ModalContent>
             {(onClose) => (
               <>
@@ -173,14 +168,33 @@ export default function StatementFilter({
                   </div>
                 </ModalBody>
                 <ModalFooter>
-                  <SubmitButton onPress={handleModalClose} type="submit">
+                  <Button onPress={onClose} type="submit">
                     Хайх
-                  </SubmitButton>
+                  </Button>
                 </ModalFooter>
               </>
             )}
           </ModalContent>
         </Modal>
+        <input
+          hidden
+          readOnly
+          defaultValue={searchParams?.page_size}
+          name="page_size"
+        />
+        <input
+          hidden
+          readOnly
+          value={formatDate(value?.from, "yyyy-MM-dd")}
+          name="start_date"
+        />
+        <input
+          hidden
+          readOnly
+          value={formatDate(value?.to, "yyyy-MM-dd")}
+          name="end_date"
+        />
+        <SubmitButton type="submit">Хайх</SubmitButton>
       </div>
     </form>
   );
