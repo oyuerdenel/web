@@ -33,6 +33,14 @@ const headerProps = (v: string) => ({
   },
 });
 
+const right = (v: string) => ({
+  v,
+  t: "s",
+  s: {
+    alignment: { horizontal: "right" },
+  },
+});
+
 const displayHeaders = [
   headerProps("Огноо"),
   headerProps("Цаг"),
@@ -84,27 +92,27 @@ export async function GET(req: NextRequest) {
     const header = [];
 
     if (isCorporate(session)) {
-      header.push(["Компани", session.user.companyName]);
+      header.push([right("Компани"), session.user.companyName]);
     }
 
     header.push(
       [
-        "Дансны нэр",
+        right("Дансны нэр"),
         accountDetailsRsp.data.details.find(
           (detail) => detail.label === "Дансны нэр"
         )?.value ?? "",
       ],
-      ["Дансны дугаар", account_no],
+      [right("Дансны дугаар"), account_no],
       [
-        "Хамрах хугацаа",
+        right("Хамрах хугацаа"),
         `${formatDate(
           statementRsp.data.start_date,
           "yyyy/MM/dd"
         )} - ${formatDate(statementRsp.data.end_date, "yyyy/MM/dd")}`,
       ],
-      ["Хэвлэсэн огноо", formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
+      [right("Хэвлэсэн огноо"), formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
       [
-        "Эхний үлдэгдэл",
+        right("Эхний үлдэгдэл"),
         {
           v: `${statementRsp.data.total_balance_before}`,
           t: "n",
