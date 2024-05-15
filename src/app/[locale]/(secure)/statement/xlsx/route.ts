@@ -97,7 +97,10 @@ export async function GET(req: NextRequest) {
       ["Дансны дугаар", account_no],
       [
         "Хамрах хугацаа",
-        `${statementRsp.data.start_date} - ${statementRsp.data.end_date}`,
+        `${formatDate(
+          statementRsp.data.start_date,
+          "yyyy/MM/dd"
+        )} - ${formatDate(statementRsp.data.end_date, "yyyy/MM/dd")}`,
       ],
       ["Хэвлэсэн огноо", formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
       [
@@ -120,19 +123,20 @@ export async function GET(req: NextRequest) {
       objectMaxLength.push(10);
     }
 
-    const dataToExport = transactions.map((txn) => {
+    const dataToExport = [];
+    for (var i = transactions.length - 1; i >= 0; i--) {
+      var txn = transactions[i];
       setMaxLength(objectMaxLength, 2, "" + txn.debit + ".00,,");
       setMaxLength(objectMaxLength, 3, "" + txn.credit + ".00,,");
       setMaxLength(objectMaxLength, 4, "" + txn.balance_after + ".00,,");
       setMaxLength(objectMaxLength, 5, "" + txn.acc_no + "1234");
       setMaxLength(objectMaxLength, 6, "" + txn.acc_name + "арай урт нэр");
       setMaxLength(objectMaxLength, 7, "" + txn.description);
-
-      return {
+      dataToExport.push({
         datetime: {
           v: new Date(`${txn.date} ${txn.time}`),
           t: "d",
-          s: { numFmt: "yyyy-mm-dd" },
+          s: { numFmt: "yyyy/mm/dd" },
         },
         time: {
           v: txn.time,
@@ -173,7 +177,31 @@ export async function GET(req: NextRequest) {
           t: "s",
           s: {},
         },
-      };
+      } as any);
+    }
+
+    dataToExport.push({
+      datetime: {},
+      time: {},
+      debit: {
+        t: "n",
+        s: {
+          alignment: { horizontal: "right" },
+          numFmt: "#,##0.00",
+          border: { top: { style: "medium" } },
+        },
+        f: `SUM(C9:C${dataToExport.length + 8})`,
+      },
+      credit: {
+        t: "n",
+        s: {
+          alignment: { horizontal: "right" },
+          font: { color: { rgb: "FF0000" } },
+          numFmt: "#,##0.00",
+          border: { top: { style: "medium" } },
+        },
+        f: `SUM(C9:C${dataToExport.length + 8})`,
+      },
     });
     XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet 1");
 
@@ -183,6 +211,20 @@ export async function GET(req: NextRequest) {
     });
     /* replace first row */
     XLSX.utils.sheet_add_aoa(worksheet, [displayHeaders], { origin: "A8" });
+    XLSX.utils.sheet_add_aoa(
+      worksheet,
+      [
+        [
+          "Эцсийн үлдэгдэл",
+          {
+            v: `${statementRsp.data.total_balance_after}`,
+            t: "n",
+            s: { numFmt: "#,##0.00" },
+          },
+        ],
+      ],
+      { origin: `A${dataToExport.length + 9}` }
+    );
     // XLSX.writeFile(workbook, `${account_no}.${start_date}-${end_date}.xlsx`, {
     //   cellStyles: true,
     //   compression: false,
