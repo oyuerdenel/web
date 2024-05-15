@@ -1,5 +1,6 @@
 import Api from "@/lib/data/api.server";
 import {
+  AccountDetailResponse,
   ApiResponse,
   StatementRequestBody,
   StatementResponse,
@@ -8,8 +9,14 @@ import { processResponse } from "@/lib/utils";
 import { type NextRequest } from "next/server";
 import * as XLSX from "xlsx-js-style";
 
+import { formatDate } from "date-fns";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/auth.config";
+import { isCorporate } from "@/lib/utils/server";
+
 const writeHeaders = [
   "datetime",
+  "time",
   "debit",
   "credit",
   "balance_after",
@@ -17,30 +24,55 @@ const writeHeaders = [
   "acc_name",
   "description",
 ];
+const headerProps = (v: string) => ({
+  v,
+  t: "s",
+  s: {
+    fill: { fgColor: { rgb: "555555" } },
+    font: { color: { rgb: "ffffff" } },
+  },
+});
+
 const displayHeaders = [
-  "Огноо",
-  "Орлого",
-  "Зарлага",
-  "Үлдэгдэл",
-  "Данс",
-  "Нэр",
-  "Утга",
+  headerProps("Огноо"),
+  headerProps("Цаг"),
+  headerProps("Орлого"),
+  headerProps("Зарлага"),
+  headerProps("Үлдэгдэл"),
+  headerProps("Данс"),
+  headerProps("Нэр"),
+  headerProps("Утга"),
 ];
+const setMaxLength = (
+  maxlengths: Array<number>,
+  index: number,
+  value: string
+) => {
+  maxlengths[index] =
+    maxlengths[index] >= value.length ? maxlengths[index] : value.length;
+};
+
 export async function GET(req: NextRequest) {
-  const query = req.nextUrl.searchParams;
-  const searchParams: StatementRequestBody = { account_no: "" };
+  const session = await getServerSession(authOptions);
+  if (!session) return Response.json({ error: "no-auth" });
+  const searchParams = req.nextUrl.searchParams;
 
-  const account_no = query.get("account_no");
-  const start_date = query.get("start_date");
-  const end_date = query.get("end_date");
+  const account_no = searchParams.get("account_no");
+  const start_date = searchParams.get("start_date");
+  const end_date = searchParams.get("end_date");
 
-  if (!start_date || !end_date || !account_no) return Response.json({ error: "not-enough-parameters" });
+  if (!start_date || !end_date || !account_no)
+    return Response.json({ error: "not-enough-parameters" });
+
+  const accountDetailsRsp = (await Api.getAccountDetails(
+    account_no
+  )) as ApiResponse<AccountDetailResponse>;
+
   const statementRsp = (await Api.getStatementByRange(
     account_no,
     start_date,
     end_date
   )) as ApiResponse<StatementResponse>;
-  console.log("statementRsp:", statementRsp);
 
   if (!statementRsp.success)
     return Response.json({ error: statementRsp.message });
@@ -48,55 +80,123 @@ export async function GET(req: NextRequest) {
   const transactions = statementRsp.data.transactions;
 
   if (transactions && Array.isArray(transactions)) {
-    const dataToExport = transactions.map((txn) => ({
-      datetime: {
-        v: new Date(`${txn.date} ${txn.time}`),
-        t: "d",
-        s: { font: {} },
-      },
-      debit: {
-        v: `${txn.debit}`,
-        t: "n",
-        s: {},
-      },
-      credit: {
-        v: `${txn.credit}`,
-        t: "n",
-        s: { font: { color: { rgb: "FF0000" } } },
-      },
-      balance_after: {
-        v: `${txn.balance_after}`,
-        t: "n",
-        s: {},
-      },
-      acc_no: {
-        v: `${txn.tofrom_acc_no}`,
-        t: "s",
-        s: {},
-      },
-      acc_name: {
-        v: `${txn.tofrom_acc_name}`,
-        t: "s",
-        s: {},
-      },
-      description: {
-        v: `${txn.description}`,
-        t: "s",
-        s: {},
-      },
-    }));
     const workbook = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(dataToExport, {
-      header: writeHeaders,
-    });
-    XLSX.utils.book_append_sheet(workbook, ws, "Sheet 1");
+    const header = [];
 
+    if (isCorporate(session)) {
+      header.push(["Компани", session.user.companyName]);
+    }
+
+    header.push(
+      [
+        "Дансны нэр",
+        accountDetailsRsp.data.details.find(
+          (detail) => detail.label === "Дансны нэр"
+        )?.value ?? "",
+      ],
+      ["Дансны дугаар", account_no],
+      [
+        "Хамрах хугацаа",
+        `${statementRsp.data.start_date} - ${statementRsp.data.end_date}`,
+      ],
+      ["Хэвлэсэн огноо", formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
+      [
+        "Эхний үлдэгдэл",
+        {
+          v: `${statementRsp.data.total_balance_before}`,
+          t: "n",
+          s: { numFmt: "#,##0.00" },
+        },
+      ]
+    );
+    const worksheet = XLSX.utils.aoa_to_sheet(header);
+
+    let objectMaxLength = [] as Array<number>;
+    for (var i = 0; i < 8; i++) {
+      if (i < 2) {
+        objectMaxLength.push(15);
+        continue;
+      }
+      objectMaxLength.push(10);
+    }
+
+    const dataToExport = transactions.map((txn) => {
+      setMaxLength(objectMaxLength, 2, "" + txn.debit + ".00,,");
+      setMaxLength(objectMaxLength, 3, "" + txn.credit + ".00,,");
+      setMaxLength(objectMaxLength, 4, "" + txn.balance_after + ".00,,");
+      setMaxLength(objectMaxLength, 5, "" + txn.acc_no + "1234");
+      setMaxLength(objectMaxLength, 6, "" + txn.acc_name + "арай урт нэр");
+      setMaxLength(objectMaxLength, 7, "" + txn.description);
+
+      return {
+        datetime: {
+          v: new Date(`${txn.date} ${txn.time}`),
+          t: "d",
+          s: { numFmt: "yyyy-mm-dd" },
+        },
+        time: {
+          v: txn.time,
+          t: "s",
+          s: {},
+        },
+        debit: {
+          v: `${txn.debit}`,
+          t: "n",
+          s: { alignment: { horizontal: "right" }, numFmt: "#,##0.00" },
+        },
+        credit: {
+          v: `${txn.credit}`,
+          t: "n",
+          s: {
+            alignment: { horizontal: "right" },
+            font: { color: { rgb: "FF0000" } },
+            numFmt: "#,##0.00",
+          },
+        },
+        balance_after: {
+          v: `${txn.balance_after}`,
+          t: "n",
+          s: { alignment: { horizontal: "right" }, numFmt: "#,##0.00" },
+        },
+        acc_no: {
+          v: `${txn.tofrom_acc_no}`,
+          t: "s",
+          s: {},
+        },
+        acc_name: {
+          v: `${txn.tofrom_acc_name}`,
+          t: "s",
+          s: {},
+        },
+        description: {
+          v: `${txn.description}`,
+          t: "s",
+          s: {},
+        },
+      };
+    });
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet 1");
+
+    XLSX.utils.sheet_add_json(worksheet, dataToExport, {
+      header: writeHeaders,
+      origin: "A8",
+    });
     /* replace first row */
-    XLSX.utils.sheet_add_aoa(ws, [displayHeaders], { origin: "A1" });
+    XLSX.utils.sheet_add_aoa(worksheet, [displayHeaders], { origin: "A8" });
     // XLSX.writeFile(workbook, `${account_no}.${start_date}-${end_date}.xlsx`, {
     //   cellStyles: true,
     //   compression: false,
     // });
+    worksheet["!cols"] = [
+      { wch: objectMaxLength[0] }, // first column
+      { wch: objectMaxLength[1] }, // second column
+      { wch: objectMaxLength[2] }, //...
+      { wch: objectMaxLength[3] },
+      { wch: objectMaxLength[4] },
+      { wch: objectMaxLength[5] },
+      { wch: objectMaxLength[6] },
+      { wch: objectMaxLength[7] },
+    ];
 
     const buffer = XLSX.write(workbook, {
       type: "buffer",

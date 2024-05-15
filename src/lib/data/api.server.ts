@@ -65,6 +65,10 @@ const Api = {
       { account_no, start_date, end_date }
     );
   },
+
+  getAccountDetails: (account_no: string) => {
+    return callApi({ path: "/account/details" }, { account_no });
+  },
 };
 
 export default Api;

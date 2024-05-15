@@ -15,6 +15,16 @@ export type ApiResponse<type> = {
   doRefreshToken?: boolean;
 };
 
+export type AccountDetailResponse = {
+  details: AccountDetail[];
+};
+
+export type AccountDetail = {
+  label: string;
+  can_copy: boolean;
+  value: string;
+};
+
 export type TransactionListResponse = {
   list: TransactionsByType[];
 };
@@ -75,9 +85,9 @@ export type EditTemplateBody = {
 };
 
 export type PendingTransactionUpdateRequest = {
-  trans_id: string,
-  status: "verify" | "cancel"
-}
+  trans_id: string;
+  status: "verify" | "cancel";
+};
 
 export type TransactionsByType = {
   transactions: TransferTransaction[];

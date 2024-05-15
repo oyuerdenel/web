@@ -12,7 +12,6 @@ export const fetchAccounts = async () => {
     const resp = (await callApi(
       APIS.ACCOUNT_LIST
     )) as ApiResponse<AccountListResponse>;
-    //console.log("resp", resp);
     return dataResponse(resp.data) as BogdResponse<AccountListResponse>;
   } catch (e) {
     return errorResponse(e);
