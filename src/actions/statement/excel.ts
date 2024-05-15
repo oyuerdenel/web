@@ -38,7 +38,6 @@ export const getExcelStatement = async (
     const statement_list = processResponse(
       await Api.getStatementByRange(start_date, end_date, acc_no)
     ) as StatementResponse;
-    console.log("statement_list", statement_list);
     const transactions = statement_list.transactions;
 
     if (transactions && Array.isArray(transactions)) {
