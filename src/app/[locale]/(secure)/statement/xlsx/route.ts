@@ -87,183 +87,182 @@ export async function GET(req: NextRequest) {
 
   const transactions = statementRsp.data.transactions;
 
-  if (transactions && Array.isArray(transactions)) {
-    const workbook = XLSX.utils.book_new();
-    const header = [];
+  if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
+    return Response.json({ error: "no-transactions" });
 
-    if (isCorporate(session)) {
-      header.push([right("Компани"), session.user.companyName]);
-    }
+  const workbook = XLSX.utils.book_new();
+  const header = [];
 
-    header.push(
-      [
-        right("Дансны нэр"),
-        accountDetailsRsp.data.details.find(
-          (detail) => detail.label === "Дансны нэр"
-        )?.value ?? "",
-      ],
-      [right("Дансны дугаар"), account_no],
-      [
-        right("Хамрах хугацаа"),
-        `${formatDate(
-          statementRsp.data.start_date,
-          "yyyy/MM/dd"
-        )} - ${formatDate(statementRsp.data.end_date, "yyyy/MM/dd")}`,
-      ],
-      [right("Хэвлэсэн огноо"), formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
-      [
-        right("Эхний үлдэгдэл"),
-        {
-          v: `${statementRsp.data.total_balance_before}`,
-          t: "n",
-          s: { numFmt: "#,##0.00" },
-        },
-      ]
-    );
-    const worksheet = XLSX.utils.aoa_to_sheet(header);
+  if (isCorporate(session)) {
+    header.push([right("Компани"), session.user.companyName]);
+  }
 
-    let objectMaxLength = [] as Array<number>;
-    for (var i = 0; i < 8; i++) {
-      if (i < 2) {
-        objectMaxLength.push(15);
-        continue;
-      }
-      objectMaxLength.push(10);
-    }
-
-    const dataToExport = [];
-    for (var i = transactions.length - 1; i >= 0; i--) {
-      var txn = transactions[i];
-      setMaxLength(objectMaxLength, 2, "" + txn.debit + ".00,,");
-      setMaxLength(objectMaxLength, 3, "" + txn.credit + ".00,,");
-      setMaxLength(objectMaxLength, 4, "" + txn.balance_after + ".00,,");
-      setMaxLength(objectMaxLength, 5, "" + txn.acc_no + "1234");
-      setMaxLength(objectMaxLength, 6, "" + txn.acc_name + "арай урт нэр");
-      setMaxLength(objectMaxLength, 7, "" + txn.description);
-      dataToExport.push({
-        datetime: {
-          v: new Date(`${txn.date} ${txn.time}`),
-          t: "d",
-          s: { numFmt: "yyyy/mm/dd" },
-        },
-        time: {
-          v: txn.time,
-          t: "s",
-          s: {},
-        },
-        debit: {
-          v: `${txn.debit}`,
-          t: "n",
-          s: { alignment: { horizontal: "right" }, numFmt: "#,##0.00" },
-        },
-        credit: {
-          v: `${txn.credit}`,
-          t: "n",
-          s: {
-            alignment: { horizontal: "right" },
-            font: { color: { rgb: "FF0000" } },
-            numFmt: "#,##0.00",
-          },
-        },
-        balance_after: {
-          v: `${txn.balance_after}`,
-          t: "n",
-          s: { alignment: { horizontal: "right" }, numFmt: "#,##0.00" },
-        },
-        acc_no: {
-          v: `${txn.tofrom_acc_no}`,
-          t: "s",
-          s: {},
-        },
-        acc_name: {
-          v: `${txn.tofrom_acc_name}`,
-          t: "s",
-          s: {},
-        },
-        description: {
-          v: `${txn.description}`,
-          t: "s",
-          s: {},
-        },
-      } as any);
-    }
-
-    dataToExport.push({
-      datetime: {},
-      time: {},
-      debit: {
+  header.push(
+    [
+      right("Дансны нэр"),
+      accountDetailsRsp.data.details.find(
+        (detail) => detail.label === "Дансны нэр"
+      )?.value ?? "",
+    ],
+    [right("Дансны дугаар"), account_no],
+    [
+      right("Хамрах хугацаа"),
+      `${formatDate(statementRsp.data.start_date, "yyyy/MM/dd")} - ${formatDate(
+        statementRsp.data.end_date,
+        "yyyy/MM/dd"
+      )}`,
+    ],
+    [right("Хэвлэсэн огноо"), formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
+    [
+      right("Эхний үлдэгдэл"),
+      {
+        v: `${statementRsp.data.total_balance_before}`,
         t: "n",
-        s: {
-          alignment: { horizontal: "right" },
-          numFmt: "#,##0.00",
-          border: { top: { style: "medium" } },
-        },
-        f: `SUM(C9:C${dataToExport.length + 8})`,
+        s: { numFmt: "#,##0.00" },
+      },
+    ]
+  );
+  const worksheet = XLSX.utils.aoa_to_sheet(header);
+
+  let columnMaxLength = [] as Array<number>;
+  for (var i = 0; i < 8; i++) {
+    if (i < 2) {
+      columnMaxLength.push(15);
+      continue;
+    }
+    columnMaxLength.push(10);
+  }
+
+  const dataToExport = [];
+  for (var i = transactions.length - 1; i >= 0; i--) {
+    var txn = transactions[i];
+    setMaxLength(columnMaxLength, 2, "" + txn.debit + ".00,,");
+    setMaxLength(columnMaxLength, 3, "" + txn.credit + ".00,,");
+    setMaxLength(columnMaxLength, 4, "" + txn.balance_after + ".00,,");
+    setMaxLength(columnMaxLength, 5, "" + txn.acc_no + "1234");
+    setMaxLength(columnMaxLength, 6, "" + txn.acc_name + "арай урт нэр");
+    setMaxLength(columnMaxLength, 7, "" + txn.description);
+    dataToExport.push({
+      datetime: {
+        v: new Date(`${txn.date} ${txn.time}`),
+        t: "d",
+        s: { numFmt: "yyyy/mm/dd" },
+      },
+      time: {
+        v: txn.time,
+        t: "s",
+        s: {},
+      },
+      debit: {
+        v: `${txn.debit}`,
+        t: "n",
+        s: { alignment: { horizontal: "right" }, numFmt: "#,##0.00" },
       },
       credit: {
+        v: `${txn.credit}`,
         t: "n",
         s: {
           alignment: { horizontal: "right" },
           font: { color: { rgb: "FF0000" } },
           numFmt: "#,##0.00",
-          border: { top: { style: "medium" } },
         },
-        f: `SUM(C9:C${dataToExport.length + 8})`,
       },
-    });
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet 1");
-
-    XLSX.utils.sheet_add_json(worksheet, dataToExport, {
-      header: writeHeaders,
-      origin: "A8",
-    });
-    /* replace first row */
-    XLSX.utils.sheet_add_aoa(worksheet, [displayHeaders], { origin: "A8" });
-    XLSX.utils.sheet_add_aoa(
-      worksheet,
-      [
-        [
-          "Эцсийн үлдэгдэл",
-          {
-            v: `${statementRsp.data.total_balance_after}`,
-            t: "n",
-            s: { numFmt: "#,##0.00" },
-          },
-        ],
-      ],
-      { origin: `A${dataToExport.length + 9}` }
-    );
-    // XLSX.writeFile(workbook, `${account_no}.${start_date}-${end_date}.xlsx`, {
-    //   cellStyles: true,
-    //   compression: false,
-    // });
-    worksheet["!cols"] = [
-      { wch: objectMaxLength[0] }, // first column
-      { wch: objectMaxLength[1] }, // second column
-      { wch: objectMaxLength[2] }, //...
-      { wch: objectMaxLength[3] },
-      { wch: objectMaxLength[4] },
-      { wch: objectMaxLength[5] },
-      { wch: objectMaxLength[6] },
-      { wch: objectMaxLength[7] },
-    ];
-
-    const buffer = XLSX.write(workbook, {
-      type: "buffer",
-      bookType: "xlsx",
-      cellStyles: true,
-      compression: false,
-    });
-
-    // Create and send a new Response
-    return new Response(buffer, {
-      status: 200,
-      headers: {
-        "Content-Disposition": `attachment; filename="${account_no}.${start_date}-${end_date}.xlsx"`,
-        "Content-Type": "application/vnd.ms-excel",
+      balance_after: {
+        v: `${txn.balance_after}`,
+        t: "n",
+        s: { alignment: { horizontal: "right" }, numFmt: "#,##0.00" },
       },
-    });
+      acc_no: {
+        v: `${txn.tofrom_acc_no}`,
+        t: "s",
+        s: {},
+      },
+      acc_name: {
+        v: `${txn.tofrom_acc_name}`,
+        t: "s",
+        s: {},
+      },
+      description: {
+        v: `${txn.description}`,
+        t: "s",
+        s: {},
+      },
+    } as any);
   }
 
-  return Response.json({ data: null });
+  dataToExport.push({
+    datetime: {},
+    time: {},
+    debit: {
+      t: "n",
+      s: {
+        alignment: { horizontal: "right" },
+        numFmt: "#,##0.00",
+        border: { top: { style: "medium" } },
+      },
+      f: `SUM(C9:C${dataToExport.length + 8})`,
+    },
+    credit: {
+      t: "n",
+      s: {
+        alignment: { horizontal: "right" },
+        font: { color: { rgb: "FF0000" } },
+        numFmt: "#,##0.00",
+        border: { top: { style: "medium" } },
+      },
+      f: `SUM(C9:C${dataToExport.length + 8})`,
+    },
+  });
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet 1");
+
+  XLSX.utils.sheet_add_json(worksheet, dataToExport, {
+    header: writeHeaders,
+    origin: "A8",
+  });
+  /* replace header row with styled headers*/
+  XLSX.utils.sheet_add_aoa(worksheet, [displayHeaders], { origin: "A8" });
+
+  /* add footer */
+  XLSX.utils.sheet_add_aoa(
+    worksheet,
+    [
+      [
+        "Эцсийн үлдэгдэл",
+        {
+          v: `${statementRsp.data.total_balance_after}`,
+          t: "n",
+          s: { numFmt: "#,##0.00" },
+        },
+      ],
+    ],
+    { origin: `A${dataToExport.length + 9}` }
+  );
+
+  /* set column widths */
+  worksheet["!cols"] = [
+    { wch: columnMaxLength[0] }, // first column
+    { wch: columnMaxLength[1] }, // second column
+    { wch: columnMaxLength[2] }, //...
+    { wch: columnMaxLength[3] },
+    { wch: columnMaxLength[4] },
+    { wch: columnMaxLength[5] },
+    { wch: columnMaxLength[6] },
+    { wch: columnMaxLength[7] },
+  ];
+
+  const buffer = XLSX.write(workbook, {
+    type: "buffer",
+    bookType: "xlsx",
+    cellStyles: true,
+    compression: false,
+  });
+
+  // Create and send a new Response
+  return new Response(buffer, {
+    status: 200,
+    headers: {
+      "Content-Disposition": `attachment; filename="${account_no}.${start_date}-${end_date}.xlsx"`,
+      "Content-Type": "application/vnd.ms-excel",
+    },
+  });
 }
