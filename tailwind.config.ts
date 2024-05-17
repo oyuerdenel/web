@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 const { nextui } = require("@nextui-org/react");
+import { BRAND_COLOR } from "@/global";
 
 // HTML дээрх хэлбэржүүлэлт хийх - https://tailwindcomponents.com/cheatsheet/
 
@@ -72,7 +73,7 @@ const config: Config = {
     extend: {
       // Богд үндсэн өнгө, ямар theme ашиглагдахаас үл хамаарч ашиглаж болно
       colors: {
-        bogdPrimary: "#248b45", // <Button className='bg-bogdPrimary text-white' radius='md'>Bogd Primary Button</Button>
+        bogdPrimary: BRAND_COLOR, // <Button className='bg-bogdPrimary text-white' radius='md'>Bogd Primary Button</Button>
         bogdSecondary: "#f4883b", // <Button className='bg-bogdSecondary text-white' radius='md'>Bogd Secondary Button</Button>
         transparent: "transparent",
       },

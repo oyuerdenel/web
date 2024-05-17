@@ -1,0 +1,130 @@
+import Api from "@/lib/data/api.server";
+import {
+  AccountDetailResponse,
+  ApiResponse,
+  StatementRequestBody,
+  StatementResponse,
+} from "@/lib/data/types";
+import { type NextRequest } from "next/server";
+import { jsPDF } from "jspdf";
+
+import { formatDate } from "date-fns";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/auth.config";
+import { isCorporate } from "@/lib/utils/server";
+import fs from "fs";
+import { join } from "path";
+import { DayPickerContext } from "react-day-picker";
+import { BRAND_COLOR } from "@/global";
+// Utility function to get colors from Tailwind config
+
+const A4 = { w: 210, h: 297 };
+const MARGIN_X = 12; //mm
+const MARGIN_Y = MARGIN_X;
+const LOGO_NAME = {
+  mn: "bb_logo_mongolian.png",
+  en: "bb_logo_english.png",
+};
+const LOGO_DIMENSIONS = {
+  mn: { w: 2450, h: 476 },
+  en: { w: 2434, h: 457 },
+};
+
+const LOGO_HEIGHT_PDF = 9;
+
+export async function GET(req: NextRequest) {
+  // const session = await getServerSession(authOptions);
+  // if (!session) return Response.json({ error: "no-auth" });
+  const searchParams = req.nextUrl.searchParams;
+
+  const account_no = searchParams.get("account_no");
+  const start_date = searchParams.get("start_date");
+  const end_date = searchParams.get("end_date");
+
+  // if (!start_date || !end_date || !account_no)
+  //   return Response.json({ error: "not-enough-parameters" });
+
+  // const accountDetailsRsp = (await Api.getAccountDetails(
+  //   account_no
+  // )) as ApiResponse<AccountDetailResponse>;
+
+  // const statementRsp = (await Api.getStatementByRange(
+  //   account_no,
+  //   start_date,
+  //   end_date
+  // )) as ApiResponse<StatementResponse>;
+
+  // if (!statementRsp.success)
+  //   return Response.json({ error: statementRsp.message });
+
+  // const transactions = statementRsp.data.transactions;
+
+  // if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
+  //   return Response.json({ error: "no-transactions" });
+  var offset = 0;
+  const doc = new jsPDF();
+
+  const calibri = fs.readFileSync(
+    join(process.cwd(), `/src/assets/calibri.ttf`)
+  );
+  const roboto = fs.readFileSync(
+    join(process.cwd(), `/src/assets/Roboto-Regular.ttf`)
+  );
+  doc.addFileToVFS("Calibri.ttf", calibri.toString("base64"));
+  doc.addFileToVFS("Roboto.ttf", roboto.toString("base64"));
+  doc.addFont("Calibri.ttf", "Calibri", "normal");
+  doc.addFont("Roboto.ttf", "Roboto", "normal");
+  doc.setFont("Calibri");
+
+  // console.log("bogdLogo", bogdLogo);
+  const image = fs.readFileSync(
+    join(process.cwd(), `/src/assets/${LOGO_NAME.mn}`)
+  );
+
+  doc.rect(MARGIN_X, MARGIN_Y, A4.w - 2 * MARGIN_X, A4.h - 2 * MARGIN_Y, "S");
+
+  doc.addImage(
+    image,
+    "png",
+    MARGIN_X + 3,
+    MARGIN_Y + 3,
+    (LOGO_HEIGHT_PDF / LOGO_DIMENSIONS.mn.h) * LOGO_DIMENSIONS.mn.w,
+    LOGO_HEIGHT_PDF
+  );
+
+  // var colors = await getTailwindColors();
+  // console.log("colors", colors);
+
+  doc.setFontSize(9);
+  doc.text(
+    `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")}`,
+    A4.w - MARGIN_X,
+    MARGIN_Y,
+    { align: "right" }
+  );
+
+  offset += MARGIN_Y + LOGO_HEIGHT_PDF + 6;
+
+  doc.setFillColor(BRAND_COLOR);
+  doc.rect(MARGIN_X, offset, A4.w - 2 * MARGIN_X, 8, "F");
+
+  doc.setFontSize(13);
+  // doc.setFont("Calibri", "r", 500);
+  doc.setTextColor("#ffffff");
+  doc.text(`\nХарилцагчийн дансны хуулга`.toUpperCase(), A4.w / 2, offset, {
+    align: "center",
+  });
+
+
+  offset += 8;
+
+  const buffer = doc.output("arraybuffer");
+  // Create and send a new Response
+  return new Response(buffer, {
+    status: 200,
+    headers: {
+      "Content-Disposition": `inline; filename="${account_no}.${start_date}-${end_date}.pdf"`,
+      "Content-Type": "application/pdf",
+    },
+  });
+}

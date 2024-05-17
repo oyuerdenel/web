@@ -21,3 +21,6 @@ export const BANKS = [
   "940000",
   "950000",
 ];
+
+
+export const BRAND_COLOR = "#248b45";
