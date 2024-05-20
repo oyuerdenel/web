@@ -7,7 +7,7 @@ import {
 } from "@/lib/data/types";
 import { type NextRequest } from "next/server";
 import { jsPDF } from "jspdf";
-import autoTable, { HAlignType } from "jspdf-autotable";
+import autoTable, { HAlignType, applyPlugin } from "jspdf-autotable";
 
 import { formatDate } from "date-fns";
 import { getServerSession } from "next-auth";
@@ -18,6 +18,8 @@ import { join } from "path";
 import { BRAND_COLOR } from "@/global";
 import { formatNumber } from "@/lib/utils";
 // Utility function to get colors from Tailwind config
+
+applyPlugin(jsPDF);
 
 const A4 = { w: 210, h: 297 };
 const MARGIN_X = 12; //mm
@@ -162,12 +164,14 @@ export async function GET(req: NextRequest) {
         content: txn.credit != 0 ? formatNumber(txn.credit) : "-",
         styles: { halign: "right" as HAlignType, textColor: "darkred" },
       },
-
       {
         content: formatNumber(txn.balance_after),
         styles: { halign: "right" as HAlignType },
       },
-      txn.tofrom_acc_no,
+      {
+        content: txn.tofrom_acc_no,
+        styles: { halign: "right" as HAlignType },
+      },
       txn.tofrom_acc_name,
       txn.description,
     ]);
@@ -187,6 +191,19 @@ export async function GET(req: NextRequest) {
     },
     headStyles: { fillColor: "#555", fontStyle: "normal" },
   });
+
+  offset = (doc as any).lastAutoTable.finalY;
+
+  doc.text(
+    `Эцсийн үлдэгдэл: ${formatNumber(statementRsp.data.total_balance_after)}
+
+
+Хянасан теллер: ...............................`,
+    MARGIN_X,
+    offset + 2
+  );
+  offset += 5.2;
+
   const pageCount = (doc as any).internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
