@@ -7,6 +7,7 @@ import {
 } from "@/lib/data/types";
 import { type NextRequest } from "next/server";
 import { jsPDF } from "jspdf";
+import autoTable, { HAlignType } from "jspdf-autotable";
 
 import { formatDate } from "date-fns";
 import { getServerSession } from "next-auth";
@@ -14,8 +15,8 @@ import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
 import fs from "fs";
 import { join } from "path";
-import { DayPickerContext } from "react-day-picker";
 import { BRAND_COLOR } from "@/global";
+import { formatNumber } from "@/lib/utils";
 // Utility function to get colors from Tailwind config
 
 const A4 = { w: 210, h: 297 };
@@ -33,55 +34,66 @@ const LOGO_DIMENSIONS = {
 const LOGO_HEIGHT_PDF = 9;
 
 export async function GET(req: NextRequest) {
-  // const session = await getServerSession(authOptions);
-  // if (!session) return Response.json({ error: "no-auth" });
+  const session = await getServerSession(authOptions);
+  if (!session) return Response.json({ error: "no-auth" });
   const searchParams = req.nextUrl.searchParams;
 
   const account_no = searchParams.get("account_no");
   const start_date = searchParams.get("start_date");
   const end_date = searchParams.get("end_date");
 
-  // if (!start_date || !end_date || !account_no)
-  //   return Response.json({ error: "not-enough-parameters" });
+  if (!start_date || !end_date || !account_no)
+    return Response.json({ error: "not-enough-parameters" });
 
-  // const accountDetailsRsp = (await Api.getAccountDetails(
-  //   account_no
-  // )) as ApiResponse<AccountDetailResponse>;
+  const accountDetailsRsp = (await Api.getAccountDetails(
+    account_no
+  )) as ApiResponse<AccountDetailResponse>;
 
-  // const statementRsp = (await Api.getStatementByRange(
-  //   account_no,
-  //   start_date,
-  //   end_date
-  // )) as ApiResponse<StatementResponse>;
+  const statementRsp = (await Api.getStatementByRange(
+    account_no,
+    start_date,
+    end_date
+  )) as ApiResponse<StatementResponse>;
 
-  // if (!statementRsp.success)
-  //   return Response.json({ error: statementRsp.message });
+  if (!statementRsp.success)
+    return Response.json({ error: statementRsp.message });
 
-  // const transactions = statementRsp.data.transactions;
+  const transactions = statementRsp.data.transactions;
 
-  // if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
-  //   return Response.json({ error: "no-transactions" });
+  if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
+    return Response.json({ error: "no-transactions" });
   var offset = 0;
   const doc = new jsPDF();
 
   const calibri = fs.readFileSync(
     join(process.cwd(), `/src/assets/calibri.ttf`)
   );
+  const calibriBold = fs.readFileSync(
+    join(process.cwd(), `/src/assets/calibrib.ttf`)
+  );
   const roboto = fs.readFileSync(
     join(process.cwd(), `/src/assets/Roboto-Regular.ttf`)
   );
+  const robotoBold = fs.readFileSync(
+    join(process.cwd(), `/src/assets/Roboto-Bold.ttf`)
+  );
+  doc.addFileToVFS("Calibri-Bold.ttf", calibriBold.toString("base64"));
   doc.addFileToVFS("Calibri.ttf", calibri.toString("base64"));
   doc.addFileToVFS("Roboto.ttf", roboto.toString("base64"));
-  doc.addFont("Calibri.ttf", "Calibri", "normal");
-  doc.addFont("Roboto.ttf", "Roboto", "normal");
-  doc.setFont("Calibri");
+  doc.addFileToVFS("Roboto-Bold.ttf", robotoBold.toString("base64"));
+  doc.addFont("Calibri.ttf", "Calibri", "regular", "normal");
+  doc.addFont("Calibri-Bold.ttf", "Calibri", "", "bold");
+  doc.addFont("Roboto.ttf", "Roboto", "regular", "normal");
+  doc.addFont("Roboto-Bold.ttf", "Roboto", "", "bold");
+
+  doc.setFont("Roboto");
 
   // console.log("bogdLogo", bogdLogo);
   const image = fs.readFileSync(
     join(process.cwd(), `/src/assets/${LOGO_NAME.mn}`)
   );
 
-  doc.rect(MARGIN_X, MARGIN_Y, A4.w - 2 * MARGIN_X, A4.h - 2 * MARGIN_Y, "S");
+  // doc.rect(MARGIN_X, MARGIN_Y, A4.w - 2 * MARGIN_X, A4.h - 2 * MARGIN_Y, "S");
 
   doc.addImage(
     image,
@@ -95,9 +107,9 @@ export async function GET(req: NextRequest) {
   // var colors = await getTailwindColors();
   // console.log("colors", colors);
 
-  doc.setFontSize(9);
+  doc.setFontSize(8);
   doc.text(
-    `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")}`,
+    `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
     A4.w - MARGIN_X,
     MARGIN_Y,
     { align: "right" }
@@ -106,17 +118,104 @@ export async function GET(req: NextRequest) {
   offset += MARGIN_Y + LOGO_HEIGHT_PDF + 6;
 
   doc.setFillColor(BRAND_COLOR);
-  doc.rect(MARGIN_X, offset, A4.w - 2 * MARGIN_X, 8, "F");
+  doc.rect(MARGIN_X - 2, offset, A4.w - 2 * MARGIN_X + 4, 8, "F");
 
-  doc.setFontSize(13);
-  // doc.setFont("Calibri", "r", 500);
+  // doc.setFont("Roboto", "bold");
+  doc.setFontSize(12);
   doc.setTextColor("#ffffff");
-  doc.text(`\nХарилцагчийн дансны хуулга`.toUpperCase(), A4.w / 2, offset, {
+  doc.text(`Харилцагчийн дансны хуулга`.toUpperCase(), A4.w / 2, offset + 5.5, {
     align: "center",
   });
+  offset += 12;
+  // doc.setFont("Roboto", "normal");
+  doc.setTextColor("#000000");
+  doc.setFontSize(8);
 
+  if (isCorporate(session)) {
+    doc.text(`Компани: ${session?.user?.companyName}`, MARGIN_X, offset);
+    offset += 3.2;
+  }
 
-  offset += 8;
+  doc.text(
+    `Дансны нэр: ${
+      accountDetailsRsp.data.details.find(
+        (detail) => detail.label === "Дансны нэр"
+      )?.value ?? ""
+    }
+Дансны дугаар: ${account_no}
+Хамрах хугацаа: ${formatDate(
+      statementRsp.data.start_date,
+      "yyyy/MM/dd"
+    )} - ${formatDate(statementRsp.data.end_date, "yyyy/MM/dd")}
+Эхний үлдэгдэл: ${formatNumber(statementRsp.data.total_balance_before)}`,
+    MARGIN_X,
+    offset
+  );
+  offset += 16.2;
+
+  const head = [
+    ["Огноо", "Орлого", "Зарлага", "Үлдэгдэл", "Данс", "Нэр", "Утга"],
+  ];
+
+  const data = [];
+  for (var i = transactions.length - 1; i >= 0; i--) {
+    var txn = transactions[i];
+    data.push([
+      formatDate(new Date(`${txn.date} ${txn.time}`), "yyyy/MM/dd HH:mm:ss"),
+      {
+        content: txn.debit != 0 ? formatNumber(txn.debit) : "-",
+        styles: { halign: "right" as HAlignType, textColor: "darkgreen" },
+      },
+      {
+        content: txn.credit != 0 ? formatNumber(txn.credit) : "-",
+        styles: { halign: "right" as HAlignType, textColor: "darkred" },
+      },
+
+      {
+        content: formatNumber(txn.balance_after),
+        styles: { halign: "right" as HAlignType },
+      },
+      txn.tofrom_acc_no,
+      txn.tofrom_acc_name,
+      txn.description,
+    ]);
+  }
+
+  // Add table to the PDF
+  autoTable(doc, {
+    head: head,
+    body: data,
+    styles: { font: "Roboto", fontSize: 8 },
+    startY: offset,
+    margin: {
+      top: MARGIN_Y + 6,
+      bottom: MARGIN_Y,
+      left: MARGIN_X - 2,
+      right: MARGIN_X - 2,
+    },
+    headStyles: { fillColor: "#555", fontStyle: "normal" },
+  });
+  const pageCount = (doc as any).internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+
+    doc.setFontSize(8);
+    if(i != 1) {
+      doc.text(
+        `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
+        A4.w - MARGIN_X,
+        MARGIN_Y,
+        { align: "right" }
+      );
+    }
+    doc.text(
+      `\nХуудас: ${i}/${pageCount}`,
+      MARGIN_X,
+      MARGIN_Y,
+      { align: "left" }
+    );
+    doc.text(`Хуудас: ${i}/${pageCount}`, MARGIN_X, 285);
+  }
 
   const buffer = doc.output("arraybuffer");
   // Create and send a new Response

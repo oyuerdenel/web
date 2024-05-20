@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 const { nextui } = require("@nextui-org/react");
-import { BRAND_COLOR } from "@/global";
+import { BRAND_COLOR } from "./src/global";
 
 // HTML дээрх хэлбэржүүлэлт хийх - https://tailwindcomponents.com/cheatsheet/
 

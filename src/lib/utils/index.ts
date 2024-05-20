@@ -150,4 +150,11 @@ export function processResponse<Type>(rsp: BogdResponse<Type>): Type {
   }
 }
 
+export function formatNumber(num: number, locale = "en-US") {
+  return num.toLocaleString(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+}
+
 export const errorTypes = ["bogd-error", "auth-error"];
