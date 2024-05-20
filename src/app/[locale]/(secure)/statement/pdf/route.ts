@@ -107,14 +107,6 @@ export async function GET(req: NextRequest) {
   // var colors = await getTailwindColors();
   // console.log("colors", colors);
 
-  doc.setFontSize(8);
-  doc.text(
-    `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
-    A4.w - MARGIN_X,
-    MARGIN_Y,
-    { align: "right" }
-  );
-
   offset += MARGIN_Y + LOGO_HEIGHT_PDF + 6;
 
   doc.setFillColor(BRAND_COLOR);
@@ -200,20 +192,17 @@ export async function GET(req: NextRequest) {
     doc.setPage(i);
 
     doc.setFontSize(8);
-    if(i != 1) {
-      doc.text(
-        `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
-        A4.w - MARGIN_X,
-        MARGIN_Y,
-        { align: "right" }
-      );
-    }
     doc.text(
-      `\nХуудас: ${i}/${pageCount}`,
-      MARGIN_X,
+      `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
+      A4.w - MARGIN_X,
       MARGIN_Y,
-      { align: "left" }
+      { align: "right" }
     );
+    if (i !== 1) {
+      doc.text(`\nХуудас: ${i}/${pageCount}`, MARGIN_X, MARGIN_Y, {
+        align: "left",
+      });
+    }
     doc.text(`Хуудас: ${i}/${pageCount}`, MARGIN_X, 285);
   }
 
