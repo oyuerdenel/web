@@ -158,3 +158,12 @@ export function formatNumber(num: number, locale = "en-US") {
 }
 
 export const errorTypes = ["bogd-error", "auth-error"];
+
+export const arrayBufferToBase64 = (arr: ArrayBuffer): string => {
+  return btoa(
+    new Uint8Array(arr).reduce(
+      (data, byte) => data + String.fromCharCode(byte),
+      ""
+    )
+  );
+};

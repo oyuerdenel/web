@@ -14,9 +14,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
 import fs from "fs";
-import { join } from "path";
+import path, { join } from "path";
 import { BRAND_COLOR } from "@/global";
-import { AuthError, formatNumber } from "@/lib/utils";
+import { AuthError, arrayBufferToBase64, formatNumber } from "@/lib/utils";
 // Utility function to get colors from Tailwind config
 
 applyPlugin(jsPDF);
@@ -46,8 +46,14 @@ export async function GET(req: NextRequest) {
 
   if (!start_date || !end_date || !account_no)
     return Response.json({ error: "not-enough-parameters" });
-  var accountDetailsRsp: ApiResponse<AccountDetailResponse> = { success: false, data: {} as AccountDetailResponse};
-  var statementRsp: ApiResponse<StatementResponse> = { success: false, data: {} as StatementResponse};
+  var accountDetailsRsp: ApiResponse<AccountDetailResponse> = {
+    success: false,
+    data: {} as AccountDetailResponse,
+  };
+  var statementRsp: ApiResponse<StatementResponse> = {
+    success: false,
+    data: {} as StatementResponse,
+  };
   try {
     accountDetailsRsp = (await Api.getAccountDetails(
       account_no
@@ -73,17 +79,41 @@ export async function GET(req: NextRequest) {
     return Response.json({ error: "no-transactions" });
   var offset = 0;
   const doc = new jsPDF();
+  const protocol = req.headers.get("x-forwarded-proto") || "http";
+  const host = req.headers.get("host") || "127.0.0.1";
+  const baseUrl = `${protocol}://${host}`;
+  console.log("process.cwd(): ", process.cwd());
 
-  const calibri = fs.readFileSync(join(process.cwd(), `/assets/calibri.ttf`));
+  var pathToPublic = "";
+  if (process.env.NODE_ENV === "production") {
+    pathToPublic = path.join(process.cwd(), ".next/static");
+  } else {
+    pathToPublic = path.join(process.cwd(), "public");
+  }
+  const calibri = fs.readFileSync(
+    path.join(pathToPublic, "/fonts", "calibri.ttf")
+  );
   const calibriBold = fs.readFileSync(
-    join(process.cwd(), `/assets/calibrib.ttf`)
+    path.join(pathToPublic, "/fonts", "calibrib.ttf")
   );
   const roboto = fs.readFileSync(
-    join(process.cwd(), `/assets/Roboto-Regular.ttf`)
+    path.join(pathToPublic, "/fonts", "Roboto-Regular.ttf")
   );
   const robotoBold = fs.readFileSync(
-    join(process.cwd(), `/assets/Roboto-Bold.ttf`)
+    path.join(pathToPublic, "/fonts", "Roboto-Bold.ttf")
   );
+  const image = fs.readFileSync(
+    path.join(pathToPublic, `/images/${LOGO_NAME.mn}`)
+  );
+
+  // const [calibri, calibriBold, roboto, robotoBold, image ] = await Promise.all([
+  //   fetch(`${baseUrl}/fonts/calibri.ttf`).then(res => res.arrayBuffer()),
+  //   fetch(`${baseUrl}/fonts/calibrib.ttf`).then(res => res.arrayBuffer()),
+  //   fetch(`${baseUrl}/fonts/Roboto-Regular.ttf`).then(res => res.arrayBuffer()),
+  //   fetch(`${baseUrl}/fonts/Roboto-Bold.ttf`).then(res => res.arrayBuffer()),
+  //   fetch(`${baseUrl}/images/${LOGO_NAME.mn}`).then(res => res.arrayBuffer())
+  // ])
+
   doc.addFileToVFS("Calibri-Bold.ttf", calibriBold.toString("base64"));
   doc.addFileToVFS("Calibri.ttf", calibri.toString("base64"));
   doc.addFileToVFS("Roboto.ttf", roboto.toString("base64"));
@@ -96,7 +126,6 @@ export async function GET(req: NextRequest) {
   doc.setFont("Roboto");
 
   // console.log("bogdLogo", bogdLogo);
-  const image = fs.readFileSync(join(process.cwd(), `/assets/${LOGO_NAME.mn}`));
 
   // doc.rect(MARGIN_X, MARGIN_Y, A4.w - 2 * MARGIN_X, A4.h - 2 * MARGIN_Y, "S");
 
