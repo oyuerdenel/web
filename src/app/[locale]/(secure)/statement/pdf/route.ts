@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
   const protocol = req.headers.get("x-forwarded-proto") || "http";
   const host = req.headers.get("host") || "127.0.0.1";
   const baseUrl = `${protocol}://${host}`;
-  console.log("process.cwd(): ", process.cwd());
+  // console.log("process.cwd(): ", process.cwd());
 
   var pathToPublic = "";
   if (process.env.NODE_ENV === "production") {
