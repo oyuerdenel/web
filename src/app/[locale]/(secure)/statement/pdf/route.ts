@@ -79,45 +79,24 @@ export async function GET(req: NextRequest) {
     return Response.json({ error: "no-transactions" });
   var offset = 0;
   const doc = new jsPDF();
-  const protocol = req.headers.get("x-forwarded-proto") || "http";
-  const host = req.headers.get("host") || "127.0.0.1";
+  const protocol = req.headers.get('x-forwarded-proto') || 'http';
+  const host = req.headers.get('host') || "127.0.0.1";
   const baseUrl = `${protocol}://${host}`;
   // console.log("process.cwd(): ", process.cwd());
 
-  var pathToPublic = "";
-  if (process.env.NODE_ENV === "production") {
-    pathToPublic = path.join(process.cwd(), ".next/static");
-  } else {
-    pathToPublic = path.join(process.cwd(), "public");
-  }
-  const calibri = fs.readFileSync(
-    path.join(pathToPublic, "/fonts", "calibri.ttf")
-  );
-  const calibriBold = fs.readFileSync(
-    path.join(pathToPublic, "/fonts", "calibrib.ttf")
-  );
-  const roboto = fs.readFileSync(
-    path.join(pathToPublic, "/fonts", "Roboto-Regular.ttf")
-  );
-  const robotoBold = fs.readFileSync(
-    path.join(pathToPublic, "/fonts", "Roboto-Bold.ttf")
-  );
-  const image = fs.readFileSync(
-    path.join(pathToPublic, `/images/${LOGO_NAME.mn}`)
-  );
 
-  // const [calibri, calibriBold, roboto, robotoBold, image ] = await Promise.all([
-  //   fetch(`${baseUrl}/fonts/calibri.ttf`).then(res => res.arrayBuffer()),
-  //   fetch(`${baseUrl}/fonts/calibrib.ttf`).then(res => res.arrayBuffer()),
-  //   fetch(`${baseUrl}/fonts/Roboto-Regular.ttf`).then(res => res.arrayBuffer()),
-  //   fetch(`${baseUrl}/fonts/Roboto-Bold.ttf`).then(res => res.arrayBuffer()),
-  //   fetch(`${baseUrl}/images/${LOGO_NAME.mn}`).then(res => res.arrayBuffer())
-  // ])
+  const [calibri, calibriBold, roboto, robotoBold, image ] = await Promise.all([
+    fetch(`${baseUrl}/fonts/calibri.ttf`).then(res => res.arrayBuffer()),
+    fetch(`${baseUrl}/fonts/calibrib.ttf`).then(res => res.arrayBuffer()),
+    fetch(`${baseUrl}/fonts/Roboto-Regular.ttf`).then(res => res.arrayBuffer()),
+    fetch(`${baseUrl}/fonts/Roboto-Bold.ttf`).then(res => res.arrayBuffer()),
+    fetch(`${baseUrl}/images/${LOGO_NAME.mn}`).then(res => res.arrayBuffer())
+  ])
 
-  doc.addFileToVFS("Calibri-Bold.ttf", calibriBold.toString("base64"));
-  doc.addFileToVFS("Calibri.ttf", calibri.toString("base64"));
-  doc.addFileToVFS("Roboto.ttf", roboto.toString("base64"));
-  doc.addFileToVFS("Roboto-Bold.ttf", robotoBold.toString("base64"));
+  doc.addFileToVFS("Calibri-Bold.ttf", arrayBufferToBase64(calibriBold));
+  doc.addFileToVFS("Calibri.ttf", arrayBufferToBase64(calibri));
+  doc.addFileToVFS("Roboto.ttf", arrayBufferToBase64(roboto));
+  doc.addFileToVFS("Roboto-Bold.ttf", arrayBufferToBase64(robotoBold));
   doc.addFont("Calibri.ttf", "Calibri", "regular", "normal");
   doc.addFont("Calibri-Bold.ttf", "Calibri", "", "bold");
   doc.addFont("Roboto.ttf", "Roboto", "regular", "normal");
@@ -130,7 +109,7 @@ export async function GET(req: NextRequest) {
   // doc.rect(MARGIN_X, MARGIN_Y, A4.w - 2 * MARGIN_X, A4.h - 2 * MARGIN_Y, "S");
 
   doc.addImage(
-    image,
+    new Uint8Array(image),
     "png",
     MARGIN_X + 3,
     MARGIN_Y + 3,

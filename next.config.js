@@ -20,6 +20,9 @@ const nextConfig = {
         }
         return config
     },
+    serverRuntimeConfig: {
+        PROJECT_ROOT: __dirname
+    }
 }
 
 module.exports = withNextIntl(nextConfig);
