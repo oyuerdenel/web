@@ -16,7 +16,7 @@ import { isCorporate } from "@/lib/utils/server";
 import fs from "fs";
 import { join } from "path";
 import { BRAND_COLOR } from "@/global";
-import { formatNumber } from "@/lib/utils";
+import { AuthError, formatNumber } from "@/lib/utils";
 // Utility function to get colors from Tailwind config
 
 applyPlugin(jsPDF);
@@ -46,19 +46,26 @@ export async function GET(req: NextRequest) {
 
   if (!start_date || !end_date || !account_no)
     return Response.json({ error: "not-enough-parameters" });
+  var accountDetailsRsp: ApiResponse<AccountDetailResponse> = { success: false, data: {} as AccountDetailResponse};
+  var statementRsp: ApiResponse<StatementResponse> = { success: false, data: {} as StatementResponse};
+  try {
+    accountDetailsRsp = (await Api.getAccountDetails(
+      account_no
+    )) as ApiResponse<AccountDetailResponse>;
 
-  const accountDetailsRsp = (await Api.getAccountDetails(
-    account_no
-  )) as ApiResponse<AccountDetailResponse>;
+    statementRsp = (await Api.getStatementByRange(
+      account_no,
+      start_date,
+      end_date
+    )) as ApiResponse<StatementResponse>;
+  } catch (e) {
+    if (e instanceof AuthError) {
+      return Response.json({ error: "no-auth" });
+    }
+  }
 
-  const statementRsp = (await Api.getStatementByRange(
-    account_no,
-    start_date,
-    end_date
-  )) as ApiResponse<StatementResponse>;
-
-  if (!statementRsp.success)
-    return Response.json({ error: statementRsp.message });
+  if (!statementRsp || !statementRsp?.success)
+    return Response.json({ error: statementRsp?.message });
 
   const transactions = statementRsp.data.transactions;
 
@@ -67,17 +74,15 @@ export async function GET(req: NextRequest) {
   var offset = 0;
   const doc = new jsPDF();
 
-  const calibri = fs.readFileSync(
-    join(process.cwd(), `/src/assets/calibri.ttf`)
-  );
+  const calibri = fs.readFileSync(join(process.cwd(), `/assets/calibri.ttf`));
   const calibriBold = fs.readFileSync(
-    join(process.cwd(), `/src/assets/calibrib.ttf`)
+    join(process.cwd(), `/assets/calibrib.ttf`)
   );
   const roboto = fs.readFileSync(
-    join(process.cwd(), `/src/assets/Roboto-Regular.ttf`)
+    join(process.cwd(), `/assets/Roboto-Regular.ttf`)
   );
   const robotoBold = fs.readFileSync(
-    join(process.cwd(), `/src/assets/Roboto-Bold.ttf`)
+    join(process.cwd(), `/assets/Roboto-Bold.ttf`)
   );
   doc.addFileToVFS("Calibri-Bold.ttf", calibriBold.toString("base64"));
   doc.addFileToVFS("Calibri.ttf", calibri.toString("base64"));
@@ -91,9 +96,7 @@ export async function GET(req: NextRequest) {
   doc.setFont("Roboto");
 
   // console.log("bogdLogo", bogdLogo);
-  const image = fs.readFileSync(
-    join(process.cwd(), `/src/assets/${LOGO_NAME.mn}`)
-  );
+  const image = fs.readFileSync(join(process.cwd(), `/assets/${LOGO_NAME.mn}`));
 
   // doc.rect(MARGIN_X, MARGIN_Y, A4.w - 2 * MARGIN_X, A4.h - 2 * MARGIN_Y, "S");
 
