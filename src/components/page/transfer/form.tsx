@@ -244,7 +244,7 @@ export default function TransactionForm({
             defaultAccount={defaultAccount}
             label={t("select-account")}
             errorMessage={
-              getError("account", errors) ? "Данс сонгоно уу" : undefined
+              getError("account", errors) ? t("choose-account") : undefined
             }
             onSelectionChange={(accts) => {
               setErrors(removeError("account", errors));
@@ -267,7 +267,7 @@ export default function TransactionForm({
               pullAccountName();
             }}
             errorMessage={
-              getError("bankId", errors) ? "Банк сонгоно уу" : undefined
+              getError("bankId", errors) ? t("choose-bank") : undefined
             }
             isInvalid={!!getError("bankId", errors)}
             selectedKeys={
@@ -301,7 +301,7 @@ export default function TransactionForm({
               type="number"
               errorMessage={
                 getError("accountNo", errors)
-                  ? "Шилжүүлэх данс оруулна уу"
+                  ? t("please-enter-account-no")
                   : undefined
               }
               isInvalid={!!getError("accountNo", errors)}
@@ -322,7 +322,7 @@ export default function TransactionForm({
                 }
               }}
               errorMessage={
-                getError("currency", errors) ? "Валют сонгоно уу" : undefined
+                getError("currency", errors) ? t("choose-currency") : undefined
               }
               isInvalid={!!getError("currency", errors)}
               value={currency}
@@ -347,7 +347,7 @@ export default function TransactionForm({
             isInvalid={!!getError("acctUnmaskedName", errors)}
             errorMessage={
               getError("acctUnmaskedName", errors)
-                ? "Шилжүүлэх дансны нэр оруулна уу"
+                ? t("please-enter-account-name")
                 : undefined
             }
           />
@@ -363,15 +363,15 @@ export default function TransactionForm({
                 name="savePayee"
                 onValueChange={handleOpenChange}
               >
-                Дансны дэвтэрт хадгалах
+                {t("save-in-account-book")}
               </Checkbox>
             )}
           >
             <Input
               name="payee_name"
-              label="Дансны дэвтрийн нэр"
+              label={t("account-book-name")}
               labelPlacement="outside"
-              placeholder="Нэр"
+              placeholder={t("name")}
             />
           </CollapsibleTriggered>
           <Input
@@ -388,7 +388,7 @@ export default function TransactionForm({
             }}
             errorMessage={
               getError("amount", errors)
-                ? "Тэгээс дээш дүн оруулна уу"
+                ? t("greater-than-0-amount")
                 : undefined
             }
             isInvalid={!!getError("amount", errors)}
@@ -416,15 +416,15 @@ export default function TransactionForm({
                 name="saveTemplate"
                 onValueChange={handleOpenChange}
               >
-                Гүйлгээний загвар хадгалах
+                {t("save-transaction-template")}
               </Checkbox>
             )}
           >
             <Input
               name="template_name"
-              label="Гүйлгээний загварын нэр"
+              label={t("transaction-template-save")}
               labelPlacement="outside"
-              placeholder="Нэр"
+              placeholder={t("name")}
             />
           </CollapsibleTriggered>
           <SubmitButton color="primary">{t("transfer")}</SubmitButton>
