@@ -1,23 +1,27 @@
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
+
 export default async function StatementTable({
   children,
 }: {
   children: React.ReactNode;
 }) {
+
+  const t = await getTranslations("statement");
   return (
     <Table className="border border-foreground-200 my-3">
       <TableHeader className="bg-primary border border-primary">
         <TableRow className="flex border-b-primary">
-          <Head className={TableWidth.time}>Огноо</Head>
+          <Head className={TableWidth.time}>{t("date")}</Head>
           <Head className={TableWidth.logo}></Head>
-          <Head className={TableWidth.account_no}>Дансны дугаар</Head>
-          <Head className={TableWidth.account_name}>Дансны нэр</Head>
-          <Head className={TableWidth.currency}>Валют</Head>
-          <Head className={TableWidth.debit}>Орлого</Head>
-          <Head className={TableWidth.credit}>Зарлага</Head>
-          <Head className={TableWidth.description}>Утга</Head>
-          <Head className={TableWidth.balance_after}>Үлдэгдэл</Head>
+          <Head className={TableWidth.account_no}>{t("account-number")}</Head>
+          <Head className={TableWidth.account_name}>{t("account-name")}</Head>
+          <Head className={TableWidth.currency}>{t("currency")}</Head>
+          <Head className={TableWidth.debit}>{t("income")}</Head>
+          <Head className={TableWidth.credit}>{t("expense")}</Head>
+          <Head className={TableWidth.description}>{t("description")}</Head>
+          <Head className={TableWidth.balance_after}>{t("balance")}</Head>
         </TableRow>
       </TableHeader>
       {children}

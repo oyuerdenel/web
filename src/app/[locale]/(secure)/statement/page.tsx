@@ -10,6 +10,7 @@ import StatementSkeleton from "@/components/page/statement/statement-skeleton";
 import ExcelButton from "@/components/page/statement/excel-button";
 import PdfButton from "@/components/page/statement/pdf-button";
 const lodash = require("lodash");
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
 const initialValues: StatementRequestBody = {
@@ -54,9 +55,10 @@ export default async function Page({
       }
     }
   }
+  const TranslatedStatementFilter = WithTranslationsProvider(StatementFilter, ["global", "statement"]);
   return (
     <div className="w-full">
-      <StatementFilter searchParams={searchParams} />
+      <TranslatedStatementFilter searchParams={searchParams} />
       <div>
         <ExcelButton
           products={"Bogdbank"}

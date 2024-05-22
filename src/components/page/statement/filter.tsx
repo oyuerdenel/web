@@ -2,7 +2,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody } from "@/lib/data/types";
-import { useState } from "react";
+import { useTranslations } from "next-intl";
 import * as React from "react";
 import { formatDate } from "date-fns";
 
@@ -38,6 +38,8 @@ export default function StatementFilter({
   } else {
     locales = enUS;
   }
+
+  const t = useTranslations("statement");
 
   const [value, setValue] = React.useState({
     from: new Date(searchParams?.start_date || Date.now()),
@@ -103,14 +105,14 @@ export default function StatementFilter({
       ref={formRef}
     >
       <AccountSelect
-        label={"Данс"}
+        label={t("account")}
         useFilter={false}
         isRequired
         name="account_no"
         defaultAccount={searchParams?.account_no?.toString()}
       />
       <div className="flex relative">
-        <div className="text-xs absolute -top-[25px]">Огноо</div>
+        <div className="text-xs absolute -top-[25px]">{t("date")}</div>
         <Button color="default" onPress={onOpen}>
           {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
           <TiArrowRight size={15} />{" "}
@@ -129,7 +131,7 @@ export default function StatementFilter({
             {(onClose) => (
               <>
                 <ModalHeader className="flex flex-col gap-1">
-                  Хугацаа сонгох
+                  {t("select-daterange")}
                 </ModalHeader>
                 <ModalBody>
                   <Calendar
@@ -169,7 +171,7 @@ export default function StatementFilter({
                 </ModalBody>
                 <ModalFooter>
                   <Button onPress={onClose} type="submit">
-                    Хайх
+                    {t("filter")}
                   </Button>
                 </ModalFooter>
               </>
@@ -194,7 +196,7 @@ export default function StatementFilter({
           value={formatDate(value?.to, "yyyy-MM-dd")}
           name="end_date"
         />
-        <SubmitButton type="submit">Хайх</SubmitButton>
+        <SubmitButton type="submit">{t("filter")}</SubmitButton>
       </div>
     </form>
   );

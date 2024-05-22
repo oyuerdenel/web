@@ -126,6 +126,8 @@
     "reviewed-by-teller": "Reviewed by teller",
     "print-timestamp": "Print timestamp",
     "page": "Page",
-    "time": "Time"
+    "time": "Time",
+    "select-daterange": "Select date range",
+    "filter": "Filter"
   }
 }
