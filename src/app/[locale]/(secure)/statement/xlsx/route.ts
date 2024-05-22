@@ -19,6 +19,7 @@ import { getTranslations } from "next-intl/server";
 const writeHeaders = [
   "datetime",
   "time",
+  "currency",
   "debit",
   "credit",
   "balance_after",
@@ -98,12 +99,13 @@ export async function GET(req: NextRequest) {
   const displayHeaders = [
     headerProps(t("date")),
     headerProps(t("time")),
+    headerProps(t("currency")),
     headerProps(t("income")),
     headerProps(t("expense")),
     headerProps(t("balance")),
     headerProps(t("account")),
     headerProps(t("name")),
-    headerProps(t("desciption")),
+    headerProps(t("description")),
   ];
   const transactions = statementRsp.data.transactions;
 
@@ -114,20 +116,21 @@ export async function GET(req: NextRequest) {
   const header = [];
 
   if (isCorporate(session)) {
-    header.push([right(t("company")), session.user.companyName]);
+    header.push([right(t("company")), "", session.user.companyName]);
   }
 
   header.push(
     [
       right(t("account-name")),
+      "",
       accountDetailsRsp.data.details.find(
         (detail) =>
           detail.label === "Дансны нэр" || detail.label == "Account name"
       )?.value ?? "",
     ],
-    [right(t("account-number")), account_no],
     [
       right(t("date-range")),
+      "",
       `${formatDate(statementRsp.data.start_date, "yyyy/MM/dd")} - ${formatDate(
         statementRsp.data.end_date,
         "yyyy/MM/dd"
@@ -135,10 +138,12 @@ export async function GET(req: NextRequest) {
     ],
     [
       right(t("print-timestamp")),
+      "",
       formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss"),
     ],
     [
       right(t("opening-balance")),
+      "",
       {
         v: `${statementRsp.data.total_balance_before}`,
         t: "n",
@@ -146,12 +151,40 @@ export async function GET(req: NextRequest) {
       },
     ]
   );
-  const worksheet = XLSX.utils.aoa_to_sheet(header);
+  const merges = [];
+  for(var i = 0; i < (4 + (isCorporate(session) ?1:0)); i++) {
+    merges.push({
+      s: {
+        r: i,
+        c: 0
+      },
+      e: {
+        r: i,
+        c: 1
+      }
+    })
 
+    merges.push({
+      s: {
+        r: i,
+        c: 2
+      },
+      e: {
+        r: i,
+        c: 5
+      }
+    })
+  }
+
+  const worksheet = XLSX.utils.aoa_to_sheet(header);
+  worksheet["!merges"] = merges;
   let columnMaxLength = [] as Array<number>;
   for (var i = 0; i < 8; i++) {
     if (i < 2) {
-      columnMaxLength.push(15);
+      columnMaxLength.push(8);
+      continue;
+    } else if(i==2) {
+      columnMaxLength.push(5);
       continue;
     }
     columnMaxLength.push(10);
@@ -160,12 +193,12 @@ export async function GET(req: NextRequest) {
   const dataToExport = [];
   for (var i = transactions.length - 1; i >= 0; i--) {
     var txn = transactions[i];
-    setMaxLength(columnMaxLength, 2, "" + txn.debit + ".00,,");
-    setMaxLength(columnMaxLength, 3, "" + txn.credit + ".00,,");
-    setMaxLength(columnMaxLength, 4, "" + txn.balance_after + ".00,,");
-    setMaxLength(columnMaxLength, 5, "" + txn.acc_no + "1234");
-    setMaxLength(columnMaxLength, 6, "" + txn.acc_name + "арай урт нэр");
-    setMaxLength(columnMaxLength, 7, "" + txn.description);
+    setMaxLength(columnMaxLength, 3, "" + txn.debit + ".00,,");
+    setMaxLength(columnMaxLength, 4, "" + txn.credit + ".00,,");
+    setMaxLength(columnMaxLength, 5, "" + txn.balance_after + ".00,,");
+    setMaxLength(columnMaxLength, 6, "" + txn.acc_no + "1234");
+    setMaxLength(columnMaxLength, 7, "" + txn.acc_name + "арай урт нэр");
+    setMaxLength(columnMaxLength, 8, "" + txn.description);
     dataToExport.push({
       datetime: {
         v: new Date(`${txn.date} ${txn.time}`),
@@ -176,6 +209,11 @@ export async function GET(req: NextRequest) {
         v: txn.time,
         t: "s",
         s: {},
+      },
+      currency: {
+        v: txn.currency,
+        t: "s",
+        s: { alignment: { horizontal: "right" }},
       },
       debit: {
         v: `${txn.debit}`,
@@ -217,6 +255,7 @@ export async function GET(req: NextRequest) {
   dataToExport.push({
     datetime: {},
     time: {},
+    currency: {},
     debit: {
       t: "n",
       s: {
@@ -224,7 +263,7 @@ export async function GET(req: NextRequest) {
         numFmt: "#,##0.00",
         border: { top: { style: "medium" } },
       },
-      f: `SUM(C9:C${dataToExport.length + 8})`,
+      f: `SUM(D9:D${dataToExport.length + 8})`,
     },
     credit: {
       t: "n",
@@ -234,7 +273,7 @@ export async function GET(req: NextRequest) {
         numFmt: "#,##0.00",
         border: { top: { style: "medium" } },
       },
-      f: `SUM(C9:C${dataToExport.length + 8})`,
+      f: `SUM(E9:E${dataToExport.length + 8})`,
     },
   });
   XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet 1");
@@ -272,6 +311,7 @@ export async function GET(req: NextRequest) {
     { wch: columnMaxLength[5] },
     { wch: columnMaxLength[6] },
     { wch: columnMaxLength[7] },
+    { wch: columnMaxLength[8] },
   ];
 
   const buffer = XLSX.write(workbook, {

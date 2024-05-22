@@ -152,7 +152,6 @@ export async function GET(req: NextRequest) {
     offset += 3.2;
   }
 
-  console.log("details: ", accountDetailsRsp.data.details);
   doc.text(
     `${t("account-name")}: ${
       accountDetailsRsp.data.details.find(
@@ -171,7 +170,7 @@ ${t("opening-balance")}: ${formatNumber(statementRsp.data.total_balance_before)}
   offset += 16.2;
 
   const head = [
-    [t("datetime"), t("income"), t("expense"), t("balance"), t("account"), t("name"), t("description")],
+    [t("datetime"), t("currency"), t("income"), t("expense"), t("balance"), t("account"), t("name"), t("description")],
   ];
 
   const data = [];
@@ -179,6 +178,10 @@ ${t("opening-balance")}: ${formatNumber(statementRsp.data.total_balance_before)}
     var txn = transactions[i];
     data.push([
       formatDate(new Date(`${txn.date} ${txn.time}`), "yyyy/MM/dd HH:mm:ss"),
+      {
+        content: txn.currency.toUpperCase(),
+        styles: { halign: "right" as HAlignType },
+      },
       {
         content: txn.debit != 0 ? formatNumber(txn.debit) : "-",
         styles: { halign: "right" as HAlignType, textColor: "darkgreen" },
