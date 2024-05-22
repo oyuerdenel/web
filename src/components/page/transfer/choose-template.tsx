@@ -17,11 +17,9 @@ import {
   Accordion,
   AccordionItem,
   Image,
-  Card,
-  Skeleton,
-  CardBody,
 } from "@nextui-org/react";
 import ModalBodySkeleton from "./transfer-template-skeleton";
+import { useTranslations } from "next-intl";
 
 export default function ChooseTemplate({
   onChooseTemplate = () => {},
@@ -32,6 +30,7 @@ export default function ChooseTemplate({
   const [loading, setLoading] = useState(false);
   const [templates, setTemplates] = useState([] as Template[]);
   const { onOpenAuthRequiredModal } = useAuth();
+  const t = useTranslations("transfer");
 
   const onOpenChange = useCallback((isOpen: boolean) => {
     setVisible(isOpen);
@@ -65,7 +64,7 @@ export default function ChooseTemplate({
 
   return (
     <>
-      <Button onPress={handleOpenModal}>Гүйлгээний загвараас</Button>
+      <Button onPress={handleOpenModal}>{t("from-transaction-template")}</Button>
       <Modal
         isOpen={visible}
         onOpenChange={onOpenChange}
@@ -75,7 +74,7 @@ export default function ChooseTemplate({
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader>Гүйлгээний загвар сонгох</ModalHeader>
+              <ModalHeader>{t("choose-transaction-template")}</ModalHeader>
               <ModalBody>
                 {loading && <ModalBodySkeleton length={15} />}
                 {!loading && templates.length > 0 && (
@@ -102,12 +101,12 @@ export default function ChooseTemplate({
                   </Accordion>
                 )}
                 {!loading && templates.length == 0 && (
-                  <span>Гүйлгээний загвар бахйгүй</span>
+                  <span>{t("no-transaction-templates")}</span>
                 )}
               </ModalBody>
               <ModalFooter>
                 <Button color="danger" variant="light" onPress={onClose}>
-                  Close
+                  {t("close")}
                 </Button>
               </ModalFooter>
             </>
@@ -125,24 +124,25 @@ function TemplateDisplayContent({
   template: Template;
   onPress?: Function;
 }) {
+  const t = useTranslations("transfer");
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-center">хаанаас</div>
+      <div className="text-center">{t("from")}</div>
       <div className="flex justify-between">
-        <span>данс</span>
+        <span>{t("account")}</span>
         <span>{template.from_acc}</span>
       </div>
-      <div className="text-center">хаашааа</div>
+      <div className="text-center">{t("receiving")}</div>
       <div className="flex justify-between">
-        <span>acct</span>
+        <span>{t("account-no")}</span>
         <span>{template.to_acc}</span>
       </div>
       <div className="flex justify-between">
-        <span>acct name</span>
+        <span>{t("account-name")}</span>
         <span>{template.to_cust_name}</span>
       </div>
       <div className="flex justify-between">
-        <span>ammount</span>
+        <span>{t("amount")}</span>
         <span>{template.amount}</span>
       </div>
       <Button
@@ -150,7 +150,7 @@ function TemplateDisplayContent({
           onPress(template);
         }}
       >
-        Сонгох
+        {t("select")}
       </Button>
     </div>
   );

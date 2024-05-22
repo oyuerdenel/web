@@ -16,12 +16,10 @@ import {
   ModalFooter,
   Accordion,
   AccordionItem,
-  Image,
-  Card,
-  Skeleton,
-  CardBody,
+  Image
 } from "@nextui-org/react";
 import ModalBodySkeleton from "./transfer-template-skeleton";
+import { useTranslations } from "next-intl";
 
 export default function ChooseAccountBook({
   onChoosePayee = (acct: Payee) => {},
@@ -32,6 +30,7 @@ export default function ChooseAccountBook({
   const [loading, setLoading] = useState(false);
   const [payees, setPayees] = useState([] as Payee[]);
   const { onOpenAuthRequiredModal } = useAuth();
+  const t = useTranslations("transfer");
 
   const onOpenChange = useCallback((isOpen: boolean) => {
     setVisible(isOpen);
@@ -65,7 +64,7 @@ export default function ChooseAccountBook({
 
   return (
     <>
-      <Button onPress={handleOpenModal}>Дансны дэвтрээс</Button>
+      <Button onPress={handleOpenModal}>{t("from-account-book")}</Button>
       <Modal
         isOpen={visible}
         onOpenChange={onOpenChange}
@@ -75,7 +74,7 @@ export default function ChooseAccountBook({
         <ModalContent>
           {(onClose) => (
             <>
-              <ModalHeader>Дансны дэвтэр</ModalHeader>
+              <ModalHeader>{t("account-book")}</ModalHeader>
               <ModalBody>
                 {loading && <ModalBodySkeleton length={15} />}
                 {!loading && payees.length > 0 && (
@@ -99,12 +98,12 @@ export default function ChooseAccountBook({
                   </Accordion>
                 )}
                 {!loading && payees.length == 0 && (
-                  <span>Дансны дэвтэр хоосон байна</span>
+                  <span>{t("account-book-empty")}</span>
                 )}
               </ModalBody>
               <ModalFooter>
                 <Button color="danger" variant="light" onPress={onClose}>
-                  Close
+                  {t("close")}
                 </Button>
               </ModalFooter>
             </>
@@ -122,15 +121,17 @@ function TemplateDisplayContent({
   payee: Payee;
   onPress?: (payee: Payee) => void;
 }) {
+  const t = useTranslations("transfer");
+
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-center">хаашааа</div>
+      <div className="text-center">{t("receiving")}</div>
       <div className="flex justify-between">
-        <span>acct</span>
+        <span>{t("account-no")}</span>
         <span>{payee.to_acc}</span>
       </div>
       <div className="flex justify-between">
-        <span>acct name</span>
+        <span>{t("account-name")}</span>
         <span>{payee.to_cust_name}</span>
       </div>
       <Button
@@ -138,7 +139,7 @@ function TemplateDisplayContent({
           onPress(payee);
         }}
       >
-        Сонгох
+        {t("select")}
       </Button>
     </div>
   );
