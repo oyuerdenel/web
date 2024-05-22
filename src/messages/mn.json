@@ -108,6 +108,24 @@
     "currency": "Валют",
     "transfered-account": "Харьцсан данс",
     "transfered-name": "Харьцсан дансны нэр",
-    "note": "Утга"
+    "note": "Утга",
+    "customer-account-statement": "Харилцагчийн дансны хуулга",
+    "account-name": "Дансны нэр",
+    "company": "Компани",
+    "account-number": "Дансны дугаар",
+    "date-range": "Хамрагдах хугацаа",
+    "opening-balance": "Эхний үлдэгдэл",
+    "closing-balance": "Эцсийн үлдэгдэл",
+    "datetime": "Огноо",
+    "income": "Орлого",
+    "expense": "Зарлага",
+    "balance": "Үлдэгдэл",
+    "account": "Данс",
+    "name": "Нэр",
+    "description": "Утга",
+    "reviewed-by-teller": "Хянасан теллер",
+    "print-timestamp": "Хэвлэсэн огноо",
+    "page": "Хуудас",
+    "time": "Цаг"
   }
 }

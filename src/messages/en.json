@@ -108,6 +108,24 @@
     "transfered-account": "Transfered account",
     "transfered-name": "Transfered name",
     "currency": "Currency",
-    "note": "Note"
+    "note": "Note",
+    "customer-account-statement": "Customer account statement",
+    "account-name": "Account name",
+    "company": "Company",
+    "account-number": "Account number",
+    "date-range": "Date range",
+    "opening-balance": "Opening balance",
+    "closing-balance": "Closing balance",
+    "datetime": "Date",
+    "income": "Income",
+    "expense": "Expense",
+    "balance": "Balance",
+    "account": "Account",
+    "name": "Name",
+    "description": "Description",
+    "reviewed-by-teller": "Reviewed by teller",
+    "print-timestamp": "Print timestamp",
+    "page": "Page",
+    "time": "Time"
   }
 }

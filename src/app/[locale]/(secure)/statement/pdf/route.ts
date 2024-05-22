@@ -15,11 +15,9 @@ import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
 import { BRAND_COLOR } from "@/global";
 import { redirect } from "next/navigation";
-import {
-  AuthError,
-  arrayBufferToBase64,
-  formatNumber,
-} from "@/lib/utils";
+import { AuthError, arrayBufferToBase64, formatNumber } from "@/lib/utils";
+
+import { getTranslations } from "next-intl/server";
 // Utility function to get colors from Tailwind config
 
 applyPlugin(jsPDF);
@@ -89,6 +87,7 @@ export async function GET(req: NextRequest) {
   if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
     redirect("/error?tMessage=no-transactions");
   var offset = 0;
+  const t = await getTranslations("statement");
   const doc = new jsPDF();
   const protocol = req.headers.get("x-forwarded-proto") || "http";
   const host = req.headers.get("host") || "127.0.0.1";
@@ -140,7 +139,7 @@ export async function GET(req: NextRequest) {
   // doc.setFont("Roboto", "bold");
   doc.setFontSize(12);
   doc.setTextColor("#ffffff");
-  doc.text(`Харилцагчийн дансны хуулга`.toUpperCase(), A4.w / 2, offset + 5.5, {
+  doc.text(t("customer-account-statement").toUpperCase(), A4.w / 2, offset + 5.5, {
     align: "center",
   });
   offset += 12;
@@ -149,29 +148,30 @@ export async function GET(req: NextRequest) {
   doc.setFontSize(8);
 
   if (isCorporate(session)) {
-    doc.text(`Компани: ${session?.user?.companyName}`, MARGIN_X, offset);
+    doc.text(`${t("company")}: ${session?.user?.companyName}`, MARGIN_X, offset);
     offset += 3.2;
   }
 
+  console.log("details: ", accountDetailsRsp.data.details);
   doc.text(
-    `Дансны нэр: ${
+    `${t("account-name")}: ${
       accountDetailsRsp.data.details.find(
-        (detail) => detail.label === "Дансны нэр"
+        (detail) => (detail.label === "Дансны нэр" || detail.label == "Account name")
       )?.value ?? ""
     }
-Дансны дугаар: ${account_no}
-Хамрах хугацаа: ${formatDate(
+${t("account-number")}: ${account_no}
+${t("date-range")}: ${formatDate(
       statementRsp.data.start_date,
       "yyyy/MM/dd"
     )} - ${formatDate(statementRsp.data.end_date, "yyyy/MM/dd")}
-Эхний үлдэгдэл: ${formatNumber(statementRsp.data.total_balance_before)}`,
+${t("opening-balance")}: ${formatNumber(statementRsp.data.total_balance_before)}`,
     MARGIN_X,
     offset
   );
   offset += 16.2;
 
   const head = [
-    ["Огноо", "Орлого", "Зарлага", "Үлдэгдэл", "Данс", "Нэр", "Утга"],
+    [t("datetime"), t("income"), t("expense"), t("balance"), t("account"), t("name"), t("description")],
   ];
 
   const data = [];
@@ -218,10 +218,10 @@ export async function GET(req: NextRequest) {
   offset = (doc as any).lastAutoTable.finalY;
 
   doc.text(
-    `Эцсийн үлдэгдэл: ${formatNumber(statementRsp.data.total_balance_after)}
+    `${t("closing-balance")}: ${formatNumber(statementRsp.data.total_balance_after)}
 
 
-Хянасан теллер: ...............................`,
+${t("reviewed-by-teller")}: ...............................`,
     MARGIN_X,
     offset + 2
   );
@@ -233,17 +233,17 @@ export async function GET(req: NextRequest) {
 
     doc.setFontSize(8);
     doc.text(
-      `\nХэвлэсэн огноо: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
+      `\n${t("print-timestamp")}: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
       A4.w - MARGIN_X,
       MARGIN_Y,
       { align: "right" }
     );
     if (i !== 1) {
-      doc.text(`\nХуудас: ${i}/${pageCount}`, MARGIN_X, MARGIN_Y, {
+      doc.text(`\n${t("page")}: ${i}/${pageCount}`, MARGIN_X, MARGIN_Y, {
         align: "left",
       });
     }
-    doc.text(`Хуудас: ${i}/${pageCount}`, MARGIN_X, 285);
+    doc.text(`${t("page")}: ${i}/${pageCount}`, MARGIN_X, 285);
   }
 
   const buffer = doc.output("arraybuffer");

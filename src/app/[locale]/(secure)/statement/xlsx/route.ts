@@ -14,6 +14,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 const writeHeaders = [
   "datetime",
@@ -42,16 +43,6 @@ const right = (v: string) => ({
   },
 });
 
-const displayHeaders = [
-  headerProps("Огноо"),
-  headerProps("Цаг"),
-  headerProps("Орлого"),
-  headerProps("Зарлага"),
-  headerProps("Үлдэгдэл"),
-  headerProps("Данс"),
-  headerProps("Нэр"),
-  headerProps("Утга"),
-];
 const setMaxLength = (
   maxlengths: Array<number>,
   index: number,
@@ -100,9 +91,20 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  if (!statementRsp.success)
-    redirect("/error?tMessage=statementRsp?.message");
+  if (!statementRsp.success) redirect("/error?tMessage=statementRsp?.message");
 
+  const t = await getTranslations("statement");
+
+  const displayHeaders = [
+    headerProps(t("date")),
+    headerProps(t("time")),
+    headerProps(t("income")),
+    headerProps(t("expense")),
+    headerProps(t("balance")),
+    headerProps(t("account")),
+    headerProps(t("name")),
+    headerProps(t("desciption")),
+  ];
   const transactions = statementRsp.data.transactions;
 
   if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
@@ -112,27 +114,31 @@ export async function GET(req: NextRequest) {
   const header = [];
 
   if (isCorporate(session)) {
-    header.push([right("Компани"), session.user.companyName]);
+    header.push([right(t("company")), session.user.companyName]);
   }
 
   header.push(
     [
-      right("Дансны нэр"),
+      right(t("account-name")),
       accountDetailsRsp.data.details.find(
-        (detail) => detail.label === "Дансны нэр"
+        (detail) =>
+          detail.label === "Дансны нэр" || detail.label == "Account name"
       )?.value ?? "",
     ],
-    [right("Дансны дугаар"), account_no],
+    [right(t("account-number")), account_no],
     [
-      right("Хамрах хугацаа"),
+      right(t("date-range")),
       `${formatDate(statementRsp.data.start_date, "yyyy/MM/dd")} - ${formatDate(
         statementRsp.data.end_date,
         "yyyy/MM/dd"
       )}`,
     ],
-    [right("Хэвлэсэн огноо"), formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss")],
     [
-      right("Эхний үлдэгдэл"),
+      right(t("print-timestamp")),
+      formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss"),
+    ],
+    [
+      right(t("opening-balance")),
       {
         v: `${statementRsp.data.total_balance_before}`,
         t: "n",
@@ -245,7 +251,7 @@ export async function GET(req: NextRequest) {
     worksheet,
     [
       [
-        "Эцсийн үлдэгдэл",
+        t("closing-balance"),
         {
           v: `${statementRsp.data.total_balance_after}`,
           t: "n",
