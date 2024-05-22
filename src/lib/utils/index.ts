@@ -49,6 +49,8 @@ export class BogdError extends Error {
   }
 }
 
+export class TranslatableError extends BogdError {}
+
 export var isNumber = function isNumber(value: any) {
   return typeof value === "number" && isFinite(value);
 };
@@ -80,11 +82,12 @@ export enum ErrorCode {
   UnknownDevice = "unknown-device",
   RemoteError = "remote-error",
   FetchError = "fetch-error",
-  TokenExpired = "token-expired",
   UnknownError = "unknown-error",
+  TokenExpired = "token-expired",
   Unauthorized = "unauthorized",
   ApiSpecificError = "api-specific-error",
   ValidationError = "validation-error",
+  GenericError = "generic-error",
 }
 
 export function getJwtPayload(jwt: string) {

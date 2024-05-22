@@ -62,7 +62,14 @@
     "send": "Send",
     "remove": "Хасах",
     "confirm": "Confirm",
-    "bulk-transfer": "Bulk transfer"
+    "bulk-transfer": "Bulk transfer",
+    "error": {
+      "something-went-wrong": "Алдаа гарлаа",
+      "token-expired": "Token expired, please relogin",
+      "no-transactions": "No transactions for the time period",
+      "not-enough-parameters": "Not enough parameters",
+      "unauthorized": "Unauthorized, try to relogin"
+    }
   },
   "devices": {
     "my-devices": "My devices",

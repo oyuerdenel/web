@@ -5,7 +5,7 @@ import {
   StatementRequestBody,
   StatementResponse,
 } from "@/lib/data/types";
-import { processResponse } from "@/lib/utils";
+import { AuthError, processResponse } from "@/lib/utils";
 import { type NextRequest } from "next/server";
 import * as XLSX from "xlsx-js-style";
 
@@ -13,6 +13,7 @@ import { formatDate } from "date-fns";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
+import { redirect } from "next/navigation";
 
 const writeHeaders = [
   "datetime",
@@ -62,7 +63,7 @@ const setMaxLength = (
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session) return Response.json({ error: "no-auth" });
+  if (!session) redirect("/error?tMessage=unauthorized");
   const searchParams = req.nextUrl.searchParams;
 
   const account_no = searchParams.get("account_no");
@@ -70,25 +71,42 @@ export async function GET(req: NextRequest) {
   const end_date = searchParams.get("end_date");
 
   if (!start_date || !end_date || !account_no)
-    return Response.json({ error: "not-enough-parameters" });
+    redirect("/error?tMessage=not-enough-parameters");
 
-  const accountDetailsRsp = (await Api.getAccountDetails(
-    account_no
-  )) as ApiResponse<AccountDetailResponse>;
+  var accountDetailsRsp: ApiResponse<AccountDetailResponse> = {
+    success: false,
+    data: {} as AccountDetailResponse,
+  };
+  var statementRsp: ApiResponse<StatementResponse> = {
+    success: false,
+    data: {} as StatementResponse,
+  };
 
-  const statementRsp = (await Api.getStatementByRange(
-    account_no,
-    start_date,
-    end_date
-  )) as ApiResponse<StatementResponse>;
+  try {
+    accountDetailsRsp = (await Api.getAccountDetails(
+      account_no
+    )) as ApiResponse<AccountDetailResponse>;
+
+    statementRsp = (await Api.getStatementByRange(
+      account_no,
+      start_date,
+      end_date
+    )) as ApiResponse<StatementResponse>;
+  } catch (e) {
+    if (e instanceof AuthError) {
+      redirect("/error?tMessage=token-expired");
+    } else {
+      throw e;
+    }
+  }
 
   if (!statementRsp.success)
-    return Response.json({ error: statementRsp.message });
+    redirect("/error?tMessage=statementRsp?.message");
 
   const transactions = statementRsp.data.transactions;
 
   if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
-    return Response.json({ error: "no-transactions" });
+    redirect("/error?tMessage=no-transactions");
 
   const workbook = XLSX.utils.book_new();
   const header = [];

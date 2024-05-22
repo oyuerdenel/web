@@ -62,7 +62,14 @@
     "send": "Илгээх",
     "remove": "Хасах",
     "confirm": "Баталгаажуулах",
-    "bulk-transfer": "Багц гүйлгээ"
+    "bulk-transfer": "Багц гүйлгээ",
+    "error": {
+      "something-went-wrong": "Алдаа гарлаа",
+      "token-expired": "Нэвтрэх хугацаа дууссан байна, дахин нэвтэрнэ үү",
+      "no-transactions": "Сонгосон хугацаанд гүйлгээ алга",
+      "not-enough-parameters": "Өгөгдөл дутуу",
+      "unauthorized": "Хандах эрх байхгүй байна, дахин нэвтэрч үзнэ үү"
+    }
   },
   "devices": {
     "my-devices": "Миний төхөөрөмж",

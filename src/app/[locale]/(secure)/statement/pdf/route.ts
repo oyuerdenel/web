@@ -13,10 +13,13 @@ import { formatDate } from "date-fns";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
-import fs from "fs";
-import path, { join } from "path";
 import { BRAND_COLOR } from "@/global";
-import { AuthError, arrayBufferToBase64, formatNumber } from "@/lib/utils";
+import { redirect } from "next/navigation";
+import {
+  AuthError,
+  arrayBufferToBase64,
+  formatNumber,
+} from "@/lib/utils";
 // Utility function to get colors from Tailwind config
 
 applyPlugin(jsPDF);
@@ -37,15 +40,21 @@ const LOGO_HEIGHT_PDF = 9;
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session) return Response.json({ error: "no-auth" });
+  if (!session) {
+    redirect("/error?tMessage=unauthorized");
+    return;
+  }
   const searchParams = req.nextUrl.searchParams;
 
   const account_no = searchParams.get("account_no");
   const start_date = searchParams.get("start_date");
   const end_date = searchParams.get("end_date");
 
-  if (!start_date || !end_date || !account_no)
-    return Response.json({ error: "not-enough-parameters" });
+  if (!start_date || !end_date || !account_no) {
+    redirect("/error?tMessage=not-enough-parameters");
+    return;
+  }
+
   var accountDetailsRsp: ApiResponse<AccountDetailResponse> = {
     success: false,
     data: {} as AccountDetailResponse,
@@ -66,32 +75,35 @@ export async function GET(req: NextRequest) {
     )) as ApiResponse<StatementResponse>;
   } catch (e) {
     if (e instanceof AuthError) {
-      return Response.json({ error: "no-auth" });
+      redirect("/error?tMessage=token-expired");
+    } else {
+      throw e;
     }
   }
 
   if (!statementRsp || !statementRsp?.success)
-    return Response.json({ error: statementRsp?.message });
+    redirect("/error?tMessage=statementRsp?.message");
 
   const transactions = statementRsp.data.transactions;
 
   if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
-    return Response.json({ error: "no-transactions" });
+    redirect("/error?tMessage=no-transactions");
   var offset = 0;
   const doc = new jsPDF();
-  const protocol = req.headers.get('x-forwarded-proto') || 'http';
-  const host = req.headers.get('host') || "127.0.0.1";
+  const protocol = req.headers.get("x-forwarded-proto") || "http";
+  const host = req.headers.get("host") || "127.0.0.1";
   const baseUrl = `${protocol}://${host}`;
   // console.log("process.cwd(): ", process.cwd());
 
-
-  const [calibri, calibriBold, roboto, robotoBold, image ] = await Promise.all([
-    fetch(`${baseUrl}/fonts/calibri.ttf`).then(res => res.arrayBuffer()),
-    fetch(`${baseUrl}/fonts/calibrib.ttf`).then(res => res.arrayBuffer()),
-    fetch(`${baseUrl}/fonts/Roboto-Regular.ttf`).then(res => res.arrayBuffer()),
-    fetch(`${baseUrl}/fonts/Roboto-Bold.ttf`).then(res => res.arrayBuffer()),
-    fetch(`${baseUrl}/images/${LOGO_NAME.mn}`).then(res => res.arrayBuffer())
-  ])
+  const [calibri, calibriBold, roboto, robotoBold, image] = await Promise.all([
+    fetch(`${baseUrl}/fonts/calibri.ttf`).then((res) => res.arrayBuffer()),
+    fetch(`${baseUrl}/fonts/calibrib.ttf`).then((res) => res.arrayBuffer()),
+    fetch(`${baseUrl}/fonts/Roboto-Regular.ttf`).then((res) =>
+      res.arrayBuffer()
+    ),
+    fetch(`${baseUrl}/fonts/Roboto-Bold.ttf`).then((res) => res.arrayBuffer()),
+    fetch(`${baseUrl}/images/${LOGO_NAME.mn}`).then((res) => res.arrayBuffer()),
+  ]);
 
   doc.addFileToVFS("Calibri-Bold.ttf", arrayBufferToBase64(calibriBold));
   doc.addFileToVFS("Calibri.ttf", arrayBufferToBase64(calibri));
@@ -102,7 +114,7 @@ export async function GET(req: NextRequest) {
   doc.addFont("Roboto.ttf", "Roboto", "regular", "normal");
   doc.addFont("Roboto-Bold.ttf", "Roboto", "", "bold");
 
-  doc.setFont("Roboto");
+  doc.setFont("Calibri");
 
   // console.log("bogdLogo", bogdLogo);
 
@@ -192,7 +204,7 @@ export async function GET(req: NextRequest) {
   autoTable(doc, {
     head: head,
     body: data,
-    styles: { font: "Roboto", fontSize: 8 },
+    styles: { font: "Calibri", fontSize: 8 },
     startY: offset,
     margin: {
       top: MARGIN_Y + 6,
