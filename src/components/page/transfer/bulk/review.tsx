@@ -15,21 +15,22 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
   var totalErronousAmount = 0;
 
   const formatter = useFormatter();
+  const t = useTranslations("transfer");
   return (
     <table className="border-spacing-px border-separate">
       <thead>
         <tr>
-          <Thead>№</Thead>
-          <Thead>Гүйлгээний төрөл</Thead>
-          <Thead>Шилжүүлэх данс</Thead>
-          <Thead>Шилжүүлэх дансны валют</Thead>
-          <Thead>Хүлээн авах банк/салбар</Thead>
-          <Thead>Хүлээн авах данс</Thead>
-          <Thead>Хүлээн авагчийн нэр</Thead>
-          <Thead>Хүлээн авах дансны валют</Thead>
-          <Thead>Гүйлгээний утга</Thead>
-          <Thead>Чухал дүн</Thead>
-          <Thead>Гүйлгээний дүн</Thead>
+          <Thead>{t("_no")}</Thead>
+          <Thead>{t("transfer-type")}</Thead>
+          <Thead>{t("outgoing-account")}</Thead>
+          <Thead>{t("outgoing-currency")}</Thead>
+          <Thead>{t("receiving-bank")}</Thead>
+          <Thead>{t("receivers-account")}</Thead>
+          <Thead>{t("receivers-account-name")}</Thead>
+          <Thead>{t("receivers-currency")}</Thead>
+          <Thead>{t("transaction-description")}</Thead>
+          <Thead>{t("currency-selection")}</Thead>
+          <Thead>{t("amount")}</Thead>
         </tr>
       </thead>
       <tbody>
@@ -89,7 +90,7 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
       <tfoot>
         <tr>
           <SmCell colSpan={10} className="text-right">
-            Нийт алдаатай дүн:
+            {t("total-faulty-amount")}:
           </SmCell>
           <SmCell className="text-right text-danger">
             {formatter.number(totalErronousAmount)}
@@ -97,7 +98,7 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
         </tr>
         <tr>
           <SmCell colSpan={10} className="text-right">
-            Нийт алдаагүй дүн:
+            {t("total-non-faulty-amount")}:
           </SmCell>
           <SmCell className="text-right">
             {formatter.number(totalAmount)}
@@ -105,7 +106,7 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
         </tr>
         <tr>
           <SmCell colSpan={9} className="text-right">
-            Нийт алдаатай мөр:
+            {t("total-faulty-rows")}:
           </SmCell>
           <SmCell colSpan={2} className="text-danger">
             {issueCount}
@@ -113,7 +114,7 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
         </tr>
         <tr>
           <SmCell colSpan={9} className="text-right">
-            Нийт мөр:
+            {t("total-rows")}:
           </SmCell>
           <SmCell colSpan={2}>{data.length}</SmCell>
         </tr>

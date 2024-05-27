@@ -1,6 +1,7 @@
 import { TransactionsByType, TransferTransaction } from "@/lib/data/types";
 import { ReactNode } from "react";
 import { CiCircleCheck, CiCircleAlert } from "react-icons/ci";
+import { useTranslations } from "next-intl";
 
 export default function CorporateTransaction({
   type,
@@ -11,32 +12,33 @@ export default function CorporateTransaction({
   children?: ReactNode;
   hasSuccessful?: boolean;
 }) {
+  const t = useTranslations("transfer");
   return (
     <>
       <div>
         <div>
-          Төлөв: <span>{type.trans_status}</span>
+          {t("status")}: <span>{type.trans_status}</span>
         </div>
         <div>
-          Зарлага үүсгэсэн: <span>{type.created_user}</span>
+          {t("expense-created-by")}: <span>{type.created_user}</span>
         </div>
         <div>
-          Огноо: <span>{type.created_date}</span>
+          {t("date")}: <span>{type.created_date}</span>
         </div>
       </div>
       <table className="border-separate border-spacing-1 ml-5">
         <thead>
           <tr>
-            <Th rowSpan={2}>Зарлагадах Данс</Th>
-            <Th colSpan={3}>Хаашаа</Th>
-            <Th rowSpan={2}>Дүн</Th>
-            <Th rowSpan={2}>Утга</Th>
+            <Th rowSpan={2}>{t("outgoing-account")}</Th>
+            <Th colSpan={3}>{t("receiving")}</Th>
+            <Th rowSpan={2}>{t("amount")}</Th>
+            <Th rowSpan={2}>{t("description")}</Th>
             {hasSuccessful && <Th rowSpan={2}></Th>}
           </tr>
           <tr>
-            <Th>Банк</Th>
-            <Th>Данс</Th>
-            <Th>Валют</Th>
+            <Th>{t("bank")}</Th>
+            <Th>{t("account")}</Th>
+            <Th>{t("currency")}</Th>
           </tr>
         </thead>
         <tbody>

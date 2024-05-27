@@ -9,6 +9,7 @@ import { Input } from "@nextui-org/react";
 import { useFormState } from "react-dom";
 import ReviewBulkTransfer from "./review";
 import { redirect } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 const initialFormState = { message: null } as TransferBulkUploadFormState;
 
@@ -22,6 +23,8 @@ export default function TransferBulkForm() {
   if (secondState?.message && !secondState?.error) {
     redirect("/transfer/bulk/success?message=" + secondState?.message);
   }
+
+  const t = useTranslations("transfer");
   return (
     <>
       <form action={dispatch}>
@@ -30,19 +33,19 @@ export default function TransferBulkForm() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Жишээ xlsx татаж авах
+          {t("download-sample-xlsx")}
         </a>
         <Input
           isRequired
           accept=".xls,.xlsx"
           type="file"
           name="bulk-file"
-          placeholder="file upload"
-          label="Excel file сонгоно уу"
+          placeholder="*.xlsx"
+          label={t("select-excel-file")}
           labelPlacement="outside"
         />
         {state?.error && <span className="text-danger">{state.error}</span>}
-        <SubmitButton>send</SubmitButton>
+        <SubmitButton>{t("upload")}</SubmitButton>
       </form>
       <form action={dispatchBulk}>
         <input type="hidden" value={state.data ? state.data : ""} name="data" />
@@ -51,7 +54,7 @@ export default function TransferBulkForm() {
           isRequired
           type="text"
           name="title"
-          label="Гарчиг"
+          label={t("title")}
           labelPlacement="outside"
           autoComplete="off"
         />
@@ -59,8 +62,8 @@ export default function TransferBulkForm() {
           isRequired
           type="password"
           name="password"
-          label="Нэг удаагийн нууц үг"
-          placeholder="нууц үг"
+          label={t("otp")}
+          placeholder={t("otp")}
           labelPlacement="outside"
           autoComplete="one-time-code"
         />
@@ -70,7 +73,7 @@ export default function TransferBulkForm() {
         {secondState?.message && (
           <div className="text-success">{secondState.message}</div>
         )}
-        <SubmitButton>send</SubmitButton>
+        <SubmitButton>{t("process-transactions")}</SubmitButton>
       </form>
     </>
   );

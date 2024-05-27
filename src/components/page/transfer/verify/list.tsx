@@ -1,14 +1,13 @@
-import { Button, CancelButton } from "@/components/atom";
 import { APIS, callApi } from "@/lib/data/api.server";
 import {
   ApiResponse,
   TransactionListResponse,
-  TransactionsByType,
 } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import TransactionVerification from "./transaction-verification";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+import { getTranslations } from "next-intl/server";
 
 export default async function PendingVerificationTransactionsList() {
   var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
@@ -30,7 +29,8 @@ export default async function PendingVerificationTransactionsList() {
   }
 
   if (!verificationPendingTransactions.data?.list?.length) {
-    return <span>empty list</span>;
+    const t = await getTranslations("global");
+    return <span>{t("list-empty")}</span>;
   }
 
   return verificationPendingTransactions.data?.list?.map((type) => (

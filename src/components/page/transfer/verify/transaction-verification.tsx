@@ -1,5 +1,5 @@
 "use client";
-import { Button, CancelButton } from "@/components/atom";
+import { Button, SubmitButton, CancelButton } from "@/components/atom";
 import {
   ApiResponse,
   TransferTransaction,
@@ -64,13 +64,13 @@ export default function TransactionVerification({
     <CorporateTransaction type={type}>
       <tr className="text-right">
         <td colSpan={6}>
-          <Button className="mb-5">Гүйлгээг Цуцлах</Button>
+          <Button className="mb-5">{t("cancel-transfer")}</Button>
           <Button
             color="primary"
             className="mb-5 ml-1"
             onPress={handleApproveButton}
           >
-            Гүйлгээг Зөвшөөрөх
+            {t("approve-transfer")}
           </Button>
         </td>
       </tr>
@@ -95,20 +95,21 @@ function ApproveTransferModal({
   onClose: () => void;
   onApprove: () => void;
 }) {
+  const t = useTranslations("global");
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalContent>
         <ModalHeader></ModalHeader>
-        <ModalBody>u sure?</ModalBody>
+        <ModalBody>{t("are-you-sure")}</ModalBody>
         <ModalFooter>
-          <Button onPress={onClose}>Болих</Button>
+          <CancelButton onPress={onClose} />
           <Button
             isLoading={pending}
             isDisabled={pending}
             color="primary"
             onPress={onApprove}
           >
-            Зөвшөөрөх
+            {t("approve")}
           </Button>
         </ModalFooter>
       </ModalContent>

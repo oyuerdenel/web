@@ -8,8 +8,10 @@ import {
 import { AuthError } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import CorporateTransaction from "../corp-transaction";
+import { getTranslations } from "next-intl/server";
 
 export default async function PendingTransactionsList() {
+
   var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
   try {
     verificationPendingTransactions = (await callApi(
@@ -24,8 +26,11 @@ export default async function PendingTransactionsList() {
     }
   }
 
+
+
   if (!verificationPendingTransactions.data?.list?.length) {
-    return <span>empty list</span>;
+    const t = await getTranslations("global");
+    return <span>{t("list-empty")}</span>;
   }
 
   return verificationPendingTransactions.data?.list?.map((type) => (
