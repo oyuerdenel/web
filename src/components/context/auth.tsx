@@ -30,11 +30,11 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [callbackUrl, setCallbackUrl] = useState(null as string | null);
   const [countdownDate, setCountdownDate] = useState(0);
-  const pathname = usePathname();
 
   useEffect(() => {
     refreshTokenTimer();
-  }, [pathname]);
+    // eslint-disable-next-line
+  }, []);
 
   const refreshTokenTimer = () => {
     refreshToken().then((timestamp) => {

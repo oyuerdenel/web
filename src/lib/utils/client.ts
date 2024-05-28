@@ -5,7 +5,12 @@ import { errorTypes, AuthError, BogdError } from "./index";
 import { refreshToken } from "@/actions/security";
 
 export function processResponse(rsp: BogdResponse<any>): any {
-  if (rsp?.doRefreshToken) refreshToken().then();
+  /**
+   * refreshToken makes the whole page reload,
+   * currently disabled as this is undesirable effect that is
+   * run on each api request, almost run on every action
+   */
+  // if (rsp?.doRefreshToken) refreshToken().then();
 
   if (
     rsp.error &&

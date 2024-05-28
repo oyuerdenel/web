@@ -3,6 +3,7 @@ import Countdown from "react-countdown";
 import { useAuth } from "@/components/context/auth";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LuRefreshCw } from "react-icons/lu";
+import { useCallback } from "react";
 
 //import { Button } from "../atom";
 import { Tooltip, Button } from "@nextui-org/react";
@@ -10,12 +11,17 @@ import { Tooltip, Button } from "@nextui-org/react";
 export default function TokenTimer({ ...props }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { onOpenAuthRequiredModal, countdownDate } = useAuth();
+  const { onOpenAuthRequiredModal, countdownDate, setCountdownDate, refreshTokenTimer } = useAuth();
 
   const callbackUrl =
     pathname + (searchParams.size > 0 ? `?${searchParams}` : "");
 
+  const handleRefreshToken = useCallback(() => {
+    refreshTokenTimer();
+  }, [refreshTokenTimer]);
+
   if (!countdownDate) return null;
+
   return (
     <span
       {...props}
@@ -36,9 +42,7 @@ export default function TokenTimer({ ...props }) {
           radius="full"
           size="sm"
           isIconOnly
-          onPress={() => {
-            // console.log("Reset token timer");
-          }}
+          onPress={handleRefreshToken}
         >
           <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
         </Button>
@@ -61,6 +65,3 @@ const renderer = ({
     </span>
   );
 };
-function resetTimer() {
-  throw new Error("Function not implemented.");
-}
