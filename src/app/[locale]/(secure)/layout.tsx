@@ -16,7 +16,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { SidebarObject } from "@/types";
-import SidebarMenu from "./sidemenu/sidemenu";
+import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
