@@ -18,8 +18,8 @@ import { redirect } from "next/navigation";
 import { AuthError, arrayBufferToBase64, formatNumber } from "@/lib/utils";
 
 import { getTranslations } from "next-intl/server";
+import { prepExportData } from "@/lib/utils/export";
 // Utility function to get colors from Tailwind config
-
 
 applyPlugin(jsPDF);
 
@@ -37,61 +37,30 @@ const LOGO_DIMENSIONS = {
 
 const LOGO_HEIGHT_PDF = 9;
 
-const ACCOUNT_DETAIL_SEARCH_STRING_MN = "Дансны нэр";
-const ACCOUNT_DETAIL_SEARCH_STRING_EN = "Account name";
-
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions);
+  const {
+    redirect: redirectPath,
+    statementResponse,
+    accountName,
+    transactions,
+    session,
+    start_date,
+    end_date,
+    account_no
+  } = await prepExportData(req);
+  if (redirectPath) {
+    redirect(redirectPath);
+  }
   if (!session) {
-    redirect("/error?tMessage=unauthorized");
-    return;
+    redirect("/");
   }
-  const searchParams = req.nextUrl.searchParams;
-
-  const account_no = searchParams.get("account_no");
-  const start_date = searchParams.get("start_date");
-  const end_date = searchParams.get("end_date");
-
-  if (!start_date || !end_date || !account_no) {
-    redirect("/error?tMessage=not-enough-parameters");
-    return;
+  if (!statementResponse || !accountName || !session || !transactions) {
+    redirect("/");
   }
 
-  var accountDetailsRsp: ApiResponse<AccountDetailResponse> = {
-    success: false,
-    data: {} as AccountDetailResponse,
-  };
-  var statementRsp: ApiResponse<StatementResponse> = {
-    success: false,
-    data: {} as StatementResponse,
-  };
-  try {
-    accountDetailsRsp = (await Api.getAccountDetails(
-      account_no
-    )) as ApiResponse<AccountDetailResponse>;
-
-    statementRsp = (await Api.getStatementByRange(
-      account_no,
-      start_date,
-      end_date
-    )) as ApiResponse<StatementResponse>;
-  } catch (e) {
-    if (e instanceof AuthError) {
-      redirect("/error?tMessage=token-expired");
-    } else {
-      throw e;
-    }
-  }
-
-  if (!statementRsp || !statementRsp?.success)
-    redirect("/error?tMessage=statementRsp?.message");
-
-  const transactions = statementRsp.data.transactions;
-
-  if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
-    redirect("/error?tMessage=no-transactions");
-  var offset = 0;
   const t = await getTranslations("statement");
+
+  var offset = 0;
   const doc = new jsPDF();
   const protocol = req.headers.get("x-forwarded-proto") || "http";
   const host = req.headers.get("host") || "127.0.0.1";
@@ -143,38 +112,54 @@ export async function GET(req: NextRequest) {
   // doc.setFont("Roboto", "bold");
   doc.setFontSize(12);
   doc.setTextColor("#ffffff");
-  doc.text(t("customer-account-statement").toUpperCase(), A4.w / 2, offset + 5.5, {
-    align: "center",
-  });
+  doc.text(
+    t("customer-account-statement").toUpperCase(),
+    A4.w / 2,
+    offset + 5.5,
+    {
+      align: "center",
+    }
+  );
   offset += 12;
   // doc.setFont("Roboto", "normal");
   doc.setTextColor("#000000");
   doc.setFontSize(8);
 
   if (isCorporate(session)) {
-    doc.text(`${t("company")}: ${session?.user?.companyName}`, MARGIN_X, offset);
+    doc.text(
+      `${t("company")}: ${session?.user?.companyName}`,
+      MARGIN_X,
+      offset
+    );
     offset += 3.2;
   }
 
   doc.text(
-    `${t("account-name")}: ${
-      accountDetailsRsp.data.details.find(
-        (detail) => (detail.label === ACCOUNT_DETAIL_SEARCH_STRING_MN || detail.label == ACCOUNT_DETAIL_SEARCH_STRING_EN)
-      )?.value ?? ""
-    }
+    `${t("account-name")}: ${accountName ?? ""}
 ${t("account-number")}: ${account_no}
 ${t("date-range")}: ${formatDate(
-      statementRsp.data.start_date,
+      statementResponse.start_date,
       "yyyy/MM/dd"
-    )} - ${formatDate(statementRsp.data.end_date, "yyyy/MM/dd")}
-${t("opening-balance")}: ${formatNumber(statementRsp.data.total_balance_before)}`,
+    )} - ${formatDate(statementResponse.end_date, "yyyy/MM/dd")}
+${t("opening-balance")}: ${formatNumber(
+      statementResponse.total_balance_before
+    )}`,
     MARGIN_X,
     offset
   );
   offset += 16.2;
 
   const head = [
-    [t("datetime"), t("currency"), t("income"), t("expense"), t("balance"), t("account"), t("name"), t("description")],
+    [
+      t("datetime"),
+      t("currency"),
+      t("income"),
+      t("expense"),
+      t("balance"),
+      t("account"),
+      t("name"),
+      t("description"),
+    ],
   ];
 
   const data = [];
@@ -225,7 +210,9 @@ ${t("opening-balance")}: ${formatNumber(statementRsp.data.total_balance_before)}
   offset = (doc as any).lastAutoTable.finalY;
 
   doc.text(
-    `${t("closing-balance")}: ${formatNumber(statementRsp.data.total_balance_after)}
+    `${t("closing-balance")}: ${formatNumber(
+      statementResponse.total_balance_after
+    )}
 
 
 ${t("reviewed-by-teller")}: ...............................`,
@@ -240,7 +227,10 @@ ${t("reviewed-by-teller")}: ...............................`,
 
     doc.setFontSize(8);
     doc.text(
-      `\n${t("print-timestamp")}: ${formatDate(Date.now(), "yyyy/MM/dd HH:mm:ss")}`,
+      `\n${t("print-timestamp")}: ${formatDate(
+        Date.now(),
+        "yyyy/MM/dd HH:mm:ss"
+      )}`,
       A4.w - MARGIN_X,
       MARGIN_Y,
       { align: "right" }

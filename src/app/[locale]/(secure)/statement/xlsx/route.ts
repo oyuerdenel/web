@@ -15,6 +15,7 @@ import { authOptions } from "@/app/auth.config";
 import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { prepExportData } from "@/lib/utils/export";
 
 const writeHeaders = [
   "datetime",
@@ -57,45 +58,25 @@ const ACCOUNT_DETAIL_SEARCH_STRING_MN = "Дансны нэр";
 const ACCOUNT_DETAIL_SEARCH_STRING_EN = "Account name";
 
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect("/error?tMessage=unauthorized");
-  const searchParams = req.nextUrl.searchParams;
-
-  const account_no = searchParams.get("account_no");
-  const start_date = searchParams.get("start_date");
-  const end_date = searchParams.get("end_date");
-
-  if (!start_date || !end_date || !account_no)
-    redirect("/error?tMessage=not-enough-parameters");
-
-  var accountDetailsRsp: ApiResponse<AccountDetailResponse> = {
-    success: false,
-    data: {} as AccountDetailResponse,
-  };
-  var statementRsp: ApiResponse<StatementResponse> = {
-    success: false,
-    data: {} as StatementResponse,
-  };
-
-  try {
-    accountDetailsRsp = (await Api.getAccountDetails(
-      account_no
-    )) as ApiResponse<AccountDetailResponse>;
-
-    statementRsp = (await Api.getStatementByRange(
-      account_no,
-      start_date,
-      end_date
-    )) as ApiResponse<StatementResponse>;
-  } catch (e) {
-    if (e instanceof AuthError) {
-      redirect("/error?tMessage=token-expired");
-    } else {
-      throw e;
-    }
+  const {
+    redirect: redirectPath,
+    statementResponse,
+    accountName,
+    transactions,
+    session,
+    start_date,
+    end_date,
+    account_no,
+  } = await prepExportData(req);
+  if (redirectPath) {
+    redirect(redirectPath);
   }
-
-  if (!statementRsp.success) redirect("/error?tMessage=statementRsp?.message");
+  if (!session) {
+    redirect("/");
+  }
+  if (!statementResponse || !accountName || !session || !transactions) {
+    redirect("/");
+  }
 
   const t = await getTranslations("statement");
 
@@ -110,10 +91,6 @@ export async function GET(req: NextRequest) {
     headerProps(t("name")),
     headerProps(t("description")),
   ];
-  const transactions = statementRsp.data.transactions;
-
-  if (!transactions || !Array.isArray(transactions) || transactions.length == 0)
-    redirect("/error?tMessage=no-transactions");
 
   const workbook = XLSX.utils.book_new();
   const header = [];
@@ -123,19 +100,12 @@ export async function GET(req: NextRequest) {
   }
 
   header.push(
-    [
-      right(t("account-name")),
-      "",
-      accountDetailsRsp.data.details.find(
-        (detail) =>
-          detail.label === ACCOUNT_DETAIL_SEARCH_STRING_MN || detail.label == ACCOUNT_DETAIL_SEARCH_STRING_EN
-      )?.value ?? "",
-    ],
+    [right(t("account-name")), "", accountName ?? ""],
     [
       right(t("date-range")),
       "",
-      `${formatDate(statementRsp.data.start_date, "yyyy/MM/dd")} - ${formatDate(
-        statementRsp.data.end_date,
+      `${formatDate(statementResponse.start_date, "yyyy/MM/dd")} - ${formatDate(
+        statementResponse.start_date,
         "yyyy/MM/dd"
       )}`,
     ],
@@ -148,35 +118,35 @@ export async function GET(req: NextRequest) {
       right(t("opening-balance")),
       "",
       {
-        v: `${statementRsp.data.total_balance_before}`,
+        v: `${statementResponse.total_balance_before}`,
         t: "n",
         s: { numFmt: "#,##0.00" },
       },
     ]
   );
   const merges = [];
-  for(var i = 0; i < (4 + (isCorporate(session) ?1:0)); i++) {
+  for (var i = 0; i < 4 + (isCorporate(session) ? 1 : 0); i++) {
     merges.push({
       s: {
         r: i,
-        c: 0
+        c: 0,
       },
       e: {
         r: i,
-        c: 1
-      }
-    })
+        c: 1,
+      },
+    });
 
     merges.push({
       s: {
         r: i,
-        c: 2
+        c: 2,
       },
       e: {
         r: i,
-        c: 5
-      }
-    })
+        c: 5,
+      },
+    });
   }
 
   const worksheet = XLSX.utils.aoa_to_sheet(header);
@@ -186,7 +156,7 @@ export async function GET(req: NextRequest) {
     if (i < 2) {
       columnMaxLength.push(8);
       continue;
-    } else if(i==2) {
+    } else if (i == 2) {
       columnMaxLength.push(5);
       continue;
     }
@@ -216,7 +186,7 @@ export async function GET(req: NextRequest) {
       currency: {
         v: txn.currency,
         t: "s",
-        s: { alignment: { horizontal: "right" }},
+        s: { alignment: { horizontal: "right" } },
       },
       debit: {
         v: `${txn.debit}`,
@@ -295,7 +265,7 @@ export async function GET(req: NextRequest) {
       [
         t("closing-balance"),
         {
-          v: `${statementRsp.data.total_balance_after}`,
+          v: `${statementResponse.total_balance_after}`,
           t: "n",
           s: { numFmt: "#,##0.00" },
         },
@@ -328,7 +298,7 @@ export async function GET(req: NextRequest) {
   return new Response(buffer, {
     status: 200,
     headers: {
-      "Content-Disposition": `attachment; filename="${account_no}.${start_date}-${end_date}.xlsx"`,
+      "Content-Disposition": `inline; filename="${account_no}.${start_date}-${end_date}.xlsx"`,
       "Content-Type": "application/vnd.ms-excel",
     },
   });
