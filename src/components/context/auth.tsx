@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import AuthRequiredModal from "@/components/modal/auth-required";
 import { useDisclosure } from "@nextui-org/react";
-import { refreshToken } from "@/actions/security";
+import { getSessionExpiresAt, refreshToken } from "@/actions/security";
 
 type AuthContextValue = {
   refreshTokenTimer: Function;
@@ -30,7 +30,9 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   const [countdownDate, setCountdownDate] = useState(0);
 
   useEffect(() => {
-    refreshTokenTimer();
+    const exp = getSessionExpiresAt().then((exp) => {
+      setCountdownDate(exp * 1000);
+    });
     // eslint-disable-next-line
   }, []);
 

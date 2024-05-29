@@ -71,6 +71,7 @@
     "list-empty": "Empty list",
     "approve": "Approve",
     "are-you-sure": "Are you sure?",
+    "try-again": "Try again",
     "error": {
       "something-went-wrong": "Something went wrong",
       "token-expired": "Token expired, please relogin",
