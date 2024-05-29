@@ -13,6 +13,7 @@ import SidebarItem from '@/components/organism/sidebar-item';
 import { useTranslations } from 'next-intl';
 import { Inter as FontSans } from "next/font/google"
 import { cn } from "@/lib/tailwindUtils"
+import WithTranslationsProvider from '@/components/atom/with-translations-provider';
 
 // const manrope = Manrope({
 //   subsets: ['latin'],
@@ -38,6 +39,7 @@ export default async function RootLayout({
 
   const t = await getTranslations('global');
   //const exchangeRates = processResponse(await fetchExchangeRates());
+  const ProvidersWithTranslations = WithTranslationsProvider(Providers, ["global", "security"]);
 
   return (
     <html lang={locale} suppressHydrationWarning >
@@ -48,7 +50,7 @@ export default async function RootLayout({
           fontSans.variable
         )}
         >
-        <Providers>
+        <ProvidersWithTranslations>
           {children}
           {/*
           <Sidebar>
@@ -56,7 +58,7 @@ export default async function RootLayout({
             <SidebarItem title="test">dfasdf asdf sadf asdf <br />dsfsdfsdf<br /></SidebarItem>
           </Sidebar>
           */}
-        </Providers>
+        </ProvidersWithTranslations>
       </body>
     </html >
   )

@@ -68,7 +68,7 @@ export default function ResetPasswordForm() {
                     router.replace("/");
                   }}
                 >
-                  Нэвтрэх
+                  {t("login")}
                 </Button>
               </ModalFooter>
             </>

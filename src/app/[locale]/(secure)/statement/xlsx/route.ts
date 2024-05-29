@@ -53,6 +53,9 @@ const setMaxLength = (
     maxlengths[index] >= value.length ? maxlengths[index] : value.length;
 };
 
+const ACCOUNT_DETAIL_SEARCH_STRING_MN = "Дансны нэр";
+const ACCOUNT_DETAIL_SEARCH_STRING_EN = "Account name";
+
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/error?tMessage=unauthorized");
@@ -125,7 +128,7 @@ export async function GET(req: NextRequest) {
       "",
       accountDetailsRsp.data.details.find(
         (detail) =>
-          detail.label === "Дансны нэр" || detail.label == "Account name"
+          detail.label === ACCOUNT_DETAIL_SEARCH_STRING_MN || detail.label == ACCOUNT_DETAIL_SEARCH_STRING_EN
       )?.value ?? "",
     ],
     [

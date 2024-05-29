@@ -5,12 +5,15 @@ import { useSensitivity } from "../context/sensitivity";
 //import { Button } from "../atom";
 import { Tooltip, Button } from "@nextui-org/react";
 
+import { useTranslations } from "next-intl";
+
 export default function SensitivityToggle({ ...props }) {
   const { isBlurred, setIsBlurred } = useSensitivity();
+  const t = useTranslations("global")
   return (
-    <Tooltip showArrow={true} content={isBlurred ? "Мөнгөн дүн харах" : "Мөнгөн дүн нуух"}>
+    <Tooltip showArrow={true} content={isBlurred ? t("show-sensitive-info") : t("hide-sensitive-info")}>
       <Button
-        color="default" 
+        color="default"
         variant="ghost"
         radius="full"
         isIconOnly

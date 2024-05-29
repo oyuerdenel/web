@@ -18,7 +18,9 @@
     "confirm-new-password": "Confirm new password",
     "one-time-password": "One time password",
     "passwords-do-not-match": "New passwords do not match",
-    "please-relogin": "Please relogin"
+    "please-relogin": "Please relogin",
+    "session-expired-relogin": "Your session has expired, please relogin to continue",
+    "refresh-session": "Refresh session"
   },
   "accounts": {
     "accounts": "Accounts",
@@ -28,12 +30,15 @@
     "history": "History",
     "account-number": "Account number",
     "account-display-name": "Account display name",
+    "display-name": "Display name",
     "change-account-display-name": "Change account display name",
     "change-display-name": "Change display name",
     "close-account": "Close account",
     "save": "Save"
   },
   "global": {
+    "hide-sensitive-info": "Hide sensitive information",
+    "show-sensitive-info": "Show sensitive information",
     "logo-name": "Bogd bank",
     "logo-slogan": "Inspiring trust",
     "copyright": "Copyright © 2024. Bogd bank - Inspiring trust.",

@@ -9,6 +9,7 @@ import {
 } from "@nextui-org/react";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export default function AuthRequiredModal({
   callbackUrl,
@@ -23,6 +24,7 @@ export default function AuthRequiredModal({
   isOpen: boolean;
 }) {
   const router = useRouter();
+  const t = useTranslations("security");
   return (
     <Modal
       isOpen={isOpen}
@@ -36,10 +38,10 @@ export default function AuthRequiredModal({
         {(onClose) => (
           <>
             <ModalHeader className="flex flex-col gap-1">
-              Дахин нэвтэрнэ үү
+              {t("please-relogin")}
             </ModalHeader>
             <ModalBody>
-              <p>Нэвтрэх эрхийн хугацаа дууссан байна. Та дахин нэвтэрнэ үү</p>
+              <p>{t("session-expired-relogin")}</p>
             </ModalBody>
             <ModalFooter>
               <Button
@@ -51,7 +53,7 @@ export default function AuthRequiredModal({
                   );
                 }}
               >
-                Нэвтрэх
+                {t("login")}
               </Button>
             </ModalFooter>
           </>

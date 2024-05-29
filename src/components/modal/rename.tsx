@@ -69,7 +69,7 @@ export default function RenameModal({
                 <FiEdit className="text-default-500 pointer-events-none" />
               }
               name="display_name"
-              label="Харагдах нэр"
+              label={t("display-name")}
               placeholder={account.account_name}
               defaultValue={account.account_name}
             />

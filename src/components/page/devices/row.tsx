@@ -11,7 +11,7 @@ import { AuthError, processResponse } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
 const appImages: {
-  [key: string]: any; //indexable болгов
+  [key: string]: any;
 } = {
   opera: require("@public/images/logos/icons8-opera-50.png"),
   firefox: require("@public/images/logos/icons8-firefox-50.png"),
@@ -23,7 +23,7 @@ const appImages: {
 };
 
 const osImages: {
-  [key: string]: any; //indexable болгов
+  [key: string]: any;
 } = {
   windows: require("@public/images/logos/icons8-windows-50.png"),
   ubuntu: require("@public/images/logos/icons8-ubuntu-50.png"),

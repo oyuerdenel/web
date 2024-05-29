@@ -66,7 +66,7 @@ export default function ForgotPasswordForm() {
                     router.replace("/");
                   }}
                 >
-                  Нэвтрэх
+                  {t("login")}
                 </Button>
               </ModalFooter>
             </>

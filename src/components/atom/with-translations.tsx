@@ -1,7 +1,7 @@
 const WithTranslations = (
   WrappedComponent: any,
   translations: {
-    [key: string]: any; //indexable болгов
+    [key: string]: any;
   }
 ) => {
   const t = (key: string): string => {

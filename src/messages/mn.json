@@ -18,7 +18,9 @@
     "confirm-new-password": "Нууц үг давтах",
     "one-time-password": "Нэг удаагийн нууц үг",
     "passwords-do-not-match": "Шинэ нууц үг таарахгүй байна",
-    "please-relogin": "Дахин нэвтэрнэ үү"
+    "please-relogin": "Дахин нэвтэрнэ үү",
+    "session-expired-relogin": "Нэвтрэх эрхийн хугацаа дууссан байна. Та дахин нэвтэрнэ үү",
+    "refresh-session": "Цаг шинэчлэх"
   },
   "accounts": {
     "accounts": "Данс",
@@ -28,12 +30,15 @@
     "history": "Хуулга",
     "account-number": "Дансны дугаар",
     "account-display-name": "Дансны харагдах нэр",
+    "display-name": "Харагдах нэр",
     "change-account-display-name": "Дансны харагдах нэр солих",
     "change-display-name": "Харагдах нэр солих",
     "close-account": "Данс хаах",
     "save": "Хадгалах"
   },
   "global": {
+    "hide-sensitive-info": "Мөнгөн дүн нуух",
+    "show-sensitive-info": "Мөнгөн дүн харах",
     "logo-name": "Богд банк",
     "logo-slogan": "Итгэл түгээнэ",
     "copyright": "Бүх эрх хуулиар хамгаалагдсан © 2024. Богд банк - Итгэл түгээнэ.",

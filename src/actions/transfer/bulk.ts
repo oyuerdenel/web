@@ -6,6 +6,8 @@ import Api from "@/lib/data/api.server";
 import XLSX from "xlsx-js-style";
 import { Row, RowSchema } from "@/types/excel";
 
+const SAMPLE_DESCRIPTION_SEARCH_STRING = "Тайлбар";
+
 export const transferBulk = async (
   prevState: TransferBulkUploadFormState,
   formData: FormData
@@ -136,7 +138,7 @@ export const uploadBulkXlsx = async (
 
     rawData.splice(0, 1);
     rawData.splice(
-      rawData.findIndex((row) => (row.recieverBank as string) === "Тайлбар")
+      rawData.findIndex((row) => (row.recieverBank as string) === SAMPLE_DESCRIPTION_SEARCH_STRING)
     );
     rawData.forEach((row) => {
       row.amount = +row.amount;

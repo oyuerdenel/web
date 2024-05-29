@@ -20,6 +20,7 @@ import { AuthError, arrayBufferToBase64, formatNumber } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 // Utility function to get colors from Tailwind config
 
+
 applyPlugin(jsPDF);
 
 const A4 = { w: 210, h: 297 };
@@ -35,6 +36,9 @@ const LOGO_DIMENSIONS = {
 };
 
 const LOGO_HEIGHT_PDF = 9;
+
+const ACCOUNT_DETAIL_SEARCH_STRING_MN = "Дансны нэр";
+const ACCOUNT_DETAIL_SEARCH_STRING_EN = "Account name";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -155,7 +159,7 @@ export async function GET(req: NextRequest) {
   doc.text(
     `${t("account-name")}: ${
       accountDetailsRsp.data.details.find(
-        (detail) => (detail.label === "Дансны нэр" || detail.label == "Account name")
+        (detail) => (detail.label === ACCOUNT_DETAIL_SEARCH_STRING_MN || detail.label == ACCOUNT_DETAIL_SEARCH_STRING_EN)
       )?.value ?? ""
     }
 ${t("account-number")}: ${account_no}

@@ -7,6 +7,7 @@ import { useCallback } from "react";
 
 //import { Button } from "../atom";
 import { Tooltip, Button } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 
 export default function TokenTimer({ ...props }) {
   const pathname = usePathname();
@@ -19,6 +20,8 @@ export default function TokenTimer({ ...props }) {
   const handleRefreshToken = useCallback(() => {
     refreshTokenTimer();
   }, [refreshTokenTimer]);
+
+  const t = useTranslations("security");
 
   if (!countdownDate) return null;
 
@@ -35,7 +38,7 @@ export default function TokenTimer({ ...props }) {
         }}
         renderer={renderer}
       />
-      <Tooltip showArrow={true} content="Цаг шинэчлэх">
+      <Tooltip showArrow={true} content={t("refresh-session")}>
         <Button
           color="default"
           variant="ghost"

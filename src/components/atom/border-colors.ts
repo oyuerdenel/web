@@ -1,5 +1,5 @@
 const BorderColors: {
-  [key: string]: any; //indexable болгов
+  [key: string]: any;
 } = {
   default: "border-default",
   primary: "border-primary",

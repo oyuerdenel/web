@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/resizable";
 import { SidebarObject } from "@/types";
 import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -29,6 +30,8 @@ export default async function Layout({
 }) {
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
+
+  const SidebarMenuWithTranslations = WithTranslationsProvider(SidebarMenu, ["global"]);
 
   if (!session) redirect("/");
 
@@ -97,7 +100,7 @@ export default async function Layout({
           maxSize={12}
           defaultSize={10}
         >
-          <SidebarMenu
+          <SidebarMenuWithTranslations
             items={links}
             companyName={session.user.companyName}
             key={"sidebar-menu"}
