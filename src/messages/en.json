@@ -76,7 +76,8 @@
       "token-expired": "Token expired, please relogin",
       "no-transactions": "No transactions for the time period",
       "not-enough-parameters": "Not enough parameters",
-      "unauthorized": "Unauthorized, try to relogin"
+      "unauthorized": "Unauthorized, try to relogin",
+      "unknown-error": "Error has occured, try again"
     }
   },
   "devices": {

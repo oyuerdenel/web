@@ -99,16 +99,14 @@ export default function TransactionForm({
   try {
     formResponse = processResponse(response) as TransactionFormResponse;
   } catch (e) {
-    if (e instanceof BogdError) {
-      if (e.code === ErrorCode.ValidationError) {
-        formErrors = e.data;
-      }
-    }
-
-    if (e instanceof AuthError) {
+    if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+      formErrors = e.data;
+      formResponse = { verify: false };
+    } else if (e instanceof AuthError) {
       onOpenAuthRequiredModal("/transfer");
+    } else {
+      throw e;
     }
-    formResponse = { verify: false };
   }
 
   const handleConfirmSuccess = useCallback(

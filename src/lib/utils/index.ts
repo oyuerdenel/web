@@ -143,9 +143,7 @@ export function processResponse<Type>(rsp: BogdResponse<Type>): Type {
 
       default:
         throw new BogdError(
-          "unknown-error",
-          {},
-          "Алдаа гарлаа, дахин оролдоно уу"
+          "unknown-error", {}
         );
     }
   } else {

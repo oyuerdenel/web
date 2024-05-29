@@ -3,9 +3,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import AuthRequiredModal from "@/components/modal/auth-required";
 import { useDisclosure } from "@nextui-org/react";
-import { usePathname } from "next/navigation";
 import { refreshToken } from "@/actions/security";
-import { processResponse } from "@/lib/utils/client";
 
 type AuthContextValue = {
   refreshTokenTimer: Function;

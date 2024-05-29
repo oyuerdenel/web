@@ -48,6 +48,8 @@ export default function ChooseTemplate({
       .catch((e) => {
         if (e instanceof AuthError) {
           onOpenAuthRequiredModal("/transfer");
+        } else {
+          throw e;
         }
       })
       .finally(() => {

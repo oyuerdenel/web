@@ -75,6 +75,8 @@ export function DeviceRow({ device }: { device: Device }) {
                 if (e instanceof AuthError) {
                   // console.log("AuthError", e as AuthError);
                   onOpenAuthRequiredModal("/devices");
+                } else {
+                  throw e;
                 }
               }
             }}

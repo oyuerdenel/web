@@ -24,7 +24,7 @@ import { BankFee } from "@/lib/data/types";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
-  data: null
+  data: null,
 };
 
 export default function ConfirmForm({
@@ -48,20 +48,16 @@ export default function ConfirmForm({
   const [response, formAction] = useFormState(approveTransaction, initialState);
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   useEffect(() => {
-    try {
-      const formResponse: ApproveTransactionResponse | undefined =
-        processResponse(response) as ApproveTransactionResponse | undefined;
+    const formResponse: ApproveTransactionResponse | undefined =
+      processResponse(response) as ApproveTransactionResponse | undefined;
 
-      if (formResponse?.success) {
-        // console.log("formResponse", formResponse);
-        onClose();
-        onSuccess(formResponse.message, formResponse.transactionId);
-      } else if (formResponse?.success === false) {
-        setErrorMessage(formResponse?.message);
-        // onSuccess("test", 6516513);
-      }
-    } catch (e) {
-      // console.log(e);
+    if (formResponse?.success) {
+      // console.log("formResponse", formResponse);
+      onClose();
+      onSuccess(formResponse.message, formResponse.transactionId);
+    } else if (formResponse?.success === false) {
+      setErrorMessage(formResponse?.message);
+      // onSuccess("test", 6516513);
     }
   }, [response, onClose, onSuccess]);
 

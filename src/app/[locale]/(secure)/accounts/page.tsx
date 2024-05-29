@@ -40,6 +40,8 @@ export default async function Page() {
   } catch (e) {
     if (e instanceof AuthError) {
       redirect("/");
+    } else {
+      throw e;
     }
   }
 }

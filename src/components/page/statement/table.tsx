@@ -52,6 +52,8 @@ export default async function StatementTable({
   } catch (e) {
     if (e instanceof AuthError) {
       redirect("/");
+    } else {
+      throw e;
     }
   }
 
