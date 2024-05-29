@@ -11,8 +11,9 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
-    console.error(error);
+    /**
+     * @todo error logging
+     */
   }, [error]);
   const t = useTranslations("global");
 
