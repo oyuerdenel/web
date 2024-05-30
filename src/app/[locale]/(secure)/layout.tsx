@@ -58,6 +58,8 @@ export default async function Layout({
     },
   ] as SidebarObject[];
   links = links.filter((link) => !!link);
+
+  const NAV_BAR_HEIGHT = "81px";
   return (
     <div className="h-full">
       <Navbar
@@ -87,10 +89,11 @@ export default async function Layout({
       </Navbar>
       <ResizablePanelGroup
         direction="horizontal"
-        className={`min-h-[calc(100vh-80px)] max-w-full rounded border`}
+        className={`max-w-full rounded border`}
         style={{
           width: "calc(100% - 1rem)",
-          margin: "0.5rem ",
+          margin: "0.5rem",
+          minHeight: `calc(100vh - ${NAV_BAR_HEIGHT})`
         }}
       >
         <ResizablePanel
