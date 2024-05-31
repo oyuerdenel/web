@@ -1,6 +1,7 @@
 import React from "react";
 import LoginPage from "@/components/page/security/login-page";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
+import Drawer from "@/components/molecules/drawer";
 
 export default function AccountsPage({
   searchParams,
@@ -12,5 +13,9 @@ export default function AccountsPage({
     "security",
   ]);
 
-  return <LoginPageClient searchParams={searchParams} />;
+  return (
+    <Drawer>
+      <LoginPageClient searchParams={searchParams} />
+    </Drawer>
+  );
 }

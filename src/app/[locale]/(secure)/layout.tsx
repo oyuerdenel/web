@@ -18,6 +18,7 @@ import {
 import { SidebarObject } from "@/types";
 import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+import Drawer from "@/components/molecules/drawer";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -59,13 +60,13 @@ export default async function Layout({
   ] as SidebarObject[];
   links = links.filter((link) => !!link);
 
-  const NAV_BAR_HEIGHT = "81px";
+  const NAV_BAR_HEIGHT = 80;
   return (
     <div className="h-full">
       <Navbar
         isBordered
         maxWidth={"full"}
-        className={`bg-default-100 rounded leading-[80px]`}
+        className={`bg-default-100 rounded leading-[${NAV_BAR_HEIGHT}px]`}
       >
         <NavbarContent justify="start">
           <NavbarItem>
@@ -87,13 +88,14 @@ export default async function Layout({
           </NavbarItem>
         </NavbarContent>
       </Navbar>
+      <Drawer heightOffset={`${NAV_BAR_HEIGHT-15}px`}>
       <ResizablePanelGroup
         direction="horizontal"
         className={`max-w-full rounded border`}
         style={{
           width: "calc(100% - 1rem)",
           margin: "0.5rem",
-          minHeight: `calc(100vh - ${NAV_BAR_HEIGHT})`
+          minHeight: `calc(100vh - ${NAV_BAR_HEIGHT+1}px)`
         }}
       >
         <ResizablePanel
@@ -116,6 +118,7 @@ export default async function Layout({
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>
+      </Drawer>
     </div>
   );
 }
