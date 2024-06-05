@@ -41,7 +41,7 @@ export default function Drawer({
             />
           </div>
         </button>
-        <Accordion>
+        <Accordion defaultExpandedKeys={["exrates"]}>
           <AccordionItem key="exrates" aria-label={t("exrates.exchange-rates")} title={t("exrates.exchange-rates")}>
             <ExchangesRates />
           </AccordionItem>
