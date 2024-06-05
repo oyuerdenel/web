@@ -2,10 +2,10 @@
 
 import { ExchangeRate } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
-import SidebarItem from "./sidebar-item";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
-import { useEffect, useState } from "react";
+import { Key, useEffect, useState } from "react";
+import { Input, Tab, Tabs } from "@nextui-org/react";
 
 export default function ExchangesRates({
   exrates,
@@ -13,6 +13,10 @@ export default function ExchangesRates({
   exrates?: Array<ExchangeRate>;
 }) {
   const [rates, setRates] = useState([] as ExchangeRate[]);
+  const [tab, setTab] = useState("cash");
+  const [selectedCurrency, setSelectedCurrency] = useState(
+    null as ExchangeRate | null
+  );
 
   useEffect(() => {
     if (!exrates) {
@@ -25,34 +29,178 @@ export default function ExchangesRates({
   }, []);
   const t = useTranslations("global.exrates");
   return (
-    <table className="border-separate border-spacing-1">
-      <thead>
-        <tr>
-          <th rowSpan={2} className="text-sm">{t("currency")}</th>
-          <th rowSpan={2} className="text-sm">{t("mongol-bank")}</th>
-          <th colSpan={2} className="text-sm">{t("cash")}</th>
-          <th colSpan={2} className="text-sm">{t("non-cash")}</th>
-        </tr>
-        <tr>
-          <th className="text-sm">{t("buy")}</th>
-          <th className="text-sm">{t("sell")}</th>
-          <th className="text-sm">{t("buy")}</th>
-          <th className="text-sm">{t("sell")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rates.map((rate) => (
-          <tr key={rate.curr_code}>
-            <td className="text-sm">{rate.curr_code}</td>
-            <NumTd>{rate.mongolbank}</NumTd>
-            <NumTd>{rate.cash_buy}</NumTd>
-            <NumTd>{rate.cash_sell}</NumTd>
-            <NumTd>{rate.trans_buy}</NumTd>
-            <NumTd>{rate.trans_sell}</NumTd>
+    <>
+      <Tabs
+        onSelectionChange={(key: Key) => {
+          setTab(key as string);
+        }}
+      >
+        <Tab key="cash" title={t("cash")} />
+        <Tab key="non-cash" title={t("non-cash")} />
+      </Tabs>
+      <table className="border-separate">
+        <thead>
+          <tr>
+            <th className="text-sm p-2">{t("currency")}</th>
+            <th className="text-sm p-2">{t("mongol-bank")}</th>
+            <th className="text-sm p-2">{t("buy")}</th>
+            <th className="text-sm p-2">{t("sell")}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rates.map((rate) => (
+            <tr
+              key={rate.curr_code}
+              onClick={() => setSelectedCurrency(rate)}
+              style={{
+                backgroundColor:
+                  selectedCurrency?.curr_code === rate.curr_code
+                    ? "hsl(var(--bogd-primary))"
+                    : "transparent",
+                color:
+                  selectedCurrency?.curr_code === rate.curr_code
+                    ? "hsl(var(--bogd-background))"
+                    : "",
+                cursor: "pointer",
+              }}
+            >
+              <td className="text-sm p-2">{rate.curr_code}</td>
+              <NumTd>{rate.mongolbank}</NumTd>
+              <NumTd>{tab === "cash" ? rate.cash_buy : rate.trans_buy}</NumTd>
+              <NumTd>{tab === "cash" ? rate.cash_sell : rate.trans_sell}</NumTd>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Calc tab={tab} rate={selectedCurrency} />
+    </>
+  );
+}
+
+function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
+  const t = useTranslations("global.exrates");
+  const formatter = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const buyRate = rate
+    ? tab === "cash"
+      ? rate?.cash_buy
+      : rate?.trans_buy
+    : 1;
+  const sellRate = rate
+    ? tab === "cash"
+      ? rate?.cash_sell
+      : rate?.trans_sell
+    : 1;
+
+  useEffect(() => {
+    setSellMNT("0");
+    setBuyMNT("0");
+    setSellCur("0");
+    setBuyCur("0");
+  }, [rate, tab]);
+
+  const [sellMNT, setSellMNT] = useState("0");
+  const [buyMNT, setBuyMNT] = useState("0");
+  const [sellCur, setSellCur] = useState("0");
+  const [buyCur, setBuyCur] = useState("0");
+
+  const handleChangeMNT = (value: string) => {
+    setSellMNT(value);
+    setBuyMNT(value);
+
+    value = value.replace(",", "");
+    value = value.replace(" ", "");
+    value = value == "" ? "0" : value;
+    if (value == "0" && sellRate == 0) setSellCur("");
+    else setSellCur(formatter.format(+value / sellRate));
+
+    if (value == "0" && buyRate == 0) setBuyCur("");
+    else setBuyCur(formatter.format(+value / buyRate));
+  };
+  const handleChangeCur = (value: string) => {
+    setSellCur(value);
+    setBuyCur(value);
+
+    value = value.replace(",", "");
+    value = value.replace(" ", "");
+    value = value == "" ? "0" : value;
+    setSellMNT(formatter.format(+value * sellRate));
+    setBuyMNT(formatter.format(+value * buyRate));
+  };
+
+  return (
+    <div className="flex flex-row items-stretch">
+      <div className="flex flex-col self-stretch">
+        <div className="h-1/4 flex"></div>
+        <div
+          className="flex items-center"
+          style={{ height: `${(3 / 8) * 100}%` }}
+        >
+          {t("buy")}
+        </div>
+        <div
+          className="flex items-center"
+          style={{ height: `${(3 / 8) * 100}%` }}
+        >
+          {t("sell")}
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <div>MNT</div>
+        <div>
+          <Input value={sellMNT} onValueChange={handleChangeMNT} />
+        </div>
+        <div>
+          <Input value={buyMNT} onValueChange={handleChangeMNT} />
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <div className="h-1/4"></div>
+        <div className="h-3/4 flex items-center">÷</div>
+      </div>
+      <div className="flex flex-col">
+        <div>{t("rate")}</div>
+        <div>
+          <Input
+            isDisabled
+            value={
+              rate
+                ? formatter.format(
+                    tab === "cash" ? rate.cash_buy : rate.trans_buy
+                  )
+                : ""
+            }
+          />
+        </div>
+        <div>
+          <Input
+            isDisabled
+            value={
+              rate
+                ? formatter.format(
+                    tab === "cash" ? rate.cash_sell : rate.trans_sell
+                  )
+                : ""
+            }
+          />
+        </div>
+      </div>
+      <div className="flex flex-col">
+        <div className="h-1/3"></div>
+        <div className="h-2/3 flex items-center">=</div>
+      </div>
+      <div className="flex flex-col">
+        <div>{rate?.curr_code ?? t("currency")}</div>
+        <div>
+          <Input value={sellCur} onValueChange={handleChangeCur} />
+        </div>
+        <div>
+          <Input value={buyCur} onValueChange={handleChangeCur} />
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -67,5 +215,7 @@ function NumTd({
   const formatter = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
   });
-  return <td className="text-right text-sm">{formatter.format(children)}₮</td>;
+  return (
+    <td className="text-right text-sm p-2">{formatter.format(children)}₮</td>
+  );
 }

@@ -56,13 +56,14 @@
     "transfer-history": "Гүйлгээний Түүх",
     "pending-transfers": "Хүлээгдэж буй",
     "exrates": {
-      "exchange-rates": "Ханш",
+      "exchange-rates": "Валютын ханш",
       "currency": "Валют",
       "mongol-bank": "Монгол Банк",
       "cash": "Бэлэн",
       "non-cash": "Бэлэн бус",
       "buy": "Авах",
-      "sell": "Зарах"
+      "sell": "Зарах",
+      "rate": "Ханш"
     },
     "send": "Илгээх",
     "remove": "Хасах",

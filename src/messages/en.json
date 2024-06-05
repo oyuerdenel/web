@@ -62,7 +62,8 @@
       "cash": "Cash",
       "non-cash": "Non cash",
       "buy": "Buy",
-      "sell": "Sell"
+      "sell": "Sell",
+      "rate": "Rate"
     },
     "send": "Send",
     "remove": "Remove",
