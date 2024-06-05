@@ -3,7 +3,9 @@
 import { ReactNode, useState } from "react";
 import styles from "./drawer.module.css";
 import ExchangesRates from "../organism/exrates";
-import { TbChevronLeft } from "react-icons/tb";
+import { TbChevronLeft, TbTable } from "react-icons/tb";
+import { Accordion, AccordionItem } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 
 export default function Drawer({
   children,
@@ -13,6 +15,7 @@ export default function Drawer({
   heightOffset?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const t = useTranslations("global");
 
   const toggleDrawer = () => {
     setIsOpen(!isOpen);
@@ -26,17 +29,23 @@ export default function Drawer({
       }}
     >
       <div
-        className={`${styles.drawer} ${isOpen ? styles.open : ""}`}
+        className={`${styles.drawer} ${isOpen ? styles.open : ""} drop-shadow-lg`}
         style={{
           height: `calc(100vh - ${heightOffset})`,
         }}
       >
-        <button onClick={toggleDrawer} className={styles.openButton}>
+        <button onClick={toggleDrawer} className={`${styles.openButton}`}>
           <div className={styles.handlerIcon}>
-            <TbChevronLeft className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}/>
+            <TbChevronLeft
+              className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
+            />
           </div>
         </button>
-        <ExchangesRates />
+        <Accordion>
+          <AccordionItem key="exrates" aria-label={t("exrates.exchange-rates")} title={t("exrates.exchange-rates")}>
+            <ExchangesRates />
+          </AccordionItem>
+        </Accordion>
       </div>
       <main className={`${styles.mainContent} ${isOpen ? styles.pushed : ""}`}>
         <div>{children}</div>

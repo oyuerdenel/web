@@ -7,16 +7,15 @@
 .drawer {
   width: 400px;
   height: 100%;
-  background: #333;
-  color: #fff;
   position: fixed;
   bottom: 0;
   right: 0;
   transform: translateX(100%);
   transition: transform 0.3s ease;
   z-index: 0;
-  padding: 20px;
   box-sizing: border-box;
+
+  background-color: hsl(var(--bogd-default-50));
 }
 
 .drawer.open {
@@ -26,7 +25,6 @@
 .closeButton {
   background: none;
   border: none;
-  color: #fff;
   font-size: 24px;
   cursor: pointer;
 }
@@ -43,9 +41,9 @@
 }
 
 .openButton {
+  background-color: hsl(var(--bogd-default-50));
   width: 30px;
   height: 60px;
-  background: #444;
   border: none;
   cursor: pointer;
   display: flex;
@@ -58,14 +56,9 @@
   border-radius: 5px 0 0 5px;
 }
 
-
-.handlerIcon {
-  font-size: 20px;
-  color: #fff;
-}
-
 .arrowIcon {
   transition: transform 0.3s ease;
+  font-size: 20px;
 }
 .arrowIcon.open {
   transform: rotate(180deg);
