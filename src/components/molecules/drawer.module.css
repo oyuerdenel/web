@@ -1,7 +1,6 @@
 .container {
   display: flex;
   height: 100vh;
-  overflow: hidden;
 }
 
 .drawer {
@@ -14,7 +13,6 @@
   transition: transform 0.3s ease;
   z-index: 100;
   box-sizing: border-box;
-
   background-color: hsl(var(--bogd-default-50));
 }
 

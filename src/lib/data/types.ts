@@ -189,10 +189,10 @@ export type Device = {
 };
 
 export type LocationResponse = {
-  loc_list: Loc_list[];
+  loc_list: Location[];
 };
 
-export type Loc_list = {
+export type Location = {
   bus_hours: string;
   address: string;
   phone: string;
