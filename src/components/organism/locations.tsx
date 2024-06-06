@@ -10,7 +10,7 @@ const BranchLocations = () => {
   useEffect(() => {
     fetchLocations().then((rsp) => {
       var response = processResponse(rsp) as LocationResponse;
-      setLocations(response.loc_list);
+      setLocations(response.loc_list.filter(loc=> loc.loc_type == "BR"));
     });
     // eslint-disable-next-line
   }, []);
@@ -28,17 +28,18 @@ const BranchLocations = () => {
 
 function Loc({ location }: { location: Location }) {
   return (
-    <Card>
+    <Card shadow="sm" className="cursor-pointer">
       <CardBody className="p-0 flex flex-row">
         <div className="flex-1 w-1/2">
           <Image
             isZoomed
             src={location.img_url}
-            className="flex-1 h-full"
+            className="flex-1 h-full rounded-r-none"
+            classNames={{wrapper: "rounded-r-none", zoomedWrapper: "rounded-r-none" }}
           />
         </div>
-        <div className="flex-1 flex  w-1/2 overflow-hidden">
-          <h4 className="text-bogdPrimary">{location.loc_name}</h4>
+        <div className="flex-1 flex w-1/2 p-1 overflow-hidden">
+          <h6 className="text-bogdPrimary">{location.loc_name}</h6>
         </div>
       </CardBody>
     </Card>
