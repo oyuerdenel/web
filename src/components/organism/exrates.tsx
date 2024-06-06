@@ -95,11 +95,19 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
     : 1;
 
   useEffect(() => {
-    setSellMNT("0");
-    setBuyMNT("0");
-    setSellCur("0");
-    setBuyCur("0");
+    if (lastEntered == "mnt") {
+      handleChangeMNT(sellMNT);
+    } else if (lastEntered == "cur") {
+      handleChangeCur(sellCur);
+    } else {
+      setSellCur("0");
+      setBuyCur("0");
+      setSellMNT("0");
+      setBuyMNT("0");
+    }
   }, [rate, tab]);
+
+  const [lastEntered, setLastEntered] = useState(null as string | null);
 
   const [sellMNT, setSellMNT] = useState("0");
   const [buyMNT, setBuyMNT] = useState("0");
@@ -109,6 +117,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
   const handleChangeMNT = (value: string) => {
     setSellMNT(value);
     setBuyMNT(value);
+    setLastEntered("mnt");
 
     value = value.replace(",", "");
     value = value.replace(" ", "");
@@ -122,6 +131,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
   const handleChangeCur = (value: string) => {
     setSellCur(value);
     setBuyCur(value);
+    setLastEntered("cur");
 
     value = value.replace(",", "");
     value = value.replace(" ", "");

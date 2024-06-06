@@ -45,7 +45,7 @@ export default function Drawer({
           </div>
         </button>
         <div className="overflow-y-auto w-full h-full">
-          <Accordion defaultExpandedKeys={["exrates"]}>
+          <Accordion defaultExpandedKeys={["exrates"]} keepContentMounted>
             <AccordionItem
               key="exrates"
               aria-label={t("exrates.exchange-rates")}
