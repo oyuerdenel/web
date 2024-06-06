@@ -3,10 +3,11 @@
 import { ReactNode, useState } from "react";
 import styles from "./drawer.module.css";
 import ExchangesRates from "../organism/exrates";
-import { TbChevronLeft, TbTable } from "react-icons/tb";
-import { Accordion, AccordionItem } from "@nextui-org/react";
+import { TbChevronLeft, TbLocation, TbCalculator } from "react-icons/tb";
+import { Accordion, AccordionItem, Button } from "@nextui-org/react";
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
+import { type Selection } from "@nextui-org/react";
 
 export default function Drawer({
   children,
@@ -17,9 +18,37 @@ export default function Drawer({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const t = useTranslations("global");
+  const [selectedKeys, setSelectedKeys] = useState(new Set(["exrates"]));
 
-  const toggleDrawer = () => {
-    setIsOpen(!isOpen);
+  const handleSelectionChange = (key: Selection) => {
+    setSelectedKeys(key as Set<string>);
+  };
+  // const handleSelectionChange = (selectedAccounts: Selection) => {
+  //   if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
+  //     onSelectionChange(
+  //       accounts.filter(
+  //         (acct) =>
+  //           (
+  //             Array.from(
+  //               (selectedAccounts as Set<React.Key>).values()
+  //             ) as string[]
+  //           ).indexOf(acct.account_no) > -1
+  //       )
+  //     );
+  //   }
+  //   setSelected(selectedAccounts as Set<string>);
+  // };
+
+  const toggleDrawer = (toggleKey: string, force = false) => {
+    if(toggleKey != "close") {
+      var selection = new Set<string>();
+      selection.add(toggleKey);
+      setSelectedKeys(selection);
+    }
+
+    if (!isOpen || force) {
+      setIsOpen(!isOpen);
+    }
   };
 
   return (
@@ -37,15 +66,36 @@ export default function Drawer({
           height: `calc(100vh - ${heightOffset})`,
         }}
       >
-        <button onClick={toggleDrawer} className={`${styles.openButton}`}>
-          <div className={styles.handlerIcon}>
+        <div className={`${styles.openButton}`}>
+          <DrawerButton onPress={toggleDrawer} toggleKey="exrates">
+            <span className="text-xl font-medium">₮</span>
+          </DrawerButton>
+          <DrawerButton onPress={toggleDrawer} toggleKey="locations">
+            <TbLocation
+              className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
+            />
+          </DrawerButton>
+          <DrawerButton onPress={toggleDrawer} toggleKey="calc">
+            <TbCalculator
+              className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
+            />
+          </DrawerButton>
+          <DrawerButton onPress={toggleDrawer} toggleKey="close" force>
             <TbChevronLeft
               className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
             />
-          </div>
-        </button>
-        <div className="overflow-y-auto w-full h-full">
-          <Accordion defaultExpandedKeys={["exrates"]} keepContentMounted>
+          </DrawerButton>
+        </div>
+        <div className="overflow-y-auto overflow-x-hidden w-full h-full">
+          <Accordion
+            selectedKeys={selectedKeys}
+            onSelectionChange={handleSelectionChange}
+            keepContentMounted
+            className="m-0 p-2"
+            itemClasses={{
+              content: "m-0 p-2",
+            }}
+          >
             <AccordionItem
               key="exrates"
               aria-label={t("exrates.exchange-rates")}
@@ -54,14 +104,14 @@ export default function Drawer({
               <ExchangesRates />
             </AccordionItem>
             <AccordionItem
-              key="calc"
+              key="locations"
               aria-label={t("branches")}
               title={t("branches")}
             >
               <BranchLocations />
             </AccordionItem>
             <AccordionItem
-              key="locations"
+              key="calc"
               aria-label={t("exrates.exchange-rates")}
               title={t("exrates.exchange-rates")}
             >
@@ -76,3 +126,24 @@ export default function Drawer({
     </div>
   );
 }
+
+const DrawerButton = ({
+  toggleKey,
+  children,
+  force = false,
+  onPress,
+}: {
+  toggleKey: string;
+  children: ReactNode;
+  onPress: (toggleKey: string, force: boolean) => void;
+  force?: boolean;
+}) => {
+  const handleOnPress = () => {
+    onPress(toggleKey, force);
+  };
+  return (
+    <Button onPress={handleOnPress} isIconOnly size="sm" variant="light">
+      {children}
+    </Button>
+  );
+};
