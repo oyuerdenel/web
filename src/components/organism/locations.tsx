@@ -15,12 +15,10 @@ const BranchLocations = () => {
     // eslint-disable-next-line
   }, []);
 
-  console.log("locations", locations);
-
   return (
     <div className="grid grid-cols-2 gap-2">
       {locations.map((loc) => (
-        <Loc location={loc} />
+        <Loc key={loc.loc_code} location={loc} />
       ))}
     </div>
   );
@@ -34,6 +32,7 @@ function Loc({ location }: { location: Location }) {
           <Image
             isZoomed
             src={location.img_url}
+            alt={location.loc_name}
             className="flex-1 h-full rounded-r-none"
             classNames={{wrapper: "rounded-r-none", zoomedWrapper: "rounded-r-none" }}
           />

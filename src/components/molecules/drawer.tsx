@@ -4,7 +4,12 @@ import { ReactNode, useState } from "react";
 import styles from "./drawer.module.css";
 import ExchangesRates from "../organism/exrates";
 import { TbChevronLeft, TbLocation, TbCalculator } from "react-icons/tb";
-import { Accordion, AccordionItem, Button } from "@nextui-org/react";
+import {
+  Accordion,
+  AccordionItem,
+  Button,
+  ButtonProps,
+} from "@nextui-org/react";
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
 import { type Selection } from "@nextui-org/react";
@@ -40,7 +45,7 @@ export default function Drawer({
   // };
 
   const toggleDrawer = (toggleKey: string, force = false) => {
-    if(toggleKey != "close") {
+    if (toggleKey != "close") {
       var selection = new Set<string>();
       selection.add(toggleKey);
       setSelectedKeys(selection);
@@ -66,19 +71,29 @@ export default function Drawer({
           height: `calc(100vh - ${heightOffset})`,
         }}
       >
-        <div className={`${styles.openButton}`}>
-          <DrawerButton onPress={toggleDrawer} toggleKey="exrates">
+        <div className={`${styles.openButtonContainer}`}>
+          <DrawerButton
+            onPress={toggleDrawer}
+            toggleKey="exrates"
+            selected={isOpen && selectedKeys.has("exrates")}
+          >
             <span className="text-xl font-medium">₮</span>
           </DrawerButton>
-          <DrawerButton onPress={toggleDrawer} toggleKey="locations">
+          <DrawerButton
+            onPress={toggleDrawer}
+            toggleKey="locations"
+            selected={isOpen && selectedKeys.has("locations")}
+          >
             <TbLocation
               className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
             />
           </DrawerButton>
-          <DrawerButton onPress={toggleDrawer} toggleKey="calc">
-            <TbCalculator
-              className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
-            />
+          <DrawerButton
+            onPress={toggleDrawer}
+            toggleKey="calc"
+            selected={isOpen && selectedKeys.has("calc")}
+          >
+            <TbCalculator className={`${styles.arrowIcon}`} />
           </DrawerButton>
           <DrawerButton onPress={toggleDrawer} toggleKey="close" force>
             <TbChevronLeft
@@ -132,17 +147,27 @@ const DrawerButton = ({
   children,
   force = false,
   onPress,
-}: {
+  selected = false,
+  ...props
+}: Omit<ButtonProps, "onPress"> & {
   toggleKey: string;
   children: ReactNode;
   onPress: (toggleKey: string, force: boolean) => void;
   force?: boolean;
+  selected?: boolean;
 }) => {
   const handleOnPress = () => {
     onPress(toggleKey, force);
   };
   return (
-    <Button onPress={handleOnPress} isIconOnly size="sm" variant="light">
+    <Button
+      onPress={handleOnPress}
+      isIconOnly
+      size="sm"
+      variant={selected ? "flat" : "light"}
+      color={selected ? "primary" : undefined}
+      {...props}
+    >
       {children}
     </Button>
   );
