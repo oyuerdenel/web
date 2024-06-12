@@ -155,7 +155,7 @@ function processAuthResponse(
   const { firstname, lastname, email, mobile } = data.user;
   var payload = getJwtPayload(data.access_token);
   const user: User = {
-    id: email,
+    id: payload.sub,
     name: `${firstname} ${lastname}`,
     email,
     mobile,
