@@ -5,7 +5,6 @@ import { cookies } from "next/headers";
 
 export async function login() {
   const { accessToken, refreshToken } = await Api.login();
-  console.log("accessToken, refreshToken", accessToken, refreshToken);
   cookies().set("bpay-access-token", accessToken);
   cookies().set("bpay-refresh-token", refreshToken);
 

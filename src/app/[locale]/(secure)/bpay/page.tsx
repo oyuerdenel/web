@@ -8,7 +8,6 @@ import { useEffect } from "react";
 export default function Page() {
   useEffect(() => {
     login().then((ret) => {
-      console.log("ret", ret);
     });
   }, []);
   return (
