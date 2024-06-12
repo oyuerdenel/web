@@ -1,0 +1,90 @@
+import { BogdError, encodeFormBody } from "../utils";
+
+const HOST = process.env.BPAY_HOST;
+
+const login = async () => {
+  const resp = await fetch(`${HOST}/users/api/v1/user/oauth/token` as string, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+    },
+    body: encodeFormBody({
+      username: process.env.BPAY_USERNAME,
+      password: process.env.BPAY_PASSWORD,
+    }),
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  const json = await resp.json();
+  if (!json?.data?.accessToken || !json?.data?.refreshToken) {
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "login failed, invalid response, missing accessToken and refreshToken"
+    );
+  }
+  const { accessToken, refreshToken } = json.data;
+  return { accessToken, refreshToken };
+};
+
+const fetchAimagHot = async (accessToken: string) => {
+  const resp = await fetch(`${HOST}/constant/Constant/aimaghot`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  return await resp.json();
+};
+
+const fetchSoumDuureg = async (accessToken: string, aimagId: number) => {
+  const resp = await fetch(`${HOST}/constant/Constant/sumduureg/${aimagId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  return await resp.json();
+};
+
+const fetchKhorooBag = async (
+  accessToken: string,
+  aimagId: number,
+  soumId: number
+) => {
+  const resp = await fetch(
+    `${HOST}/constant/Constant/khoroo/${aimagId}/${soumId}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  return await resp.json();
+};
+
+export type Aimag = {
+  id: number;
+  name: string;
+};
+
+export default { login, fetchAimagHot, fetchSoumDuureg, fetchKhorooBag };

@@ -57,6 +57,11 @@ export default async function Layout({
       link: "/test",
       icon: "transaction.svg",
     },
+    {
+      name: "Bpay",
+      link: "/bpay",
+      icon: "transaction.svg",
+    }
   ] as SidebarObject[];
   links = links.filter((link) => !!link);
 
