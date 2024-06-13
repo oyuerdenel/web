@@ -147,19 +147,7 @@ const searchByAddress = async (
     }
   );
 
-  console.debug(
-    "searchByAddress: ",
-    `${HOST}/search/api/v1/Search/FindAddress?AimagId=${aimagId}&SumId=${soumId}&KhorooId=${
-      khorooId ?? ""
-    }&BairNum=${bairNum ?? ""}&XaalgaNum=${haalgaNum ?? ""}`
-  );
   if (!resp.ok || resp.status != 200) {
-    console.debug(
-      "searchByAddress: ",
-      `${HOST}/search/api/v1/Search/FindAddress?AimagId=${aimagId}&SumId=${soumId}&KhorooId=${
-        khorooId ?? ""
-      }&BairNum=${bairNum ?? ""}&XaalgaNum=${haalgaNum ?? ""}`
-    );
     throw new BogdError("bpay-error", null, "search failed, response error");
   }
 
