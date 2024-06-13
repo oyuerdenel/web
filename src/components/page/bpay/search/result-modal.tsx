@@ -1,4 +1,4 @@
-import { AddressResult } from "@/lib/bpay/types";
+import { BillResult } from "@/lib/bpay/types";
 import {
   Button,
   Card,
@@ -21,7 +21,7 @@ export default function ResultModal({
   ...props
 }: Omit<ModalProps, "children"> & {
   onBack?: () => void;
-  result?: AddressResult[] | null;
+  result?: BillResult[] | null;
 }) {
   return (
     <Modal isOpen={!!result} {...props}>
@@ -46,7 +46,7 @@ export default function ResultModal({
 function ResultCard({
   result,
   ...props
-}: Omit<CardProps, "children"> & { result: AddressResult }) {
+}: Omit<CardProps, "children"> & { result: BillResult }) {
   return (
     <Card isPressable {...props}>
       <CardHeader>{result.name}</CardHeader>

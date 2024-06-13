@@ -8,7 +8,7 @@ import {
 } from "@/actions/bpay";
 import { SubmitButton } from "@/components/atom";
 import { Aimag } from "@/lib/bpay";
-import { AddressResult } from "@/lib/bpay/types";
+import { BillResult } from "@/lib/bpay/types";
 import {
   Button,
   Input,
@@ -28,10 +28,10 @@ import { useFormState } from "react-dom";
 export default function SearchAddressModal({
   isOpen = false,
   onOpenChange = (isOpen: boolean) => {},
-  onSuccess = (data: AddressResult[]) => {},
+  onSuccess = (data: BillResult[]) => {},
   ...props
 }: Omit<ModalProps, "children"> & {
-  onSuccess?: (data: AddressResult[]) => void;
+  onSuccess?: (data: BillResult[]) => void;
 }) {
   const [aimags, setAimags] = useState([] as Aimag[]);
   const [soums, setSoums] = useState(undefined as Aimag[] | undefined);
@@ -43,7 +43,7 @@ export default function SearchAddressModal({
 
   const [response, formAction] = useFormState(
     searchByAddress,
-    null as null | string | AddressResult[]
+    null as null | string | BillResult[]
   );
   useEffect(() => {
     if (Array.isArray(response)) {
