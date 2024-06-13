@@ -1,7 +1,14 @@
 "use client";
 
-import { fetchAimags, fetchKhoroos, fetchSoums } from "@/actions/bpay";
+import {
+  fetchAimags,
+  fetchKhoroos,
+  fetchSoums,
+  searchByAddress,
+} from "@/actions/bpay";
+import { SubmitButton } from "@/components/atom";
 import { Aimag } from "@/lib/bpay";
+import { AddressResult } from "@/lib/bpay/types";
 import {
   Button,
   Input,
@@ -16,13 +23,16 @@ import {
   type Selection,
 } from "@nextui-org/react";
 import { useCallback, useEffect, useState } from "react";
+import { useFormState } from "react-dom";
 
 export default function SearchAddressModal({
   isOpen = false,
-  isDismissable = true,
   onOpenChange = (isOpen: boolean) => {},
+  onSuccess = (data: AddressResult[]) => {},
   ...props
-}: Omit<ModalProps, "children">) {
+}: Omit<ModalProps, "children"> & {
+  onSuccess?: (data: AddressResult[]) => void;
+}) {
   const [aimags, setAimags] = useState([] as Aimag[]);
   const [soums, setSoums] = useState(undefined as Aimag[] | undefined);
   const [khoroos, setKhoroos] = useState(undefined as Aimag[] | undefined);
@@ -30,6 +40,17 @@ export default function SearchAddressModal({
   const [aimag, setAimag] = useState(undefined as Aimag | undefined);
   const [soum, setSoum] = useState(undefined as Aimag | undefined);
   const [khoroo, setKhoroo] = useState(undefined as Aimag | undefined);
+
+  const [response, formAction] = useFormState(
+    searchByAddress,
+    null as null | string | AddressResult[]
+  );
+  useEffect(() => {
+    if (Array.isArray(response)) {
+      onSuccess(response);
+    }
+  }, [response]);
+
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
       if (!isOpen) {
@@ -100,56 +121,56 @@ export default function SearchAddressModal({
   const selectedSoum = new Set([] as number[]);
   if (soum) selectedSoum.add(soum.id);
   return (
-    <Modal
-      isOpen={isOpen}
-      isDismissable={isDismissable}
-      onOpenChange={handleOpenChange}
-      {...props}
-    >
+    <Modal isOpen={isOpen} onOpenChange={handleOpenChange} {...props}>
       <ModalContent>
-        <ModalHeader>Хаягаар хайх</ModalHeader>
-        <ModalBody>
-          <Select
-            label="Аймаг/Хот"
-            isLoading={aimags.length == 0}
-            selectedKeys={selectedAimag}
-            onSelectionChange={handleAimagChange}
-          >
-            {aimags.map((aimag) => (
-              <SelectItem key={aimag.id}>{aimag.name}</SelectItem>
-            ))}
-          </Select>
+        <form action={formAction}>
+          <ModalHeader>Хаягаар хайх</ModalHeader>
+          <ModalBody>
+            <Select
+              label="Аймаг/Хот"
+              isLoading={aimags.length == 0}
+              selectedKeys={selectedAimag}
+              onSelectionChange={handleAimagChange}
+              name="aimagId"
+            >
+              {aimags.map((aimag) => (
+                <SelectItem key={aimag.id}>{aimag.name}</SelectItem>
+              ))}
+            </Select>
 
-          <Select
-            label="Сум/Дүүрэг"
-            isDisabled={!aimag}
-            isLoading={!soums && !!aimag}
-            selectedKeys={selectedSoum}
-            onSelectionChange={handleSoumChange}
-          >
-            {Array.isArray(soums)
-              ? soums.map((soum) => (
-                  <SelectItem key={soum.id}>{soum.name}</SelectItem>
-                ))
-              : []}
-          </Select>
-          <Select
-            label="Хороо"
-            isDisabled={!soum || khoroos?.length == 0}
-            isLoading={!khoroos && !!soum}
-          >
-            {Array.isArray(khoroos)
-              ? khoroos.map((kh) => (
-                  <SelectItem key={kh.id}>{kh.name}</SelectItem>
-                ))
-              : []}
-          </Select>
-          <Input label="Байр" />
-          <Input label="Хаалганы дугаар" />
-        </ModalBody>
-        <ModalFooter>
-          <Button>Хайх</Button>
-        </ModalFooter>
+            <Select
+              label="Сум/Дүүрэг"
+              isDisabled={!aimag}
+              isLoading={!soums && !!aimag}
+              selectedKeys={selectedSoum}
+              onSelectionChange={handleSoumChange}
+              name="soumId"
+            >
+              {Array.isArray(soums)
+                ? soums.map((soum) => (
+                    <SelectItem key={soum.id}>{soum.name}</SelectItem>
+                  ))
+                : []}
+            </Select>
+            <Select
+              label="Хороо"
+              isDisabled={!soum || khoroos?.length == 0}
+              isLoading={!khoroos && !!soum}
+              name="khorooId"
+            >
+              {Array.isArray(khoroos)
+                ? khoroos.map((kh) => (
+                    <SelectItem key={kh.id}>{kh.name}</SelectItem>
+                  ))
+                : []}
+            </Select>
+            <Input label="Байр" name="bairNum" />
+            <Input label="Хаалганы дугаар" name="haalgaNum" />
+          </ModalBody>
+          <ModalFooter>
+            <SubmitButton>Хайх</SubmitButton>
+          </ModalFooter>
+        </form>
       </ModalContent>
     </Modal>
   );

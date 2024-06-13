@@ -1,6 +1,8 @@
 "use server";
 
+import { authOptions } from "@/app/auth.config";
 import Api from "@/lib/bpay";
+import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 
 export async function login() {
@@ -33,4 +35,47 @@ export async function fetchKhoroos(aimagId: number, soumId: number) {
     throw Error("no access token");
   }
   return await Api.fetchKhorooBag(accessToken, aimagId, soumId);
+}
+export async function searchByAddress(prevState: any, formData: FormData) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw Error("auth");
+  }
+
+  const aimagId = +(formData.get("aimagId")?.toString() ?? 0);
+  const soumId = +(formData.get("soumId")?.toString() ?? 0);
+  const khorooId = +(formData.get("khorooId")?.toString() ?? 0);
+  const bairNum = formData.get("bairNum")?.toString() ?? undefined;
+  const haalgaNum = formData.get("haalgaNum")?.toString() ?? undefined;
+
+  const accessToken = cookies().get("bpay-access-token")?.value;
+  if (!accessToken) {
+    throw Error("no access token");
+  }
+
+  try {
+    const response = await Api.searchByAddress(
+      accessToken,
+      session?.user.id + "BOGD",
+      aimagId,
+      soumId,
+      khorooId,
+      bairNum,
+      haalgaNum
+    );
+
+    if (!response.responseCode && response?.responseMsg)
+      return response.responseMsg;
+
+    if (!Array.isArray(response.data))
+      return "invalid response, expected array";
+
+    return response.data;
+  } catch (e) {
+    if (!(e instanceof Error)) {
+      return e as string;
+    }
+
+    return e.message;
+  }
 }

@@ -33,13 +33,18 @@ const login = async () => {
 const fetchAimagHot = async (accessToken: string) => {
   const resp = await fetch(`${HOST}/constant/Constant/aimaghot`, {
     method: "GET",
+    cache: "force-cache",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
 
   if (!resp.ok || resp.status != 200) {
-    throw new BogdError("bpay-error", null, "login failed, response error");
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "aimag hot fetch failed, response error"
+    );
   }
 
   return await resp.json();
@@ -48,13 +53,18 @@ const fetchAimagHot = async (accessToken: string) => {
 const fetchSoumDuureg = async (accessToken: string, aimagId: number) => {
   const resp = await fetch(`${HOST}/constant/Constant/sumduureg/${aimagId}`, {
     method: "GET",
+    cache: "force-cache",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
 
   if (!resp.ok || resp.status != 200) {
-    throw new BogdError("bpay-error", null, "login failed, response error");
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "Сум дүүрэг fetch failed, response error"
+    );
   }
 
   return await resp.json();
@@ -69,6 +79,7 @@ const fetchKhorooBag = async (
     `${HOST}/constant/Constant/khoroo/${aimagId}/${soumId}`,
     {
       method: "GET",
+      cache: "force-cache",
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
@@ -76,7 +87,80 @@ const fetchKhorooBag = async (
   );
 
   if (!resp.ok || resp.status != 200) {
-    throw new BogdError("bpay-error", null, "login failed, response error");
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "хороо баг fetch failed, response error"
+    );
+  }
+
+  return await resp.json();
+};
+
+const fetchBair = async (
+  accessToken: string,
+  aimagId: number,
+  soumId: number,
+  khorooId: number
+) => {
+  const resp = await fetch(
+    `${HOST}/constant/Constant/bair/${aimagId}/${soumId}/${khorooId}`,
+    {
+      method: "GET",
+      cache: "force-cache",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "байр fetch failed, response error"
+    );
+  }
+
+  return await resp.json();
+};
+
+const searchByAddress = async (
+  accessToken: string,
+  userId: string,
+  aimagId: number,
+  soumId: number,
+  khorooId?: number | null,
+  bairNum?: string | undefined,
+  haalgaNum?: string | undefined
+) => {
+  const resp = await fetch(
+    `${HOST}/search/api/v1/Search/FindAddress?AimagId=${aimagId}&SumId=${soumId}&KhorooId=${
+      khorooId ?? ""
+    }&BairNum=${bairNum ?? ""}&XaalgaNum=${haalgaNum ?? ""}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        userId,
+      },
+    }
+  );
+
+  console.debug(
+    "searchByAddress: ",
+    `${HOST}/search/api/v1/Search/FindAddress?AimagId=${aimagId}&SumId=${soumId}&KhorooId=${
+      khorooId ?? ""
+    }&BairNum=${bairNum ?? ""}&XaalgaNum=${haalgaNum ?? ""}`
+  );
+  if (!resp.ok || resp.status != 200) {
+    console.debug(
+      "searchByAddress: ",
+      `${HOST}/search/api/v1/Search/FindAddress?AimagId=${aimagId}&SumId=${soumId}&KhorooId=${
+        khorooId ?? ""
+      }&BairNum=${bairNum ?? ""}&XaalgaNum=${haalgaNum ?? ""}`
+    );
+    throw new BogdError("bpay-error", null, "search failed, response error");
   }
 
   return await resp.json();
@@ -87,4 +171,11 @@ export type Aimag = {
   name: string;
 };
 
-export default { login, fetchAimagHot, fetchSoumDuureg, fetchKhorooBag };
+export default {
+  login,
+  fetchAimagHot,
+  fetchSoumDuureg,
+  fetchKhorooBag,
+  fetchBair,
+  searchByAddress,
+};
