@@ -2,6 +2,7 @@
 
 import { authOptions } from "@/app/auth.config";
 import Api from "@/lib/bpay";
+import { dataResponse, errorResponse } from "@/lib/utils";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
 
@@ -77,5 +78,32 @@ export async function searchByAddress(prevState: any, formData: FormData) {
     }
 
     return e.message;
+  }
+}
+
+export async function createBillGroup(prevState: any, formData: FormData) {
+  const name = formData.get("group-name")?.toString() ?? undefined;
+  if (!name) {
+    throw Error("name of new bill group required");
+  }
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw Error("auth");
+  }
+
+  const accessToken = cookies().get("bpay-access-token")?.value;
+  if (!accessToken) {
+    throw Error("no access token");
+  }
+
+  try {
+    const response = await Api.createBillGroup(
+      accessToken,
+      session?.user.id + "BOGD",
+      name
+    );
+    return dataResponse(response);
+  } catch (e) {
+    return errorResponse(e);
   }
 }

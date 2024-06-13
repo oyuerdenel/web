@@ -6,7 +6,7 @@ import {
   ModalHeader,
 } from "@nextui-org/react";
 import { useCallback, useState } from "react";
-import { TbChevronRight } from "react-icons/tb";
+import { TbSearch } from "react-icons/tb";
 import SelectCategoryModal from "./search/select-category-modal";
 import SearchAddressModal from "./search/search-address-modal";
 import { BillResult } from "@/lib/bpay/types";
@@ -24,6 +24,7 @@ export default function Search() {
         onPress={() => {
           setSearchCategory("none");
         }}
+        endContent={<TbSearch />}
       >
         Хайх
       </Button>
@@ -32,6 +33,7 @@ export default function Search() {
         onChangeCategory={setSearchCategory}
       />
       <SearchAddressModal
+        isDismissable={false}
         isOpen={searchCategory === "address"}
         onOpenChange={(isOpen) => {
           if (!isOpen) {
