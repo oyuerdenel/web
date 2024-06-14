@@ -21,7 +21,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               "citizen-dark",
             ]}
           >
-            <Toaster richColors position="top-right" closeButton />
+            <Toaster richColors position="bottom-right" closeButton />
             {children}
           </NextThemesProvider>
         </SensitivityProvider>
