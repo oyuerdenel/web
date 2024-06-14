@@ -86,7 +86,7 @@ export async function GET(req: NextRequest) {
   doc.addFont("Roboto.ttf", "Roboto", "regular", "normal");
   doc.addFont("Roboto-Bold.ttf", "Roboto", "", "bold");
 
-  doc.setFont("Calibri");
+  doc.setFont("Roboto");
 
   // console.log("bogdLogo", bogdLogo);
 
@@ -196,7 +196,7 @@ ${t("opening-balance")}: ${formatNumber(
   autoTable(doc, {
     head: head,
     body: data,
-    styles: { font: "Calibri", fontSize: 8 },
+    styles: { font: "Roboto", fontSize: 8 },
     startY: offset,
     margin: {
       top: MARGIN_Y + 6,

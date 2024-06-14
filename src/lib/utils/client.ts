@@ -25,6 +25,6 @@ export function processResponse(rsp: BogdResponse<any>): any {
         throw new BogdError(rsp.code as string, rsp.data, rsp.message);
     }
   } else {
-    return rsp.data;
+    return rsp?.data ?? undefined;
   }
 }
