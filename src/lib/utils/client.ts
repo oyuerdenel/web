@@ -5,6 +5,7 @@ import { errorTypes, AuthError, BogdError } from "./index";
 import { refreshToken } from "@/actions/security";
 
 export function processResponse(rsp: BogdResponse<any>): any {
+  if (!rsp) return undefined;
   /**
    * refreshToken makes the whole page reload,
    * currently disabled as this is undesirable effect that is
