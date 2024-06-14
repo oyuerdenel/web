@@ -44,7 +44,7 @@ export async function login() {
   if (registration) {
     return dataResponse(registration);
   }
-  return dataResponse({ message: "succes" });
+  return dataResponse({ message: "success" });
 }
 
 export async function fetchAimags() {
