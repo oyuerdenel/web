@@ -26,13 +26,15 @@ export default function AddBillGroupButton({
   const [isOpen, setIsOpen] = useState(false);
   var response = null;
   useEffect(() => {
-    try {
-      response = processResponse(formResponse as BogdResponse<any>);
-    } catch (e) {
-      if (e instanceof Error) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
+    if (!!formResponse) {
+      try {
+        response = processResponse(formResponse as BogdResponse<any>);
+      } catch (e) {
+        if (e instanceof Error) {
+          toast.error(e.message);
+        } else {
+          toast.error(e as string);
+        }
       }
     }
   }, [formResponse]);
