@@ -75,7 +75,7 @@ const registerUser = async (
         "Content-Type": "application/json",
         Authorization: `Bearer ${accessToken}`,
       },
-      body: JSON.stringify({ userId }),
+      body: JSON.stringify({ userId, email }),
     }
   );
 

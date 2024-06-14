@@ -24,7 +24,7 @@ export default function Page() {
       .catch((e) => {
         if (e instanceof Error) {
           toast.error(e.message);
-        } else {
+        } else if(!!e) {
           toast.error(e as string);
         }
       });
