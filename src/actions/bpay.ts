@@ -11,7 +11,40 @@ export async function login() {
   cookies().set("bpay-access-token", accessToken);
   cookies().set("bpay-refresh-token", refreshToken);
 
-  return "bpay login";
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    return errorResponse(new Error("no access token"));
+  }
+
+  var bpayCode = null;
+  var registration = null;
+  var doRegister = false;
+  try {
+    bpayCode = await Api.checkUser(accessToken, session.user.id + "BOGD");
+  } catch (e) {
+    doRegister = true;
+  }
+
+  if (doRegister) {
+    try {
+      registration = await Api.registerUser(
+        accessToken,
+        session.user.id + "BOGD",
+        session.user?.email ?? "none@none.nn"
+      );
+
+      bpayCode = registration.code;
+    } catch (e) {
+      return errorResponse(e);
+    }
+  }
+
+  await Api.loginUser(accessToken, session.user.id + "BOGD", bpayCode);
+
+  if (registration) {
+    return dataResponse(registration);
+  }
+  return dataResponse({ message: "succes" });
 }
 
 export async function fetchAimags() {
@@ -25,7 +58,7 @@ export async function fetchAimags() {
 export async function fetchSoums(aimagId: number) {
   const accessToken = cookies().get("bpay-access-token")?.value;
   if (!accessToken) {
-    throw Error("no access token");
+    return errorResponse(new Error("no access token"));
   }
   return await Api.fetchSoumDuureg(accessToken, aimagId);
 }
@@ -33,14 +66,14 @@ export async function fetchSoums(aimagId: number) {
 export async function fetchKhoroos(aimagId: number, soumId: number) {
   const accessToken = cookies().get("bpay-access-token")?.value;
   if (!accessToken) {
-    throw Error("no access token");
+    throw new Error("no access token");
   }
   return await Api.fetchKhorooBag(accessToken, aimagId, soumId);
 }
 export async function searchByAddress(prevState: any, formData: FormData) {
   const session = await getServerSession(authOptions);
   if (!session) {
-    throw Error("auth");
+    throw new Error("auth");
   }
 
   const aimagId = +(formData.get("aimagId")?.toString() ?? 0);

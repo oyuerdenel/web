@@ -30,6 +30,71 @@ const login = async () => {
   return { accessToken, refreshToken };
 };
 
+const checkUser = async (accessToken: string, userId: string) => {
+  const resp = await fetch(`${HOST}/payment/api/v1/customer/check` as string, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ userId }),
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json?.data;
+};
+
+const loginUser = async (
+  accessToken: string,
+  userId: string,
+  bpayCode: string
+) => {};
+
+const registerUser = async (
+  accessToken: string,
+  userId: string,
+  email: string
+) => {
+  const resp = await fetch(
+    `${HOST}/payment/api/v1/customer/register` as string,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ userId }),
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return { code: json?.data, message: json.responseMsg };
+};
+
 const fetchAimagHot = async (accessToken: string) => {
   const resp = await fetch(`${HOST}/constant/Constant/aimaghot`, {
     method: "GET",
@@ -192,6 +257,9 @@ export type Aimag = {
 
 export default {
   login,
+  checkUser,
+  loginUser,
+  registerUser,
   createBillGroup,
 
   fetchAimagHot,

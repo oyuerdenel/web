@@ -30,7 +30,7 @@ export default function ResultModal({
         <ModalBody>
           {(!result || result.length === 0) && "Хэрэглэгч олдсонгүй"}
           {result?.map((rs) => (
-            <ResultCard result={rs} />
+            <ResultCard key={rs.cid} result={rs} />
           ))}
         </ModalBody>
         <ModalFooter>
