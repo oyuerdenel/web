@@ -41,7 +41,11 @@ const checkUser = async (accessToken: string, userId: string) => {
   });
 
   if (!resp.ok || resp.status != 200) {
-    throw new BogdError("bpay-error", null, "login failed, response error");
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "check user failed, response error"
+    );
   }
 
   const json = await resp.json();
@@ -60,7 +64,35 @@ const loginUser = async (
   accessToken: string,
   userId: string,
   bpayCode: string
-) => {};
+) => {
+  const resp = await fetch(`${HOST}/payment/api/v1/customer/login` as string, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({ userId, bpayCode }),
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError(
+      "bpay-error",
+      null,
+      "login user failed, response error"
+    );
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json?.data;
+};
 
 const registerUser = async (
   accessToken: string,
@@ -219,6 +251,77 @@ const searchByAddress = async (
   return await resp.json();
 };
 
+const fetchBills = async (
+  accessToken: string,
+  userId: string,
+  groupId: number
+) => {
+  const resp = await fetch(
+    `${HOST}/payment/api/v1/group/bills/${groupId}` as string,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        userId,
+      },
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json;
+};
+
+const fetchBillGroups = async (
+  accessToken: string,
+  userId: string,
+  pageNo: number = 1,
+  perPage: number = 10,
+  sort?: string,
+  filter?: any[]
+) => {
+  const resp = await fetch(`${HOST}/payment/api/v1/group/list` as string, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+      userId,
+    },
+    body: JSON.stringify({
+      page_no: pageNo,
+      per_page: perPage,
+      sort: sort ?? "created_at asc",
+      filter: filter ?? [],
+    }),
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json;
+};
+
 const createBillGroup = async (
   accessToken: string,
   userId: string,
@@ -261,6 +364,8 @@ export default {
   loginUser,
   registerUser,
   createBillGroup,
+  fetchBillGroups,
+  fetchBills,
 
   fetchAimagHot,
   fetchSoumDuureg,

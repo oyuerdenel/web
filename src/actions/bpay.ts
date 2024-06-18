@@ -140,3 +140,50 @@ export async function createBillGroup(prevState: any, formData: FormData) {
     return errorResponse(e);
   }
 }
+
+export async function fetchBillGroups(page = 1, perPage = 10) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw Error("auth");
+  }
+
+  const accessToken = cookies().get("bpay-access-token")?.value;
+  if (!accessToken) {
+    throw Error("no access token");
+  }
+
+  try {
+    const response = await Api.fetchBillGroups(
+      accessToken,
+      session?.user.id + "BOGD",
+      page,
+      perPage
+    );
+    return dataResponse(response);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+export async function fetchBills(groupId: number) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw Error("auth");
+  }
+
+  const accessToken = cookies().get("bpay-access-token")?.value;
+  if (!accessToken) {
+    throw Error("no access token");
+  }
+
+  try {
+    const response = await Api.fetchBills(
+      accessToken,
+      session?.user.id + "BOGD",
+      groupId
+    );
+    return dataResponse(response);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
