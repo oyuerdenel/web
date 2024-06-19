@@ -17,10 +17,12 @@ import { resourceLimits } from "worker_threads";
 
 export default function ResultModal({
   result,
+  onSelectBill = () => {},
   onBack = () => {},
   ...props
 }: Omit<ModalProps, "children"> & {
   onBack?: () => void;
+  onSelectBill?: (bill: BillResult) => void;
   result?: BillResult[] | null;
 }) {
   return (
@@ -30,7 +32,13 @@ export default function ResultModal({
         <ModalBody>
           {(!result || result.length === 0) && "Хэрэглэгч олдсонгүй"}
           {result?.map((rs) => (
-            <ResultCard key={rs.cid} result={rs} />
+            <ResultCard
+              key={rs.cid}
+              result={rs}
+              onPress={() => {
+                onSelectBill(rs);
+              }}
+            />
           ))}
         </ModalBody>
         <ModalFooter>

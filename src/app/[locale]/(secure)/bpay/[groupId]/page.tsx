@@ -1,17 +1,17 @@
 "use client";
 
-import { login, fetchBills } from "@/actions/bpay";
+import { login, fetchBills, addBill } from "@/actions/bpay";
 import AddBillButton from "@/components/page/bpay/add-bill-group-button";
 import BillPagination from "@/components/page/bpay/bill-group-pagination";
 import Search from "@/components/page/bpay/search-button";
-import { Bill, BpayResponse } from "@/lib/bpay/types";
+import { Bill, BillResult, BpayResponse } from "@/lib/bpay/types";
 import { processResponse } from "@/lib/utils/client";
 import { BogdResponse } from "@/types";
 import { Button, Card, CardBody, CardHeader } from "@nextui-org/react";
 import { Router } from "lucide-react";
 import { SearchParamsContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import { useRouter } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useCallback, useEffect, useState } from "react";
 import { TbPlus } from "react-icons/tb";
 import { toast } from "sonner";
 
@@ -20,7 +20,7 @@ export default function Page({
   searchParams,
 }: {
   searchParams: any;
-  params: { groupId: string };
+  params: { groupId: number };
 }) {
   const [bills, setBills] = useState(undefined as Bill[] | undefined);
 
@@ -55,6 +55,22 @@ export default function Page({
         }
       });
   }, []);
+  const handleSelectBill = useCallback((bill: BillResult) => {
+    if (params.groupId) {
+      addBill(params.groupId, +bill.cid)
+        .then((bResponse) => {
+          const resp = processResponse(bResponse) as BpayResponse<any>;
+          console.log(resp);
+        })
+        .catch((e) => {
+          if (e instanceof Error) {
+            toast.error(e.message);
+          } else if (!!e) {
+            toast.error(e as string);
+          }
+        });
+    }
+  }, []);
 
   var list: ReactNode;
   if (!Array.isArray(bills) || bills.length === 0) {
@@ -73,7 +89,7 @@ export default function Page({
     <div>
       <h1>{}</h1>
       <div>
-        <Search />
+        <Search onSelectBill={handleSelectBill} />
       </div>
       <div>{list}</div>
     </div>

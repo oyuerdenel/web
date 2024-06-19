@@ -353,6 +353,41 @@ const createBillGroup = async (
   return json;
 };
 
+const addBill = async (
+  accessToken: string,
+  userId: string,
+  groupId: number,
+  ids: number[]
+) => {
+  const resp = await fetch(
+    `${HOST}/payment/api/v1/group/add/bills/${groupId}` as string,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+        userId,
+      },
+      body: JSON.stringify({ billIds: ids }),
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json;
+};
+
 export type Aimag = {
   id: number;
   name: string;
@@ -366,6 +401,7 @@ export default {
   createBillGroup,
   fetchBillGroups,
   fetchBills,
+  addBill,
 
   fetchAimagHot,
   fetchSoumDuureg,

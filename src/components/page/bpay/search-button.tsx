@@ -9,14 +9,17 @@ import { useCallback, useState } from "react";
 import { TbSearch } from "react-icons/tb";
 import SelectCategoryModal from "./search/select-category-modal";
 import SearchAddressModal from "./search/search-address-modal";
-import { BillResult } from "@/lib/bpay/types";
+import { Bill, BillResult } from "@/lib/bpay/types";
 import ResultModal from "./search/result-modal";
 
-export default function Search() {
+export default function Search({
+  onSelectBill = () => {},
+}: {
+  onSelectBill?: (bill: BillResult) => void;
+}) {
   const [searchCategory, setSearchCategory] = useState(null as string | null);
 
   const [result, setResult] = useState(null as BillResult[] | null);
-  const handleSearch = useCallback(() => {}, []);
   return (
     <>
       <Button
@@ -47,6 +50,11 @@ export default function Search() {
       />
       <ResultModal
         result={result}
+        onSelectBill={(bill: BillResult) => {
+          onSelectBill(bill);
+          setResult(null);
+          setSearchCategory(null);
+        }}
         onBack={() => {
           setSearchCategory("none");
           setResult(null);
