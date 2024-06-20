@@ -27,11 +27,15 @@ export default function Page({ searchParams }: { searchParams: any }) {
         }
         return fetchBillGroups();
       })
-      .then((rsp) => {
-        const resp = processResponse(rsp) as BillGroupListResponse;
+      .then((ret) => {
+        return Promise.resolve(processResponse(ret));
+      })
+      .then((resp: BillGroupListResponse) => {
         setBillGroups(resp.data);
       })
       .catch((e) => {
+        // eslint-disable-next-line
+        console.log("e", e);
         if (e instanceof Error) {
           toast.error(e.message);
         } else if (!!e) {
