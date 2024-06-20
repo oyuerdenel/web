@@ -53,7 +53,7 @@ export default function Page({ searchParams }: { searchParams: any }) {
       </div>
       <div>
         {billGroups?.map((g) => (
-          <BillGroupCard group={g} />
+          <BillGroupCard key={`bpay_group_${g.id}`} group={g} />
         ))}
         <BillGroupPagination searchParams={searchParams} />
       </div>
@@ -67,7 +67,7 @@ const BillGroupCard = ({ group }: { group: BillGroup }) => {
     <Card
       isPressable
       onPress={() => {
-        router.push(`/bpay/${group.id}`);
+        router.push(`/bpay/${group.id}?groupName=${group.name}`);
       }}
     >
       <CardBody>{group.name}</CardBody>

@@ -1,4 +1,29 @@
-export type BillResult = {
+export type Payment = {
+  id: number;
+  name: string;
+  code: string;
+  totalAmount: number;
+  providerId: number;
+  bills: Bill[];
+};
+
+export type Bill = {
+  id: number;
+  billId: string;
+  code: string;
+  billAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  year: number;
+  month: number;
+  name: string;
+  orgTypeId: number;
+  orgName: string;
+  providerId: number;
+  statusId: number;
+};
+
+export type SearchResult = {
   name: string;
   cid: string;
   address: string;
@@ -29,9 +54,4 @@ export type BillGroup = {
   customerId: number;
   createdAt: string;
   updatedAt: string;
-};
-
-export type Bill = {
-  id: number;
-  name: string;
 };

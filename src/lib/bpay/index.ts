@@ -353,6 +353,38 @@ const createBillGroup = async (
   return json;
 };
 
+const fetchBillsForCid = async (
+  accessToken: string,
+  userId: string,
+  cid: string
+) => {
+  const resp = await fetch(
+    `${HOST}/search/api/v1/Search/FindCid?Cid=${cid}` as string,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        userId,
+      },
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "login failed, response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json;
+};
+
 const addBill = async (
   accessToken: string,
   userId: string,
@@ -408,4 +440,5 @@ export default {
   fetchKhorooBag,
   fetchBair,
   searchByAddress,
+  fetchBillsForCid,
 };

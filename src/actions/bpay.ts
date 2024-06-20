@@ -2,6 +2,7 @@
 
 import { authOptions } from "@/app/auth.config";
 import Api from "@/lib/bpay";
+import { BpayResponse, Payment } from "@/lib/bpay/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
@@ -14,6 +15,10 @@ export async function login() {
   const session = await getServerSession(authOptions);
   if (!session) {
     return errorResponse(new Error("no access token"));
+  }
+
+  if (!session?.user.id) {
+    return errorResponse(new Error("invalid user id"));
   }
 
   var bpayCode = null;
@@ -183,6 +188,32 @@ export async function fetchBills(groupId: number) {
       groupId
     );
     return dataResponse(response);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+export async function fetchBillsForCid(cid: string) {
+  if (!cid) {
+    throw Error("cid required");
+  }
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw Error("auth");
+  }
+
+  const accessToken = cookies().get("bpay-access-token")?.value;
+  if (!accessToken) {
+    throw Error("no access token");
+  }
+
+  try {
+    const response = await Api.fetchBillsForCid(
+      accessToken,
+      session?.user.id + "BOGD",
+      cid
+    );
+    return dataResponse(response) as BpayResponse<Payment[]>;
   } catch (e) {
     return errorResponse(e);
   }

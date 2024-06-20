@@ -104,6 +104,7 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }: { token: JWT; user: User }) {
       // console.log(`jwt({token, user)}: `, token, user);
       if (user) {
+        token.id = user.id;
         token.roles = user.roles;
         token.accountRoles = user.accountRoles;
         token.remoteAccessToken = user.remoteAccessToken;
@@ -118,6 +119,7 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }: { session: Session; token: JWT }) {
       // console.log('session(session, token) \n', session, token);
+      session.user.id = token.id as string;
       session.user.mobile = token.mobile as string;
       session.user.companyName = token.companyName as string;
       session.roles = token.roles as string[];
@@ -154,6 +156,7 @@ function processAuthResponse(
   // }
   const { firstname, lastname, email, mobile } = data.user;
   var payload = getJwtPayload(data.access_token);
+  // console.log("payload: ", payload);
   const user: User = {
     id: payload.sub,
     name: `${firstname} ${lastname}`,
