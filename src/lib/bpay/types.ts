@@ -46,6 +46,7 @@ export type GroupBillPagination = {
   per_page: number;
   total_elements: number;
   sort: string;
+  [key: string]: any; //indexable болгов
 };
 
 export type BillGroup = {
