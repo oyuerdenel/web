@@ -19,23 +19,17 @@ export default function Page({ searchParams }: { searchParams: any }) {
   useEffect(() => {
     login()
       .then((ret) => {
-        const resp = processResponse(ret);
+        return Promise.resolve(processResponse(ret));
+      })
+      .then((resp) => {
         if (resp?.code) {
           toast.info(resp?.message, { description: resp?.code });
         }
-
-        fetchBillGroups()
-          .then((rsp) => {
-            const resp = processResponse(rsp) as BillGroupListResponse;
-            setBillGroups(resp.data);
-          })
-          .catch((e) => {
-            if (e instanceof Error) {
-              toast.error(e.message);
-            } else if (!!e) {
-              toast.error(e as string);
-            }
-          });
+        return fetchBillGroups();
+      })
+      .then((rsp) => {
+        const resp = processResponse(rsp) as BillGroupListResponse;
+        setBillGroups(resp.data);
       })
       .catch((e) => {
         if (e instanceof Error) {

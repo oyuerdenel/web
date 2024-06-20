@@ -36,7 +36,10 @@ export default function ResultModal({
   const handleSelectSearchResult = (cid: string) => {
     fetchBillsForCid(cid)
       .then((rs) => {
-        setPayments((processResponse(rs) as BpayResponse<Payment[]>).data);
+        return Promise.resolve(processResponse(rs));
+      })
+      .then((rs: BpayResponse<Payment[]>) => {
+        setPayments(rs.data);
       })
       .catch((e) => {
         if (e instanceof Error) {

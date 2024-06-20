@@ -23,9 +23,9 @@ export default function Page({
   useEffect(() => {
     fetchBills(+params.groupId)
       .then((rsp) => {
-        const resp = processResponse(rsp) as BpayResponse<
-          Payment[] | undefined
-        >;
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((resp: BpayResponse<Payment[] | undefined>) => {
         setPayments(resp.data);
       })
       .catch((e) => {
