@@ -40,8 +40,9 @@ export default function Page({
     if (params.groupId) {
       addBill(params.groupId, +bill.id)
         .then((bResponse) => {
-          const resp = processResponse(bResponse) as BpayResponse<any>;
+          return Promise.resolve(processResponse(bResponse));
         })
+        .then()
         .catch((e) => {
           if (e instanceof Error) {
             toast.error(e.message);

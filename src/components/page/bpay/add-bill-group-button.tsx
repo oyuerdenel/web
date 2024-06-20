@@ -35,6 +35,8 @@ export default function AddBillGroupButton({
         } else {
           toast.error(e as string);
         }
+      } finally {
+        setIsOpen(false);
       }
     }
   }, [formResponse]);

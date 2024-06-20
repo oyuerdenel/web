@@ -34,8 +34,6 @@ export default function Page({ searchParams }: { searchParams: any }) {
         setBillGroups(resp.data);
       })
       .catch((e) => {
-        // eslint-disable-next-line
-        console.log("e", e);
         if (e instanceof Error) {
           toast.error(e.message);
         } else if (!!e) {
