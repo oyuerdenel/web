@@ -77,10 +77,10 @@ export default function Payments({ payments }: { payments: Payment[] }) {
   const handleToggleBill = (bill: Bill) => {
     var temp = [...selected];
 
-    const indexAll = selected.findIndex((s) => s == `all`);
+    const indexAll = temp.findIndex((s) => s == `all`);
     if (indexAll > -1) temp.splice(indexAll, 1);
 
-    const indexBill = selected.findIndex((s) => s == `b_${bill.id}`);
+    const indexBill = temp.findIndex((s) => s == `b_${bill.id}`);
     if (indexBill > -1) {
       temp.splice(indexBill, 1);
     } else {
@@ -88,8 +88,6 @@ export default function Payments({ payments }: { payments: Payment[] }) {
     }
 
     var hasAll = true;
-
-    var pAll = true;
     var pIndex = -1;
     loop1: for (var i = 0; i < payments.length; i++) {
       for (var j = 0; j < payments[i].bills.length; j++) {
@@ -105,9 +103,11 @@ export default function Payments({ payments }: { payments: Payment[] }) {
       }
     }
 
+    var pAll = true;
     for (var i = 0; i < payments[pIndex].bills.length; i++) {
       if (!temp.find((s) => s == `b_${payments[pIndex].bills[i].id}`)) {
         pAll = false;
+        break;
       }
     }
     var i = temp.findIndex((s) => s == `p_${payments[pIndex].id}`);
@@ -141,8 +141,8 @@ export default function Payments({ payments }: { payments: Payment[] }) {
             />
           </TableHead>
           <TableHead colSpan={2}>Нэр</TableHead>
-          <TableHead></TableHead>
           <TableHead>Хэрэглэгчийн нэр</TableHead>
+          <TableHead>Огноо</TableHead>
           <TableHead>Төлбөр</TableHead>
           <TableHead>Төлсөн</TableHead>
           <TableHead>Алданги</TableHead>
