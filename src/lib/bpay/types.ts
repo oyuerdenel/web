@@ -11,9 +11,6 @@ export type Bill = {
   id: number;
   billId: string;
   code: string;
-  billAmount: number;
-  totalAmount: number;
-  paidAmount: number;
   year: number;
   month: number;
   name: string;
@@ -21,6 +18,10 @@ export type Bill = {
   orgName: string;
   providerId: number;
   statusId: number;
+  billAmount: number;
+  lossAmount: number;
+  paidAmount: number;
+  totalAmount: number;
 };
 
 export type SearchResult = {

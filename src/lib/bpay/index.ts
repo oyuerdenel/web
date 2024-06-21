@@ -425,7 +425,7 @@ export type Aimag = {
   name: string;
 };
 
-export default {
+const Api = {
   login,
   checkUser,
   loginUser,
@@ -442,3 +442,5 @@ export default {
   searchByAddress,
   fetchBillsForCid,
 };
+
+export default Api;

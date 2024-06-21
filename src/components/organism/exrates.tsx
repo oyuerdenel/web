@@ -26,6 +26,7 @@ export default function ExchangesRates({
     } else {
       setRates(exrates);
     }
+    // eslint-disable-next-line
   }, []);
   const t = useTranslations("global.exrates");
   return (
@@ -105,6 +106,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       setSellMNT("0");
       setBuyMNT("0");
     }
+    // eslint-disable-next-line
   }, [rate, tab]);
 
   const [lastEntered, setLastEntered] = useState(null as string | null);

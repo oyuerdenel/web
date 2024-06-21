@@ -14,7 +14,7 @@ import {
   ModalHeader,
   ModalProps,
 } from "@nextui-org/react";
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { resourceLimits } from "worker_threads";
 import { fetchBillsForCid } from "@/actions/bpay";
 import { processResponse } from "@/lib/utils/client";
@@ -49,6 +49,10 @@ export default function ResultModal({
         }
       });
   };
+
+  useEffect(() => {
+    setPayments(undefined);
+  }, [result]);
 
   var body: ReactNode;
 

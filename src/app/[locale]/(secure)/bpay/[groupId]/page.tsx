@@ -2,6 +2,7 @@
 
 import { fetchBills, addBill } from "@/actions/bpay";
 import BillPagination from "@/components/page/bpay/bill-group-pagination";
+import Payments from "@/components/page/bpay/payments";
 import Search from "@/components/page/bpay/search-button";
 import { Payment, BpayResponse, Bill } from "@/lib/bpay/types";
 import { processResponse } from "@/lib/utils/client";
@@ -35,6 +36,7 @@ export default function Page({
           toast.error(e as string);
         }
       });
+      // eslint-disable-next-line
   }, []);
   const handleSelectBill = useCallback((bill: Bill) => {
     if (params.groupId) {
@@ -51,24 +53,14 @@ export default function Page({
           }
         });
     }
+    // eslint-disable-next-line
   }, []);
 
   var list: ReactNode;
   if (!Array.isArray(payments) || payments.length === 0) {
     list = "Жагсаалт хоосон";
   } else {
-    list = (
-      <>
-        {payments?.map((payment) => (
-          <PaymentCard
-            key={payment.id}
-            groupId={+params.groupId}
-            payment={payment}
-          />
-        ))}
-        <BillPagination searchParams={searchParams} />
-      </>
-    );
+    list = <Payments payments={payments} />;
   }
   return (
     <div>
@@ -80,24 +72,3 @@ export default function Page({
     </div>
   );
 }
-
-const PaymentCard = ({
-  payment,
-  groupId,
-}: {
-  payment: Payment;
-  groupId: number;
-}) => {
-  const router = useRouter();
-
-  return (
-    <Card
-      isPressable
-      onPress={() => {
-        router.push(`/bpay/${groupId}/${payment.id}`);
-      }}
-    >
-      <CardBody>{payment.name}</CardBody>
-    </Card>
-  );
-};

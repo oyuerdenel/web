@@ -49,6 +49,7 @@ export default function SearchAddressModal({
     if (Array.isArray(response)) {
       onSuccess(response);
     }
+    // eslint-disable-next-line
   }, [response]);
 
   const handleOpenChange = useCallback(
@@ -106,6 +107,7 @@ export default function SearchAddressModal({
         setSoums(soums);
       });
     }
+
   }, [aimag]);
 
   useEffect(() => {
@@ -114,6 +116,7 @@ export default function SearchAddressModal({
         setKhoroos(soums);
       });
     }
+    // eslint-disable-next-line
   }, [soum]);
 
   const selectedAimag = new Set([] as number[]);
