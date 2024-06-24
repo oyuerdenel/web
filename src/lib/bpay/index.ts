@@ -1,4 +1,6 @@
+import { BiListCheck } from "react-icons/bi";
 import { BogdError, encodeFormBody } from "../utils";
+import { Bill } from "./types";
 
 const HOST = process.env.BPAY_HOST;
 
@@ -420,6 +422,83 @@ const addBill = async (
   return json;
 };
 
+const createInvoice = async (
+  accessToken: string,
+  userId: string,
+  bills: Bill[]
+) => {
+  const resp = await fetch(`${HOST}/payment/api/v1/invoice/create` as string, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+      userId,
+    },
+    body: JSON.stringify({ billIds: bills.map((b) => b.id) }),
+  });
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json;
+};
+
+const createQpayInvoice = async (
+  accessToken: string,
+  userId: string,
+  invoiceId: number,
+  isOrg: boolean = false,
+  vatInfo: string = ""
+) => {
+  // console.log("create qpay invoice: ", {
+  //   invoiceId,
+  //   isOrg,
+  //   vatInfo,
+  // });
+
+  const resp = await fetch(
+    `${HOST}/payment/api/v1/invoice/transaction/create` as string,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+        userId,
+      },
+      body: JSON.stringify({
+        invoiceId,
+        isOrg,
+        vatInfo,
+      }),
+    }
+  );
+
+  if (!resp.ok || resp.status != 200) {
+    throw new BogdError("bpay-error", null, "response error");
+  }
+
+  const json = await resp.json();
+
+  if (!json?.responseCode) {
+    if (json?.responseMsg) {
+      throw new BogdError("bpay-error", null, json.responseMsg);
+    }
+
+    throw new BogdError("bpay-error", null, "unknown error");
+  }
+  return json;
+};
+
 export type Aimag = {
   id: number;
   name: string;
@@ -434,6 +513,8 @@ const Api = {
   fetchBillGroups,
   fetchBills,
   addBill,
+  createInvoice,
+  createQpayInvoice,
 
   fetchAimagHot,
   fetchSoumDuureg,

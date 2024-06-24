@@ -10,9 +10,14 @@ import {
   TableFooter,
 } from "@/components/ui/table";
 import React, { useState } from "react";
-import BillGroupPagination from "./bill-group-pagination";
 
-export default function Payments({ payments }: { payments: Payment[] }) {
+export default function Payments({
+  payments,
+  onPayBills = () => {},
+}: {
+  payments: Payment[];
+  onPayBills?: (bills: Bill[]) => void;
+}) {
   const formatter = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -156,19 +161,12 @@ export default function Payments({ payments }: { payments: Payment[] }) {
     setSelectedBills(tempBills);
   };
 
-  const sum = payments.reduce(
-    (acc, p) =>
-      acc +
-      p.bills.reduce(
-        (billAcc, b) =>
-          billAcc +
-          (!!selected.find((s) => s == `b_${b.id}`) ? b.totalAmount : 0),
-        0
-      ),
-    0
-  );
+  const sum = selectedBills.reduce((billAcc, b) => billAcc + b.paidAmount, 0);
 
-  console.log("bills: ", selectedBills);
+  const handlePay = async () => {
+    onPayBills(selectedBills);
+  };
+
   return (
     <Table>
       <TableHeader>
@@ -260,7 +258,9 @@ export default function Payments({ payments }: { payments: Payment[] }) {
         <TableRow>
           <TableCell colSpan={8}></TableCell>
           <TableCell className="text-right">
-            <Button color="primary">Төлөх</Button>
+            <Button color="primary" onPress={handlePay}>
+              Төлөх
+            </Button>
           </TableCell>
         </TableRow>
       </TableFooter>

@@ -21,9 +21,7 @@ export default function CollapsibleTriggered({
   };
   return (
     <div
-      className={clsx(`border-1 border-default-200 p-4 rounded`, {
-        className: !!className,
-      })}
+      className={className ?? `border-1 border-default-200 p-4 rounded`}
     >
       {trigger(handleOnOpenChanged)}
       <LazyMotion features={domAnimation}>

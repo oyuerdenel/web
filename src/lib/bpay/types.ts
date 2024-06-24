@@ -1,3 +1,19 @@
+export type Invoice = {
+  MerchantId: number;
+  bills: Bill[];
+  customerId: number;
+  id: number;
+  isOrg: null | boolean;
+  paymentMethodId: number;
+  paymentSubGroups: null | any[];
+  providerMerchantId: string;
+  statusId: number;
+  total_amount: number;
+  vatInfo: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type Payment = {
   id: number;
   name: string;

@@ -2,7 +2,7 @@
 
 import { authOptions } from "@/app/auth.config";
 import Api from "@/lib/bpay";
-import { BpayResponse, Payment } from "@/lib/bpay/types";
+import { Bill, BpayResponse, Invoice, Payment } from "@/lib/bpay/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
 import { getServerSession } from "next-auth";
 import { cookies } from "next/headers";
@@ -239,6 +239,42 @@ export async function addBill(groupId: number, billId: number) {
       session?.user.id + "BOGD",
       groupId,
       [billId]
+    );
+    return dataResponse(response);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+export async function createInvoice(
+  bills: Bill[],
+  vatId: undefined | null | string
+) {
+  if (!bills) {
+    throw Error("no bills provided");
+  }
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    throw Error("auth");
+  }
+
+  const accessToken = cookies().get("bpay-access-token")?.value;
+  if (!accessToken) {
+    throw Error("no access token");
+  }
+
+  try {
+    const response = (await Api.createInvoice(
+      accessToken,
+      session?.user.id + "BOGD",
+      bills
+    )) as BpayResponse<Invoice>;
+    await Api.createQpayInvoice(
+      accessToken,
+      session?.user.id + "BOGD",
+      response.data.id,
+      !!vatId,
+      vatId ?? undefined
     );
     return dataResponse(response);
   } catch (e) {

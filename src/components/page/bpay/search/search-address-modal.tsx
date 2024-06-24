@@ -107,7 +107,7 @@ export default function SearchAddressModal({
         setSoums(soums);
       });
     }
-
+    // eslint-disable-next-line
   }, [aimag]);
 
   useEffect(() => {
