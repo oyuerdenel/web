@@ -3,6 +3,7 @@
 import { fetchBills, addBill, createInvoice } from "@/actions/bpay";
 import CreateInvoiceModal from "@/components/page/bpay/create-invoice-modal";
 import Payments from "@/components/page/bpay/payments";
+import PaymentsSkeleton from "@/components/page/bpay/payments-skeleton";
 import Search from "@/components/page/bpay/search-button";
 import { Payment, BpayResponse, Bill, Invoice } from "@/lib/bpay/types";
 import { processResponse } from "@/lib/utils/client";
@@ -81,7 +82,9 @@ export default function Page({
   };
 
   var list: ReactNode;
-  if (!Array.isArray(payments) || payments.length === 0) {
+  if (!Array.isArray(payments)) {
+    list = <PaymentsSkeleton rows={8} />;
+  } else if (payments.length === 0) {
     list = "Жагсаалт хоосон";
   } else {
     list = (
