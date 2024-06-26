@@ -258,7 +258,11 @@ export default function Payments({
         <TableRow>
           <TableCell colSpan={8}></TableCell>
           <TableCell className="text-right">
-            <Button color="primary" onPress={handlePay}>
+            <Button
+              color="primary"
+              onPress={handlePay}
+              isDisabled={sum == 0 || !sum}
+            >
               Төлөх
             </Button>
           </TableCell>

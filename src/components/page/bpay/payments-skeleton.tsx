@@ -11,7 +11,6 @@ import {
 import React from "react";
 
 export default function PaymentsSkeleton({ rows = 5 }: { rows: number }) {
-
   return (
     <Table>
       <TableHeader>
@@ -87,7 +86,7 @@ export default function PaymentsSkeleton({ rows = 5 }: { rows: number }) {
         <TableRow>
           <TableCell colSpan={8}></TableCell>
           <TableCell className="text-right">
-            <Button color="primary">
+            <Button color="primary" isDisabled>
               Төлөх
             </Button>
           </TableCell>
