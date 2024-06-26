@@ -1,16 +1,12 @@
 "use client";
 
 import { fetchBills, addBill, createInvoice } from "@/actions/bpay";
-import BillPagination from "@/components/page/bpay/bill-group-pagination";
 import CreateInvoiceModal from "@/components/page/bpay/create-invoice-modal";
 import Payments from "@/components/page/bpay/payments";
 import Search from "@/components/page/bpay/search-button";
 import { Payment, BpayResponse, Bill, Invoice } from "@/lib/bpay/types";
 import { processResponse } from "@/lib/utils/client";
-import { Card, CardBody } from "@nextui-org/react";
-import { Rosario } from "next/font/google";
-import { useRouter } from "next/navigation";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { ReactNode, Suspense, useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export default function Page({
@@ -109,7 +105,7 @@ export default function Page({
       <div>
         <Search onSelectBill={handleSelectBill} />
       </div>
-      <div>{list}</div>
+      <Suspense fallback={<span>ачааллаж байна</span>}>{list}</Suspense>
     </div>
   );
 }

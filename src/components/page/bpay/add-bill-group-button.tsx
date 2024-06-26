@@ -1,6 +1,5 @@
 import { createBillGroup } from "@/actions/bpay";
 import { SubmitButton } from "@/components/atom";
-import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { BogdResponse } from "@/types";
 import {
@@ -16,15 +15,17 @@ import { useEffect, useState } from "react";
 import { useFormState } from "react-dom";
 import { TbPlus } from "react-icons/tb";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function AddBillGroupButton({
-  onPress = () => {},
+  onAddSuccess = () => {},
 }: {
-  onPress?: () => void;
+  onAddSuccess?: () => void;
 }) {
   const [formResponse, formAction] = useFormState(createBillGroup, null);
   const [isOpen, setIsOpen] = useState(false);
   var response = null;
+  const router = useRouter();
   useEffect(() => {
     if (!!formResponse) {
       try {
@@ -36,6 +37,8 @@ export default function AddBillGroupButton({
           toast.error(e as string);
         }
       } finally {
+        router.refresh();
+        onAddSuccess();
         setIsOpen(false);
       }
     }

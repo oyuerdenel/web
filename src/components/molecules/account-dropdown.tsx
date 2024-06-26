@@ -9,19 +9,12 @@ import {
   Button,
 } from "@nextui-org/react";
 import { FiMoreVertical } from "react-icons/fi";
-import { Link } from "@nextui-org/react";
-import { useRouter, redirect } from "next/navigation";
+import { useRouter } from "next/navigation";
 import RenameModal from "@/components/modal/rename";
 import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
   useDisclosure,
 } from "@nextui-org/react";
 import { useTranslations } from "next-intl";
-import { StatementRequestBody } from "@/lib/data/types";
 
 export default function AccountDropDown({ account }: { account: Account }) {
   var router = useRouter();
