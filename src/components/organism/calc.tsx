@@ -1,6 +1,26 @@
-import { Input } from "@nextui-org/react";
-import { useState } from "react";
+import {
+  Button,
+  Input,
+  Modal,
+  ModalBody,
+  ModalContent,
+} from "@nextui-org/react";
+import { useEffect, useState } from "react";
 import { useFormatter } from "next-intl";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableHeader,
+  TableRow,
+  TableCell,
+} from "../ui/table";
+
+type MonthlyPayment = {
+  principal: number;
+  interest: number;
+  balance: number;
+};
 
 export default function Calc() {
   const format = useFormatter();
@@ -10,12 +30,46 @@ export default function Calc() {
   const [months, setMonths] = useState(0);
   const [years, setYears] = useState(0);
   const [monthlyPayment, setMonthlyPayment] = useState(0);
+  const [displayDetails, toggleDetails] = useState(false);
+  const [monthlyPayments, setMonthlyPayments] = useState(
+    [] as MonthlyPayment[]
+  );
+  const [totalInterest, setTotalInterest] = useState(0);
+
+  useEffect(() => {
+    if (displayDetails) {
+      let balance = principal;
+      let totalInterestPaid = 0;
+      const payments = [];
+      for (var i = 0; i < months; i++) {
+        const interest = (balance * monthlyInterest) / 100;
+        const principal = monthlyPayment - interest;
+        var payment = {
+          principal,
+          interest,
+          balance,
+        };
+        balance -= principal;
+        totalInterestPaid += interest;
+
+        payments.push(payment);
+      }
+
+      setTotalInterest(totalInterestPaid);
+      setMonthlyPayments(payments);
+    }
+  }, [displayDetails]);
+
+  const handleSetMonthlyPayment = (value: number) => {
+    setMonthlyPayment(value);
+    setTotalInterest(0);
+  };
 
   const handlePrincipalChange = (value: string) => {
     var _principal = +value.replaceAll(",", "");
     _principal = isNaN(_principal) ? 0 : _principal;
     setPrincipal(_principal);
-    setMonthlyPayment(
+    handleSetMonthlyPayment(
       calculateMonthlyPayment(_principal, annualInterest, years)
     );
   };
@@ -25,7 +79,7 @@ export default function Calc() {
     _annual = isNaN(_annual) ? 0 : _annual;
     setAnnualInterest(_annual);
     setMonthlyInterest(_annual / 12);
-    setMonthlyPayment(calculateMonthlyPayment(principal, _annual, years));
+    handleSetMonthlyPayment(calculateMonthlyPayment(principal, _annual, years));
   };
 
   const handleMonthlyInterestChange = (value: string) => {
@@ -33,7 +87,9 @@ export default function Calc() {
     _monthly = isNaN(_monthly) ? 0 : _monthly;
     setAnnualInterest(_monthly * 12);
     setMonthlyInterest(_monthly);
-    setMonthlyPayment(calculateMonthlyPayment(principal, _monthly * 12, years));
+    handleSetMonthlyPayment(
+      calculateMonthlyPayment(principal, _monthly * 12, years)
+    );
   };
 
   const handleMonthsChange = (value: string) => {
@@ -41,7 +97,7 @@ export default function Calc() {
     _months = isNaN(_months) ? 0 : _months;
     setMonths(_months);
     setYears(_months / 12);
-    setMonthlyPayment(
+    handleSetMonthlyPayment(
       calculateMonthlyPayment(principal, annualInterest, _months / 12)
     );
   };
@@ -51,7 +107,7 @@ export default function Calc() {
     _years = isNaN(_years) ? 0 : _years;
     setMonths(_years * 12);
     setYears(_years);
-    setMonthlyPayment(
+    handleSetMonthlyPayment(
       calculateMonthlyPayment(principal, annualInterest, _years)
     );
   };
@@ -59,7 +115,7 @@ export default function Calc() {
   const handleMonthlyPaymentChange = (value: string) => {
     var _monthly = +value.replaceAll(",", "");
     _monthly = isNaN(_monthly) ? 0 : _monthly;
-    setMonthlyPayment(_monthly);
+    handleSetMonthlyPayment(_monthly);
     const { years, months } = calculateLoanDuration(
       principal,
       _monthly,
@@ -114,7 +170,55 @@ export default function Calc() {
           }
           onValueChange={handleMonthlyPaymentChange}
         />
+        <Button
+          onPress={() => {
+            toggleDetails(true);
+          }}
+        >
+          Дэлгэрэнгүй
+        </Button>
       </div>
+      <Modal
+        isOpen={displayDetails}
+        onOpenChange={toggleDetails}
+        backdrop="opaque"
+        scrollBehavior="outside"
+      >
+        <ModalContent>
+          <ModalBody>
+            <div>
+              Нийт төлөх хүү:{" "}
+              {format.number(totalInterest, { maximumFractionDigits: 0 })}
+            </div>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>сар</TableHead>
+                  <TableHead>хүү</TableHead>
+                  <TableHead>үндсэн</TableHead>
+                  <TableHead>үлдэгдэл</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {monthlyPayments.map((p, i) => (
+                  <TableRow>
+                    <TableCell className="p-1">{i + 1}</TableCell>
+                    <TableCell className="p-1">
+                      {format.number(p.interest, { maximumFractionDigits: 0 })}
+                    </TableCell>
+                    <TableCell className="p-1">
+                      {format.number(p.principal, { maximumFractionDigits: 0 })}
+                    </TableCell>
+                    <TableCell className="p-1">
+                      {format.number(p.balance, { maximumFractionDigits: 0 })}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
     </>
   );
 }
