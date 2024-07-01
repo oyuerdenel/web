@@ -193,24 +193,37 @@ export default function Calc() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>сар</TableHead>
-                  <TableHead>хүү</TableHead>
-                  <TableHead>үндсэн</TableHead>
-                  <TableHead>үлдэгдэл</TableHead>
+                  <TableHead className="text-center">жил</TableHead>
+                  <TableHead className="text-center">сар</TableHead>
+                  <TableHead className="text-end">хүү</TableHead>
+                  <TableHead className="text-end">үндсэн</TableHead>
+                  <TableHead className="text-end">үлдэгдэл</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {monthlyPayments.map((p, i) => (
-                  <TableRow>
-                    <TableCell className="p-1">{i + 1}</TableCell>
-                    <TableCell className="p-1">
+                  <TableRow key={`month${i}`}>
+                    {i % 12 == 0 && (
+                      <TableCell rowSpan={months - i > 12 ? 12 : months - i}>
+                        {Math.floor(i / 12) + 1}
+                      </TableCell>
+                    )}
+                    <TableCell className="p-1 text-center">{i + 1}</TableCell>
+                    <TableCell className="p-1 text-end">
                       {format.number(p.interest, { maximumFractionDigits: 0 })}
                     </TableCell>
-                    <TableCell className="p-1">
+                    <TableCell className="p-1 text-end">
                       {format.number(p.principal, { maximumFractionDigits: 0 })}
                     </TableCell>
-                    <TableCell className="p-1">
-                      {format.number(p.balance, { maximumFractionDigits: 0 })}
+                    <TableCell className="p-1 text-end">
+                      {format.number(
+                        p.balance - p.principal < 0
+                          ? 0
+                          : p.balance - p.principal,
+                        {
+                          maximumFractionDigits: 0,
+                        }
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
