@@ -81,7 +81,8 @@
       "not-enough-parameters": "Not enough parameters",
       "unauthorized": "Unauthorized, try to relogin",
       "unknown-error": "Error has occured, try again"
-    }
+    },
+    "loan-calc": "Loan calculator"
   },
   "devices": {
     "my-devices": "My devices",

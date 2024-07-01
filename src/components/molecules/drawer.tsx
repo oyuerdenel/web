@@ -13,6 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
 import { type Selection } from "@nextui-org/react";
+import Calc from "../organism/calc";
 
 export default function Drawer({
   children,
@@ -127,10 +128,10 @@ export default function Drawer({
             </AccordionItem>
             <AccordionItem
               key="calc"
-              aria-label={t("exrates.exchange-rates")}
-              title={t("exrates.exchange-rates")}
+              aria-label={t("loan-calc")}
+              title={t("loan-calc")}
             >
-              <ExchangesRates />
+              <Calc />
             </AccordionItem>
           </Accordion>
         </div>
