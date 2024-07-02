@@ -30,6 +30,7 @@ export default function Page({
         setPayments(resp.data);
       })
       .catch((e) => {
+        setPayments([]);
         if (e instanceof Error) {
           toast.error(e.message);
         } else if (!!e) {
