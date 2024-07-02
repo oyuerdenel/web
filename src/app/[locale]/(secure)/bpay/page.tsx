@@ -1,23 +1,38 @@
-"use client";
+"use server";
 
-import AddBillGroupButton from "@/components/page/bpay/add-bill-group-button";
 import GroupList from "@/components/page/bpay/list";
-import { Suspense, useRef } from "react";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
-export default function Page({ searchParams }: { searchParams: any }) {
-  const key = useRef(0);
-  const handleAddSuccess = () => {
-    key.current += 1;
-  };
+import { getTranslations } from "next-intl/server";
+import { Card, CardBody, Skeleton } from "@nextui-org/react";
+
+export default async function Page({ searchParams }: { searchParams: any }) {
+  const t = await getTranslations("bpay");
+  const TranslatedGroupList = WithTranslationsProvider(GroupList, [
+    "bpay",
+    "global",
+  ]);
+
+  const skeleton = (
+    <>
+      <BillGroupCardSkeleton />
+      <BillGroupCardSkeleton />
+    </>
+  );
   return (
     <div>
       <h1>B-Pay</h1>
-      <div>
-        <AddBillGroupButton onAddSuccess={handleAddSuccess} />
-      </div>
-      <Suspense fallback={<span>ачааллаж байна</span>}>
-        <GroupList searchParams={searchParams} hook={key.current} />
-      </Suspense>
+      <TranslatedGroupList searchParams={searchParams} />
     </div>
   );
 }
+
+const BillGroupCardSkeleton = () => {
+  return (
+    <Card className="w-60">
+      <CardBody>
+        <Skeleton className="w-24 h-6" />
+      </CardBody>
+    </Card>
+  );
+};

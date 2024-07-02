@@ -1,3 +1,5 @@
+"use client";
+
 import { fetchBillGroups, login } from "@/actions/bpay";
 import { BillGroup, BillGroupListResponse } from "@/lib/bpay/types";
 import { processResponse } from "@/lib/utils/client";
@@ -6,23 +8,15 @@ import { toast } from "sonner";
 import BillGroupPagination from "./bill-group-pagination";
 import { useRouter } from "next/navigation";
 import { Card, CardBody, Skeleton } from "@nextui-org/react";
+import AddBillGroupButton from "./add-bill-group-button";
 
-export default function GroupList({ searchParams, hook }: { searchParams: any, hook: number }) {
+export default function GroupList({ searchParams }: { searchParams: any }) {
   const [billGroups, setBillGroups] = useState(
     undefined as BillGroup[] | undefined
   );
 
-  useEffect(() => {
-    login()
-      .then((ret) => {
-        return Promise.resolve(processResponse(ret));
-      })
-      .then((resp) => {
-        if (resp?.code) {
-          toast.info(resp?.message, { description: resp?.code });
-        }
-        return fetchBillGroups();
-      })
+  const fetchData = () => {
+    fetchBillGroups()
       .then((ret) => {
         return Promise.resolve(processResponse(ret));
       })
@@ -36,7 +30,28 @@ export default function GroupList({ searchParams, hook }: { searchParams: any, h
           toast.error(e as string);
         }
       });
-  }, [hook]);
+  };
+
+  useEffect(() => {
+    login()
+      .then((ret) => {
+        return Promise.resolve(processResponse(ret));
+      })
+      .then((resp) => {
+        if (resp?.code) {
+          toast.info(resp?.message, { description: resp?.code });
+        }
+        fetchData();
+      })
+      .catch((e) => {
+        if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      });
+    // eslint-disable-next-line
+  }, []);
 
   const skeleton = (
     <>
@@ -47,6 +62,7 @@ export default function GroupList({ searchParams, hook }: { searchParams: any, h
 
   return (
     <>
+      <AddBillGroupButton onAddSuccess={fetchData} />
       {!Array.isArray(billGroups) && skeleton}
       {billGroups?.map((g) => (
         <BillGroupCard key={`bpay_group_${g.id}`} group={g} />

@@ -5,6 +5,7 @@ import Api from "@/lib/bpay";
 import { Bill, BpayResponse, Invoice, Payment } from "@/lib/bpay/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
 import { getServerSession } from "next-auth";
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
 export async function login() {
@@ -140,6 +141,7 @@ export async function createBillGroup(prevState: any, formData: FormData) {
       session?.user.id + "BOGD",
       name
     );
+    revalidatePath("/bpay");
     return dataResponse(response);
   } catch (e) {
     return errorResponse(e);

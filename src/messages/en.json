@@ -185,5 +185,8 @@
     "time": "Time",
     "select-daterange": "Select date range",
     "filter": "Filter"
+  },
+  "bpay": {
+    "loading": "Loading"
   }
 }
