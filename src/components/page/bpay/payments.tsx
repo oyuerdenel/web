@@ -13,10 +13,10 @@ import React, { useState } from "react";
 import PaymentsHeader from "./payments-header";
 
 export default function Payments({
-  payments,
+  payments = [],
   onPayBills = () => {},
 }: {
-  payments: Payment[];
+  payments?: Payment[];
   onPayBills?: (bills: Bill[]) => void;
 }) {
   const formatter = new Intl.NumberFormat("en-US", {
@@ -183,7 +183,7 @@ export default function Payments({
         />
       </PaymentsHeader>
       <TableBody>
-        {payments.map((p) => (
+        {payments?.map((p) => (
           <React.Fragment key={`payment_${p.id}`}>
             <TableRow className="w-fit">
               <TableCell className="pr-0 p-0">
