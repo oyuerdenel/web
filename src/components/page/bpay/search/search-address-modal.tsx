@@ -22,6 +22,7 @@ import {
   SelectItem,
   type Selection,
 } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useFormState } from "react-dom";
 
@@ -33,6 +34,7 @@ export default function SearchAddressModal({
 }: Omit<ModalProps, "children"> & {
   onSuccess?: (data: SearchResult[]) => void;
 }) {
+  const t = useTranslations("bpay");
   const [aimags, setAimags] = useState([] as Aimag[]);
   const [soums, setSoums] = useState(undefined as Aimag[] | undefined);
   const [khoroos, setKhoroos] = useState(undefined as Aimag[] | undefined);
@@ -127,10 +129,10 @@ export default function SearchAddressModal({
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange} {...props}>
       <ModalContent>
         <form action={formAction}>
-          <ModalHeader>Хаягаар хайх</ModalHeader>
+          <ModalHeader>{t("seach-by-address")}</ModalHeader>
           <ModalBody>
             <Select
-              label="Аймаг/Хот"
+              label={t("provice-city")}
               isLoading={aimags.length == 0}
               selectedKeys={selectedAimag}
               onSelectionChange={handleAimagChange}
@@ -142,7 +144,7 @@ export default function SearchAddressModal({
             </Select>
 
             <Select
-              label="Сум/Дүүрэг"
+              label={t("town-district")}
               isDisabled={!aimag}
               isLoading={!soums && !!aimag}
               selectedKeys={selectedSoum}
@@ -156,7 +158,7 @@ export default function SearchAddressModal({
                 : []}
             </Select>
             <Select
-              label="Хороо"
+              label={t("subdistrict")}
               isDisabled={!soum || khoroos?.length == 0}
               isLoading={!khoroos && !!soum}
               name="khorooId"
@@ -167,11 +169,11 @@ export default function SearchAddressModal({
                   ))
                 : []}
             </Select>
-            <Input label="Байр" name="bairNum" />
-            <Input label="Хаалганы дугаар" name="haalgaNum" />
+            <Input label={t("building")} name="bairNum" />
+            <Input label={t("door")} name="haalgaNum" />
           </ModalBody>
           <ModalFooter>
-            <SubmitButton>Хайх</SubmitButton>
+            <SubmitButton>{t("search")}</SubmitButton>
           </ModalFooter>
         </form>
       </ModalContent>

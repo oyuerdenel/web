@@ -9,11 +9,17 @@ import BillGroupPagination from "./bill-group-pagination";
 import { useRouter } from "next/navigation";
 import { Card, CardBody, Skeleton } from "@nextui-org/react";
 import AddBillGroupButton from "./add-bill-group-button";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default function GroupList({ searchParams }: { searchParams: any }) {
   const [billGroups, setBillGroups] = useState(
     undefined as BillGroup[] | undefined
   );
+
+  const TranslatedAddBillGroup = WithTranslationsProvider(AddBillGroupButton, [
+    "bpay",
+    "global",
+  ]);
 
   const fetchData = () => {
     fetchBillGroups()

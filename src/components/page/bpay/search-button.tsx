@@ -11,6 +11,7 @@ import SelectCategoryModal from "./search/select-category-modal";
 import SearchAddressModal from "./search/search-address-modal";
 import { Bill, SearchResult } from "@/lib/bpay/types";
 import ResultModal from "./search/result-modal";
+import { useTranslations } from "next-intl";
 
 export default function Search({
   onSelectBill = () => {},
@@ -20,6 +21,8 @@ export default function Search({
   const [searchCategory, setSearchCategory] = useState(null as string | null);
 
   const [result, setResult] = useState(null as SearchResult[] | null);
+
+  const t = useTranslations("bpay");
   return (
     <>
       <Button
@@ -29,7 +32,7 @@ export default function Search({
         }}
         endContent={<TbSearch />}
       >
-        Хайх
+        {t("search")}
       </Button>
       <SelectCategoryModal
         category={searchCategory}

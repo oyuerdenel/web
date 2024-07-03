@@ -1,5 +1,4 @@
 import { Bill, BpayResponse, Payment, SearchResult } from "@/lib/bpay/types";
-import Api from "@/lib/bpay";
 import {
   Button,
   Card,
@@ -15,11 +14,10 @@ import {
   ModalProps,
 } from "@nextui-org/react";
 import { ReactNode, useEffect, useState } from "react";
-import { resourceLimits } from "worker_threads";
 import { fetchBillsForCid } from "@/actions/bpay";
 import { processResponse } from "@/lib/utils/client";
-import { BogdResponse } from "@/types";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export default function ResultModal({
   result,
@@ -31,6 +29,7 @@ export default function ResultModal({
   onSelectBill?: (bill: Bill) => void;
   result?: SearchResult[] | null;
 }) {
+  const t = useTranslations("bpay");
   const [payments, setPayments] = useState(undefined as Payment[] | undefined);
 
   const handleSelectSearchResult = (cid: string) => {
@@ -59,7 +58,7 @@ export default function ResultModal({
   if (Array.isArray(payments)) {
     body = (
       <>
-        {(!result || result.length === 0) && "бүртгэлтэй төлбөр байхгүй"}
+        {(!result || result.length === 0) && t("no-registered-bills")}
         {payments?.map((payment) => (
           <PaymentCard
             key={payment.id}
@@ -72,7 +71,7 @@ export default function ResultModal({
   } else {
     body = (
       <>
-        {(!result || result.length === 0) && "Хэрэглэгч олдсонгүй"}
+        {(!result || result.length === 0) && t("customer-not-found")}
         {result?.map((rs) => (
           <ResultCard
             key={rs.cid}
@@ -89,11 +88,11 @@ export default function ResultModal({
   return (
     <Modal isOpen={!!result} {...props}>
       <ModalContent>
-        <ModalHeader>Илэрц</ModalHeader>
+        <ModalHeader>{t("results")}</ModalHeader>
         <ModalBody>{body}</ModalBody>
         <ModalFooter>
           <Button color="secondary" onPress={onBack}>
-            буцах
+            {t("back")}
           </Button>
         </ModalFooter>
       </ModalContent>
@@ -109,6 +108,7 @@ function PaymentCard({
   payment: Payment;
   onSelectBill?: (bill: Bill) => void;
 }) {
+  const t = useTranslations("bpay");
   const handlePress = () => {
     if (payment.bills.length > 0) {
       onSelectBill(payment.bills[0]);
@@ -121,7 +121,7 @@ function PaymentCard({
       <Divider />
       <CardBody>
         <div>
-          <span>Төлбөрийн үлдэгдэл: </span>
+          <span>{t("payment-due")}: </span>
           {payment.totalAmount}
         </div>
       </CardBody>
@@ -133,17 +133,18 @@ function ResultCard({
   result,
   ...props
 }: Omit<CardProps, "children"> & { result: SearchResult }) {
+  const t = useTranslations("bpay");
   return (
     <Card isPressable {...props}>
       <CardHeader>{result.name}</CardHeader>
       <Divider />
       <CardBody>
         <div>
-          <span>Хэрэглэгчийн код: </span>
+          <span>{t("customer-code")}: </span>
           {result.cid}
         </div>
         <div>
-          <span>хаяг: </span>
+          <span>{t("address")}: </span>
           {result.address}
         </div>
       </CardBody>

@@ -187,6 +187,40 @@
     "filter": "Filter"
   },
   "bpay": {
-    "loading": "Loading"
-  }
+    "loading": "Loading",
+    "organization-reg-num": "Organization tax id",
+    "create-invoice": "Create invoice",
+    "tax-by-org": "Tax by Organization",
+    "pay-bill": "Pay bill",
+    "create-bill-group": "Create bill group",
+    "add": "Add",
+    "customer-name": "Customer",
+    "total-pay": "Total",
+    "pay": "Pay",
+    "name": "Name",
+    "date": "Date",
+    "bill": "Billed",
+    "undue-loss": "Undue loss",
+    "invoiced": "Invoice",
+    "total-bill": "Total",
+    "search": "Search",
+    "no-registered-bills": "No registered bills",
+    "customer-not-found": "Customer not found",
+    "results": "Results",
+    "back": "Back",
+    "payment-due": "Payment due",
+    "customer-code": "Customer code",
+    "address": "Address",
+    "by-customer-id": "By customer id",
+    "electric": "Electric",
+    "univision": "Univision",
+    "skymedia": "SkyMedia",
+    "search-type": "Search types"
+  },
+  "seach-by-address": "By address",
+  "provice-city": "Province/City",
+  "town-district": "Town/District",
+  "subdistrict": "Subdistrict",
+  "building": "Building",
+  "door": "Door"
 }

@@ -10,6 +10,7 @@ import {
   TableFooter,
 } from "@/components/ui/table";
 import React, { useState } from "react";
+import PaymentsHeader from "./payments-header";
 
 export default function Payments({
   payments,
@@ -169,30 +170,18 @@ export default function Payments({
 
   return (
     <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="pr-0 p-0">
-            <Checkbox
-              classNames={{
-                wrapper: "m-0 p-0",
-              }}
-              onValueChange={handleSelectToggleAll}
-              isSelected={!!selected.find((s) => s == `all`)}
-              isIndeterminate={
-                selected.length > 0 &&
-                selected.findIndex((s) => s == "all") == -1
-              }
-            />
-          </TableHead>
-          <TableHead colSpan={2}>Нэр</TableHead>
-          <TableHead>Хэрэглэгчийн нэр</TableHead>
-          <TableHead>Огноо</TableHead>
-          <TableHead className="text-right">Төлбөр</TableHead>
-          <TableHead className="text-right">Алданги</TableHead>
-          <TableHead className="text-right">Нэхэмжилсэн</TableHead>
-          <TableHead className="text-right">Нийт төлөх</TableHead>
-        </TableRow>
-      </TableHeader>
+      <PaymentsHeader>
+        <Checkbox
+          classNames={{
+            wrapper: "m-0 p-0",
+          }}
+          onValueChange={handleSelectToggleAll}
+          isSelected={!!selected.find((s) => s == `all`)}
+          isIndeterminate={
+            selected.length > 0 && selected.findIndex((s) => s == "all") == -1
+          }
+        />
+      </PaymentsHeader>
       <TableBody>
         {payments.map((p) => (
           <React.Fragment key={`payment_${p.id}`}>

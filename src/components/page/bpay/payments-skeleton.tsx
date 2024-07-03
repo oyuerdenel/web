@@ -4,29 +4,19 @@ import {
   TableBody,
   TableRow,
   TableCell,
-  TableHead,
-  TableHeader,
   TableFooter,
 } from "@/components/ui/table";
 import React from "react";
+import { useTranslations } from "next-intl";
+import PaymentsHeader from "./payments-header";
 
 export default function PaymentsSkeleton({ rows = 5 }: { rows: number }) {
+  const t = useTranslations("bpay");
   return (
     <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead className="pr-0 p-0">
-            <Skeleton className="w-4 h-4" />
-          </TableHead>
-          <TableHead colSpan={2}>Нэр</TableHead>
-          <TableHead>Хэрэглэгчийн нэр</TableHead>
-          <TableHead>Огноо</TableHead>
-          <TableHead className="text-right">Төлбөр</TableHead>
-          <TableHead className="text-right">Алданги</TableHead>
-          <TableHead className="text-right">Нэхэмжилсэн</TableHead>
-          <TableHead className="text-right">Нийт төлөх</TableHead>
-        </TableRow>
-      </TableHeader>
+      <PaymentsHeader>
+        <Skeleton className="w-4 h-4" />
+      </PaymentsHeader>
       <TableBody>
         {Array.from(Array(rows).keys()).map((i) => {
           if (i % 2 == 0) {
@@ -77,7 +67,7 @@ export default function PaymentsSkeleton({ rows = 5 }: { rows: number }) {
       <TableFooter>
         <TableRow>
           <TableCell colSpan={8} className="text-right">
-            Төлөх:
+            {t("total-pay")}:
           </TableCell>
           <TableCell className="text-right">
             <Skeleton className="ml-auto w-8 h-4" />
@@ -87,7 +77,7 @@ export default function PaymentsSkeleton({ rows = 5 }: { rows: number }) {
           <TableCell colSpan={8}></TableCell>
           <TableCell className="text-right">
             <Button color="primary" isDisabled>
-              Төлөх
+              {t("pay")}
             </Button>
           </TableCell>
         </TableRow>

@@ -17,6 +17,7 @@ import { useFormState } from "react-dom";
 import { TbPlus } from "react-icons/tb";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 export default function AddBillGroupButton({
   onAddSuccess = () => {},
@@ -27,6 +28,7 @@ export default function AddBillGroupButton({
   const [isOpen, setIsOpen] = useState(false);
   var response = null;
   const router = useRouter();
+  const t = useTranslations("bpay");
   useEffect(() => {
     if (!!formResponse) {
       try {
@@ -53,17 +55,17 @@ export default function AddBillGroupButton({
           setIsOpen(true);
         }}
       >
-        Төлбөрийн жагсаалт нэмэх
+        {t("create-bill-group")}
       </Button>
       <Modal isOpen={isOpen} onOpenChange={setIsOpen}>
         <form action={formAction}>
           <ModalContent>
-            <ModalHeader>Төлбөрийн жагсаалт нэмэх</ModalHeader>
+            <ModalHeader>{t("create-bill-group")}</ModalHeader>
             <ModalBody>
-              <Input name="group-name" label="Жагсаалтын нэр" />
+              <Input name="group-name" label={t("name")} />
             </ModalBody>
             <ModalFooter>
-              <SubmitButton>нэмэх</SubmitButton>
+              <SubmitButton>{t("add")}</SubmitButton>
             </ModalFooter>
           </ModalContent>
         </form>

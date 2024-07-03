@@ -1,3 +1,5 @@
+"use client";
+
 import CollapsibleTriggered, {
   OnOpenChanged,
 } from "@/components/molecules/collapsible-triggered";
@@ -11,8 +13,9 @@ import {
   ModalFooter,
   ModalHeader,
 } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { TbChevronRight } from "react-icons/tb";
+
 
 export default function CreateInvoiceModal({
   isOpen,
@@ -27,6 +30,7 @@ export default function CreateInvoiceModal({
   defaultVatNum?: string;
   onOpenChange: (isOpen: boolean) => void;
 }) {
+  const t = useTranslations("bpay");
   const [vatNum, setVatNum] = useState(undefined as undefined | string);
 
   const handleOpenChange = (
@@ -46,7 +50,7 @@ export default function CreateInvoiceModal({
   return (
     <Modal isOpen={isOpen} isDismissable onOpenChange={onOpenChange}>
       <ModalContent>
-        <ModalHeader>Төлбөр төлөх</ModalHeader>
+        <ModalHeader>{t("pay-bill")}</ModalHeader>
         <ModalBody>
           <CollapsibleTriggered
             className=" "
@@ -58,20 +62,20 @@ export default function CreateInvoiceModal({
                   handleOpenChange(isSelected, handleTriggerOpenChange);
                 }}
               >
-                НӨАТ Байгууллагаар
+                {t("tax-by-org")}
               </Checkbox>
             )}
           >
             <Input
               value={vatNum ?? ""}
-              label="Байгууллагын регистрийн дугаар"
+              label={t("organization-reg-num")}
               onValueChange={setVatNum}
             />
           </CollapsibleTriggered>
         </ModalBody>
         <ModalFooter>
           <Button color="primary" onPress={handleButtonPress}>
-            Нэхэмжлэх үүсгэх
+            {t("create-invoice")}
           </Button>
         </ModalFooter>
       </ModalContent>
