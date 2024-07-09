@@ -22,14 +22,18 @@ type MonthlyPayment = {
   balance: number;
 };
 
+const toNumber = (num: string) => {
+  return +num.replaceAll(",", "");
+};
+
 export default function Calc() {
   const format = useFormatter();
-  const [principal, setPrincipal] = useState(0);
-  const [monthlyInterest, setMonthlyInterest] = useState(0);
-  const [annualInterest, setAnnualInterest] = useState(0);
-  const [months, setMonths] = useState(0);
-  const [years, setYears] = useState(0);
-  const [monthlyPayment, setMonthlyPayment] = useState(0);
+  const [principal, setPrincipal] = useState("");
+  const [monthlyInterest, setMonthlyInterest] = useState("");
+  const [annualInterest, setAnnualInterest] = useState("");
+  const [months, setMonths] = useState("");
+  const [years, setYears] = useState("");
+  const [monthlyPayment, setMonthlyPayment] = useState("");
   const [displayDetails, toggleDetails] = useState(false);
   const [monthlyPayments, setMonthlyPayments] = useState(
     [] as MonthlyPayment[]
@@ -38,12 +42,12 @@ export default function Calc() {
 
   useEffect(() => {
     if (displayDetails) {
-      let balance = principal;
+      let balance = toNumber(principal);
       let totalInterestPaid = 0;
       const payments = [];
-      for (var i = 0; i < months; i++) {
-        const interest = (balance * monthlyInterest) / 100;
-        const principal = monthlyPayment - interest;
+      for (var i = 0; i < toNumber(months); i++) {
+        const interest = (balance * toNumber(monthlyInterest)) / 100;
+        const principal = toNumber(monthlyPayment) - interest;
         var payment = {
           principal,
           interest,
@@ -61,100 +65,129 @@ export default function Calc() {
   }, [displayDetails]);
 
   const handleSetMonthlyPayment = (value: number) => {
-    setMonthlyPayment(value);
+    setMonthlyPayment("" + value);
     setTotalInterest(0);
   };
 
   const handlePrincipalChange = (value: string) => {
-    var _principal = +value.replaceAll(",", "");
+    var _principal = toNumber(value);
     _principal = isNaN(_principal) ? 0 : _principal;
-    setPrincipal(_principal);
+    setPrincipal(value);
     handleSetMonthlyPayment(
-      calculateMonthlyPayment(_principal, annualInterest, years)
+      calculateMonthlyPayment(
+        _principal,
+        toNumber(annualInterest),
+        toNumber(years)
+      )
     );
   };
 
   const handleYearlyInterestChange = (value: string) => {
-    var _annual = +value.replaceAll(",", "");
+    var _annual = toNumber(value);
     _annual = isNaN(_annual) ? 0 : _annual;
-    setAnnualInterest(_annual);
-    setMonthlyInterest(_annual / 12);
-    handleSetMonthlyPayment(calculateMonthlyPayment(principal, _annual, years));
+    setAnnualInterest(value);
+    setMonthlyInterest("" + _annual / 12);
+    handleSetMonthlyPayment(
+      calculateMonthlyPayment(toNumber(principal), _annual, toNumber(years))
+    );
   };
 
   const handleMonthlyInterestChange = (value: string) => {
-    var _monthly = +value.replaceAll(",", "");
+    var _monthly = toNumber(value);
     _monthly = isNaN(_monthly) ? 0 : _monthly;
-    setAnnualInterest(_monthly * 12);
-    setMonthlyInterest(_monthly);
+    setAnnualInterest("" + _monthly * 12);
+    setMonthlyInterest(value);
     handleSetMonthlyPayment(
-      calculateMonthlyPayment(principal, _monthly * 12, years)
+      calculateMonthlyPayment(
+        toNumber(principal),
+        _monthly * 12,
+        toNumber(years)
+      )
     );
   };
 
   const handleMonthsChange = (value: string) => {
-    var _months = +value.replaceAll(",", "");
+    var _months = toNumber(value);
     _months = isNaN(_months) ? 0 : _months;
-    setMonths(_months);
-    setYears(_months / 12);
+    setMonths(value);
+    setYears("" + _months / 12);
     handleSetMonthlyPayment(
-      calculateMonthlyPayment(principal, annualInterest, _months / 12)
+      calculateMonthlyPayment(
+        toNumber(principal),
+        toNumber(annualInterest),
+        _months / 12
+      )
     );
   };
 
   const handleYearsChange = (value: string) => {
-    var _years = +value.replaceAll(",", "");
+    var _years = toNumber(value);
     _years = isNaN(_years) ? 0 : _years;
-    setMonths(_years * 12);
-    setYears(_years);
+    setMonths("" + _years * 12);
+    setYears(value);
     handleSetMonthlyPayment(
-      calculateMonthlyPayment(principal, annualInterest, _years)
+      calculateMonthlyPayment(
+        toNumber(principal),
+        toNumber(annualInterest),
+        _years
+      )
     );
   };
 
   const handleMonthlyPaymentChange = (value: string) => {
-    var _monthly = +value.replaceAll(",", "");
+    var _monthly = toNumber(value);
     _monthly = isNaN(_monthly) ? 0 : _monthly;
     handleSetMonthlyPayment(_monthly);
     const { years, months } = calculateLoanDuration(
-      principal,
+      toNumber(principal),
       _monthly,
-      annualInterest
+      toNumber(annualInterest)
     );
-    setYears(years);
-    setMonths(months);
+    setYears("" + years);
+    setMonths("" + months);
   };
 
   return (
     <>
       <Input
         label="үндсэн зээл"
-        value={format.number(principal, { maximumFractionDigits: 2 })}
+        value={
+          format.number(toNumber(principal), { maximumFractionDigits: 2 }) +
+          (principal.endsWith(".") ? "." : "")
+        }
         onValueChange={handlePrincipalChange}
       />
       <div className="flex-row flex">
         <Input
-          label="жилийн хүү"
-          value={format.number(annualInterest, { maximumFractionDigits: 2 })}
-          onValueChange={handleYearlyInterestChange}
+          label="сарын хүү"
+          value={
+            format.number(toNumber(monthlyInterest), {
+              maximumFractionDigits: 2,
+            }) + (monthlyInterest.endsWith(".") ? "." : "")
+          }
+          onValueChange={handleMonthlyInterestChange}
         />
         <Input
-          label="сарын хүү"
-          value={format.number(monthlyInterest, { maximumFractionDigits: 2 })}
-          onValueChange={handleMonthlyInterestChange}
+          label="жилийн хүү"
+          value={
+            format.number(toNumber(annualInterest), {
+              maximumFractionDigits: 2,
+            }) + (annualInterest.endsWith(".") ? "." : "")
+          }
+          onValueChange={handleYearlyInterestChange}
         />
       </div>
       <div className="flex-row flex">
         <Input
           label="сар"
-          value={isFinite(months) ? months.toString() : ""}
+          value={isFinite(toNumber(months)) ? months : ""}
           onValueChange={handleMonthsChange}
         />
         <Input
           label="жил"
           value={
-            isFinite(years)
-              ? format.number(years, { maximumFractionDigits: 2 })
+            isFinite(toNumber(years))
+              ? format.number(toNumber(years), { maximumFractionDigits: 2 })
               : ""
           }
           onValueChange={handleYearsChange}
@@ -164,9 +197,11 @@ export default function Calc() {
         <Input
           label="сарын төлбөр"
           value={
-            isNaN(monthlyPayment)
+            isNaN(toNumber(monthlyPayment))
               ? ""
-              : format.number(monthlyPayment, { maximumFractionDigits: 2 })
+              : format.number(toNumber(monthlyPayment), {
+                  maximumFractionDigits: 2,
+                })
           }
           onValueChange={handleMonthlyPaymentChange}
         />
@@ -204,7 +239,11 @@ export default function Calc() {
                 {monthlyPayments.map((p, i) => (
                   <TableRow key={`month${i}`}>
                     {i % 12 == 0 && (
-                      <TableCell rowSpan={months - i > 12 ? 12 : months - i}>
+                      <TableCell
+                        rowSpan={
+                          toNumber(months) - i > 12 ? 12 : toNumber(months) - i
+                        }
+                      >
                         {Math.floor(i / 12) + 1}
                       </TableCell>
                     )}
