@@ -6,7 +6,7 @@ import {
   ModalContent,
 } from "@nextui-org/react";
 import { useEffect, useState } from "react";
-import { useFormatter } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import {
   Table,
   TableHead,
@@ -27,6 +27,7 @@ const toNumber = (num: string) => {
 };
 
 export default function Calc() {
+  const t = useTranslations("global.calc");
   const format = useFormatter();
   const [principal, setPrincipal] = useState("");
   const [monthlyInterest, setMonthlyInterest] = useState("");
@@ -150,7 +151,7 @@ export default function Calc() {
   return (
     <>
       <Input
-        label="үндсэн зээл"
+        label={t("loan-amount")}
         value={
           format.number(toNumber(principal), { maximumFractionDigits: 2 }) +
           (principal.endsWith(".") ? "." : "")
@@ -159,7 +160,7 @@ export default function Calc() {
       />
       <div className="flex-row flex">
         <Input
-          label="сарын хүү"
+          label={t("monthly-interest")}
           value={
             format.number(toNumber(monthlyInterest), {
               maximumFractionDigits: 2,
@@ -168,7 +169,7 @@ export default function Calc() {
           onValueChange={handleMonthlyInterestChange}
         />
         <Input
-          label="жилийн хүү"
+          label={t("annual-interest")}
           value={
             format.number(toNumber(annualInterest), {
               maximumFractionDigits: 2,
@@ -179,12 +180,12 @@ export default function Calc() {
       </div>
       <div className="flex-row flex">
         <Input
-          label="сар"
+          label={t("months")}
           value={isFinite(toNumber(months)) ? months : ""}
           onValueChange={handleMonthsChange}
         />
         <Input
-          label="жил"
+          label={t("years")}
           value={
             isFinite(toNumber(years))
               ? format.number(toNumber(years), { maximumFractionDigits: 2 })
@@ -195,7 +196,7 @@ export default function Calc() {
       </div>
       <div>
         <Input
-          label="сарын төлбөр"
+          label={t("monthly-payment")}
           value={
             isNaN(toNumber(monthlyPayment))
               ? ""
@@ -210,7 +211,7 @@ export default function Calc() {
             toggleDetails(true);
           }}
         >
-          Дэлгэрэнгүй
+          {t("details")}
         </Button>
       </div>
       <Modal
@@ -222,17 +223,17 @@ export default function Calc() {
         <ModalContent>
           <ModalBody>
             <div>
-              Нийт төлөх хүү:{" "}
+              {t("total-interest-paid")}:{" "}
               {format.number(totalInterest, { maximumFractionDigits: 0 })}
             </div>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-center">жил</TableHead>
-                  <TableHead className="text-center">сар</TableHead>
-                  <TableHead className="text-end">хүү</TableHead>
-                  <TableHead className="text-end">үндсэн</TableHead>
-                  <TableHead className="text-end">үлдэгдэл</TableHead>
+                  <TableHead className="text-center">{t("years")}</TableHead>
+                  <TableHead className="text-center">{t("months")}</TableHead>
+                  <TableHead className="text-end">{t("interest")}</TableHead>
+                  <TableHead className="text-end">{t("principal")}</TableHead>
+                  <TableHead className="text-end">{t("balance")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

@@ -55,6 +55,19 @@
     "verify-transfer": "Гүйлгээ Хянах",
     "transfer-history": "Гүйлгээний Түүх",
     "pending-transfers": "Хүлээгдэж буй",
+    "calc": {
+      "loan-amount": "Үндсэн зээл",
+      "monthly-interest": "Сарын хүү",
+      "annual-interest": "Жилийн хүү",
+      "months": "Сар",
+      "years": "Жил",
+      "monthly-payment": "Сарын төлбөр",
+      "details": "Дэлгэрэнгүй",
+      "total-interest-paid": "Нийт төлөх хүү",
+      "interest": "Хүү",
+      "principal": "Үндсэн",
+      "balance": "Үлдэгдэл"
+    },
     "exrates": {
       "exchange-rates": "Валютын ханш",
       "currency": "Валют",

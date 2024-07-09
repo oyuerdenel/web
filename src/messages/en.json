@@ -55,6 +55,19 @@
     "verify-transfer": "Verify Transfer",
     "transfer-history": "Transfer History",
     "pending-transfers": "Pending Transfers",
+    "calc": {
+      "loan-amount": "Loan amount",
+      "monthly-interest": "Monthly interest",
+      "annual-interest": "Annual interest",
+      "months": "Months",
+      "years": "Years",
+      "monthly-payment": "Monthly payment",
+      "details": "Details",
+      "total-interest-paid": "Total interest paid",
+      "interest": "Interest",
+      "principal": "Principal",
+      "balance": "Balance"
+    },
     "exrates": {
       "exchange-rates": "Exchange Rates",
       "currency": "Currency",
