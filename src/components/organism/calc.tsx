@@ -15,15 +15,12 @@ import {
   TableRow,
   TableCell,
 } from "../ui/table";
+import { toNumber } from "@/lib/utils";
 
 type MonthlyPayment = {
   principal: number;
   interest: number;
   balance: number;
-};
-
-const toNumber = (num: string) => {
-  return +num.replaceAll(",", "");
 };
 
 export default function Calc() {
@@ -149,7 +146,7 @@ export default function Calc() {
   };
 
   return (
-    <>
+    <div className="gap-2 flex flex-col">
       <Input
         label={t("loan-amount")}
         value={
@@ -157,8 +154,13 @@ export default function Calc() {
           (principal.endsWith(".") ? "." : "")
         }
         onValueChange={handlePrincipalChange}
+        endContent={
+          <div className="pointer-events-none flex items-center">
+            <span className="text-default-400 text-small">MNT</span>
+          </div>
+        }
       />
-      <div className="flex-row flex">
+      <div className="flex-row flex gap-2">
         <Input
           label={t("monthly-interest")}
           value={
@@ -167,6 +169,11 @@ export default function Calc() {
             }) + (monthlyInterest.endsWith(".") ? "." : "")
           }
           onValueChange={handleMonthlyInterestChange}
+          endContent={
+            <div className="pointer-events-none flex items-center">
+              <span className="text-default-400 text-small">%</span>
+            </div>
+          }
         />
         <Input
           label={t("annual-interest")}
@@ -176,9 +183,14 @@ export default function Calc() {
             }) + (annualInterest.endsWith(".") ? "." : "")
           }
           onValueChange={handleYearlyInterestChange}
+          endContent={
+            <div className="pointer-events-none flex items-center">
+              <span className="text-default-400 text-small">%</span>
+            </div>
+          }
         />
       </div>
-      <div className="flex-row flex">
+      <div className="flex-row flex gap-2">
         <Input
           label={t("months")}
           value={isFinite(toNumber(months)) ? months : ""}
@@ -205,6 +217,11 @@ export default function Calc() {
                 })
           }
           onValueChange={handleMonthlyPaymentChange}
+          endContent={
+            <div className="pointer-events-none flex items-center">
+              <span className="text-default-400 text-small">MNT</span>
+            </div>
+          }
         />
         <Button
           onPress={() => {
@@ -272,7 +289,7 @@ export default function Calc() {
           </ModalBody>
         </ModalContent>
       </Modal>
-    </>
+    </div>
   );
 }
 

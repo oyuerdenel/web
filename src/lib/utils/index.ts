@@ -119,6 +119,10 @@ export function errorResponse(error: any): BogdResponse<any> {
   }
 }
 
+export function toNumber(num: string) {
+  return +num.replaceAll(",", "");
+}
+
 export function dataResponse<Type>(
   data: Type,
   { doRefreshToken }: { doRefreshToken?: boolean } | undefined = {
@@ -142,9 +146,7 @@ export function processResponse<Type>(rsp: BogdResponse<Type>): Type {
         throw new BogdError(rsp.code as string, rsp.data, rsp.message);
 
       default:
-        throw new BogdError(
-          "unknown-error", {}
-        );
+        throw new BogdError("unknown-error", {});
     }
   } else {
     return rsp.data;

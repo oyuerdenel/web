@@ -1,11 +1,12 @@
 "use client";
 
 import { ExchangeRate } from "@/lib/data/types";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
 import { Input, Tab, Tabs } from "@nextui-org/react";
+import { toNumber } from "@/lib/utils";
 
 export default function ExchangesRates({
   exrates,
@@ -80,6 +81,7 @@ export default function ExchangesRates({
 
 function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
   const t = useTranslations("global.exrates");
+  const format = useFormatter();
   const formatter = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -121,8 +123,8 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
     setBuyMNT(value);
     setLastEntered("mnt");
 
-    value = value.replace(",", "");
-    value = value.replace(" ", "");
+    value = value.replaceAll(",", "");
+    value = value.replaceAll(" ", "");
     value = value == "" ? "0" : value;
     if (value == "0" && sellRate == 0) setSellCur("");
     else setSellCur(formatter.format(+value / sellRate));
@@ -135,8 +137,8 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
     setBuyCur(value);
     setLastEntered("cur");
 
-    value = value.replace(",", "");
-    value = value.replace(" ", "");
+    value = value.replaceAll(",", "");
+    value = value.replaceAll(" ", "");
     value = value == "" ? "0" : value;
     setSellMNT(formatter.format(+value * sellRate));
     setBuyMNT(formatter.format(+value * buyRate));
@@ -162,10 +164,24 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       <div className="flex flex-col">
         <div>MNT</div>
         <div>
-          <Input value={sellMNT} onValueChange={handleChangeMNT} />
+          <Input
+            value={
+              format.number(toNumber(sellMNT), {
+                maximumFractionDigits: 2,
+              }) + (sellMNT.endsWith(".") ? "." : "")
+            }
+            onValueChange={handleChangeMNT}
+          />
         </div>
         <div>
-          <Input value={buyMNT} onValueChange={handleChangeMNT} />
+          <Input
+            value={
+              format.number(toNumber(buyMNT), {
+                maximumFractionDigits: 2,
+              }) + (buyMNT.endsWith(".") ? "." : "")
+            }
+            onValueChange={handleChangeMNT}
+          />
         </div>
       </div>
       <div className="flex flex-col">
@@ -206,10 +222,24 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       <div className="flex flex-col">
         <div>{rate?.curr_code ?? t("currency")}</div>
         <div>
-          <Input value={sellCur} onValueChange={handleChangeCur} />
+          <Input
+            value={
+              format.number(toNumber(sellCur), {
+                maximumFractionDigits: 2,
+              }) + (sellCur.endsWith(".") ? "." : "")
+            }
+            onValueChange={handleChangeCur}
+          />
         </div>
         <div>
-          <Input value={buyCur} onValueChange={handleChangeCur} />
+          <Input
+            value={
+              format.number(toNumber(buyCur), {
+                maximumFractionDigits: 2,
+              }) + (buyCur.endsWith(".") ? "." : "")
+            }
+            onValueChange={handleChangeCur}
+          />
         </div>
       </div>
     </div>
