@@ -146,52 +146,50 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
 
   return (
     <div className="flex flex-row items-stretch">
-      <div className="flex flex-col self-stretch">
-        <div className="h-1/4 flex"></div>
-        <div
-          className="flex items-center"
-          style={{ height: `${(3 / 8) * 100}%` }}
-        >
-          {t("buy")}
-        </div>
-        <div
-          className="flex items-center"
-          style={{ height: `${(3 / 8) * 100}%` }}
-        >
-          {t("sell")}
-        </div>
+      <div className="flex flex-col self-stretch justify-stretch">
+        <div className="flex items-center h-1/2">{t("buy")}</div>
+        <div className="flex items-center h-1/2">{t("sell")}</div>
       </div>
       <div className="flex flex-col">
-        <div>MNT</div>
         <div>
           <Input
+            classNames={{ input: "text-end" }}
             value={
               format.number(toNumber(sellMNT), {
                 maximumFractionDigits: 2,
               }) + (sellMNT.endsWith(".") ? "." : "")
             }
             onValueChange={handleChangeMNT}
+            endContent={
+              <div className="pointer-events-none flex items-center">
+                <span className="text-default-400 text-small">MNT</span>
+              </div>
+            }
           />
         </div>
         <div>
           <Input
+            classNames={{ input: "text-end" }}
             value={
               format.number(toNumber(buyMNT), {
                 maximumFractionDigits: 2,
               }) + (buyMNT.endsWith(".") ? "." : "")
             }
             onValueChange={handleChangeMNT}
+            endContent={
+              <div className="pointer-events-none flex items-center">
+                <span className="text-default-400 text-small">MNT</span>
+              </div>
+            }
           />
         </div>
       </div>
       <div className="flex flex-col">
-        <div className="h-1/4"></div>
-        <div className="h-3/4 flex items-center">÷</div>
+        <div className="h-full flex items-center">÷</div>
       </div>
       <div className="flex flex-col">
-        <div>{t("rate")}</div>
-        <div>
           <Input
+            classNames={{ input: "text-end" }}
             isDisabled
             value={
               rate
@@ -201,9 +199,8 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
                 : ""
             }
           />
-        </div>
-        <div>
           <Input
+            classNames={{ input: "text-end" }}
             isDisabled
             value={
               rate
@@ -213,32 +210,49 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
                 : ""
             }
           />
-        </div>
       </div>
       <div className="flex flex-col">
-        <div className="h-1/3"></div>
-        <div className="h-2/3 flex items-center">=</div>
+        <div className="h-full flex items-center">=</div>
       </div>
       <div className="flex flex-col">
-        <div>{rate?.curr_code ?? t("currency")}</div>
         <div>
           <Input
+            classNames={{ input: "text-end" }}
             value={
               format.number(toNumber(sellCur), {
                 maximumFractionDigits: 2,
               }) + (sellCur.endsWith(".") ? "." : "")
             }
             onValueChange={handleChangeCur}
+            endContent={
+              rate?.curr_code && (
+                <div className="pointer-events-none flex items-center">
+                  <span className="text-default-400 text-small">
+                    {rate?.curr_code}
+                  </span>
+                </div>
+              )
+            }
           />
         </div>
         <div>
           <Input
+            classNames={{ input: "text-end" }}
             value={
               format.number(toNumber(buyCur), {
                 maximumFractionDigits: 2,
               }) + (buyCur.endsWith(".") ? "." : "")
             }
             onValueChange={handleChangeCur}
+            endContent={
+              rate?.curr_code && (
+                <div className="pointer-events-none flex items-center">
+                  <span className="text-default-400 text-small">
+                    {rate?.curr_code}
+                  </span>
+                </div>
+              )
+            }
           />
         </div>
       </div>
