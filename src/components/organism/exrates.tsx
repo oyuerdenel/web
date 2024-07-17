@@ -162,7 +162,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             onValueChange={handleChangeMNT}
             endContent={
               <div className="pointer-events-none flex items-center">
-                <span className="text-default-400 text-small">MNT</span>
+                <span className="text-default-600 text-small text-nowrap">
+                  MNT
+                </span>
               </div>
             }
           />
@@ -178,7 +180,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             onValueChange={handleChangeMNT}
             endContent={
               <div className="pointer-events-none flex items-center">
-                <span className="text-default-400 text-small">MNT</span>
+                <span className="text-default-600 text-small text-nowrap">
+                  MNT
+                </span>
               </div>
             }
           />
@@ -188,28 +192,28 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
         <div className="h-full flex items-center">÷</div>
       </div>
       <div className="flex flex-col">
-          <Input
-            classNames={{ input: "text-end" }}
-            isDisabled
-            value={
-              rate
-                ? formatter.format(
-                    tab === "cash" ? rate.cash_buy : rate.trans_buy
-                  )
-                : ""
-            }
-          />
-          <Input
-            classNames={{ input: "text-end" }}
-            isDisabled
-            value={
-              rate
-                ? formatter.format(
-                    tab === "cash" ? rate.cash_sell : rate.trans_sell
-                  )
-                : ""
-            }
-          />
+        <Input
+          classNames={{ input: "text-end" }}
+          isDisabled
+          value={
+            rate
+              ? formatter.format(
+                  tab === "cash" ? rate.cash_buy : rate.trans_buy
+                )
+              : ""
+          }
+        />
+        <Input
+          classNames={{ input: "text-end" }}
+          isDisabled
+          value={
+            rate
+              ? formatter.format(
+                  tab === "cash" ? rate.cash_sell : rate.trans_sell
+                )
+              : ""
+          }
+        />
       </div>
       <div className="flex flex-col">
         <div className="h-full flex items-center">=</div>
@@ -227,7 +231,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             endContent={
               rate?.curr_code && (
                 <div className="pointer-events-none flex items-center">
-                  <span className="text-default-400 text-small">
+                  <span className="text-default-600 text-small text-nowrap">
                     {rate?.curr_code}
                   </span>
                 </div>
@@ -247,7 +251,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             endContent={
               rate?.curr_code && (
                 <div className="pointer-events-none flex items-center">
-                  <span className="text-default-400 text-small">
+                  <span className="text-default-600 text-small text-nowrap">
                     {rate?.curr_code}
                   </span>
                 </div>
