@@ -181,14 +181,14 @@ export const getCurrency = (code: string) => {
     demonym: "",
     majorSingle: "",
     majorPlural: "",
-    ISOnum: 0,
+    ISOnum: null,
     symbol: "",
     symbolNative: "",
     minorSingle: "",
     minorPlural: "",
-    ISOdigits: 0,
-    decimals: 0,
-    numToBasic: 0
+    ISOdigits: 2,
+    decimals: 2,
+    numToBasic: null
 	};
 }
 
@@ -197,14 +197,14 @@ export const Currencies : {[key: string]: {
   demonym: string,
   majorSingle: string,
   majorPlural: string,
-  ISOnum: number,
+  ISOnum: number | null,
   symbol: string,
   symbolNative: string,
   minorSingle: string,
   minorPlural: string,
   ISOdigits: number,
   decimals: number,
-  numToBasic: number
+  numToBasic: number | null
 }} = {
 	"AED": {
 		"name": "United Arab Emirates Dirham",
