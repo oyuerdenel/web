@@ -6,9 +6,10 @@ import { LuRefreshCw } from "react-icons/lu";
 import { useCallback } from "react";
 
 //import { Button } from "../atom";
-import { Tooltip, Button } from "@nextui-org/react";
+import { Tooltip } from "@nextui-org/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/tailwindUtils";
+import HeaderButton from "./header-button";
 
 export default function TokenTimer({ ...props }) {
   const pathname = usePathname();
@@ -34,19 +35,14 @@ export default function TokenTimer({ ...props }) {
   return (
     <div
       {...props}
-      className="flex gap-4 items-center font-semibold text-default-500"
+      className="flex gap-1 items-center font-semibold text-default-500"
     >
       <Tooltip showArrow={true} content={t("refresh-session")}>
-        <Button
-          color="default"
-          variant="ghost"
-          radius="full"
-          size="sm"
-          isIconOnly
+        <HeaderButton
           onPress={handleRefreshToken}
         >
           <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
-        </Button>
+        </HeaderButton>
       </Tooltip>
       <Countdown
         key={`timer_${countdownDate}`}
@@ -75,7 +71,7 @@ const renderer = ({
     <div
       suppressHydrationWarning
       className={cn("align-middle text-center text-lg w-12", {
-        "text-danger": +minutes == 7,
+        "text-danger": +minutes == 0,
       })}
     >
       {minutes}:{seconds}

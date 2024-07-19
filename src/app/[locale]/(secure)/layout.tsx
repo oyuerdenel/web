@@ -1,6 +1,10 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
-import { Divider, Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
+import {
+  Navbar,
+  NavbarContent,
+  NavbarItem,
+} from "@nextui-org/react";
 import { getTranslations } from "next-intl/server";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 import { getServerSession } from "next-auth";
@@ -19,6 +23,7 @@ import { SidebarObject } from "@/types";
 import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
+import HeaderButton from "@/components/molecules/header-button";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -32,7 +37,9 @@ export default async function Layout({
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
 
-  const SidebarMenuWithTranslations = WithTranslationsProvider(SidebarMenu, ["global"]);
+  const SidebarMenuWithTranslations = WithTranslationsProvider(SidebarMenu, [
+    "global",
+  ]);
 
   if (!session) redirect("/");
 
@@ -47,7 +54,7 @@ export default async function Layout({
     session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1 ||
     session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
       ? {
-          name: t("transfer"),
+          name: t("transaction"),
           link: "/transfer",
           icon: "transaction.svg",
         }
@@ -61,7 +68,7 @@ export default async function Layout({
       name: "Bpay",
       link: "/bpay",
       icon: "transaction.svg",
-    }
+    },
   ] as SidebarObject[];
   links = links.filter((link) => !!link);
 
@@ -82,49 +89,57 @@ export default async function Layout({
         </NavbarContent>
         <NavbarContent justify="end">
           <NavbarItem>
-            <TokenTimer />
+            <HeaderButton isIconOnly={false} color="primary" variant="solid">
+              {t("transfer").toUpperCase()}
+            </HeaderButton>
           </NavbarItem>
           <NavbarItem>
+            <TokenTimer />
+          </NavbarItem>
+          <NavbarItem className="align-middle">
             <NavProfile user={session.user} />
           </NavbarItem>
           <NavbarItem>
             <ThemeSwitcher />
           </NavbarItem>
           <NavbarItem>
+            <SensitivityToggle />
+          </NavbarItem>
+          <NavbarItem>
             <LocaleSwitcher />
           </NavbarItem>
         </NavbarContent>
       </Navbar>
-      <Drawer heightOffset={`${NAV_BAR_HEIGHT-15}px`}>
-      <ResizablePanelGroup
-        direction="horizontal"
-        className={`max-w-full bg-background rounded`}
-        style={{
-          width: "calc(100% - 1rem)",
-          margin: "0.5rem",
-          minHeight: `calc(100vh - ${NAV_BAR_HEIGHT+1}px)`
-        }}
-      >
-        <ResizablePanel
-          collapsible={true}
-          collapsedSize={2.5}
-          minSize={10}
-          maxSize={12}
-          defaultSize={10}
+      <Drawer heightOffset={`${NAV_BAR_HEIGHT - 15}px`}>
+        <ResizablePanelGroup
+          direction="horizontal"
+          className={`max-w-full bg-background rounded`}
+          style={{
+            width: "calc(100% - 1rem)",
+            margin: "0.5rem",
+            minHeight: `calc(100vh - ${NAV_BAR_HEIGHT + 1}px)`,
+          }}
         >
-          <SidebarMenuWithTranslations
-            items={links}
-            companyName={session.user.companyName}
-            key={"sidebar-menu"}
-          />
-        </ResizablePanel>
-        <ResizableHandle withHandle className="bg-default" />
-        <ResizablePanel defaultSize={90}>
-          <div className="min-h-full container items-center mx-8 my-4">
-            {children}
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+          <ResizablePanel
+            collapsible={true}
+            collapsedSize={2.5}
+            minSize={10}
+            maxSize={12}
+            defaultSize={10}
+          >
+            <SidebarMenuWithTranslations
+              items={links}
+              companyName={session.user.companyName}
+              key={"sidebar-menu"}
+            />
+          </ResizablePanel>
+          <ResizableHandle withHandle className="bg-default" />
+          <ResizablePanel defaultSize={90}>
+            <div className="min-h-full container items-center mx-8 my-4">
+              {children}
+            </div>
+          </ResizablePanel>
+        </ResizablePanelGroup>
       </Drawer>
     </div>
   );

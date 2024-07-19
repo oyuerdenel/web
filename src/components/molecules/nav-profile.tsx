@@ -31,7 +31,18 @@ export default function NavProfile({ user }: { user: User }) {
   return (
     <Dropdown>
       <DropdownTrigger>
-        <Profile as="button" name={user.name} description={user.email} />
+        <Profile
+          as="button"
+          name={user.name}
+          description={user.email}
+          avatarProps={{ size: "sm" }}
+          classNames={{
+            name: "text-xs",
+            description: "text-tiny",
+            wrapper: "",
+            base: "my-auto flex"
+          }}
+        />
       </DropdownTrigger>
       <DropdownMenu aria-label="profile actions" onAction={handleAction}>
         <DropdownItem key="changePassword">Change password</DropdownItem>
