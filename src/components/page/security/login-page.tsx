@@ -44,8 +44,8 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
   return (
     <div className="flex flex-col justify-center items-center gap-5 mt-10 min-w-min">
       <div className="flex items-center justify-between w-[450px]">
-        <ThemeSwitcher />
-        <LocaleSwitcher />
+        <ThemeSwitcher variant="solid" />
+        <LocaleSwitcher variant="solid" />
       </div>
       <Card className="bg-background p-6 rounded-md">
         <CardHeader className="flex items-center justify-center my-6">
