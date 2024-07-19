@@ -8,11 +8,17 @@ import { useCallback } from "react";
 //import { Button } from "../atom";
 import { Tooltip, Button } from "@nextui-org/react";
 import { useTranslations } from "next-intl";
+import { cn } from "@/lib/tailwindUtils";
 
 export default function TokenTimer({ ...props }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { onOpenAuthRequiredModal, countdownDate, setCountdownDate, refreshTokenTimer } = useAuth();
+  const {
+    onOpenAuthRequiredModal,
+    countdownDate,
+    setCountdownDate,
+    refreshTokenTimer,
+  } = useAuth();
 
   const callbackUrl =
     pathname + (searchParams.size > 0 ? `?${searchParams}` : "");
@@ -26,18 +32,10 @@ export default function TokenTimer({ ...props }) {
   if (!countdownDate) return null;
 
   return (
-    <span
+    <div
       {...props}
       className="flex gap-4 items-center font-semibold text-default-500"
     >
-      <Countdown
-        key={`timer_${countdownDate}`}
-        date={countdownDate}
-        onComplete={() => {
-          onOpenAuthRequiredModal(callbackUrl);
-        }}
-        renderer={renderer}
-      />
       <Tooltip showArrow={true} content={t("refresh-session")}>
         <Button
           color="default"
@@ -50,7 +48,15 @@ export default function TokenTimer({ ...props }) {
           <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
         </Button>
       </Tooltip>
-    </span>
+      <Countdown
+        key={`timer_${countdownDate}`}
+        date={countdownDate}
+        onComplete={() => {
+          onOpenAuthRequiredModal(callbackUrl);
+        }}
+        renderer={renderer}
+      />
+    </div>
   );
 }
 
@@ -61,10 +67,18 @@ const renderer = ({
   formatted: { minutes: string; seconds: string };
   completed: boolean;
 }) => {
-  if (completed) <span>00:00</span>;
+  if (completed) {
+    minutes = "00";
+    seconds = "00";
+  }
   return (
-    <span suppressHydrationWarning>
+    <div
+      suppressHydrationWarning
+      className={cn("align-middle text-center text-lg w-12", {
+        "text-danger": +minutes == 7,
+      })}
+    >
       {minutes}:{seconds}
-    </span>
+    </div>
   );
 };

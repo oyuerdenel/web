@@ -69,9 +69,11 @@ export default async function Layout({
   return (
     <div className="h-full">
       <Navbar
-        isBordered
         maxWidth={"full"}
-        className={`bg-default-100 rounded leading-[${NAV_BAR_HEIGHT}px]`}
+        className={`bg-background rounded leading-[${NAV_BAR_HEIGHT}px] mx-2 mb-1 w-full`}
+        style={{
+          width: "calc(100% - 1rem)",
+        }}
       >
         <NavbarContent justify="start">
           <NavbarItem>
@@ -96,7 +98,7 @@ export default async function Layout({
       <Drawer heightOffset={`${NAV_BAR_HEIGHT-15}px`}>
       <ResizablePanelGroup
         direction="horizontal"
-        className={`max-w-full rounded border`}
+        className={`max-w-full bg-background rounded`}
         style={{
           width: "calc(100% - 1rem)",
           margin: "0.5rem",

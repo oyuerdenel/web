@@ -4,8 +4,8 @@ import LogoIcon from "./logo-icon";
 
 const LOGO_IMAGE_DIMENSION = 45;
 export default function Logo() {
-  const t = useTranslations("global"); 
-  
+  const t = useTranslations("global");
+
   return (
     <Link href="/accounts" className="flex items-center justify-center h-[60px]">
       <LogoIcon
@@ -18,7 +18,7 @@ export default function Logo() {
         <span className="text-[24px] uppercase font-bold leading-[40px] ">
           {t("logo-name")}
         </span>
-        <span className="text-[10px] uppercase font-normal leading-[0px] absolute right-0 bottom-0">
+        <span className="text-tiny uppercase font-normal leading-[0px] absolute right-0 bottom-0">
           {t("logo-slogan")}
         </span>
       </span>

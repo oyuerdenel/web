@@ -47,7 +47,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
         <ThemeSwitcher />
         <LocaleSwitcher />
       </div>
-      <Card className="bg-white-100 p-6 rounded-md">
+      <Card className="bg-background p-6 rounded-md">
         <CardHeader className="flex items-center justify-center my-6">
           <Logo />
         </CardHeader>

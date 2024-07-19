@@ -36,7 +36,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <body
-        className={cn("bg-background font-sans antialiased", fontSans.variable)}
+        className={cn("font-sans antialiased bg-default-200", fontSans.variable)}
       >
         <ProvidersWithTranslations>{children}
         </ProvidersWithTranslations>
