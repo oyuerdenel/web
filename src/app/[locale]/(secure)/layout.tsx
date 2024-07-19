@@ -1,10 +1,6 @@
 import { ThemeSwitcher, TokenTimer } from "@/components";
 import LocaleSwitcher from "@/components/locale-switcher";
-import {
-  Navbar,
-  NavbarContent,
-  NavbarItem,
-} from "@nextui-org/react";
+import { Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
 import { getTranslations } from "next-intl/server";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 import { getServerSession } from "next-auth";
@@ -24,6 +20,7 @@ import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
 import HeaderButton from "@/components/molecules/header-button";
+import TransferButton from "@/components/molecules/transfer-button";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -40,6 +37,11 @@ export default async function Layout({
   const SidebarMenuWithTranslations = WithTranslationsProvider(SidebarMenu, [
     "global",
   ]);
+
+  const TransferButtonWithTranslations = WithTranslationsProvider(
+    TransferButton,
+    ["global"]
+  );
 
   if (!session) redirect("/");
 
@@ -89,9 +91,7 @@ export default async function Layout({
         </NavbarContent>
         <NavbarContent justify="end">
           <NavbarItem>
-            <HeaderButton isIconOnly={false} color="primary" variant="solid">
-              {t("transfer").toUpperCase()}
-            </HeaderButton>
+            <TransferButtonWithTranslations />
           </NavbarItem>
           <NavbarItem>
             <TokenTimer />
