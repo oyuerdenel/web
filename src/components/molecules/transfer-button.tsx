@@ -5,7 +5,7 @@ import HeaderButton from "./header-button";
 import { useTranslations } from "next-intl";
 
 export default function TransferButton() {
-  const t = useTranslations();
+  const t = useTranslations("global");
   const router = useRouter();
   return (
     <HeaderButton
