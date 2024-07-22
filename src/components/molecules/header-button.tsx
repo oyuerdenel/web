@@ -27,5 +27,5 @@ const HeaderButton = React.forwardRef(
     );
   }
 );
-
+HeaderButton.displayName = "HeaderButton";
 export default HeaderButton;
