@@ -89,24 +89,32 @@ export default async function Layout({
             <Logo />
           </NavbarItem>
         </NavbarContent>
-        <NavbarContent justify="end">
-          <NavbarItem>
+        <NavbarContent justify="end" className="mx-1 justify-end gap-12">
+          <NavbarItem className="flex-initial">
             <TransferButtonWithTranslations />
           </NavbarItem>
           <NavbarItem>
-            <TokenTimer />
-          </NavbarItem>
-          <NavbarItem className="align-middle">
-            <NavProfile user={session.user} />
-          </NavbarItem>
-          <NavbarItem>
-            <ThemeSwitcher />
-          </NavbarItem>
-          <NavbarItem>
-            <SensitivityToggle />
+            <ul className="flex flex-initial flex-row gap-2">
+              <NavbarItem>
+                <TokenTimer />
+              </NavbarItem>
+              <NavbarItem className="align-middle">
+                <NavProfile user={session.user} />
+              </NavbarItem>
+            </ul>
           </NavbarItem>
           <NavbarItem>
-            <LocaleSwitcher />
+            <ul className="flex flex-initial flex-row gap-2">
+              <NavbarItem>
+                <ThemeSwitcher />
+              </NavbarItem>
+              <NavbarItem>
+                <SensitivityToggle />
+              </NavbarItem>
+              <NavbarItem>
+                <LocaleSwitcher />
+              </NavbarItem>
+            </ul>
           </NavbarItem>
         </NavbarContent>
       </Navbar>
