@@ -2,7 +2,7 @@
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import { useSensitivity } from "../context/sensitivity";
 //import { Button } from "../atom";
-import { Tooltip } from "@nextui-org/react";
+import { Button, Tooltip } from "@nextui-org/react";
 
 import { useTranslations } from "next-intl";
 import HeaderButton from "./header-button";

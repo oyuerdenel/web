@@ -79,7 +79,7 @@ export default async function Layout({
     <div className="h-full">
       <Navbar
         maxWidth={"full"}
-        className={`bg-background rounded leading-[${NAV_BAR_HEIGHT}px] mx-2 mb-1 w-full`}
+        className={`bg-background rounded leading-[${NAV_BAR_HEIGHT}px] mx-2 w-full`}
         style={{
           width: "calc(100% - 1rem)",
         }}
@@ -117,7 +117,7 @@ export default async function Layout({
           style={{
             width: "calc(100% - 1rem)",
             margin: "0.5rem",
-            minHeight: `calc(100vh - ${NAV_BAR_HEIGHT + 1}px)`,
+            minHeight: `calc(100vh - ${NAV_BAR_HEIGHT + 4}px)`,
           }}
         >
           <ResizablePanel
