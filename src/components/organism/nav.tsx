@@ -22,7 +22,7 @@ import Logo from "../atom/logo";
 import { useTheme } from "next-themes";
 import { CiDark, CiLight } from "react-icons/ci";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n";
+import { usePathname, useRouter } from "@/i18n";
 import { useSensitivity } from "../context/sensitivity";
 import { FiEyeOff, FiEye } from "react-icons/fi";
 

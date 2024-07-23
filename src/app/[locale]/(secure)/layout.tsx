@@ -15,7 +15,6 @@ import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
 import Nav from "@/components/organism/nav";
-import { useTheme } from "next-themes";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -28,6 +27,7 @@ export default async function Layout({
 }) {
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
+  console.log("session", session);
 
   const NavWithTranslations = WithTranslationsProvider(Nav, ["global", "security"]);
 

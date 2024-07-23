@@ -20,7 +20,7 @@ import {
 import { cookies, headers } from "next/headers";
 import { ApiObject } from "@/types";
 import { UAParser } from "ua-parser-js";
-import { AuthError, ErrorCode } from "@/lib/utils";
+import { AuthError, ErrorCode, getJwtPayload, getUnixTimestamp } from "@/lib/utils";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { ApiResponse, StatementRequestBody, StatementResponse } from "./types";
@@ -179,24 +179,27 @@ export const apiRefreshToken = async (
   );
 };
 
-const refreshToken = async (): Promise<string | null> => {
+export const refreshToken = async (): Promise<string | null> => {
   // get current token properties to be overriden
-  const token = await getServerSession(authOptions);
+  const session = await getServerSession(authOptions);
 
-  if (!token || !token?.remoteRefreshToken) return null;
+  if (!session || !session?.remoteRefreshToken) return null;
 
-  const resp = await apiRefreshToken(token?.remoteRefreshToken);
-  const newToken = {
+  const resp = await apiRefreshToken(session?.remoteRefreshToken);
+  const { user, ...newSession } = session;
+  const token = {
+    ...user,
+    ...newSession,
     remoteAccessToken: resp.data.access_token,
     remoteRefreshToken: resp.data.refresh_token,
   };
+
+  const accessTokenPayload = getJwtPayload(token.remoteAccessToken);
+
   return await encode({
     secret: process.env.NEXTAUTH_SECRET as string,
-    token: {
-      ...token,
-      ...newToken,
-    },
-    maxAge: 10 * 60, // 10 minutes
+    token,
+    maxAge: accessTokenPayload.exp - getUnixTimestamp(), // 10 minutes
   });
 };
 

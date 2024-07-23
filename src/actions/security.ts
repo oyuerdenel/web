@@ -18,6 +18,7 @@ import {
   errorResponse,
   dataResponse,
   getJwtPayload,
+  getUnixTimestamp,
 } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { ApiObject } from "@/types";
@@ -77,29 +78,31 @@ export async function resetPassword(
 
 export async function refreshToken(): Promise<number> {
   const session = await getServerSession(authOptions);
-  const t = await getTranslations("security");
   if (!session?.remoteRefreshToken) return 0;
-  const resp = await apiRefreshToken(session?.remoteRefreshToken);
 
-  const newToken = {
+  const resp = await apiRefreshToken(session?.remoteRefreshToken);
+  const { user, ...newSession } = session;
+  const token = {
+    ...user,
+    ...newSession,
     remoteAccessToken: resp.data.access_token,
     remoteRefreshToken: resp.data.refresh_token,
   };
+
+  const accessTokenPayload = getJwtPayload(token.remoteAccessToken);
+
   const encodedToken = await encode({
     secret: process.env.NEXTAUTH_SECRET as string,
-    token: {
-      ...session,
-      ...newToken,
-    },
-    maxAge: 10 * 60, // 10 minutes
+    token,
+    maxAge: accessTokenPayload.exp - getUnixTimestamp(), // 10 minutes
   });
 
   /**
    * causes full refresh.. token cannot be refreshed at the moment due to this error
    */
-  // cookies().set(SESSION_COOKIE_NAME, encodedToken, SESSION_COOKIE_OPTIONS);
+  cookies().set(SESSION_COOKIE_NAME, encodedToken, SESSION_COOKIE_OPTIONS);
 
-  const newAccessTokenPayload = getJwtPayload(newToken.remoteAccessToken);
+  const newAccessTokenPayload = getJwtPayload(token.remoteAccessToken);
   return newAccessTokenPayload.exp;
 }
 

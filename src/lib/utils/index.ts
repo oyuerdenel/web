@@ -99,6 +99,10 @@ export function getJwtPayload(jwt: string) {
   return payload;
 }
 
+export function getUnixTimestamp() {
+	return Math.floor(Date.now() / 1000);
+}
+
 export function errorResponse(error: any): BogdResponse<any> {
   if (error instanceof AuthError) {
     return {
