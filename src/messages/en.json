@@ -95,7 +95,9 @@
       "unauthorized": "Unauthorized, try to relogin",
       "unknown-error": "Error has occured, try again"
     },
-    "loan-calc": "Loan calculator"
+    "loan-calc": "Loan calculator",
+    "change-theme": "Change theme",
+    "change-locale": "Switch language"
   },
   "devices": {
     "my-devices": "My devices",

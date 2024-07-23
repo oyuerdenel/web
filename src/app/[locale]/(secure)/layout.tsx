@@ -1,14 +1,9 @@
-import { ThemeSwitcher, TokenTimer } from "@/components";
-import LocaleSwitcher from "@/components/locale-switcher";
-import { Navbar, NavbarContent, NavbarItem } from "@nextui-org/react";
+
 import { getTranslations } from "next-intl/server";
-import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 import { getServerSession } from "next-auth";
 import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
-import NavProfile from "@/components/molecules/nav-profile";
-import Logo from "@/components/atom/logo";
 
 import {
   ResizableHandle,
@@ -19,8 +14,8 @@ import { SidebarObject } from "@/types";
 import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
-import HeaderButton from "@/components/molecules/header-button";
-import TransferButton from "@/components/molecules/transfer-button";
+import Nav from "@/components/organism/nav";
+import { useTheme } from "next-themes";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -34,14 +29,12 @@ export default async function Layout({
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
 
+  const NavWithTranslations = WithTranslationsProvider(Nav, ["global", "security"]);
+
   const SidebarMenuWithTranslations = WithTranslationsProvider(SidebarMenu, [
     "global",
   ]);
 
-  const TransferButtonWithTranslations = WithTranslationsProvider(
-    TransferButton,
-    ["global"]
-  );
 
   if (!session) redirect("/");
 
@@ -77,47 +70,7 @@ export default async function Layout({
   const NAV_BAR_HEIGHT = 80;
   return (
     <div className="h-full">
-      <Navbar
-        maxWidth={"full"}
-        className={`bg-background rounded leading-[${NAV_BAR_HEIGHT}px] mx-2 mt-2 w-full`}
-        style={{
-          width: "calc(100% - 1rem)",
-        }}
-      >
-        <NavbarContent justify="start">
-          <NavbarItem>
-            <Logo />
-          </NavbarItem>
-        </NavbarContent>
-        <NavbarContent justify="end" className="mx-1 justify-end gap-12">
-          <NavbarItem className="flex-initial">
-            <TransferButtonWithTranslations />
-          </NavbarItem>
-          <NavbarItem>
-            <ul className="flex flex-initial flex-row gap-2">
-              <NavbarItem>
-                <TokenTimer />
-              </NavbarItem>
-              <NavbarItem className="align-middle">
-                <NavProfile user={session.user} />
-              </NavbarItem>
-            </ul>
-          </NavbarItem>
-          <NavbarItem>
-            <ul className="flex flex-initial flex-row gap-2">
-              <NavbarItem>
-                <ThemeSwitcher />
-              </NavbarItem>
-              <NavbarItem>
-                <SensitivityToggle />
-              </NavbarItem>
-              <NavbarItem>
-                <LocaleSwitcher />
-              </NavbarItem>
-            </ul>
-          </NavbarItem>
-        </NavbarContent>
-      </Navbar>
+      <NavWithTranslations navBarHeight={NAV_BAR_HEIGHT} user={session.user} />
       <Drawer
         heightOffset={`${NAV_BAR_HEIGHT}px`}
         styles={{ mainContent: "bg-default-200" }}

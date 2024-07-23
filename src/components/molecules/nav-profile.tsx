@@ -39,7 +39,7 @@ export default function NavProfile({ user }: { user: User }) {
           classNames={{
             name: "text-xs",
             description: "text-tiny",
-            wrapper: "",
+            wrapper: "hidden md:flex",
             base: "my-auto flex"
           }}
         />

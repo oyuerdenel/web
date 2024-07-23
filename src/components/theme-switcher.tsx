@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { ButtonProps, Switch } from "@nextui-org/react";
+import { ButtonProps } from "@nextui-org/react";
 import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 import HeaderButton from "./molecules/header-button";
 
@@ -41,12 +41,9 @@ export default function ThemeSwitcher(props: ButtonProps) {
 
   if (!mounted)
     return (
-      <Switch
-        isSelected={false}
-        size="lg"
-        color="primary"
-        thumbIcon={<CiTimer />}
-      />
+      <HeaderButton>
+        <CiTimer />
+      </HeaderButton>
     );
 
   // return <ThemeSwitch/> // Ганц товчлуураар theme солих
