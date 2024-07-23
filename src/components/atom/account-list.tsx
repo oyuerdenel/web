@@ -20,13 +20,13 @@ export default function AccountNode({ account, balance, availBalance }: { accoun
       <div className="basis-1/3 flex-col pr-5">
         <p className="flex justify-between items-center">
           <span className="text-xs">{t("available")}</span>
-          <Span className="text-m text-inherit font-medium">
+          <Span className="text-m text-inherit font-medium whitespace-nowrap">
             {availBalance}
           </Span>
         </p>
         <p className="flex justify-between items-center text-xs">
           <span className="">{t("balance")}</span>
-          <Span>{balance}</Span>
+          <Span className="whitespace-nowrap">{balance}</Span>
         </p>
       </div>
       <AccountDropDown account={account} />

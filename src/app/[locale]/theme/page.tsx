@@ -86,7 +86,7 @@ export default function ThemePage() {
       </div>
 
       <br></br>
-      <div className="flex flex-wrap inline-flex w-full max-w-screen-md">
+      <div className="flex-wrap inline-flex w-full max-w-screen-md">
         <h1>
           Хүүхдийн мөнгөн тэтгэмж хүлээн авдаг иргэддээ зориулж, богд банк нь 3
           сарын турш 10%-ийн урамшууллыг буцаан олгох аяныг зарлалаа.
