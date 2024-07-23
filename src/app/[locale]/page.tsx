@@ -14,7 +14,7 @@ export default function AccountsPage({
   ]);
 
   return (
-    <Drawer>
+    <Drawer styles={{mainContent: "bg-default-200"}}>
       <LoginPageClient searchParams={searchParams} />
     </Drawer>
   );

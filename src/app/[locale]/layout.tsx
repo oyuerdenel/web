@@ -38,7 +38,8 @@ export default async function RootLayout({
       <body
         className={cn("font-sans antialiased bg-default-200", fontSans.variable)}
       >
-        <ProvidersWithTranslations>{children}
+        <ProvidersWithTranslations>
+          {children}
         </ProvidersWithTranslations>
       </body>
     </html>

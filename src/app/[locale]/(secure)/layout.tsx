@@ -118,7 +118,10 @@ export default async function Layout({
           </NavbarItem>
         </NavbarContent>
       </Navbar>
-      <Drawer heightOffset={`${NAV_BAR_HEIGHT - 15}px`}>
+      <Drawer
+        heightOffset={`${NAV_BAR_HEIGHT - 15}px`}
+        styles={{ mainContent: "bg-default-200" }}
+      >
         <ResizablePanelGroup
           direction="horizontal"
           className={`max-w-full bg-background rounded`}

@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useState } from "react";
-import styles from "./drawer.module.css";
+import _styles from "./drawer.module.css";
 import ExchangesRates from "../organism/exrates";
 import { TbChevronLeft, TbLocation, TbCalculator } from "react-icons/tb";
 import {
@@ -17,10 +17,14 @@ import Calc from "../organism/calc";
 
 export default function Drawer({
   children,
+  styles = { mainContent: "" },
   heightOffset = "",
 }: {
   children: ReactNode;
   heightOffset?: string;
+  styles?: {
+    mainContent?: string;
+  };
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const t = useTranslations("global");
@@ -59,20 +63,20 @@ export default function Drawer({
 
   return (
     <div
-      className={styles.container}
+      className={_styles.container}
       style={{
         height: `calc(100vh - ${heightOffset})`,
       }}
     >
       <div
-        className={`${styles.drawer} ${
-          isOpen ? styles.open : ""
+        className={`${_styles.drawer} ${
+          isOpen ? _styles.open : ""
         } drop-shadow-lg`}
         style={{
           height: `calc(100vh - ${heightOffset})`,
         }}
       >
-        <div className={`${styles.openButtonContainer}`}>
+        <div className={`${_styles.openButtonContainer}`}>
           <DrawerButton
             onPress={toggleDrawer}
             toggleKey="exrates"
@@ -86,7 +90,7 @@ export default function Drawer({
             selected={isOpen && selectedKeys.has("locations")}
           >
             <TbLocation
-              className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
+              className={`${_styles.arrowIcon} ${isOpen ? _styles.open : ""}`}
             />
           </DrawerButton>
           <DrawerButton
@@ -94,11 +98,11 @@ export default function Drawer({
             toggleKey="calc"
             selected={isOpen && selectedKeys.has("calc")}
           >
-            <TbCalculator className={`${styles.arrowIcon}`} />
+            <TbCalculator className={`${_styles.arrowIcon}`} />
           </DrawerButton>
           <DrawerButton onPress={toggleDrawer} toggleKey="close" force>
             <TbChevronLeft
-              className={`${styles.arrowIcon} ${isOpen ? styles.open : ""}`}
+              className={`${_styles.arrowIcon} ${isOpen ? _styles.open : ""}`}
             />
           </DrawerButton>
         </div>
@@ -136,8 +140,8 @@ export default function Drawer({
           </Accordion>
         </div>
       </div>
-      <main className={`${styles.mainContent} ${isOpen ? styles.pushed : ""}`}>
-        <div>{children}</div>
+      <main className={`${_styles.mainContent} ${isOpen ? _styles.pushed : ""}`}>
+        <div className={styles.mainContent}>{children}</div>
       </main>
     </div>
   );
