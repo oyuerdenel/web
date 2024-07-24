@@ -33,7 +33,7 @@ export default function ResizableLayout({
   return (
     <ResizablePanelGroup
       direction="horizontal"
-      className={`max-w-full bg-background rounded`}
+      className={`max-w-full bg-background rounded items-stretch`}
       style={{
         width: "calc(100% - 1rem)",
         margin: "0.5rem",
@@ -66,8 +66,8 @@ export default function ResizableLayout({
         />
       </ResizablePanel>
       <ResizableHandle withHandle className="bg-default hidden sm:flex" />
-      <ResizablePanel defaultSize={90}>
-        <div className="min-h-full container items-center mx-8 my-4">
+      <ResizablePanel defaultSize={90} className="px-2 py-1 sm:px-4 sm:py-2 md:px-8 md:py-4">
+        <div className="min-h-full container items-center">
           {children}
         </div>
       </ResizablePanel>
