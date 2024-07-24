@@ -42,7 +42,7 @@ export default function ResizableLayout({
     >
       <ResizablePanel
         collapsible={true}
-        collapsedSize={4}
+        collapsedSize={1}
         minSize={10}
         maxSize={20}
         defaultSize={20}
@@ -53,7 +53,10 @@ export default function ResizableLayout({
           toggleCollapsed(false);
         }}
         className={cn("hidden sm:block",
-          isCollapsed && "min-w-[50px] transition-all duration-150 ease-in-out"
+          {
+            "min-w-[50px] transition-all duration-150 ease-in-out": isCollapsed,
+            "min-w-[150px]": !isCollapsed
+          }
         )}
       >
         <SidebarMenu

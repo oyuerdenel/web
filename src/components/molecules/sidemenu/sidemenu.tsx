@@ -22,7 +22,7 @@ export default function SidebarMenu({
 
   return (
     <div>
-      <Listbox aria-label="Listbox company" variant="light">
+      {<Listbox aria-label="Listbox company" variant="light">
         <ListboxItem
           key={"company-name"}
           showDivider
@@ -30,7 +30,7 @@ export default function SidebarMenu({
           endContent={<SensitivityToggle />}
           startContent={<Company name={companyName} />}
         />
-      </Listbox>
+      </Listbox>}
       <div className="flex h-full">
         <Listbox aria-label="Listbox menu with icons" variant="flat">
           {items.map((item) => {
