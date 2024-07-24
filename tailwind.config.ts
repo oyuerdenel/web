@@ -11,16 +11,16 @@ const lightBase = {
     foreground: "#09090b",
     // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     primary: {
-      50: "#e3fcec",
-      100: "#bef0cf", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-      200: "#99e5b1",
-      300: "#71da93",
-      400: "#4bd075",
-      500: "#32b65b",
-      600: "#258e46",
-      700: "#186531",
-      800: "#0a3d1c",
-      900: "#001604",
+      50: "#f5f9f5",
+      100: "#eaf3eb", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
+      200: "#d6e7d7",
+      300: "#c1dcc4",
+      400: "#acd0b1",
+      500: "#98c49e",
+      600: "#83b98b",
+      700: "#6ead79",
+      800: "#59a167",
+      900: "#419656",
       foreground: "#ffffff",
       DEFAULT: "#248b45", /// Үндсэн өнгө
     },
@@ -44,8 +44,22 @@ const lightBase = {
 
 const darkBase = {
   colors: {
-    background: "#09090b", // Ерөнхий dark theme өнгө
+    background: "#090B09", // Ерөнхий dark theme өнгө
     foreground: "#fafafa",
+    primary: {
+      50: "#0d130e",
+      100: "#111912", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
+      200: "#152417",
+      300: "#192f1d",
+      400: "#1c3b22",
+      500: "#1e4828",
+      600: "#20542d",
+      700: "#226133",
+      800: "#236f38",
+      900: "#247c3e",
+      foreground: "#ffffff",
+      DEFAULT: "#248b45", /// Үндсэн өнгө
+    },
   },
 };
 
@@ -148,20 +162,6 @@ const config: Config = {
           colors: {
             ...darkBase.colors,
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
-            primary: {
-              50: "#e3fcec",
-              100: "#bef0cf", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-              200: "#99e5b1",
-              300: "#71da93",
-              400: "#4bd075",
-              500: "#32b65b",
-              600: "#258e46",
-              700: "#186531",
-              800: "#0a3d1c",
-              900: "#001604",
-              foreground: "#ffffff",
-              DEFAULT: "#248b45", /// Үндсэн өнгө
-            },
             // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             secondary: {
               50: "#ffeedd",
@@ -231,16 +231,16 @@ const config: Config = {
             ...darkBase.colors,
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             primary: {
-              50: "#f2f2f2",
-              100: "#d9d9d9", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-              200: "#bfbfbf",
-              300: "#a6a6a6",
-              400: "#8c8c8c",
-              500: "#595959",
-              600: "#54545b",
-              700: "#404040",
-              800: "#262626",
-              900: "#0d0d0d",
+              50: "#0d0d0d",
+              100: "#262626", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
+              200: "#404040",
+              300: "#54545b",
+              400: "#595959",
+              500: "#8c8c8c",
+              600: "#a6a6a6",
+              700: "#bfbfbf",
+              800: "#d9d9d9",
+              900: "#f2f2f2",
               foreground: "#27272a",
               DEFAULT: "#fafafa", /// Үндсэн өнгө
             },

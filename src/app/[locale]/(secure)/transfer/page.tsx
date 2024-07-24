@@ -24,13 +24,6 @@ export default async function Page({
   if (!session) redirect("/?callbackUrl=/transfer");
 
   return (
-    <div>
-      <ul>
-        {session.roles.map((role) => (
-          <li key={`role_${role}`}>{role}</li>
-        ))}
-      </ul>
-      <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
-    </div>
+    <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
   );
 }

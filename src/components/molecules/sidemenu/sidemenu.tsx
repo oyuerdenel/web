@@ -7,6 +7,8 @@ import { TbCheck } from "react-icons/tb";
 
 import Company from "./company";
 import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
+import { useCookies } from "react-cookie";
+import { cn } from "@/lib/tailwindUtils";
 
 export default function SidebarMenu({
   items,
@@ -15,24 +17,25 @@ export default function SidebarMenu({
 }: {
   items: SidebarObject[];
   companyName: string;
-  isCollapsed?: boolean,
+  isCollapsed?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const [cookies] = useCookies(["isCorporate", "roles"]);
 
   return (
     <div>
-      {<Listbox aria-label="Listbox company" variant="light">
-        <ListboxItem
-          key={"company-name"}
-          showDivider
-          textValue={companyName}
-          endContent={<SensitivityToggle />}
-          startContent={<Company name={companyName} />}
-        />
-      </Listbox>}
+      {cookies.isCorporate && (
+        <div className="rounded border-b-1 bg-content3 border-default-600 mx-2 mt-2 items-center">
+          <Company isCollapsed={isCollapsed} name={companyName} />
+        </div>
+      )}
       <div className="flex h-full">
-        <Listbox aria-label="Listbox menu with icons" variant="flat">
+        <Listbox
+          aria-label="Listbox menu with icons"
+          variant="flat"
+          classNames={{ base: "p-2" }}
+        >
           {items.map((item) => {
             const icon = require("@public/images/" + item.icon);
 
@@ -55,9 +58,13 @@ export default function SidebarMenu({
                   router.push(item.link || "");
                 }}
                 color="primary"
-                className={`text-sm/[14px] ${
-                  item.link === pathname ? "primary" : "secondary"
-                }`}
+                className={cn(
+                  `text-sm/[14px] `,
+                  item.link === pathname ? "primary" : "secondary",
+                  {
+                    "bg-primary-200": item.link === pathname,
+                  }
+                )}
               >
                 {item.name}
               </ListboxItem>

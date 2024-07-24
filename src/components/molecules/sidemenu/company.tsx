@@ -8,8 +8,15 @@ import {
 } from "@nextui-org/react";
 
 import { type Selection } from "@nextui-org/react";
+import { GoVerified } from "react-icons/go";
 
-export default function Company({ name }: { name: string }) {
+export default function Company({
+  name,
+  isCollapsed = false,
+}: {
+  name: string;
+  isCollapsed: boolean;
+}) {
   const [selectedKeys, setSelectedKeys] = React.useState(new Set([""]));
   const handleSelectionChange = (keys: Selection) => {
     setSelectedKeys(keys as Set<string>);
@@ -22,8 +29,15 @@ export default function Company({ name }: { name: string }) {
   return (
     <Dropdown>
       <DropdownTrigger>
-        <Button variant="light" className="capitalize">
-          {name}
+        <Button
+          variant="light"
+          className="capitalize p-1 text-[0.75rem]"
+          fullWidth
+          size="sm"
+          isIconOnly={isCollapsed}
+          endContent={isCollapsed ? undefined : <GoVerified size="1.5em" />}
+        >
+          {!isCollapsed ? name : <GoVerified size="1.5em" />}
         </Button>
       </DropdownTrigger>
       <DropdownMenu
