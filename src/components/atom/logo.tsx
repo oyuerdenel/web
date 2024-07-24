@@ -7,7 +7,7 @@ import { useTheme } from "next-themes";
 const LOGO_IMAGE_DIMENSION = 45;
 export default function Logo() {
   const t = useTranslations("global");
-  const { resolvedTheme, setTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const semanticTheme = resolvedTheme?.includes("dark") ? "dark" : "light";
   return (
     <Link
