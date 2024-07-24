@@ -191,19 +191,20 @@ const config: Config = {
           colors: {
             ...lightBase.colors,
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
+            // UPDATE: https://colordesigner.io/gradient-generator
             primary: {
-              50: "#f2f2f8",
-              100: "#d7d7db", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-              200: "#bbbbc1",
-              300: "#a1a1a7",
-              400: "#86868e",
-              500: "#6c6c76",
-              600: "#54545b",
-              700: "#3c3c42",
-              800: "#242429",
-              900: "#0c0c13",
+              50: "#f2f2f2",
+              100: "#e5e5e5", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
+              200: "#cbcccb",
+              300: "#b2b3b2",
+              400: "#999b99",
+              500: "#818381",
+              600: "#6a6d6a",
+              700: "#545754",
+              800: "#3f423f",
+              900: "#2b2e2b",
               foreground: "#ffffff",
-              DEFAULT: "#18181b", /// Үндсэн өнгө
+              DEFAULT: "#181b18", /// Үндсэн өнгө
             },
             // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             secondary: {
