@@ -11,9 +11,11 @@ import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 export default function SidebarMenu({
   items,
   companyName,
+  isCollapsed = false,
 }: {
   items: SidebarObject[];
   companyName: string;
+  isCollapsed?: boolean,
 }) {
   const router = useRouter();
   const pathname = usePathname();

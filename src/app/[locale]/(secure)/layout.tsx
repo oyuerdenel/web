@@ -1,4 +1,3 @@
-
 import { getTranslations } from "next-intl/server";
 import { getServerSession } from "next-auth";
 import { isCorporate } from "@/lib/utils/server";
@@ -15,6 +14,7 @@ import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
 import Nav from "@/components/organism/nav";
+import ResizableLayout from "@/components/organism/resizable-layout";
 
 const ROLE_TRANSFER = "TRANSFER";
 const ROLE_VERIFY_TRANSFER = "VERIFY";
@@ -27,14 +27,16 @@ export default async function Layout({
 }) {
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
-  console.log("session", session);
 
-  const NavWithTranslations = WithTranslationsProvider(Nav, ["global", "security"]);
-
-  const SidebarMenuWithTranslations = WithTranslationsProvider(SidebarMenu, [
+  const NavWithTranslations = WithTranslationsProvider(Nav, [
     "global",
+    "security",
   ]);
 
+  const ResizableLayoutWithTranslations = WithTranslationsProvider(
+    ResizableLayout,
+    ["global", "security"]
+  );
 
   if (!session) redirect("/");
 
@@ -75,35 +77,13 @@ export default async function Layout({
         heightOffset={`${NAV_BAR_HEIGHT}px`}
         styles={{ mainContent: "bg-default-200" }}
       >
-        <ResizablePanelGroup
-          direction="horizontal"
-          className={`max-w-full bg-background rounded`}
-          style={{
-            width: "calc(100% - 1rem)",
-            margin: "0.5rem",
-            minHeight: `calc(100vh - ${NAV_BAR_HEIGHT + 10}px)`,
-          }}
+        <ResizableLayoutWithTranslations
+          links={links}
+          companyName={session.user.companyName}
+          navBarHeight={NAV_BAR_HEIGHT}
         >
-          <ResizablePanel
-            collapsible={true}
-            collapsedSize={2.5}
-            minSize={10}
-            maxSize={12}
-            defaultSize={10}
-          >
-            <SidebarMenuWithTranslations
-              items={links}
-              companyName={session.user.companyName}
-              key={"sidebar-menu"}
-            />
-          </ResizablePanel>
-          <ResizableHandle withHandle className="bg-default" />
-          <ResizablePanel defaultSize={90}>
-            <div className="min-h-full container items-center mx-8 my-4">
-              {children}
-            </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+          {children}
+        </ResizableLayoutWithTranslations>
       </Drawer>
     </div>
   );
