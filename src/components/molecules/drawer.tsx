@@ -71,7 +71,7 @@ export default function Drawer({
       <div
         className={`${_styles.drawer} ${
           isOpen ? _styles.open : ""
-        } drop-shadow-lg`}
+        } drop-shadow-lg hidden sm:block`}
         style={{
           height: `calc(100vh - ${heightOffset})`,
         }}
