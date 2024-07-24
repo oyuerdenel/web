@@ -5,7 +5,7 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
-import AccountNode from "@/components/atom/account-list";
+import AccountNode from "@/components/page/accounts/account-list";
 import { useFormatter } from "next-intl";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 export default async function Page() {

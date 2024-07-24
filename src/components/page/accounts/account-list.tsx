@@ -1,8 +1,7 @@
 "use client";
-import { Button } from "@/components/atom";
 import withSensitivity from "@/components/atom/with-sensitivity";
 import { Account } from "@/lib/data/types";
-import AccountDropDown from "@/components/molecules/account-dropdown";
+import AccountDropDown from "./account-dropdown";
 import { useTranslations } from "next-intl";
 
 export default function AccountNode({ account, balance, availBalance }: { account: Account, balance: string, availBalance: string }) {
