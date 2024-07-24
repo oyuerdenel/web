@@ -26,8 +26,6 @@ export default async function PendingTransactionsList() {
     }
   }
 
-
-
   if (!verificationPendingTransactions.data?.list?.length) {
     const t = await getTranslations("global");
     return <span>{t("list-empty")}</span>;

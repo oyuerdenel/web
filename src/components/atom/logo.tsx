@@ -4,7 +4,7 @@ import LogoIcon from "./logo-icon";
 import { semanticColors } from "@nextui-org/theme";
 import { useTheme } from "next-themes";
 
-const LOGO_IMAGE_DIMENSION = 45;
+const LOGO_IMAGE_DIMENSION = 35;
 export default function Logo() {
   const t = useTranslations("global");
   const { resolvedTheme } = useTheme();

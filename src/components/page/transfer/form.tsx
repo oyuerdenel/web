@@ -235,7 +235,7 @@ export default function TransactionForm({
         <ChooseAccountBook onChoosePayee={handleChoosePayee} />
       </div>
       <form action={formAction}>
-        <div className="flex flex-col">
+        <div className="flex flex-col gap-1">
           <AccountSelect
             isRequired
             name="account"
@@ -288,7 +288,7 @@ export default function TransactionForm({
             value={selectedBank?.bank_name || ""}
           />
           <input type="hidden" name="fee" value={JSON.stringify(fee)} />
-          <div className="flex flex-row items-start">
+          <div className="flex flex-col sm:flex-row items-start gap-1">
             <Input
               isRequired
               name="accountNo"

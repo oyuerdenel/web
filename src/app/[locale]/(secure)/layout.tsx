@@ -4,13 +4,7 @@ import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@/components/ui/resizable";
 import { SidebarObject } from "@/types";
-import SidebarMenu from "@/components/molecules/sidemenu/sidemenu";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
 import Nav from "@/components/organism/nav";

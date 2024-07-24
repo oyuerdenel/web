@@ -44,7 +44,7 @@ export default function ResizableLayout({
         collapsible={true}
         collapsedSize={1}
         minSize={10}
-        maxSize={20}
+        maxSize={50}
         defaultSize={20}
         onCollapse={() => {
           toggleCollapsed(true);
@@ -55,7 +55,7 @@ export default function ResizableLayout({
         className={cn("hidden sm:block",
           {
             "min-w-[50px] transition-all duration-150 ease-in-out": isCollapsed,
-            "min-w-[150px]": !isCollapsed
+            "min-w-[150px] max-w-[250px]": !isCollapsed
           }
         )}
       >
