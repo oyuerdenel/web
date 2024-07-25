@@ -1,7 +1,11 @@
 import { SidebarObject } from "@/types";
 import { ROLES } from "@/global";
 
-export default function Links(isCorporate: boolean, roles: string[], t: (key: string) => string) {
+export default function Links(
+  isCorporate: boolean,
+  roles: string[],
+  t: (key: string) => string
+) {
   var links = [
     {
       name: t("accounts"),
@@ -10,11 +14,13 @@ export default function Links(isCorporate: boolean, roles: string[], t: (key: st
     },
     !isCorporate ||
     roles.indexOf(ROLES.TRANSFER) > -1 ||
-    roles.indexOf(ROLES.VERIFY_TRANSFER) > -1 ||
     roles.indexOf(ROLES.VERIFY_TRANSFER) > -1
       ? {
           name: t("transaction"),
-          link: "/transfer",
+          link:
+            roles.indexOf(ROLES.TRANSFER) > -1
+              ? "/transfer"
+              : "/transfer/verify",
           icon: "transaction.svg",
         }
       : undefined,

@@ -153,7 +153,7 @@ export default function Nav({
         })}
         <Divider className="my-2" />
         {drawerLinks.map((link) => (
-          <NavbarMenuItem key={"menu-exchange"} className={"px-0 -my-1"}>
+          <NavbarMenuItem key={`menu-${link.name}`} className={"px-0 -my-1"}>
             <Link
               className={cn(
                 "p-2 rounded w-full inline-flex flex-row gap-1.5 hover:bg-content2 items-center",
