@@ -70,7 +70,7 @@ const renderer = ({
   return (
     <div
       suppressHydrationWarning
-      className={cn("align-middle text-center w-12 mb-1", {
+      className={cn("align-middle text-center w-9 sm:w-12 mb-1 text-sm sm:text-medium", {
         "text-danger": +minutes == 0,
       })}
     >

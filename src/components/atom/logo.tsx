@@ -20,14 +20,14 @@ export default function Logo() {
         fill={semanticColors[semanticTheme].default[900]}
         className="hover:rotate-[120deg] hover:drop-shadow-md ease-in-out duration-300 float-left origin-[50%_50%] leading-[50px]"
       />
-      <span className="ml-2.5 inline-block relative -mt-[15px]">
-        <span className="text-[24px] uppercase font-bold leading-[40px] ">
+      <div className="ml-1 sm:ml-2.5 flex flex-col justify-center -mt-2 sm:-mt-1.5">
+        <div className="text-md sm:text-[24px] uppercase font-bold whitespace-nowrap">
           {t("logo-name")}
-        </span>
-        <span className="text-tiny uppercase font-normal leading-[0px] absolute right-0 bottom-0">
+        </div>
+        <div className="text-[8px] sm:text-tiny uppercase font-normal self-end -mt-1 sm:-mt-1.5 whitespace-nowrap">
           {t("logo-slogan")}
-        </span>
-      </span>
+        </div>
+      </div>
     </Link>
   );
 }

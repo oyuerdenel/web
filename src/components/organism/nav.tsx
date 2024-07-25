@@ -65,15 +65,16 @@ export default function Nav({
       style={{
         width: "calc(100% - 1rem)",
       }}
+      classNames={{
+        wrapper: "px-4 sm:px-6"
+      }}
     >
       <NavbarContent justify="start">
         <NavbarMenuToggle
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="sm:hidden"
         />
-        <NavbarBrand>
-          <Logo />
-        </NavbarBrand>
+        <Logo />
       </NavbarContent>
       <NavbarContent
         justify="end"
