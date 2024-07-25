@@ -9,10 +9,8 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 import Drawer from "@/components/molecules/drawer";
 import Nav from "@/components/organism/nav";
 import ResizableLayout from "@/components/organism/resizable-layout";
-
-const ROLE_TRANSFER = "TRANSFER";
-const ROLE_VERIFY_TRANSFER = "VERIFY";
-const ROLE_READ = "READ";
+import { ROLES } from "@/global";
+import Links from "@/lib/menu";
 
 export default async function Layout({
   children,
@@ -34,39 +32,17 @@ export default async function Layout({
 
   if (!session) redirect("/");
 
-  var links = [
-    {
-      name: t("accounts"),
-      link: "/accounts",
-      icon: "home.svg",
-    },
-    !isCorporate(session) ||
-    session.roles.indexOf(ROLE_TRANSFER) > -1 ||
-    session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1 ||
-    session.roles.indexOf(ROLE_VERIFY_TRANSFER) > -1
-      ? {
-          name: t("transaction"),
-          link: "/transfer",
-          icon: "transaction.svg",
-        }
-      : undefined,
-    {
-      name: "Test",
-      link: "/test",
-      icon: "transaction.svg",
-    },
-    {
-      name: "Bpay",
-      link: "/bpay",
-      icon: "transaction.svg",
-    },
-  ] as SidebarObject[];
-  links = links.filter((link) => !!link);
+  const links = Links(isCorporate(session), session.roles, t);
 
   const NAV_BAR_HEIGHT = 80;
   return (
     <div className="h-full">
-      <NavWithTranslations navBarHeight={NAV_BAR_HEIGHT} user={session.user} />
+      <NavWithTranslations
+        navBarHeight={NAV_BAR_HEIGHT}
+        user={session.user}
+        isCorporate={isCorporate(session)}
+        roles={session.roles}
+      />
       <Drawer
         heightOffset={`${NAV_BAR_HEIGHT}px`}
         styles={{ mainContent: "bg-default-200" }}

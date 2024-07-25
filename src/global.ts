@@ -24,3 +24,9 @@ export const BANKS = [
 
 
 export const BRAND_COLOR = "#248b45";
+
+export const ROLES = {
+  TRANSFER: "TRANSFER",
+  VERIFY_TRANSFER: "VERIFY",
+  READ: "READ",
+}

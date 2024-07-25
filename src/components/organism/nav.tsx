@@ -3,14 +3,16 @@ import { User } from "next-auth";
 
 import {
   Button,
+  Divider,
   Navbar,
-  NavbarBrand,
   NavbarContent,
   NavbarItem,
   NavbarMenu,
   NavbarMenuItem,
   NavbarMenuToggle,
+  cn,
 } from "@nextui-org/react";
+import Image from "next/image";
 import { useState } from "react";
 import TransferButton from "../molecules/transfer-button";
 import TokenTimer from "../molecules/token-timer";
@@ -22,23 +24,33 @@ import Logo from "../atom/logo";
 import { useTheme } from "next-themes";
 import { CiDark, CiLight } from "react-icons/ci";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname, useRouter } from "@/i18n";
+import { Link, usePathname, useRouter } from "@/i18n";
 import { useSensitivity } from "../context/sensitivity";
 import { FiEyeOff, FiEye } from "react-icons/fi";
+import Links from "@/lib/menu";
+import { MdCurrencyExchange } from "react-icons/md";
+
+import { semanticColors } from "@nextui-org/theme";
+import { TbLocation } from "react-icons/tb";
 
 export default function Nav({
   navBarHeight,
   user,
+  isCorporate,
+  roles,
 }: {
   navBarHeight: number;
   user: User;
+  isCorporate: boolean;
+  roles: string[];
 }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isMenuOpen] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
-  const [themeType, setThemeType] = useState(undefined as string | undefined);
+  const [themeType] = useState(undefined as string | undefined);
   const pathname = usePathname();
   const { isBlurred, setIsBlurred } = useSensitivity();
+  const semanticTheme = resolvedTheme?.includes("dark") ? "dark" : "light";
 
   const router = useRouter();
 
@@ -58,6 +70,20 @@ export default function Nav({
 
   const locale = useLocale();
 
+  const links = Links(isCorporate, roles, t);
+  const drawerLinks = [
+    {
+      icon: MdCurrencyExchange,
+      link: "/exrates",
+      name: t("exrates.exchange-rates"),
+    },
+    {
+      icon: TbLocation,
+      link: "/locations",
+      name: t("branches"),
+    },
+  ];
+
   return (
     <Navbar
       maxWidth={"full"}
@@ -66,7 +92,7 @@ export default function Nav({
         width: "calc(100% - 1rem)",
       }}
       classNames={{
-        wrapper: "px-4 sm:px-6"
+        wrapper: "px-4 sm:px-6",
       }}
     >
       <NavbarContent justify="start">
@@ -107,10 +133,46 @@ export default function Nav({
           </ul>
         </NavbarItem>
       </NavbarContent>
-      <NavbarMenu className="bg-background">
-        <NavbarMenuItem key={`theme-item`}>
+      <NavbarMenu className="bg-background gap-2 pt-6">
+        {links.map((link) => {
+          const icon = require("@public/images/" + link.icon);
+          return (
+            <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
+              <Link
+                className={cn(
+                  "p-2 rounded w-full inline-flex flex-row gap-1.5 hover:bg-content2",
+                  pathname == link.link ? "bg-primary-200" : ""
+                )}
+                href={link.link}
+              >
+                <Image src={icon} alt={link.icon} width={25} height={25} />
+                {link.name}
+              </Link>
+            </NavbarMenuItem>
+          );
+        })}
+        <Divider className="my-2" />
+        {drawerLinks.map((link) => (
+          <NavbarMenuItem key={"menu-exchange"} className={"px-0 -my-1"}>
+            <Link
+              className={cn(
+                "p-2 rounded w-full inline-flex flex-row gap-1.5 hover:bg-content2 items-center",
+                pathname == link.link ? "bg-primary-200" : ""
+              )}
+              href={link.link}
+            >
+              <link.icon
+                className="m-1"
+                color={semanticColors[semanticTheme].default[700]}
+              />
+              {link.name}
+            </Link>
+          </NavbarMenuItem>
+        ))}
+        <Divider className="my-2" />
+        <NavbarMenuItem key={`theme-item`} className={"-my-1"}>
           <Button
-            className="w-full text-start justify-start"
+            className="w-full text-start justify-start p-2 rounded"
             variant="light"
             startContent={
               !resolvedTheme?.includes("light") ? (
@@ -121,12 +183,12 @@ export default function Nav({
             }
             onPress={handleToggleTheme}
           >
-            {t('change-theme')}
+            {t("change-theme")}
           </Button>
         </NavbarMenuItem>
         <NavbarMenuItem key={`sensitivity-item`}>
           <Button
-            className="w-full text-start justify-start"
+            className="w-full text-start justify-start p-2 rounded"
             variant="light"
             startContent={
               isBlurred ? (
@@ -144,7 +206,7 @@ export default function Nav({
         </NavbarMenuItem>
         <NavbarMenuItem key={`locale-item`}>
           <Button
-            className="w-full text-start justify-start"
+            className="w-full text-start justify-start p-2 rounded"
             variant="light"
             startContent={
               <div className="text-tiny border-1 rounded-full w-6 h-6 p-1 border-default align-middle text-center">
@@ -155,7 +217,7 @@ export default function Nav({
               router.push(pathname, { locale: locale == "mn" ? "en" : "mn" });
             }}
           >
-            {t('change-locale')}
+            {t("change-locale")}
           </Button>
         </NavbarMenuItem>
       </NavbarMenu>

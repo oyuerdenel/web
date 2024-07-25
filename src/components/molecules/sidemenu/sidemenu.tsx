@@ -1,12 +1,11 @@
 "use client";
 import { SidebarObject } from "@/types";
-import { Divider, Listbox, ListboxItem } from "@nextui-org/react";
+import { Listbox, ListboxItem } from "@nextui-org/react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
 import { TbCheck } from "react-icons/tb";
 
 import Company from "./company";
-import SensitivityToggle from "@/components/molecules/sensitivity-toggle";
 import { useCookies } from "react-cookie";
 import { cn } from "@/lib/tailwindUtils";
 
