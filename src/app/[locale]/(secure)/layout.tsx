@@ -4,12 +4,10 @@ import { isCorporate } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 
-import { SidebarObject } from "@/types";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import Drawer from "@/components/molecules/drawer";
 import Nav from "@/components/organism/nav";
 import ResizableLayout from "@/components/organism/resizable-layout";
-import { ROLES } from "@/global";
 import Links from "@/lib/menu";
 
 export default async function Layout({
