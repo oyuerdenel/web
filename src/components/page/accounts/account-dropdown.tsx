@@ -24,7 +24,7 @@ export default function AccountDropDown({ account }: { account: Account }) {
     // console.log("key: ", key);
     switch (key) {
       case "transaction":
-        router.replace("/transaction/?from_account=" + account.account_no);
+        router.replace("/transfer/?from_account=" + account.account_no);
         break;
       case "statement":
         router.replace("/statement/?account_no=" + account.account_no);
