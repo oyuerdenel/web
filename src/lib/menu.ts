@@ -17,10 +17,7 @@ export default function Links(
     roles.indexOf(ROLES.VERIFY_TRANSFER) > -1
       ? {
           name: t("transaction"),
-          link:
-            roles.indexOf(ROLES.TRANSFER) > -1
-              ? "/transfer"
-              : "/transfer/verify",
+          link: !isCorporate ? "/transfer" : "/transfer/verify",
           icon: "transaction.svg",
         }
       : undefined,
