@@ -3,7 +3,7 @@ import Countdown from "react-countdown";
 import { useAuth } from "@/components/context/auth";
 import { usePathname, useSearchParams } from "next/navigation";
 import { LuRefreshCw } from "react-icons/lu";
-import { useCallback } from "react";
+import { ReactNode, useCallback } from "react";
 
 //import { Button } from "../atom";
 import { Tooltip } from "@nextui-org/react";
@@ -30,20 +30,14 @@ export default function TokenTimer({ ...props }) {
 
   const t = useTranslations("security");
 
-  if (!countdownDate) return null;
-
-  return (
-    <div
-      {...props}
-      className="flex gap-1 items-center font-semibold text-default-500"
-    >
-      <Tooltip showArrow={true} content={t("refresh-session")}>
-        <HeaderButton
-          onPress={handleRefreshToken}
-        >
-          <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
-        </HeaderButton>
-      </Tooltip>
+  var content: ReactNode;
+  if (!countdownDate) {
+    content = renderer({
+      formatted: { minutes: "--", seconds: "--" },
+      completed: false,
+    });
+  } else {
+    content = (
       <Countdown
         key={`timer_${countdownDate}`}
         date={countdownDate}
@@ -52,6 +46,20 @@ export default function TokenTimer({ ...props }) {
         }}
         renderer={renderer}
       />
+    );
+  }
+
+  return (
+    <div
+      {...props}
+      className="flex gap-1 items-center font-semibold text-default-500"
+    >
+      <Tooltip showArrow={true} content={t("refresh-session")}>
+        <HeaderButton onPress={handleRefreshToken} isDisabled={!countdownDate}>
+          <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
+        </HeaderButton>
+      </Tooltip>
+      {content}
     </div>
   );
 }
@@ -70,9 +78,12 @@ const renderer = ({
   return (
     <div
       suppressHydrationWarning
-      className={cn("align-middle text-center w-9 sm:w-12 mb-1 text-sm sm:text-medium", {
-        "text-danger": +minutes == 0,
-      })}
+      className={cn(
+        "align-middle text-center w-9 sm:w-12 mb-1 text-sm sm:text-medium",
+        {
+          "text-danger": +minutes == 0,
+        }
+      )}
     >
       {minutes}:{seconds}
     </div>
