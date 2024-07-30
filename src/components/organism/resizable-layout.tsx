@@ -37,7 +37,7 @@ export default function ResizableLayout({
       style={{
         width: "calc(100% - 1rem)",
         margin: "0.5rem",
-        minHeight: `calc(100vh - ${navBarHeight + 10}px)`,
+        minHeight: `calc(100vh - ${navBarHeight + 29}px)`,
       }}
     >
       <ResizablePanel

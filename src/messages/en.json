@@ -42,6 +42,7 @@
     "logo-name": "Bogd bank",
     "logo-slogan": "Inspiring trust",
     "copyright": "Copyright © 2024. Bogd bank - Inspiring trust.",
+    "_copyright": "Bogd Bank. Copyright @ {year} - Version {version}",
     "version": "Version",
     "corp": "Corporate",
     "citizen": "Personal",

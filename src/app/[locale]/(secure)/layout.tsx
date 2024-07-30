@@ -28,6 +28,7 @@ export default async function Layout({
     ["global", "security"]
   );
 
+  const { version } = require("../../../../package.json");
   if (!session) redirect("/");
 
   const links = Links(isCorporate(session), session.roles, t);
@@ -52,6 +53,12 @@ export default async function Layout({
         >
           {children}
         </ResizableLayoutWithTranslations>
+        <div className="text-tiny px-6 -mt-1 pb-2">
+          {t("_copyright", {
+            year: new Date().getFullYear(),
+            version: `${version}.${process.env.NEXT_PUBLIC_BUILD_NUMBER}`,
+          })}
+        </div>
       </Drawer>
     </div>
   );
