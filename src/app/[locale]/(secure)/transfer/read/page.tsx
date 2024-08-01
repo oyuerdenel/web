@@ -3,13 +3,14 @@ import { authOptions } from "@/app/auth.config";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import ReadTransactions from "@/components/page/transfer/read/list";
+import { Suspense } from "react";
 
 export default async function Page() {
-  const session = await getServerSession(authOptions);
-
   return (
     <div>
-      <ReadTransactions />
+      <Suspense fallback="loading...">
+        <ReadTransactions />
+      </Suspense>
     </div>
   );
 }

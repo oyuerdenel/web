@@ -55,7 +55,6 @@ export default function CorporateTab({ roles }: { roles: string[] }) {
       selectedKey={pathname}
       onSelectionChange={(key: Key) => {
         router.push(key as string);
-        return false;
       }}
     >
       {links.map((link) => (

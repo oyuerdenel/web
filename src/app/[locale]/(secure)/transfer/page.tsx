@@ -7,6 +7,7 @@ import TransactionForm, {
   TransactionFormProps,
 } from "@/components/page/transfer/form";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
+import { Suspense } from "react";
 
 export default async function Page({
   searchParams,
@@ -24,6 +25,8 @@ export default async function Page({
   if (!session) redirect("/?callbackUrl=/transfer");
 
   return (
-    <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
+    <Suspense fallback="loading...">
+      <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
+    </Suspense>
   );
 }

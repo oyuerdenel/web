@@ -1,5 +1,6 @@
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import TransferBulkForm from "@/components/page/transfer/bulk/form";
+import { Suspense } from "react";
 
 const initialFormState = { message: null, errors: {} };
 
@@ -9,5 +10,9 @@ export default function Page() {
     ["global", "transfer", "transfer.errors"]
   );
 
-  return <TranslatedTransferBulkForm />;
+  return (
+    <Suspense fallback="loading...">
+      <TranslatedTransferBulkForm />
+    </Suspense>
+  );
 }
