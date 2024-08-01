@@ -62,6 +62,7 @@ export default function TwoFactAuth({
     </div>
   );
 }
+
 const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => {
   const { getInputWrapperProps, getInputProps, domRef } = useInput({
     ...props,
@@ -88,6 +89,8 @@ const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => 
     </div>
   );
 });
+
+Input2fa.displayName = "Input2fa";
 
 // declare module "react-digit-input" {
 //   interface InputAttributes {
