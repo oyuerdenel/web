@@ -33,7 +33,6 @@ export default function ConfirmCodeForm({
       // console.log("formData", formData);
       onSuccess(formData.get("remember_this_device") ?? false);
     } catch (e) {
-      console.log(e);
       setCode("");
       if (e instanceof BogdError) {
         setErrorMessage(e.message);

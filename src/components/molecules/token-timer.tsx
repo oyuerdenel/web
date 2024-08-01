@@ -17,7 +17,7 @@ export default function TokenTimer({
   ...props
 }: {
   onComplete?: () => void;
-  disableRefresh: boolean
+  disableRefresh?: boolean
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
