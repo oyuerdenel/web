@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 import { useCookies } from "react-cookie";
 import { SubmitButton } from "@/components/atom";
 import { useTheme } from "next-themes";
+import { TokenTimer } from "@/components/molecules";
 
 export default function LoginForm({
   searchParams,
@@ -146,8 +147,10 @@ export default function LoginForm({
     }
 
     if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
-    else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) setShow2FA(user as object);
-    else {
+    else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
+      setCountdownDate(exp * 1000);
+      setShow2FA(user as object);
+    } else {
       setCountdownDate(exp * 1000);
       if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
         router.replace(searchParams.callbackUrl);
@@ -165,64 +168,82 @@ export default function LoginForm({
   return (
     <div>
       <h2 className="ml-3">{t("login")}</h2>
-      <form onSubmit={handleSubmit} style={{ width: "100%" }}>
-        <div className="flex w-full flex-wrap md:flex-row p-3 ">
-          <Input
-            isRequired
-            type="text"
-            name="username"
-            label={t("username")}
-            fullWidth
-            className="mb-3"
-          />
-          {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
-          <Input
-            isRequired
-            type={isVisible ? "text" : "password"}
-            name="password"
-            label={t("password")}
-            fullWidth
-            endContent={
-              <button
-                className="focus:outline-none"
-                type="button"
-                onClick={toggleVisibility}
-              >
-                {isVisible ? (
-                  <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
-                ) : (
-                  <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
-                )}
-              </button>
-            }
-          />
-        </div>
-        <div className="p-3 mb-4">
-          <Link href="forgot-password" className="text-xs float-right">
-            {t("forgot-password")}
-          </Link>
-        </div>
-        <div>
-          <SubmitButton fullWidth color={"primary"}>
-            {t("login")}
-          </SubmitButton>
-        </div>
-        <div>
-          <Button fullWidth color={"secondary"} className="mt-2">
-            {t("sign-up")}
-          </Button>
-        </div>
-      </form>
+      {!show2FA && (
+        <form onSubmit={handleSubmit} style={{ width: "100%" }}>
+          <div className="flex w-full flex-wrap md:flex-row p-3 ">
+            <Input
+              isRequired
+              type="text"
+              name="username"
+              label={t("username")}
+              fullWidth
+              className="mb-3"
+            />
+            {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
+            <Input
+              isRequired
+              type={isVisible ? "text" : "password"}
+              name="password"
+              label={t("password")}
+              fullWidth
+              endContent={
+                <button
+                  className="focus:outline-none"
+                  type="button"
+                  onClick={toggleVisibility}
+                >
+                  {isVisible ? (
+                    <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
+                  ) : (
+                    <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
+                  )}
+                </button>
+              }
+            />
+          </div>
+          <div className="p-3 mb-4">
+            <Link href="forgot-password" className="text-xs float-right">
+              {t("forgot-password")}
+            </Link>
+          </div>
+          <div>
+            <SubmitButton fullWidth color={"primary"}>
+              {t("login")}
+            </SubmitButton>
+          </div>
+          <div>
+            <Button fullWidth color={"secondary"} className="mt-2">
+              {t("sign-up")}
+            </Button>
+          </div>
+        </form>
+      )}
 
       {show2FA && (
-        <div>
+        <div className="p-3">
+          <TokenTimer
+            disableRefresh
+            onComplete={() => {
+              setShow2FA(null);
+            }}
+          />
           <ConfirmationChannelChoiceForm
+            hideCancel
             onSuccess={(resp: any) => {
               setVId(resp.v_id);
             }}
             userData={show2FA}
+            onError={() => {
+              setShow2FA(null);
+            }}
           />
-          <ConfirmCodeForm vId={vId} onSuccess={handleConfirmCodeSuccess} />
+          <ConfirmCodeForm
+            vId={vId}
+            onSuccess={handleConfirmCodeSuccess}
+            onCancel={() => {
+              setShow2FA(null);
+            }}
+          />
         </div>
       )}
 

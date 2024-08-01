@@ -9,22 +9,22 @@ import { useTranslations } from "next-intl";
 
 import { CancelButton } from "@/components/atom";
 import Button from "@/components/atom/button";
+import { BogdError } from "@/lib/utils";
 
 export default function ConfirmCodeForm({
   vId = "",
   onSuccess = () => {},
   onError = () => {},
-  onResend = (e: any) => {},
   onCancel = (e: any) => {},
 }: {
   vId: string | number;
   onSuccess?: Function;
   onError?: Function;
-  onResend?: (e: any) => void;
   onCancel?: (e: any) => void;
 }) {
   const t = useTranslations("security");
   const [code, setCode] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const formData = new FormData(e.target as HTMLFormElement);
@@ -33,8 +33,11 @@ export default function ConfirmCodeForm({
       // console.log("formData", formData);
       onSuccess(formData.get("remember_this_device") ?? false);
     } catch (e) {
-      // console.log(e);
+      console.log(e);
       setCode("");
+      if (e instanceof BogdError) {
+        setErrorMessage(e.message);
+      }
       onError(e);
     }
     return false;
@@ -42,9 +45,9 @@ export default function ConfirmCodeForm({
 
   return (
     <div>
-      <h3>Verification code sent</h3>
+      <h3>{t("confirm-code-sent-title")}</h3>
       <form onSubmit={handleSubmit}>
-        <TwoFactAuth value={code} onChange={(val) => setCode(val)} />
+        <TwoFactAuth value={code} onChange={(val) => {setCode(val); setErrorMessage("");}} />
         <input type="hidden" name="code" value={code} />
         <input type="hidden" name="v_id" value={vId} />
 
@@ -53,14 +56,12 @@ export default function ConfirmCodeForm({
             {t("remember-this-device")}
           </Checkbox>
         </div>
+        {errorMessage && <span className="text-danger">{errorMessage}</span>}
         <div className="flex gap-1">
-          <CancelButton onPress={onCancel} />
-          <Button variant="bordered" onPress={onResend}>
-            {t("resend")}
-          </Button>
           <Button type="submit" color="primary">
             {t("verify")}
           </Button>
+          <CancelButton onPress={onCancel} />
         </div>
       </form>
     </div>

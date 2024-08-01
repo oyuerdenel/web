@@ -1,6 +1,6 @@
-import React from "react";
+import React, { forwardRef } from "react";
 
-import { Input } from "@nextui-org/react";
+import { useInput } from "@nextui-org/react";
 import useDigitInput, { InputAttributes } from "react-digit-input";
 
 export default function TwoFactAuth({
@@ -20,8 +20,8 @@ export default function TwoFactAuth({
   const className = "w-12 !text-xl text-center";
 
   return (
-    <div className="flex justify-between items-center is-filled">
-      <input
+    <div className="flex justify-start items-center is-filled gap-1">
+      <Input2fa
         className={className}
         name="2fa1"
         inputMode="decimal"
@@ -29,31 +29,31 @@ export default function TwoFactAuth({
         autoFocus
         autoComplete="one-time-code"
       />
-      <input
+      <Input2fa
         className={className}
         name="2fa2"
         inputMode="decimal"
         {...digits[1]}
       />
-      <input
+      <Input2fa
         className={className}
         name="2fa3"
         inputMode="decimal"
         {...digits[2]}
       />
-      <input
+      <Input2fa
         className={className}
         name="2fa4"
         inputMode="decimal"
         {...digits[3]}
       />
-      <input
+      <Input2fa
         className={className}
         name="2fa5"
         inputMode="decimal"
         {...digits[4]}
       />
-      <input
+      <Input2fa
         className={className}
         name="2fa6"
         inputMode="decimal"
@@ -62,6 +62,32 @@ export default function TwoFactAuth({
     </div>
   );
 }
+const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => {
+  const { getInputWrapperProps, getInputProps, domRef } = useInput({
+    ...props,
+    classNames: {
+      input: "w-8 text-center bg-transparent",
+      inputWrapper: "items-center justify-center px-1 w-10",
+    },
+  });
+
+  const { className: inputClassName, ref: inputRef } = getInputProps();
+  return (
+    <div
+      {...getInputWrapperProps()}
+      role="button"
+      onClick={() => {
+        domRef.current?.focus();
+      }}
+    >
+      <input
+        {...props}
+        ref={ref}
+        className={`${inputClassName} ${className}`}
+      />
+    </div>
+  );
+});
 
 // declare module "react-digit-input" {
 //   interface InputAttributes {

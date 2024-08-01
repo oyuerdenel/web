@@ -20,7 +20,11 @@
     "passwords-do-not-match": "Шинэ нууц үг таарахгүй байна",
     "please-relogin": "Дахин нэвтэрнэ үү",
     "session-expired-relogin": "Нэвтрэх эрхийн хугацаа дууссан байна. Та дахин нэвтэрнэ үү",
-    "refresh-session": "Цаг шинэчлэх"
+    "refresh-session": "Цаг шинэчлэх",
+    "channel-choice-label": "Дараах аргуудаас нэгийг сонгоно уу",
+    "2FA-form-channel-title": "Бид таныг мөн эсэхийг баталгаажуулах хэрэгтэй байна.",
+    "send": "Явуулах",
+    "confirm-code-sent-title": "Баталгаажуулах код илгээгдсэн, оруулна уу"
   },
   "accounts": {
     "accounts": "Данс",

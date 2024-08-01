@@ -17,20 +17,24 @@ export default function ConfirmationChannelChoiceForm({
   onSuccess = () => {},
   onError = () => {},
   onCancel = (e) => {},
+  hideCancel = false
 }: {
   userData: any;
   onSuccess?: Function;
   onError?: Function;
   onCancel?: (e: any) => void;
+  hideCancel: boolean
 }) {
   const t = useTranslations("security");
 
   const [selected, setSelected] = useState("mobile");
+  const [sent, setSent] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const formData = new FormData(e.target as HTMLFormElement);
+    setSent(true);
     try {
       const resp = processResponse(await sendConfirmation(formData));
       onSuccess(resp);
@@ -48,10 +52,10 @@ export default function ConfirmationChannelChoiceForm({
 
   return (
     <div>
-      <h3>2FA confirmation code channel selection</h3>
+      <h3>{t("2FA-form-channel-title")}</h3>
       <form onSubmit={handleSubmit} style={{ width: "75%" }}>
         <RadioGroup
-          label="Choose one of the following channels"
+          label={t("channel-choice-label")}
           value={selected}
           onValueChange={setSelected}
           name="method"
@@ -62,10 +66,10 @@ export default function ConfirmationChannelChoiceForm({
             </Radio>
           ))}
         </RadioGroup>
-        <Button type="submit" color="primary">send</Button>
-        <Button onPress={onCancel}>
-          cancel
-        </Button>
+        <Button type="submit" color="primary">{sent?t("resend"):t("send")}</Button>
+        {!hideCancel && <Button onPress={onCancel}>
+          {t("cancel")}
+        </Button>}
       </form>
     </div>
   );

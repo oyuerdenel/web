@@ -11,7 +11,14 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/tailwindUtils";
 import HeaderButton from "./header-button";
 
-export default function TokenTimer({ ...props }) {
+export default function TokenTimer({
+  onComplete,
+  disableRefresh = false,
+  ...props
+}: {
+  onComplete?: () => void;
+  disableRefresh: boolean
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const {
@@ -42,7 +49,11 @@ export default function TokenTimer({ ...props }) {
         key={`timer_${countdownDate}`}
         date={countdownDate}
         onComplete={() => {
-          onOpenAuthRequiredModal(callbackUrl);
+          if(onComplete) {
+            onComplete();
+          } else {
+            onOpenAuthRequiredModal(callbackUrl);
+          }
         }}
         renderer={renderer}
       />
@@ -54,11 +65,16 @@ export default function TokenTimer({ ...props }) {
       {...props}
       className="flex gap-1 items-center font-semibold text-default-500"
     >
-      <Tooltip showArrow={true} content={t("refresh-session")}>
-        <HeaderButton onPress={handleRefreshToken} isDisabled={!countdownDate}>
-          <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
-        </HeaderButton>
-      </Tooltip>
+      {!disableRefresh && (
+        <Tooltip showArrow={true} content={t("refresh-session")}>
+          <HeaderButton
+            onPress={handleRefreshToken}
+            isDisabled={!countdownDate}
+          >
+            <LuRefreshCw className="text-base text-default-500 pointer-events-none" />
+          </HeaderButton>
+        </Tooltip>
+      )}
       {content}
     </div>
   );
