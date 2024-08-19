@@ -1,4 +1,5 @@
 export const BOGD_BANK_BIC = "BOGDMNUB";
+export const UUID_COOKIE_NAME ="bogd_uuid";
 
 export const BANKS = [
   "380000",

@@ -25,6 +25,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { ApiResponse, StatementRequestBody, StatementResponse } from "./types";
 import { redirect } from "next/navigation";
+import { UUID_COOKIE_NAME } from "@/global";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -117,7 +118,7 @@ const buildHeaders = async (
    * set default values
    */
   if (!uuid) {
-    uuid = cookies().get("uuid")?.value;
+    uuid = cookies().get(UUID_COOKIE_NAME)?.value;
   }
   if (!device) {
     const ua = UAParser(headers().get("User-Agent") ?? undefined);

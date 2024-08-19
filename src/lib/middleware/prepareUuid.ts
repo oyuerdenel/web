@@ -1,3 +1,4 @@
+import { UUID_COOKIE_NAME } from "@/global";
 import { NextRequest, NextResponse } from "next/server";
 
 /**
@@ -13,11 +14,13 @@ export default async function prepareUuid(
   req: NextRequest,
   executionChain: Array<Function>
 ) {
-  if (!req.cookies.has("uuid")) {
+  if (!req.cookies.has(UUID_COOKIE_NAME)) {
     const uuid = await crypto.randomUUID();
     executionChain.push((response: NextResponse) => {
-      response.cookies.set("uuid", uuid, {
-        expires: Date.now() - 10 * 365 * 24 * 60 * 60 * 1000,
+      response.cookies.set(UUID_COOKIE_NAME, uuid, {
+        expires: Date.now() + 10 * 365 * 24 * 60 * 60 * 1000,
+        sameSite: "strict",
+        // secure: process.env.NODE_ENV === "production",
       });
     });
   }
