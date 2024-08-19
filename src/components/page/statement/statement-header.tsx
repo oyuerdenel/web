@@ -2,7 +2,7 @@ import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 
-export default async function StatementTable({
+export default async function StatementHeader({
   children,
 }: {
   children: React.ReactNode;

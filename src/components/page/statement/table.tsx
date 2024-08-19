@@ -11,7 +11,7 @@ import { Fragment } from "react";
 import { Image } from "@nextui-org/react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useFormatter } from "next-intl";
-import StatementHeader, { TableWidth } from "./statement-table";
+import StatementHeader, { TableWidth } from "./statement-header";
 import Span from "@/components/atom/sensitive-span";
 import { getTranslations } from "next-intl/server";
 const lodash = require("lodash");

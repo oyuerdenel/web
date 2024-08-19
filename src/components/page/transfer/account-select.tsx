@@ -35,25 +35,6 @@ export default function AccountSelect({
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
 
   useEffect(() => {
-    if (Array.isArray(accounts)) {
-      if (defaultAccount) {
-        const selectedAccount = accounts.find(
-          (acct) => acct.account_no == defaultAccount
-        );
-        if (selectedAccount) {
-          var selection = new Set<string>();
-          selection.add(selectedAccount.account_no);
-          handleSelectionChange(selection);
-        }
-      } else if (accounts.length == 1) {
-        var selection = new Set<string>();
-        selection.add(accounts[0].account_no);
-        handleSelectionChange(selection);
-      }
-    }
-  }, [accounts]);
-
-  useEffect(() => {
     (fetchAccounts() as Promise<BogdResponse<AccountListResponse>>)
       .then((data) => {
         const accounts_temp = processResponse(data) as AccountListResponse;
@@ -76,6 +57,25 @@ export default function AccountSelect({
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (Array.isArray(accounts)) {
+      if (defaultAccount) {
+        const selectedAccount = accounts.find(
+          (acct) => acct.account_no == defaultAccount
+        );
+        if (selectedAccount) {
+          var selection = new Set<string>();
+          selection.add(selectedAccount.account_no);
+          handleSelectionChange(selection);
+        }
+      } else if (accounts.length == 1) {
+        var selection = new Set<string>();
+        selection.add(accounts[0].account_no);
+        handleSelectionChange(selection);
+      }
+    }
+  }, [accounts]);
 
   const handleSelectionChange = (selectedAccounts: Selection) => {
     if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
