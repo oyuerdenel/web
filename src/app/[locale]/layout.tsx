@@ -11,6 +11,7 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 const nunito = Nunito({
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
   display: 'swap',
+  variable: '--font-nunito',
 })
 
 export const metadata: Metadata = {
@@ -34,10 +35,8 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang={locale} suppressHydrationWarning className="bg-default-200">
-      <body
-        className={cn("font-sans antialiased", nunito.className)}
-      >
+    <html lang={locale} suppressHydrationWarning className={cn("font-sans antialiased", nunito.variable, "bg-default-200")}>
+      <body>
         <ProvidersWithTranslations>
           {children}
         </ProvidersWithTranslations>
