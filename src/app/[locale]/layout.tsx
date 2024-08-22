@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 
-//import { Manrope, Roboto, Roboto_Serif } from 'next/font/google'
 
 import Providers from "@/app/providers";
 import "../globals.css";
 import { getTranslations } from "next-intl/server";
-import { Inter as FontSans } from "next/font/google";
+import { Nunito } from 'next/font/google';
 import { cn } from "@/lib/tailwindUtils";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
-const fontSans = FontSans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-});
+const nunito = Nunito({
+  subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   title: "Богд банк",
   description: "Итгэл түгээнэ",
@@ -36,7 +36,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning className="bg-default-200">
       <body
-        className={cn("font-sans antialiased", fontSans.variable)}
+        className={cn("font-sans antialiased", nunito.className)}
       >
         <ProvidersWithTranslations>
           {children}
