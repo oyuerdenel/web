@@ -40,14 +40,16 @@ export const authOptions: NextAuthOptions = {
 
         const ua = UAParser(headers().get("User-Agent") || undefined);
 
-        let authResponse = await callApi(APIS.LOGIN_NEW_DEVICE, {
-          v_id: vid,
-          add: saveDevice && saveDevice != "false" ? "true" : "false",
-          os_version: `${ua.os.name} ${ua.os.version}`,
-          app_version: `${ua.browser.name} ${ua.browser.version}`,
-        });
+        const caller = async () => {
+          return await callApi(APIS.LOGIN_NEW_DEVICE, {
+            v_id: vid,
+            add: saveDevice && saveDevice != "false" ? "true" : "false",
+            os_version: `${ua.os.name} ${ua.os.version}`,
+            app_version: `${ua.browser.name} ${ua.browser.version}`,
+          });
+        };
 
-        return processAuthResponse(authResponse);
+        return await processAuthResponse(caller);
       },
     }),
     CredentialsProvider({
@@ -64,14 +66,16 @@ export const authOptions: NextAuthOptions = {
 
         const ua = UAParser(headers().get("User-Agent") || undefined);
 
-        let authResponse = await callApi(APIS.LOGIN_CORP, {
-          username,
-          password,
-          os_version: `${ua.os.name} ${ua.os.version}`,
-          app_version: `${ua.browser.name} ${ua.browser.version}`,
-        });
+        const caller = async () => {
+          return await callApi(APIS.LOGIN_CORP, {
+            username,
+            password,
+            os_version: `${ua.os.name} ${ua.os.version}`,
+            app_version: `${ua.browser.name} ${ua.browser.version}`,
+          });
+        };
 
-        return processAuthResponse(authResponse);
+        return await processAuthResponse(caller);
       },
     }),
     CredentialsProvider({
@@ -89,14 +93,15 @@ export const authOptions: NextAuthOptions = {
         const ua = UAParser(headers().get("User-Agent") || undefined);
 
         // console.log("authorize");
-        let authResponse = null;
-        authResponse = await callApi(APIS.LOGIN, {
-          username,
-          password,
-          os_version: `${ua.os.name} ${ua.os.version}`,
-          app_version: `${ua.browser.name} ${ua.browser.version}`,
-        });
-        return processAuthResponse(authResponse, password);
+        const caller = async () => {
+          return await callApi(APIS.LOGIN, {
+            username,
+            password,
+            os_version: `${ua.os.name} ${ua.os.version}`,
+            app_version: `${ua.browser.name} ${ua.browser.version}`,
+          });
+        };
+        return await processAuthResponse(caller, password);
       },
     }),
   ],
@@ -138,15 +143,39 @@ export const authOptions: NextAuthOptions = {
   },
 };
 
-function processAuthResponse(
-  authResponse: ApiResponse<any>,
+async function processAuthResponse(
+  callFunction: () => Promise<ApiResponse<any>>,
   password?: string
 ) {
   // console.log("authResponse: ", authResponse);
-  if (!authResponse.success) {
+  let authResponse: ApiResponse<any> | null = null;
+  try {
+    authResponse = await callFunction();
+  } catch (e) {
+    if (e instanceof BogdError) {
+      throw BogdError.ErrorJson(e.code, e.message);
+    } else if (e instanceof TypeError) {
+      throw BogdError.ErrorJson(
+        ErrorCode.FetchError,
+        "Сэрвэртэй холбогдоход алдаа гарлаа [TypeError: " + e.message + "]"
+      );
+    } else if (e instanceof Error) {
+      throw BogdError.ErrorJson(
+        ErrorCode.FetchError,
+        "Сэрвэртэй холбогдоход алдаа гарлаа [Error: " + e.message + "]"
+      );
+    } else {
+      throw BogdError.ErrorJson(
+        ErrorCode.UnknownError,
+        "Сэрвэртэй холбогдоход алдаа гарлаа [" + (e as string) + "]"
+      );
+    }
+  }
+
+  if (!authResponse?.success) {
     throw BogdError.ErrorJson(
       ErrorCode.RemoteError,
-      authResponse.message as string
+      (authResponse?.message as string) || "unknown error"
     );
   }
 
