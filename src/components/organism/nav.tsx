@@ -32,6 +32,7 @@ import { MdCurrencyExchange } from "react-icons/md";
 
 import { semanticColors } from "@nextui-org/theme";
 import { TbLocation } from "react-icons/tb";
+import { getComponentForName } from "../svg";
 
 export default function Nav({
   navBarHeight,
@@ -135,7 +136,7 @@ export default function Nav({
       </NavbarContent>
       <NavbarMenu className="bg-background gap-2 pt-6">
         {links.map((link) => {
-          const icon = require("@public/images/" + link.icon);
+          const ItemIcon = getComponentForName(link.icon);
           return (
             <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
               <Link
@@ -145,7 +146,9 @@ export default function Nav({
                 )}
                 href={link.link}
               >
-                <Image src={icon} alt={link.icon} width={25} height={25} />
+                <ItemIcon
+                  size="1.3em"
+                />
                 {link.name}
               </Link>
             </NavbarMenuItem>

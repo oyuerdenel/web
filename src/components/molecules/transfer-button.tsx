@@ -3,16 +3,12 @@
 import { useRouter } from "next/navigation";
 import HeaderButton from "./header-button";
 import { useTranslations } from "next-intl";
-import { semanticColors } from "@nextui-org/theme";
-import { useTheme } from "next-themes";
 import Transaction from "../svg/transaction";
 
 export default function TransferButton() {
   const t = useTranslations("global");
   const router = useRouter();
 
-  const { resolvedTheme } = useTheme();
-  const semanticTheme = resolvedTheme?.includes("dark") ? "dark" : "light";
   return (
     <>
       <HeaderButton
@@ -26,7 +22,6 @@ export default function TransferButton() {
         startContent={
           <Transaction
             className="fill-primary-foreground"
-            fill={undefined}
           />
         }
       >

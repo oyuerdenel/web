@@ -1,13 +1,14 @@
 "use client";
 import { SidebarObject } from "@/types";
-import { Listbox, ListboxItem } from "@nextui-org/react";
+import { Listbox, ListboxItem, semanticColors } from "@nextui-org/react";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { TbCheck } from "react-icons/tb";
+import { TbChevronRight } from "react-icons/tb";
 
 import Company from "./company";
 import { useCookies } from "react-cookie";
 import { cn } from "@/lib/tailwindUtils";
+import { getComponentForName } from "@/components/svg";
 
 export default function SidebarMenu({
   items,
@@ -31,44 +32,49 @@ export default function SidebarMenu({
       )}
       <div className="flex h-full">
         <Listbox
-          aria-label="Listbox menu with icons"
-          variant="flat"
+          items={items}
+          aria-label="Side menu"
+          variant="solid"
+          color="primary"
+          selectionMode="single"
+          hideSelectedIcon
           classNames={{ base: "p-2" }}
+          itemClasses={{
+            base: cn(
+              "rounded-sm",
+              "data-[hover=true]:bg-content3",
+              "data-[hover=true]:text-content3-foreground",
+              "data-[selectable=true]:focus:bg-content3",
+              "data-[selectable=true]:focus:text-content3-foreground",
+              "aria-selected:!bg-primary",
+              "aria-selected:!text-primary-foreground"
+            ),
+          }}
+          defaultSelectedKeys={new Set([pathname])}
+          disallowEmptySelection
+          onSelectionChange={(keys) => {
+            items.forEach((item) => {
+              if (item.link == Array.from(keys)[0]) {
+                router.push(item.link);
+              }
+            });
+          }}
         >
-          {items.map((item) => {
-            const icon = require("@public/images/" + item.icon);
-
+          {(item) => {
+            const ItemIcon = getComponentForName(item.icon);
             return (
               <ListboxItem
-                selectedIcon
                 key={item.link}
-                startContent={
-                  <Image
-                    priority
-                    src={icon}
-                    alt={item.icon}
-                    width={25}
-                    height={25}
-                  />
-                }
-                endContent={item.link === pathname ? <TbCheck /> : ""}
+                startContent={<ItemIcon size="1.3em" />}
                 textValue={item.name}
-                onClick={() => {
-                  router.push(item.link || "");
-                }}
-                color="primary"
-                className={cn(
-                  `text-sm/[14px] `,
-                  item.link === pathname ? "primary" : "secondary",
-                  {
-                    "bg-primary-200": item.link === pathname,
-                  }
-                )}
+                selectedIcon={({ isSelected }) =>
+                  isSelected ? <TbChevronRight /> : undefined
+                }
               >
                 {item.name}
               </ListboxItem>
             );
-          })}
+          }}
         </Listbox>
       </div>
     </div>

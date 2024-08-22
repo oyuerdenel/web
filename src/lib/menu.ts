@@ -10,7 +10,7 @@ export default function Links(
     {
       name: t("accounts"),
       link: "/accounts",
-      icon: "home.svg",
+      icon: "home",
     },
     !isCorporate ||
     roles.indexOf(ROLES.TRANSFER) > -1 ||
@@ -21,18 +21,18 @@ export default function Links(
             !isCorporate || roles.indexOf(ROLES.TRANSFER) > -1
               ? "/transfer"
               : "/transfer/verify",
-          icon: "transaction.svg",
+          icon: "transaction",
         }
       : undefined,
     {
       name: "Test",
       link: "/test",
-      icon: "transaction.svg",
+      icon: "transaction",
     },
     {
       name: "Bpay",
       link: "/bpay",
-      icon: "transaction.svg",
+      icon: "transaction",
     },
   ] as SidebarObject[];
   links = links.filter((link) => !!link);
