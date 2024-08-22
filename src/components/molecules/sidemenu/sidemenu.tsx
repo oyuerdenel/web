@@ -38,10 +38,11 @@ export default function SidebarMenu({
           color="primary"
           selectionMode="single"
           hideSelectedIcon
-          classNames={{ base: "p-2" }}
+          classNames={{ base: "p-sm", list: "gap-sm" }}
           itemClasses={{
             base: cn(
-              "rounded-sm",
+              "rounded-sm py-xs gap-ssm",
+              isCollapsed?"px-xs":"px-sm",
               "data-[hover=true]:bg-content3",
               "data-[hover=true]:text-content3-foreground",
               "data-[selectable=true]:focus:bg-content3",
@@ -65,7 +66,11 @@ export default function SidebarMenu({
             return (
               <ListboxItem
                 key={item.link}
-                startContent={<ItemIcon size="1.3em" />}
+                startContent={
+                  <div className="p-xxs">
+                    <ItemIcon size="1.25rem" />
+                  </div>
+                }
                 textValue={item.name}
                 selectedIcon={({ isSelected }) =>
                   isSelected ? <TbChevronRight /> : undefined

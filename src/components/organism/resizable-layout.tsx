@@ -54,7 +54,7 @@ export default function ResizableLayout({
         }}
         className={cn("hidden sm:block",
           {
-            "min-w-[50px] transition-all duration-150 ease-in-out": isCollapsed,
+            "min-w-[48px] transition-all duration-150 ease-in-out": isCollapsed,
             "min-w-[150px] max-w-[250px]": !isCollapsed
           }
         )}

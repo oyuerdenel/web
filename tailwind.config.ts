@@ -2,6 +2,7 @@ import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 const { nextui } = require("@nextui-org/react");
 import { BRAND_COLOR } from "./src/global";
+import { SiSmart } from "react-icons/si";
 
 // HTML дээрх хэлбэржүүлэлт хийх - https://tailwindcomponents.com/cheatsheet/
 
@@ -11,18 +12,13 @@ const lightBase = {
     foreground: "#09090b",
     // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     primary: {
-      50: "#f5f9f5",
-      100: "#eaf3eb", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-      200: "#d6e7d7",
-      300: "#c1dcc4",
-      400: "#acd0b1",
-      500: "#98c49e",
-      600: "#83b98b",
-      700: "#6ead79",
-      800: "#59a167",
-      900: "#419656",
+      500: "#00674f",
+      400: "#008060",
+      300: "#00A075",
+      200: "#05C48E",
+      100: "#29DEA5",
       foreground: "#ffffff",
-      DEFAULT: "#248b45", /// Үндсэн өнгө
+      DEFAULT: "#008060", /// Үндсэн өнгө
     },
     // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     secondary: {
@@ -47,18 +43,13 @@ const darkBase = {
     background: "#090B09", // Ерөнхий dark theme өнгө
     foreground: "#fafafa",
     primary: {
-      50: "#0d130e",
-      100: "#111912", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-      200: "#152417",
-      300: "#192f1d",
-      400: "#1c3b22",
-      500: "#1e4828",
-      600: "#20542d",
-      700: "#226133",
-      800: "#236f38",
-      900: "#247c3e",
+      500: "#05C48E",
+      400: "#00A075",
+      300: "#008060",
+      200: "#00674f",
+      100: "#054234",
       foreground: "#ffffff",
-      DEFAULT: "#248b45", /// Үндсэн өнгө
+      DEFAULT: "#00A075", /// Үндсэн өнгө
     },
   },
 };
@@ -85,6 +76,19 @@ const config: Config = {
     },
     extend: {
       // Богд үндсэн өнгө, ямар theme ашиглагдахаас үл хамаарч ашиглаж болно
+      spacing: {
+        xxs: "0.125rem", // -0.5
+        xs: "0.25rem", // -1, 4px
+        sm: "0.5rem", // -2
+        ssm: "0.75rem", // -3
+        md: "1rem", // -4, 16px
+        mmd: "1.25rem", // -5
+        lg: "1.5rem", // -6, 24
+        xl: "2rem", // -8
+        xlm: "2.5rem", // -10
+        xxl: "3rem", // -12
+        xxxl: "4rem", // -16
+      },
       colors: {
         bogdPrimary: BRAND_COLOR, // <Button className='bg-bogdPrimary text-white' radius='md'>Bogd Primary Button</Button>
         bogdSecondary: "#f4883b", // <Button className='bg-bogdSecondary text-white' radius='md'>Bogd Secondary Button</Button>
@@ -115,7 +119,6 @@ const config: Config = {
       },
       layout: {
         // Бүх theme дээрх ерөнхий default утгууд байршина
-        spacingUnit: 4, // in px
         disabledOpacity: 0.5, // this value is applied as opacity-[value] when the component is disabled
         dividerWeight: "1px", // h-divider the default height applied to the divider component
         fontSize: {
@@ -192,20 +195,6 @@ const config: Config = {
             ...lightBase.colors,
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             // UPDATE: https://colordesigner.io/gradient-generator
-            primary: {
-              50: "#f2f2f2",
-              100: "#e5e5e5", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-              200: "#cbcccb",
-              300: "#b2b3b2",
-              400: "#999b99",
-              500: "#818381",
-              600: "#6a6d6a",
-              700: "#545754",
-              800: "#3f423f",
-              900: "#2b2e2b",
-              foreground: "#ffffff",
-              DEFAULT: "#181b18", /// Үндсэн өнгө
-            },
             // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             secondary: {
               50: "#f2f2f3",
@@ -231,20 +220,6 @@ const config: Config = {
           colors: {
             ...darkBase.colors,
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
-            primary: {
-              50: "#0d0d0d",
-              100: "#262626", /// Ашиглах заавар: <Button className='bg-primary-100' radius='sm'>Primary</Button>
-              200: "#404040",
-              300: "#54545b",
-              400: "#595959",
-              500: "#8c8c8c",
-              600: "#a6a6a6",
-              700: "#bfbfbf",
-              800: "#d9d9d9",
-              900: "#f2f2f2",
-              foreground: "#27272a",
-              DEFAULT: "#fafafa", /// Үндсэн өнгө
-            },
             // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             secondary: {
               50: "#f2f2f8",
