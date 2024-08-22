@@ -154,11 +154,6 @@ async function processAuthResponse(
   } catch (e) {
     if (e instanceof BogdError) {
       throw BogdError.ErrorJson(e.code, e.message);
-    } else if (e instanceof TypeError) {
-      throw BogdError.ErrorJson(
-        ErrorCode.FetchError,
-        "Сэрвэртэй холбогдоход алдаа гарлаа [TypeError: " + e.message + "]"
-      );
     } else if (e instanceof Error) {
       throw BogdError.ErrorJson(
         ErrorCode.FetchError,
