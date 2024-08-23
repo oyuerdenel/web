@@ -11,6 +11,8 @@ const lightBase = {
     background: "#fafafa", // Ерөнхий light theme өнгө
     foreground: "#09090b",
     content1: "#fafafa",
+    content2: "#f5f5f5",
+    content3: "#e5e5e5",
     // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     primary: {
       500: "#00674f",

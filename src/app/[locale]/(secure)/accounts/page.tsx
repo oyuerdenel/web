@@ -16,15 +16,14 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    console.log("accounts", accounts);
     return (
       <>
         <h1>{t("accounts")}</h1>
-        <div className="max-w-4xl border border-foreground-300 p-5">
+        <div className="max-w-4xl border border-foreground-300 p-5 ">
           {accounts?.types?.map((type) => (
             <div key={type.id} className="">
               <h3>{type.name}</h3>
-              <ul>
+              <ul className="space-y-3">
                 {type.accounts.map((account) => (
                   <AccountCardWrapper
                     key={account.account_no}
@@ -52,12 +51,8 @@ const AccountCardWrapper = ({ account }: { account: Account }) => {
   ]);
   const format = useFormatter();
   return (
-    <li
-      key={account.account_no}
-    >
-      <AccountCardWithTranslations
-        account={account}
-      />
+    <li key={account.account_no}>
+      <AccountCardWithTranslations account={account} />
     </li>
   );
 };
