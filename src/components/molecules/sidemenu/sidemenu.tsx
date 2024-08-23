@@ -33,7 +33,7 @@ export default function SidebarMenu({
   return (
     <div>
       {showCompany && (
-        <div className="rounded border-b-1 bg-content3 border-default-600 mx-2 mt-2 items-center">
+        <div className="rounded border-b-1 bg-content3 border-primary mx-2 mt-2 items-center">
           <Company isCollapsed={isCollapsed} name={companyName} />
         </div>
       )}
