@@ -9,6 +9,7 @@ import Company from "./company";
 import { useCookies } from "react-cookie";
 import { cn } from "@/lib/tailwindUtils";
 import { getComponentForName } from "@/components/svg";
+import { useEffect, useState } from "react";
 
 export default function SidebarMenu({
   items,
@@ -22,10 +23,16 @@ export default function SidebarMenu({
   const router = useRouter();
   const pathname = usePathname();
   const [cookies] = useCookies(["isCorporate", "roles"]);
+  const [showCompany, setShowCompany] = useState(false);
+
+  useEffect(() => {
+    setShowCompany(cookies.isCorporate);
+    //eslint-disable-next-line
+  }, []);
 
   return (
     <div>
-      {cookies.isCorporate && (
+      {showCompany && (
         <div className="rounded border-b-1 bg-content3 border-default-600 mx-2 mt-2 items-center">
           <Company isCollapsed={isCollapsed} name={companyName} />
         </div>
@@ -42,7 +49,7 @@ export default function SidebarMenu({
           itemClasses={{
             base: cn(
               "rounded-sm py-xs gap-ssm",
-              isCollapsed?"px-xs":"px-sm",
+              isCollapsed ? "px-xs" : "px-sm",
               "data-[hover=true]:bg-content3",
               "data-[hover=true]:text-content3-foreground",
               "data-[selectable=true]:focus:bg-content3",
