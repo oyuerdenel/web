@@ -10,6 +10,7 @@ const lightBase = {
   colors: {
     background: "#fafafa", // Ерөнхий light theme өнгө
     foreground: "#09090b",
+    content1: "#fafafa",
     // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     primary: {
       500: "#00674f",
@@ -42,6 +43,7 @@ const darkBase = {
   colors: {
     background: "#090B09", // Ерөнхий dark theme өнгө
     foreground: "#fafafa",
+    content1: "#090B09",
     primary: {
       500: "#05C48E",
       400: "#00A075",
@@ -93,6 +95,12 @@ const config: Config = {
         bogdPrimary: BRAND_COLOR, // <Button className='bg-bogdPrimary text-white' radius='md'>Bogd Primary Button</Button>
         bogdSecondary: "#f4883b", // <Button className='bg-bogdSecondary text-white' radius='md'>Bogd Secondary Button</Button>
         transparent: "transparent",
+      },
+      borderRadius: {
+        sm: "0.25rem",
+        md: "0.375rem",
+        lg: "1.25rem",
+        pilled: "6.25rem",
       },
     },
   },

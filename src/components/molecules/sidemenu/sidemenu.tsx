@@ -48,12 +48,16 @@ export default function SidebarMenu({
           classNames={{ base: "p-sm", list: "gap-sm" }}
           itemClasses={{
             base: cn(
-              "rounded-sm py-xs gap-ssm",
+              "rounded-md py-xs gap-ssm border-b-1 border-b-transparent",
               isCollapsed ? "px-xs" : "px-sm",
               "data-[hover=true]:bg-content3",
               "data-[hover=true]:text-content3-foreground",
+              "data-[hover=true]:border-b-1",
+              "data-[hover=true]:border-b-primary",
               "data-[selectable=true]:focus:bg-content3",
               "data-[selectable=true]:focus:text-content3-foreground",
+              "data-[selectable=true]:focus:border-b-1",
+              "data-[selectable=true]:focus:border-b-primary",
               "aria-selected:!bg-primary",
               "aria-selected:!text-primary-foreground"
             ),

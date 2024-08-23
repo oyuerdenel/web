@@ -5,7 +5,7 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { AccountListResponse, Account } from "@/lib/data/types";
 import { redirect } from "next/navigation";
-import AccountNode from "@/components/page/accounts/account-list";
+import AccountCard from "@/components/page/accounts/account-card";
 import { useFormatter } from "next-intl";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 export default async function Page() {
@@ -16,17 +16,17 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    // accounts.types.forEach(console.log);
+    console.log("accounts", accounts);
     return (
       <>
         <h1>{t("accounts")}</h1>
         <div className="max-w-4xl border border-foreground-300 p-5">
-          {accounts.types.map((type) => (
+          {accounts?.types?.map((type) => (
             <div key={type.id} className="">
               <h3>{type.name}</h3>
               <ul>
                 {type.accounts.map((account) => (
-                  <AccountNodeWrapper
+                  <AccountCardWrapper
                     key={account.account_no}
                     account={account}
                   />
@@ -46,16 +46,18 @@ export default async function Page() {
   }
 }
 
-const AccountNodeWrapper = ({ account }: { account: Account }) => {
-  const AccountNodes = withTranslationsProvider(AccountNode, ["accounts"]);
+const AccountCardWrapper = ({ account }: { account: Account }) => {
+  const AccountCardWithTranslations = withTranslationsProvider(AccountCard, [
+    "accounts",
+  ]);
   const format = useFormatter();
   return (
-    <AccountNodes
-      account={account}
-      balance={`${format.number(account.balance)} ${account.currency}`}
-      availBalance={`${format.number(account.avail_balance)} ${
-        account.currency
-      }`}
-    />
+    <li
+      key={account.account_no}
+    >
+      <AccountCardWithTranslations
+        account={account}
+      />
+    </li>
   );
 };
