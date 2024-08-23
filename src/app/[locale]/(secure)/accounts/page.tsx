@@ -17,24 +17,21 @@ export default async function Page() {
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
     return (
-      <>
-        <h1>{t("accounts")}</h1>
-        <div className="max-w-4xl border border-foreground-300 p-5 ">
-          {accounts?.types?.map((type) => (
-            <div key={type.id} className="">
-              <h3>{type.name}</h3>
-              <ul className="space-y-3">
-                {type.accounts.map((account) => (
-                  <AccountCardWrapper
-                    key={account.account_no}
-                    account={account}
-                  />
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </>
+      <div className="w-[18.75rem]">
+        {accounts?.types?.map((type) => (
+          <div key={type.id} className="my-sm">
+            <h3 className="mb-sm font-bold text-xs uppercase">{type.name}</h3>
+            <ul className="space-y-3">
+              {type.accounts.map((account) => (
+                <AccountCardWrapper
+                  key={account.account_no}
+                  account={account}
+                />
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     );
   } catch (e) {
     if (e instanceof AuthError) {

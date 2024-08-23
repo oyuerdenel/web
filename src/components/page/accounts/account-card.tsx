@@ -48,35 +48,54 @@ export default function AccountCard({ account }: { account: Account }) {
         className={cn(
           "flex flex-row justify-between py-xs px-sm",
           "bg-content2",
-          "group-hover:bg-primary group-hover:text-primary-foreground"
+          "group-hover:bg-primary group-hover:text-primary-foreground",
+          "group-focus-within:bg-primary group-focus-within:text-primary-foreground"
         )}
       >
         <div className="flex flex-col items-start">
-          <div className="text-[0.625rem]">{account.account_name}</div>
-          <div className="text-xs">{account.account_no}</div>
+          <div className="text-sm sm:text-[0.625rem]">
+            {account.account_name}
+          </div>
+          <div className="sm:text-xs">{account.account_no}</div>
         </div>
         <div>
           <Button
             isIconOnly
             variant="light"
+            className="w-xl h-xl min-w-xl"
             onPress={() => {
               navigator.clipboard.writeText(account.account_no);
-              toast.info("8000021900 copied");
+              toast.info(`${account.account_no} copied`);
             }}
           >
             <LuCopy
-              size="1.5rem"
-              className="group-hover:text-primary-foreground"
+              size="1.25rem"
+              className={cn(
+                "group-hover:text-primary-foreground",
+                "group-focus-within:text-primary-foreground"
+              )}
             />
           </Button>
         </div>
       </CardHeader>
-      <CardBody className="flex sm:flex-row justify-between group-hover:bg-background items-center p-sm">
-        <div className="flex flex-col items-start group-hover:text-primary">
-          <div className="text-[0.625rem]">{t("balance")}</div>
-          <Span className="text-xs">{`${format.number(account.avail_balance)} ${
-            account.currency
-          }`}</Span>
+      <CardBody
+        className={cn(
+          "flex sm:flex-row justify-between  items-center p-sm gap-sm",
+          "group-hover:bg-background",
+          "group-focus-within:bg-background"
+        )}
+      >
+        <div
+          className={cn(
+            "flex flex-col items-center sm:items-start",
+            "group-hover:text-primary",
+            "group-focus-within:text-primary"
+          )}
+        >
+          <div className="text-xs sm:text-[0.625rem]">{t("balance")}</div>
+          <Span className="sm:text-xs">{`${format.number(
+            account.avail_balance
+          )} ${account.currency}`}</Span>
         </div>
         <div className="flex flex-row gap-xs">
           <IconButton
@@ -115,7 +134,7 @@ function IconButton({ children, ...props }: ButtonProps) {
     <Button
       isIconOnly
       variant="bordered"
-      className="rounded-sm w-xl h-xl sm:w-lg sm:h-lg p-sm border-1 min-w-lg"
+      className="rounded-sm w-xl h-xl sm:w-lg sm:h-lg p-sm border-1 min-w-lg hover:bg-primary hover:text-primary-foreground hover:border-0"
       {...props}
     >
       {children}
