@@ -19,7 +19,7 @@ import {
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
-  if (!session) redirect("/");
+  if (!session) redirect("/login");
 
   const t = await getTranslations("accounts");
   let accounts: StatementRecentResponses;
@@ -48,7 +48,7 @@ export default async function Page() {
     );
   } catch (e) {
     if (e instanceof AuthError) {
-      redirect("/");
+      redirect("/login");
     } else {
       throw e;
     }

@@ -29,7 +29,7 @@ export default async function Layout({
   );
 
   const { version } = require("../../../../package.json");
-  if (!session) redirect("/");
+  if (!session) redirect("/login");
 
   const links = Links(isCorporate(session), session.roles, t);
 

@@ -49,7 +49,7 @@ export default function AuthRequiredModal({
                 onPress={() => {
                   onClose();
                   router.push(
-                    "/" + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : "")
+                    "/login" + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : "")
                   );
                 }}
               >

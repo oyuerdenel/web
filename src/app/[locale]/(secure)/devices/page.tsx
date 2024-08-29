@@ -15,7 +15,7 @@ export default async function DevicesPage() {
   } catch (e) {
     // console.log("e", (e as Error).message);
     if (e instanceof AuthError) {
-      redirect(`/?callbackUrl=/devices`);
+      redirect(`/login?callbackUrl=/devices`);
     } else {
       throw e;
     }

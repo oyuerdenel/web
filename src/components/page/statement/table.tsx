@@ -51,7 +51,7 @@ export default async function StatementTable({
     onFetchedData(statement_list.total_pages);
   } catch (e) {
     if (e instanceof AuthError) {
-      redirect("/");
+      redirect("/login");
     } else {
       throw e;
     }

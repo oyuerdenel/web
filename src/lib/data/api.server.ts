@@ -49,7 +49,7 @@ const Api = {
       return callApi(APIS.GET_OTP_CORPORATE);
     } catch (e) {
       if (e instanceof AuthError) {
-        redirect("/");
+        redirect("/login");
       } else {
         throw e;
       }

@@ -51,11 +51,8 @@ export async function GET(req: NextRequest) {
   if (redirectPath) {
     redirect(redirectPath);
   }
-  if (!session) {
-    redirect("/");
-  }
   if (!statementResponse || !accountName || !session || !transactions) {
-    redirect("/");
+    redirect("/login");
   }
 
   const t = await getTranslations("statement");

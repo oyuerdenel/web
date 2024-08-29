@@ -19,7 +19,7 @@ export default async function PendingVerificationTransactionsList() {
     )) as ApiResponse<TransactionListResponse>;
   } catch (e) {
     if (e instanceof AuthError) {
-      redirect("/?callbackUrl=/transfer/read");
+      redirect("/login?callbackUrl=/transfer/read");
     } else {
       throw e;
     }

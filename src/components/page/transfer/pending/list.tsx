@@ -20,7 +20,7 @@ export default async function PendingTransactionsList() {
     )) as ApiResponse<TransactionListResponse>;
   } catch (e) {
     if (e instanceof AuthError) {
-      redirect("/?callbackUrl=/transfer/pending");
+      redirect("/login?callbackUrl=/transfer/pending");
     } else {
       throw e;
     }

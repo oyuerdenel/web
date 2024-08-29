@@ -10,7 +10,7 @@ import { useFormatter } from "next-intl";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 export default async function Page() {
   const session = await getServerSession(authOptions);
-  if (!session) redirect("/");
+  if (!session) redirect("/login");
 
   const t = await getTranslations("accounts");
   let accounts: AccountListResponse;

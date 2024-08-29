@@ -15,7 +15,7 @@ export default async function TransferLayout({
     "global",
     "transfer",
   ]);
-  if (!session) redirect("/?callbackUrl=/transfer");
+  if (!session) redirect("/login?callbackUrl=/transfer");
 
   if (isCorporate(session)) {
     return (

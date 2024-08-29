@@ -22,7 +22,7 @@ export default async function Page({
     "transfer",
   ]);
 
-  if (!session) redirect("/?callbackUrl=/transfer");
+  if (!session) redirect("/login?callbackUrl=/transfer");
 
   return (
     <Suspense fallback="loading...">
