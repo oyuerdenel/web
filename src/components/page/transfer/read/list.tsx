@@ -2,14 +2,14 @@ import { APIS, callApi } from "@/lib/data/api.server";
 import { ApiResponse, TransactionListResponse } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
 import { redirect } from "next/navigation";
-import ReadTransaction from "./read-transaction";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import { getTranslations } from "next-intl/server";
+import RadioButton from "@/components/page/transfer/read/radio";
 
 export default async function PendingVerificationTransactionsList() {
   var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
   const ReadTransactionWithTranslations = WithTranslationsProvider(
-    ReadTransaction,
+    RadioButton,
     ["global", "transfer"]
   );
   try {
@@ -30,7 +30,24 @@ export default async function PendingVerificationTransactionsList() {
     return <span>{t("list-empty")}</span>;
   }
 
-  return verificationPendingTransactions.data?.list?.map((type) => (
-    <ReadTransactionWithTranslations key={type.trans_id} type={type} />
-  ));
+  const some_filtered = verificationPendingTransactions.data?.list?.filter((obj) => {
+    return obj.transactions.some((item) => {
+      return item.success === true;
+    })
+  })
+  const all_filtered = verificationPendingTransactions.data?.list?.filter((obj) => {
+    return obj.transactions.every((item) => {
+      return item.success === false;
+    });
+  });
+  function changeRadio(value:any) {
+    console.log(value);
+  };
+  return (
+    <div>
+      <ReadTransactionWithTranslations
+        data={verificationPendingTransactions.data?.list}
+      />
+    </div>
+  );
 }
