@@ -46,7 +46,7 @@ export default function AccountCard({ account }: { account: Account }) {
     >
       <CardHeader
         className={cn(
-          "flex flex-row justify-between py-xs px-sm",
+          "flex flex-row justify-between p-sm",
           "bg-content2",
           "group-hover:bg-primary group-hover:text-primary-foreground",
           "group-focus-within:bg-primary group-focus-within:text-primary-foreground"
@@ -80,14 +80,14 @@ export default function AccountCard({ account }: { account: Account }) {
       </CardHeader>
       <CardBody
         className={cn(
-          "flex sm:flex-row justify-between  items-center p-sm gap-sm",
+          "flex flex-row justify-between items-center p-sm gap-sm",
           "group-hover:bg-background",
           "group-focus-within:bg-background"
         )}
       >
         <div
           className={cn(
-            "flex flex-col items-center sm:items-start",
+            "flex flex-col items-start",
             "group-hover:text-primary",
             "group-focus-within:text-primary"
           )}
