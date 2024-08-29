@@ -66,10 +66,6 @@ const config: Config = {
   ],
   darkMode: "class",
   theme: {
-    fontFamily: {
-      bogdIcon: ["bogd", "sans-serif"],
-      //sans: ['Lato',]
-    },
     opacity: {
       "0": "0",
       "20": "0.2",
@@ -103,6 +99,10 @@ const config: Config = {
         md: "0.375rem",
         lg: "1.25rem",
         pilled: "6.25rem",
+      },
+      fontFamily: {
+        sans: ['var(--font-nunito)'],
+        bogdIcon: ["bogd", "sans-serif"],
       },
     },
   },
