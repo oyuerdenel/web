@@ -9,6 +9,7 @@ import {
 import { cn } from "@nextui-org/react";
 import { SidebarObject } from "@/types";
 import SidebarMenu from "../molecules/sidemenu/sidemenu";
+import { usePathname } from "next/navigation";
 
 export default function ResizableLayout({
   children,
@@ -29,6 +30,8 @@ export default function ResizableLayout({
       collapsed
     )}`;
   };
+
+  const pathname = usePathname();
 
   return (
     <ResizablePanelGroup
@@ -60,6 +63,7 @@ export default function ResizableLayout({
         )}
       >
         <SidebarMenu
+          key={pathname}
           items={links}
           companyName={companyName}
           isCollapsed={isCollapsed}
