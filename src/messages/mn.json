@@ -38,7 +38,10 @@
     "change-account-display-name": "Дансны харагдах нэр солих",
     "change-display-name": "Харагдах нэр солих",
     "close-account": "Данс хаах",
-    "save": "Хадгалах"
+    "save": "Хадгалах",
+    "total-balance": "Нийт мөнгөн хөрөнгө",
+    "month-income": "Энэ сарын орлого",
+    "month-expense": "Энэ сарын зарлага"
   },
   "global": {
     "hide-sensitive-info": "Мөнгөн дүн нуух",

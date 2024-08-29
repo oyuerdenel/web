@@ -38,7 +38,7 @@ export default function AccountCard({ account }: { account: Account }) {
       className="group"
       classNames={{
         base: cn(
-          "border-content3 border-1 group-hover: group-hover:",
+          "border-content3 border-1",
           "data-[hover=true]:!border-transparent",
           "data-[hover=true]:!border-b-primary"
         ),
