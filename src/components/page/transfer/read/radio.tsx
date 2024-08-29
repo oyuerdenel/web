@@ -1,0 +1,48 @@
+"use client";
+import ReadTransaction from "./read-transaction"
+import { Radio, RadioGroup } from "@nextui-org/react";
+import { useState, } from "react";
+import { TransactionsByType } from "@/lib/data/types";
+import { useTranslations } from "next-intl";
+export default function RadioButton({ data }: { data: TransactionsByType[] }) {
+  const t = useTranslations("transfer");
+  const [filtered, setFiltered] = useState(data);
+  const handleSubmit = (value: string) => {
+    var temp_filtered;
+    console.log(value);
+    switch (value) {
+      case "success":
+        temp_filtered = data.filter((obj) => {
+          return obj.transactions.every((item) => {
+            return item.success === false;
+          });
+        });
+        setFiltered(temp_filtered);
+        break;
+      case "failure":
+        temp_filtered = data.filter((obj) => {
+          return obj.transactions.some((item) => {
+            return item.success === true;
+          });
+        });
+        setFiltered(temp_filtered);
+        break;
+      case "all":
+        temp_filtered = data;
+        setFiltered(temp_filtered);
+        break;
+    }
+  } 
+  return (
+    <div>
+      <RadioGroup orientation="horizontal" onValueChange={handleSubmit}>
+        <Radio value="all">all</Radio>
+        <Radio value="success">success</Radio>
+        <Radio value="failure">failure</Radio>
+      </RadioGroup>
+      {filtered.map((type) => (
+        <ReadTransaction key={type.trans_id} type={type} />
+      ))}
+    </div>
+  );
+}
