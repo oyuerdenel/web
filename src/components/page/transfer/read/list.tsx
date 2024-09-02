@@ -40,9 +40,6 @@ export default async function PendingVerificationTransactionsList() {
       return item.success === false;
     });
   });
-  function changeRadio(value:any) {
-    console.log(value);
-  };
   return (
     <div>
       <ReadTransactionWithTranslations

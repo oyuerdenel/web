@@ -9,7 +9,6 @@ export default function RadioButton({ data }: { data: TransactionsByType[] }) {
   const [filtered, setFiltered] = useState(data);
   const handleSubmit = (value: string) => {
     var temp_filtered;
-    console.log(value);
     switch (value) {
       case "success":
         temp_filtered = data.filter((obj) => {
