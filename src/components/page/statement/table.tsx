@@ -16,7 +16,7 @@ import Span from "@/components/atom/sensitive-span";
 import { getTranslations } from "next-intl/server";
 const lodash = require("lodash");
 
-type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
+type ModifiedStatementResponse = StatementResponse & {groupedData: [] };
 const initialValues: StatementRequestBody = {
   account_no: "",
   start_date: new Date(Date.now()).toISOString().substring(0, 10),
