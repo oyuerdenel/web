@@ -26,7 +26,7 @@ export default async function Page() {
         <div className="flex flex-col gap-sm">
           <Card
             isHoverable
-            className="w-[18.75rem] bg-content2 p-md"
+            className="group w-[18.75rem] bg-content2 p-md"
             shadow="none"
             classNames={{
               base: cn(
@@ -40,10 +40,10 @@ export default async function Page() {
               {t("total-balance")}
             </CardHeader>
             <CardBody className="flex flex-row items-center p-0 gap-sm">
-              <LuArrowDownUp />
+              <LuArrowDownUp className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />
               <span className="text-base font-semibold">{`${format.number(
                 totalBalance
-              )}`}</span>
+              )} MNT`}</span>
             </CardBody>
           </Card>
           <div className="flex flex-row w-[18.75rem] gap-sm">
@@ -66,7 +66,7 @@ export default async function Page() {
                 <LuTrendingUp className="group-hover:stroke-success" />
                 <span className="text-xs">{`${format.number(
                   totalBalance
-                )}`}</span>
+                )} MNT`}</span>
               </CardBody>
             </Card>
             <Card
@@ -88,7 +88,7 @@ export default async function Page() {
                 <LuTrendingDown className="group-hover:stroke-danger" />
                 <span className="text-xs">{`${format.number(
                   totalBalance
-                )}`}</span>
+                )} MNT`}</span>
               </CardBody>
             </Card>
           </div>

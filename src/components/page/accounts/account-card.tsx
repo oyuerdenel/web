@@ -20,7 +20,7 @@ import {
   LuSend,
 } from "react-icons/lu";
 import { useFormatter } from "next-intl";
-import { ReactNode } from "react";
+import { KeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -134,7 +134,11 @@ function IconButton({ children, ...props }: ButtonProps) {
     <Button
       isIconOnly
       variant="bordered"
-      className="rounded-sm w-xl h-xl sm:w-lg sm:h-lg p-sm border-1 min-w-lg hover:bg-primary hover:text-primary-foreground hover:border-0"
+      className={`rounded-sm w-xl h-xl sm:w-lg sm:h-lg p-sm
+        border-1 min-w-lg
+        hover:bg-primary hover:text-primary-foreground hover:border-0
+        data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0
+        `}
       {...props}
     >
       {children}
