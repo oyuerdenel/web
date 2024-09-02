@@ -14,16 +14,9 @@ import { useFormatter } from "next-intl";
 import StatementHeader, { TableWidth } from "./statement-header";
 import Span from "@/components/atom/sensitive-span";
 import { getTranslations } from "next-intl/server";
-import FilterInput from "./search";
-import { Input } from "@nextui-org/react";
-import { Button } from "@nextui-org/react";
-import TableList from "./table-list";
 const lodash = require("lodash");
 
-type ModifiedStatementResponse = StatementResponse & {
-  groupedData: [];
-  filter: [];
-};
+type ModifiedStatementResponse = StatementResponse & {groupedData: [] };
 const initialValues: StatementRequestBody = {
   account_no: "",
   start_date: new Date(Date.now()).toISOString().substring(0, 10),
@@ -44,23 +37,16 @@ export default async function StatementTable({
   searchParams.page = Number(searchParams.page).valueOf();
   searchParams.total_page = Number(searchParams.total_page).valueOf();
   searchParams.page_size = Number(searchParams.page_size).valueOf();
-  var txns = undefined as Transaction[] | undefined;
+
   var statement_list: ModifiedStatementResponse | undefined = undefined;
   try {
     statement_list = processResponse(
       await fetchStatements(searchParams)
     ) as ModifiedStatementResponse;
-    // statement_list.groupedData = lodash.groupBy(
-    //   statement_list.transactions,
-    //   "date"
-    // );
-    const transactions = statement_list?.transactions;
-
-    if (Array.isArray(transactions)) {
-      txns = transactions.filter((txn) => txn.tofrom_acc_no == "8000021740");
-    }
-    statement_list.groupedData = lodash.groupBy(txns, "date");
-
+    statement_list.groupedData = lodash.groupBy(
+      statement_list.transactions,
+      "date"
+    );
     searchParams.total_page = statement_list.total_pages;
     onFetchedData(statement_list.total_pages);
   } catch (e) {
@@ -70,18 +56,93 @@ export default async function StatementTable({
       throw e;
     }
   }
-  const onClick = () => {
-    const transactions = statement_list?.transactions;
 
-    if (Array.isArray(transactions)) {
-      txns = transactions.filter((txn) => txn.tofrom_acc_no == "8000021740");
-    }
-  };
   if (!statement_list) return null;
   return (
     <>
-      <button></button>
-      <TableList statement_list={statement_list}></TableList>
+      <StatementHeader>
+        <TableBody>
+          {statement_list?.transactions?.length > 0 ? (
+            <>
+              {Object.entries(statement_list.groupedData).map(
+                ([date, transactions]: [string, Transaction[]]) => {
+                  return (
+                    <Fragment key={`group-${date}`}>
+                      <TableRow className="border-b-1 border-b-foreground-200">
+                        <TableCell>
+                          <span className="leading-6">{date}</span>
+                        </TableCell>
+                      </TableRow>
+                      {transactions.map((transaction) => (
+                        <TableRow
+                          className="flex border-b-1 border-b-foreground-200"
+                          key={transaction.jrno}
+                        >
+                          <TableCell className={`${TableWidth.time}`}>
+                            {transaction.time}
+                          </TableCell>
+                          <TableCell className={`${TableWidth.logo}`}>
+                            <Image
+                              alt={transaction.jrno}
+                              className="w-6 h-6 object-contain"
+                              src={transaction.logo_url}
+                            />
+                          </TableCell>
+                          <TableCell className={`${TableWidth.account_no}`}>
+                            {transaction.tofrom_acc_no}
+                          </TableCell>
+                          <TableCell className={`${TableWidth.account_name}`}>
+                            {transaction.terminal_name}
+                          </TableCell>
+                          <TableCell
+                            className={`${TableWidth.currency} text-center`}
+                          >
+                            {transaction.currency}
+                          </TableCell>
+                          <TableCell
+                            className={`text-success-600 ${TableWidth.debit} text-right`}
+                          >
+                            {transaction.debit == 0 ? (
+                              "-"
+                            ) : (
+                              <FormatWrapper value={transaction.debit} />
+                            )}
+                          </TableCell>
+                          <TableCell
+                            className={`text-danger-600 ${TableWidth.credit} text-right`}
+                          >
+                            {transaction.credit == 0 ? (
+                              "-"
+                            ) : (
+                              <FormatWrapper value={transaction.credit} />
+                            )}
+                          </TableCell>
+                          <TableCell className={`${TableWidth.description}`}>
+                            {transaction.description}
+                          </TableCell>
+                          <TableCell
+                            className={`${TableWidth.balance_after} text-right`}
+                          >
+                            <FormatWrapper value={transaction.balance_after} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </Fragment>
+                  );
+                }
+              )}
+            </>
+          ) : (
+            <TableRow>
+              <TableCell className="h-48 text-center">{t("empty")}</TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </StatementHeader>
     </>
   );
 }
+const FormatWrapper = ({ value }: { value: number }) => {
+  const format = useFormatter();
+  return <Span>{`${format.number(value)}`}</Span>;
+};
