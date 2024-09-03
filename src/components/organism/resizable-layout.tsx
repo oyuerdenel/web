@@ -70,7 +70,7 @@ export default function ResizableLayout({
         />
       </ResizablePanel>
       <ResizableHandle withHandle className="bg-default hidden sm:flex" />
-      <ResizablePanel defaultSize={80} className="px-2 py-1 sm:px-4 sm:py-2 md:px-8 md:py-4">
+      <ResizablePanel defaultSize={80} className="p-sm sm:p-md ">
         <div className="min-h-full container items-center">
           {children}
         </div>

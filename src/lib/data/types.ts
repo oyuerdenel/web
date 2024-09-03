@@ -329,3 +329,6 @@ export type StatementResponse = {
   page_size: number;
   expenses: number;
 };
+
+
+export type ModifiedStatementResponse = StatementResponse & {groupedData: [] };
