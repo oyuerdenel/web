@@ -9,10 +9,9 @@ export default async function RecentTransactions() {
   const recent = processResponse(
     await fetchRecentStatements()
   ) as ModifiedStatementResponse;
-  console.log("recent: ", recent);
 
   return (
-    <div className="bg-content2 rounded w-full min-h-32 ml-sm">
+    <div className="w-full min-h-32 ml-sm">
       <TransactionsTable transactionsResponse={recent} />
     </div>
   );

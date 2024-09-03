@@ -83,7 +83,7 @@ export default function StatementPagination({
   }
 
   return (
-    <div className="mt-5 flex-col flex items-center">
+    <div className="mt-5 flex-col flex items-center gap-sm">
       {pagination}
       {children}
       {pagination}

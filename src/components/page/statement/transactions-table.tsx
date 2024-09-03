@@ -22,21 +22,21 @@ export default async function TransactionsTable({ transactionsResponse }: {trans
 
   return (
     <StatementHeader>
-      <TableBody>
+      <TableBody className="text-xs">
         {transactionsResponse?.transactions?.length > 0 ? (
           <>
             {Object.entries(transactionsResponse.groupedData).map(
               ([date, transactions]: [string, Transaction[]]) => {
                 return (
                   <Fragment key={`group-${date}`}>
-                    <TableRow className="border-b-1 border-b-foreground-200">
+                    <TableRow className="border-b-1 border-b-content2">
                       <TableCell>
                         <span className="leading-6">{date}</span>
                       </TableCell>
                     </TableRow>
                     {transactions.map((transaction) => (
                       <TableRow
-                        className="flex border-b-1 border-b-foreground-200"
+                        className="flex border-b-1 border-b-content2"
                         key={transaction.jrno}
                       >
                         <TableCell className={`${TableWidth.time}`}>
@@ -53,7 +53,7 @@ export default async function TransactionsTable({ transactionsResponse }: {trans
                           {transaction.tofrom_acc_no}
                         </TableCell>
                         <TableCell className={`${TableWidth.account_name}`}>
-                          {transaction.terminal_name}
+                          {transaction.tofrom_acc_name}
                         </TableCell>
                         <TableCell
                           className={`${TableWidth.currency} text-center`}

@@ -10,9 +10,9 @@ export default async function StatementHeader({
 
   const t = await getTranslations("statement");
   return (
-    <Table className="border border-foreground-200 my-3">
-      <TableHeader className="bg-primary border border-primary">
-        <TableRow className="flex border-b-primary">
+    <Table className="border border-content2">
+      <TableHeader className="bg-content2 [&_tr]:border-b-content2">
+        <TableRow className="flex">
           <Head className={TableWidth.time}>{t("date")}</Head>
           <Head className={TableWidth.logo}></Head>
           <Head className={TableWidth.account_no}>{t("account-number")}</Head>
@@ -49,7 +49,7 @@ function Head({
 }) {
   return (
     <TableHead
-      className={`flex items-center text-white text-sm font-normal ${className}`}
+      className={`flex items-center text-xs font-normal ${className}`}
     >
       {children}
     </TableHead>
