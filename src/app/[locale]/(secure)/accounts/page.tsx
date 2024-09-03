@@ -11,6 +11,7 @@ import { LuArrowDownUp, LuTrendingUp, LuTrendingDown } from "react-icons/lu";
 import { Card, CardBody, CardHeader, cn } from "@nextui-org/react";
 import RecentTransactions from "@/components/page/accounts/recent-transactions";
 import { Suspense } from "react";
+import StatementSkeleton from "@/components/page/statement/statement-skeleton";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -99,7 +100,9 @@ export default async function Page() {
           <div className="w-[18.75rem]">
             {accounts?.types?.map((type) => (
               <div key={type.id} className="my-sm">
-                <h3 className="mb-sm font-bold text-xs uppercase">{type.name}</h3>
+                <h3 className="mb-sm font-bold text-xs uppercase">
+                  {type.name}
+                </h3>
                 <ul className="space-y-3">
                   {type.accounts.map((account) => (
                     <AccountCardWrapper
@@ -112,7 +115,7 @@ export default async function Page() {
             ))}
           </div>
         </div>
-        <Suspense>
+        <Suspense fallback={<StatementSkeleton />}>
           <RecentTransactions />
         </Suspense>
       </div>

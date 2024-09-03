@@ -3,16 +3,17 @@ import { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 
 export default async function StatementHeader({
+  className,
   children,
 }: {
+  className?: string,
   children: React.ReactNode;
 }) {
-
   const t = await getTranslations("statement");
   return (
-    <Table className="border border-content2">
+    <Table className={className}>
       <TableHeader className="bg-content2 [&_tr]:border-b-content2">
-        <TableRow className="flex">
+        <TableRow className="">
           <Head className={TableWidth.time}>{t("date")}</Head>
           <Head className={TableWidth.logo}></Head>
           <Head className={TableWidth.account_no}>{t("account-number")}</Head>
@@ -29,16 +30,16 @@ export default async function StatementHeader({
   );
 }
 export const TableWidth = {
-  date: "basis-[8%] justify-center",
-  time: "basis-[6%] justify-center",
-  logo: "basis-[5%] justify-center",
-  account_no: "basis-[10%] justify-start",
-  account_name: "basis-[19%] justify-start",
-  currency: "basis-[8%] justify-center",
-  debit: "basis-[6%] justify-end",
-  credit: "basis-[6%] justify-end",
-  description: "basis-[30%] justify-start",
-  balance_after: "basis-[10%] justify-end",
+  date: "basis-[8%] text-center",
+  time: "basis-[6%] text-center",
+  logo: "basis-[5%] text-center",
+  account_no: "basis-[10%] text-start",
+  account_name: "basis-[19%] text-start",
+  currency: "basis-[8%] text-center",
+  debit: "basis-[6%] text-end",
+  credit: "basis-[6%] text-end",
+  description: "basis-[30%] text-start",
+  balance_after: "basis-[10%] text-end",
 };
 function Head({
   className,
@@ -48,9 +49,7 @@ function Head({
   children?: ReactNode;
 }) {
   return (
-    <TableHead
-      className={`flex items-center text-xs font-normal ${className}`}
-    >
+    <TableHead className={`overflow-x-auto items-center text-xs font-normal ${className}`}>
       {children}
     </TableHead>
   );

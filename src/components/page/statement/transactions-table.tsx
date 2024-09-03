@@ -30,13 +30,13 @@ export default async function TransactionsTable({ transactionsResponse }: {trans
                 return (
                   <Fragment key={`group-${date}`}>
                     <TableRow className="border-b-1 border-b-content2">
-                      <TableCell>
+                      <TableCell colSpan={9}>
                         <span className="leading-6">{date}</span>
                       </TableCell>
                     </TableRow>
                     {transactions.map((transaction) => (
                       <TableRow
-                        className="flex border-b-1 border-b-content2"
+                        className="border-b-1 border-b-content2"
                         key={transaction.jrno}
                       >
                         <TableCell className={`${TableWidth.time}`}>
