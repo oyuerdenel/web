@@ -65,7 +65,7 @@ export default function Drawer({
     <div
       className={_styles.container}
       style={{
-        height: `calc(100vh - ${heightOffset})`,
+        minHeight: `calc(100vh - ${heightOffset})`
       }}
     >
       <div

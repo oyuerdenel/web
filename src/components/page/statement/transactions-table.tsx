@@ -1,7 +1,5 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
-import {
-  Transaction,
-} from "@/lib/data/types";
+import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
 import { Image } from "@nextui-org/react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
@@ -11,8 +9,13 @@ import { useFormatter } from "next-intl";
 import Span from "@/components/atom/sensitive-span";
 const lodash = require("lodash");
 
-export default async function TransactionsTable({ transactionsResponse }: {transactionsResponse: ModifiedStatementResponse}) {
-
+export default async function TransactionsTable({
+  className,
+  transactionsResponse,
+}: {
+  className: string;
+  transactionsResponse: ModifiedStatementResponse;
+}) {
   const t = await getTranslations("statement");
 
   transactionsResponse.groupedData = lodash.groupBy(
@@ -21,7 +24,7 @@ export default async function TransactionsTable({ transactionsResponse }: {trans
   );
 
   return (
-    <StatementHeader>
+    <StatementHeader className={className}>
       <TableBody className="text-xs">
         {transactionsResponse?.transactions?.length > 0 ? (
           <>
@@ -99,9 +102,9 @@ export default async function TransactionsTable({ transactionsResponse }: {trans
           </TableRow>
         )}
       </TableBody>
-    </StatementHeader>)
+    </StatementHeader>
+  );
 }
-
 
 const FormatWrapper = ({ value }: { value: number }) => {
   const format = useFormatter();
