@@ -13,7 +13,7 @@ import {
   cn,
 } from "@nextui-org/react";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import TransferButton from "../molecules/transfer-button";
 import TokenTimer from "../molecules/token-timer";
 import NavProfile from "../molecules/nav-profile";
@@ -46,6 +46,7 @@ export default function Nav({
   roles: string[];
 }) {
   const [isMenuOpen] = useState(false);
+  const [isScrolled, setScrolled] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
   const [themeType] = useState(undefined as string | undefined);
@@ -88,7 +89,9 @@ export default function Nav({
   return (
     <Navbar
       maxWidth={"full"}
-      className={`bg-background rounded leading-[${navBarHeight}px] mx-2 mt-2 w-full`}
+      className={cn(
+        `bg-background rounded leading-[${navBarHeight}px] mx-2 mt-2 w-full transition-colors duration-500 shadow`
+      )}
       style={{
         width: "calc(100% - 1rem)",
       }}
@@ -146,9 +149,7 @@ export default function Nav({
                 )}
                 href={link.link}
               >
-                <ItemIcon
-                  size="1.3em"
-                />
+                <ItemIcon size="1.3em" />
                 {link.name}
               </Link>
             </NavbarMenuItem>
