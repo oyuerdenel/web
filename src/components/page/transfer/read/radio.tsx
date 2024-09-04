@@ -35,9 +35,9 @@ export default function RadioButton({ data }: { data: TransactionsByType[] }) {
   return (
     <div>
       <RadioGroup orientation="horizontal" onValueChange={handleSubmit}>
-        <Radio value="all">all</Radio>
-        <Radio value="success">success</Radio>
-        <Radio value="failure">failure</Radio>
+        <Radio value="all">{t("corp-trans-history-all")}</Radio>
+        <Radio value="success">{t("corp-trans-history-success")}</Radio>
+        <Radio value="failure">{t("corp-trans-history-failure")}</Radio>
       </RadioGroup>
       {filtered.map((type) => (
         <ReadTransaction key={type.trans_id} type={type} />

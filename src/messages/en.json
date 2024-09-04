@@ -24,7 +24,10 @@
     "channel-choice-label": "Choose one of the following channels",
     "2FA-form-channel-title": "2 factor authentication required for your own security",
     "send": "Send",
-    "confirm-code-sent-title": "Confirmation code sent, please enter"
+    "confirm-code-sent-title": "Confirmation code sent, please enter",
+    "change-password":"Change password",
+    "my-devices":"My devices",
+    "sign-out":"Sign out"
   },
   "accounts": {
     "accounts": "Accounts",
@@ -38,7 +41,10 @@
     "change-account-display-name": "Change account display name",
     "change-display-name": "Change display name",
     "close-account": "Close account",
-    "save": "Save"
+    "save": "Save",
+    "total-balance": "Total Balance",
+    "month-income": "Deposits this month",
+    "month-expense": "Withdrawals this month"
   },
   "global": {
     "hide-sensitive-info": "Hide sensitive information",
@@ -175,7 +181,10 @@
     "total-rows": "Total rows",
     "select-excel-file": "Select Excel file",
     "title": "Title",
-    "_no": "#"
+    "_no": "#",
+    "corp-trans-history-all":"all",
+    "corp-trans-history-failure":"failure",
+    "corp-trans-history-success":"success"
   },
   "statement": {
     "empty": "No statement found",
