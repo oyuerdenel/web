@@ -1,6 +1,6 @@
 "use client";
-import { ReactNode, useContext } from "react";
-import { useSensitivity, SensitivityContext } from "../context/sensitivity";
+import { ReactNode } from "react";
+import { useSensitivity } from "../context/sensitivity";
 import { clsx } from "clsx";
 const WithSensitivity = (WrappedComponent: any) => {
   const { isBlurred } = useSensitivity();

@@ -12,6 +12,9 @@ import { Card, CardBody, CardHeader, cn } from "@nextui-org/react";
 import RecentTransactions from "@/components/page/accounts/recent-transactions";
 import { Suspense } from "react";
 import StatementSkeleton from "@/components/page/statement/statement-skeleton";
+import withSensitivity from "@/components/atom/with-sensitivity";
+import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
+import TransfersCard from "@/components/page/accounts/transfers-card";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -28,73 +31,21 @@ export default async function Page() {
       <div className="flex flex-col md:flex-row">
         <div className="mr-sm sm:mr-md">
           <div className="flex flex-col gap-sm">
-            <Card
-              isHoverable
-              className="group w-[18.75rem] bg-content2 p-md"
-              shadow="none"
-              classNames={{
-                base: cn(
-                  "border-b-1 border-b-content3",
-                  "data-[hover=true]:!border-transparent",
-                  "data-[hover=true]:!border-b-primary"
-                ),
-              }}
-            >
-              <CardHeader className="uppercase text-xs p-0 font-bold">
-                {t("total-balance")}
-              </CardHeader>
-              <CardBody className="flex flex-row items-center p-0 gap-sm">
+            <TotalBalanceCard
+              icon={
                 <LuArrowDownUp className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />
-                <span className="text-base font-semibold">{`${format.number(
-                  totalBalance
-                )} MNT`}</span>
-              </CardBody>
-            </Card>
+              }
+              title={t("total-balance")}
+            >{`${format.number(totalBalance)} MNT`}</TotalBalanceCard>
             <div className="flex flex-row w-[18.75rem] gap-sm">
-              <Card
-                isHoverable
-                shadow="none"
-                className="group bg-content2 p-sm"
-                classNames={{
-                  base: cn(
-                    "flex-grow border-b-1 border-b-content3",
-                    "data-[hover=true]:!border-transparent",
-                    "data-[hover=true]:!border-b-primary"
-                  ),
-                }}
-              >
-                <CardHeader className="text-xs p-0">
-                  {t("month-income")}
-                </CardHeader>
-                <CardBody className="flex flex-row items-center p-0 gap-xs">
-                  <LuTrendingUp className="group-hover:stroke-success" />
-                  <span className="text-xs">{`${format.number(
-                    totalBalance
-                  )} MNT`}</span>
-                </CardBody>
-              </Card>
-              <Card
-                isHoverable
-                shadow="none"
-                className="group bg-content2 p-sm"
-                classNames={{
-                  base: cn(
-                    "flex-grow border-b-1 border-b-content3",
-                    "data-[hover=true]:!border-transparent",
-                    "data-[hover=true]:!border-b-primary"
-                  ),
-                }}
-              >
-                <CardHeader className="text-xs p-0">
-                  {t("month-expense")}
-                </CardHeader>
-                <CardBody className="flex flex-row items-center p-0 gap-xs">
-                  <LuTrendingDown className="group-hover:stroke-danger" />
-                  <span className="text-xs">{`${format.number(
-                    totalBalance
-                  )} MNT`}</span>
-                </CardBody>
-              </Card>
+              <TransfersCard
+                icon={<LuTrendingUp className="group-hover:stroke-success" />}
+                title={t("month-income")}
+              >{`${format.number(totalBalance)} MNT`}</TransfersCard>
+              <TransfersCard
+                icon={<LuTrendingDown className="group-hover:stroke-danger" />}
+                title={t("month-expense")}
+              >{`${format.number(totalBalance)} MNT`}</TransfersCard>
             </div>
           </div>
           <div className="w-[18.75rem]">
