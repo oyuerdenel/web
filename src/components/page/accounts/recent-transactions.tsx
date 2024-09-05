@@ -11,8 +11,8 @@ export default async function RecentTransactions() {
   ) as ModifiedStatementResponse;
 
   return (
-    <div className="min-h-32 max-w-[65.625rem] ml-sm overflow-x-auto whitespace-nowrap flex shrink-0 flex-1 border rounded border-content3">
-      <TransactionsTable transactionsResponse={recent} className="w-[65.5rem] min-w-[65.5rem]"/>
+    <div className="min-h-32 max-w-[77.625rem] ml-sm overflow-x-auto whitespace-nowrap flex shrink-0 flex-1 border rounded border-content3">
+      <TransactionsTable showFrom transactionsResponse={recent} className="w-[77.5rem] min-w-[77.5rem]"/>
     </div>
   );
 }

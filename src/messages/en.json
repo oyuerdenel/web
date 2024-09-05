@@ -197,6 +197,8 @@
     "customer-account-statement": "Customer account statement",
     "account-name": "Account name",
     "company": "Company",
+    "from": "From",
+    "to": "To",
     "account-number": "Account number",
     "date-range": "Date range",
     "opening-balance": "Opening balance",

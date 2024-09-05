@@ -197,6 +197,8 @@
     "customer-account-statement": "Харилцагчийн дансны хуулга",
     "account-name": "Дансны нэр",
     "company": "Компани",
+    "from": "Хаанаас",
+    "to": "Хаашаа",
     "account-number": "Дансны дугаар",
     "date-range": "Хамрагдах хугацаа",
     "opening-balance": "Эхний үлдэгдэл",
@@ -253,4 +255,3 @@
   "building": "Гудамж/Байр",
   "door": "Тоот"
 }
-  

@@ -11,9 +11,11 @@ const lodash = require("lodash");
 
 export default async function TransactionsTable({
   className,
+  showFrom = false,
   transactionsResponse,
 }: {
   className?: string;
+  showFrom?: boolean,
   transactionsResponse: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");
@@ -24,7 +26,7 @@ export default async function TransactionsTable({
   );
 
   return (
-    <StatementHeader className={className}>
+    <StatementHeader className={className} showFrom={showFrom}>
       <TableBody className="text-xs">
         {transactionsResponse?.transactions?.length > 0 ? (
           <>
@@ -52,6 +54,12 @@ export default async function TransactionsTable({
                             src={transaction.logo_url}
                           />
                         </TableCell>
+                        {showFrom && <TableCell className={`${TableWidth.account_no}`}>
+                          {transaction.acc_no}
+                        </TableCell>}
+                        {showFrom && <TableCell className={`${TableWidth.account_name}`}>
+                          {transaction.acc_name}
+                        </TableCell>}
                         <TableCell className={`${TableWidth.account_no}`}>
                           {transaction.tofrom_acc_no}
                         </TableCell>
