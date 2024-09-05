@@ -13,7 +13,7 @@ export default async function TransactionsTable({
   className,
   transactionsResponse,
 }: {
-  className: string;
+  className?: string;
   transactionsResponse: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");

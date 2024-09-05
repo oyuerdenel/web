@@ -46,7 +46,6 @@ export default function Nav({
   roles: string[];
 }) {
   const [isMenuOpen] = useState(false);
-  const [isScrolled, setScrolled] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
   const [themeType] = useState(undefined as string | undefined);
