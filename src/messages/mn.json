@@ -24,7 +24,10 @@
     "channel-choice-label": "Дараах аргуудаас нэгийг сонгоно уу",
     "2FA-form-channel-title": "Бид таныг мөн эсэхийг баталгаажуулах хэрэгтэй байна.",
     "send": "Явуулах",
-    "confirm-code-sent-title": "Баталгаажуулах код илгээгдсэн, оруулна уу"
+    "confirm-code-sent-title": "Баталгаажуулах код илгээгдсэн, оруулна уу",
+    "change-password":"Нууц үг солих",
+    "my-devices":"Миний төхөөрөмж",
+    "sign-out":"Гарах"
   },
   "accounts": {
     "accounts": "Данс",
@@ -107,46 +110,9 @@
     "change-theme": "Өнгө солих",
     "change-locale": "Хэл солих"
   },
-  "bpay": {
-    "loading": "Ачааллаж байна",
-    "organization-reg-num": "Байгууллагын регистр",
-    "create-invoice": "Нэхэмжлэх үүсгэх",
-    "tax-by-org": "НӨАТ Байгууллагаар",
-    "pay-bill": "Төлбөр төлөх",
-    "create-bill-group": "Төлбөрийн бүлэг үүсгэх",
-    "add": "Нэмэх",
-    "customer-name": "Хэрэглэгчийн нэр",
-    "total-pay": "Төлөх",
-    "pay": "Төлөх",
-    "name": "Нэр",
-    "date": "Огноо",
-    "bill": "Төлбөр",
-    "undue-loss": "Алданги",
-    "invoiced": "Нэхэмжилсэн",
-    "total-bill": "Нийт төлөх",
-    "search": "Хайх",
-    "no-registered-bills": "Бүртгэлтэй төлбөр байхгүй",
-    "customer-not-found": "Хэрэглэгч олдсонгүй",
-    "results": "Илэрц",
-    "back": "Буцах",
-    "payment-due": "Төлбөрийн үлдэгдэл",
-    "customer-code": "Хэрэглэгчийн код",
-    "address": "Хаяг",
-    "seach-by-address": "Хаягаар хайх",
-    "provice-city": "Аймаг/Хот",
-    "town-district": "Сум/Дүүрэг",
-    "subdistrict": "Хороо",
-    "building": "Байр",
-    "door": "Хаалганы дугаар",
-    "by-customer-id": "Хэрэглэгчийн кодоор",
-    "electric": "Цахилгаан",
-    "univision": "Юнивишн",
-    "skymedia": "СкайМедиа",
-    "search-type": "Хайлтын төрөл"
-  },
   "devices": {
-    "my-devices": "Миний төхөөрөмж",
-    "remove": "Хасах"
+    "my-devices": "My devices",
+    "remove": "Remove"
   },
   "transfer": {
     "outgoing-account": "Шилжүүлэх данс",
@@ -215,7 +181,10 @@
     "total-rows": "Нийт мөр",
     "select-excel-file": "Excel file сонгоно уу",
     "title": "Гарчиг",
-    "_no": "№"
+    "_no": "№",
+    "corp-trans-history-all":"Бүх гүйлгээ",
+    "corp-trans-history-failure":"Амжилтгүй гүйлгээ",
+    "corp-trans-history-success":"Амжилттай гүйлгээ"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",
@@ -245,5 +214,43 @@
     "time": "Цаг",
     "select-daterange": "Хугацаа сонгох",
     "filter": "Шүүх"
-  }
+  },
+  "bpay": {
+    "loading": "Ачааллаж байна",
+    "organization-reg-num": "Байгууллагын регистр",
+    "create-invoice": "Нэхэмжлэх үүсгэх",
+    "tax-by-org": "НӨАТ Байгууллагаар",
+    "pay-bill": "Төлбөр төлөх",
+    "create-bill-group": "Төлбөрийн бүлэг үүсгэх",
+    "add": "Нэмэх",
+    "customer-name": "Хэрэглэгчийн нэр",
+    "total-pay": "Төлөх",
+    "pay": "Төлөх",
+    "name": "Нэр",
+    "date": "Огноо",
+    "bill": "Төлбөр",
+    "undue-loss": "Алданги",
+    "invoiced": "Нэхэмжилсэн",
+    "total-bill": "Нийт төлөх",
+    "search": "Хайх",
+    "no-registered-bills": "Бүртгэлтэй төлбөр байхгүй",
+    "customer-not-found": "Хэрэглэгч олдсонгүй",
+    "results": "Илэрц",
+    "back": "Буцах",
+    "payment-due": "Төлбөрийн үлдэгдэл",
+    "customer-code": "Хэрэглэгчийн код",
+    "address": "Хаяг",
+    "by-customer-id": "Хэрэглэгчийн кодоор",
+    "electric": "Цахилгаан",
+    "univision": "Юнивишн",
+    "skymedia": "СкайМедиа",
+    "search-type": "Хайлтын төрөл"
+  },
+  "seach-by-address": "Хаягаар",
+  "provice-city": "Аймаг/Хот",
+  "town-district": "Сум/Дүүрэг",
+  "subdistrict": "Баг/Хороо",
+  "building": "Гудамж/Байр",
+  "door": "Тоот"
 }
+  
