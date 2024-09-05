@@ -4,26 +4,21 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Button,
-  useDisclosure,
+  Button
 } from "@nextui-org/react";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 export default function AuthRequiredModal({
-  callbackUrl,
   isOpen,
   onOpen,
   onClose,
   ...props
 }: {
-  callbackUrl?: string | null;
   onOpen: () => void;
   onClose: () => void;
   isOpen: boolean;
 }) {
-  const router = useRouter();
   const t = useTranslations("security");
   return (
     <Modal
@@ -48,9 +43,6 @@ export default function AuthRequiredModal({
                 color="primary"
                 onPress={() => {
                   onClose();
-                  router.push(
-                    "/login" + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : "")
-                  );
                 }}
               >
                 {t("login")}

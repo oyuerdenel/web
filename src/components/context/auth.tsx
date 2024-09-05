@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import AuthRequiredModal from "@/components/modal/auth-required";
 import { useDisclosure } from "@nextui-org/react";
 import { getSessionExpiresAt, refreshToken } from "@/actions/security";
+import { useRouter } from "next/navigation";
 
 type AuthContextValue = {
   refreshTokenTimer: Function;
@@ -26,8 +27,8 @@ export const AuthContext = createContext<AuthContextValue>({
 
 export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [callbackUrl, setCallbackUrl] = useState(null as string | null);
   const [countdownDate, setCountdownDate] = useState(0);
+  const router = useRouter();
 
   useEffect(() => {
     const exp = getSessionExpiresAt().then((exp) => {
@@ -52,8 +53,10 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
         onOpenAuthRequiredModal: (
           callbackUrl: string | null | undefined = null
         ) => {
-          setCallbackUrl(callbackUrl);
           onOpen();
+          router.push(
+            "/login" + (!!callbackUrl ? `?callbackUrl=${callbackUrl}` : "")
+          );
         },
         onCloseAuthRequiredModal: onClose,
       }}
@@ -62,7 +65,6 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
         isOpen={isOpen}
         onOpen={onOpen}
         onClose={onClose}
-        callbackUrl={callbackUrl}
       />
       {children}
     </AuthContext.Provider>
