@@ -11,8 +11,10 @@ import {
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Key } from "react";
+import { useTranslations } from "next-intl";
 
 export default function NavProfile({ user }: { user: User }) {
+  const t = useTranslations("security")
   const { push } = useRouter();
   const handleAction = (key: Key) => {
     switch (key) {
@@ -45,12 +47,12 @@ export default function NavProfile({ user }: { user: User }) {
         />
       </DropdownTrigger>
       <DropdownMenu aria-label="profile actions" onAction={handleAction}>
-        <DropdownItem key="changePassword">Change password</DropdownItem>
+        <DropdownItem key="changePassword">{t("change-password")}</DropdownItem>
         <DropdownItem key="devices" showDivider>
-          My devices
+          {t("my-devices")}
         </DropdownItem>
         <DropdownItem key="signout" className="text-danger" color="danger">
-          Sign out
+          {t("sign-out")}
         </DropdownItem>
       </DropdownMenu>
     </Dropdown>
