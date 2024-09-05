@@ -17,7 +17,7 @@ export default function TokenTimer({
   ...props
 }: {
   onComplete?: () => void;
-  disableRefresh?: boolean
+  disableRefresh?: boolean;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -49,7 +49,7 @@ export default function TokenTimer({
         key={`timer_${countdownDate}`}
         date={countdownDate}
         onComplete={() => {
-          if(onComplete) {
+          if (onComplete) {
             onComplete();
           } else {
             onOpenAuthRequiredModal(callbackUrl);

@@ -78,12 +78,13 @@ export default function StatementPagination({
         total={params?.total_page ?? 1}
         page={params.page}
         onChange={handlePaginationChange}
+        className="self-center"
       />
     );
   }
 
   return (
-    <div className="mt-5 flex-col flex items-center gap-sm">
+    <div className="mt-5 flex-col flex items-start gap-sm">
       {pagination}
       {children}
       {pagination}

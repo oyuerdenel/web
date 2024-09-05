@@ -89,8 +89,10 @@ export async function refreshToken(): Promise<number> {
     remoteRefreshToken: resp.data.refresh_token,
   };
 
+  // console.log(token);
   const accessTokenPayload = getJwtPayload(token.remoteAccessToken);
 
+  // console.log("payload", accessTokenPayload);
   const encodedToken = await encode({
     secret: process.env.NEXTAUTH_SECRET as string,
     token,
@@ -98,7 +100,7 @@ export async function refreshToken(): Promise<number> {
   });
 
   /**
-   * causes full refresh.. token cannot be refreshed at the moment due to this error
+   * causes full refresh...
    */
   cookies().set(SESSION_COOKIE_NAME, encodedToken, SESSION_COOKIE_OPTIONS);
 

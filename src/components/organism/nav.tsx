@@ -13,7 +13,7 @@ import {
   cn,
 } from "@nextui-org/react";
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import TransferButton from "../molecules/transfer-button";
 import TokenTimer from "../molecules/token-timer";
 import NavProfile from "../molecules/nav-profile";
@@ -45,6 +45,22 @@ export default function Nav({
   isCorporate: boolean;
   roles: string[];
 }) {
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 25;
+      if (scrolled !== isScrolled) {
+        setIsScrolled(scrolled);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [isScrolled]);
+
   const [isMenuOpen] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
@@ -88,8 +104,10 @@ export default function Nav({
   return (
     <Navbar
       maxWidth={"full"}
+      isBlurred={false}
       className={cn(
-        `bg-background rounded leading-[${navBarHeight}px] mx-2 mt-2 w-full transition-colors duration-500 shadow`
+        `rounded leading-[${navBarHeight}px] mx-2 mt-2 w-full transition-colors duration-500`,
+        isScrolled?'backdrop-blur bg-background/40':'bg-background'
       )}
       style={{
         width: "calc(100% - 1rem)",
