@@ -101,7 +101,7 @@ export default function StatementFilter({
   return (
     <form
       onSubmit={handleSearch}
-      className="flex flex-row space-x-10 items-end m-4"
+      className="flex flex-row space-x-10 items-end my-4"
       ref={formRef}
     >
       <AccountSelect

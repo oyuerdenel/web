@@ -35,7 +35,7 @@ export default async function Page({
       <Suspense>
         <TranslatedStatementFilter searchParams={searchParams} />
       </Suspense>
-      <div>
+      <div className="flex flex-row gap-1">
         <ExcelButton
           products={"Bogdbank"}
           productExports={"sheet"}

@@ -8,11 +8,9 @@ import { redirect } from "next/navigation";
 import AccountCard from "@/components/page/accounts/account-card";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { LuArrowDownUp, LuTrendingUp, LuTrendingDown } from "react-icons/lu";
-import { Card, CardBody, CardHeader, cn } from "@nextui-org/react";
 import RecentTransactions from "@/components/page/accounts/recent-transactions";
 import { Suspense } from "react";
 import StatementSkeleton from "@/components/page/statement/statement-skeleton";
-import withSensitivity from "@/components/atom/with-sensitivity";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
 
