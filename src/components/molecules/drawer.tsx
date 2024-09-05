@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import _styles from "./drawer.module.css";
 import ExchangesRates from "../organism/exrates";
 import { TbChevronLeft, TbLocation, TbCalculator } from "react-icons/tb";
@@ -33,21 +33,7 @@ export default function Drawer({
   const handleSelectionChange = (key: Selection) => {
     setSelectedKeys(key as Set<string>);
   };
-  // const handleSelectionChange = (selectedAccounts: Selection) => {
-  //   if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
-  //     onSelectionChange(
-  //       accounts.filter(
-  //         (acct) =>
-  //           (
-  //             Array.from(
-  //               (selectedAccounts as Set<React.Key>).values()
-  //             ) as string[]
-  //           ).indexOf(acct.account_no) > -1
-  //       )
-  //     );
-  //   }
-  //   setSelected(selectedAccounts as Set<string>);
-  // };
+  const [width, setWidth] = useState(document.documentElement.clientWidth);
 
   const toggleDrawer = (toggleKey: string, force = false) => {
     if (toggleKey != "close") {
@@ -61,11 +47,24 @@ export default function Drawer({
     }
   };
 
+  useEffect(() => {
+    setWidth(document.documentElement.clientWidth - (isOpen ? 400 : 0));
+    const handleResize = () => {
+      setWidth(document.documentElement.clientWidth - (isOpen ? 400 : 0));
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isOpen]);
+
   return (
     <div
       className={_styles.container}
       style={{
-        minHeight: `calc(100vh - ${heightOffset})`
+        minHeight: `calc(100vh - ${heightOffset})`,
       }}
     >
       <div
@@ -140,7 +139,10 @@ export default function Drawer({
           </Accordion>
         </div>
       </div>
-      <main className={`${_styles.mainContent} ${isOpen ? _styles.pushed : ""}`}>
+      <main
+        className={`${_styles.mainContent} ${isOpen ? _styles.pushed : ""}`}
+        style={{ width: `${width}px` }}
+      >
         <div className={styles.mainContent}>{children}</div>
       </main>
     </div>
