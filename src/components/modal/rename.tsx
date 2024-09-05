@@ -50,7 +50,7 @@ export default function RenameModal({
   }, [response]);
 
   return (
-    <Modal onClose={handleModalClose} backdrop="blur" {...props}>
+    <Modal onClose={handleModalClose} backdrop="opaque" {...props} >
       <ModalContent>
         <ModalHeader className="flex flex-col ml-1">
           {t("change-account-display-name")}
