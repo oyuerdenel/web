@@ -7,6 +7,7 @@ import StatementHeader, { TableWidth } from "./statement-header";
 import { getTranslations } from "next-intl/server";
 import { useFormatter } from "next-intl";
 import Span from "@/components/atom/sensitive-span";
+import { SensitivityMoneySpan } from "@/components/atom/money-span";
 const lodash = require("lodash");
 
 export default async function TransactionsTable({
@@ -77,7 +78,7 @@ export default async function TransactionsTable({
                           {transaction.debit == 0 ? (
                             "-"
                           ) : (
-                            <FormatWrapper value={transaction.debit} />
+                            <SensitivityMoneySpan decimal="optional">{transaction.debit}</SensitivityMoneySpan>
                           )}
                         </TableCell>
                         <TableCell
@@ -86,7 +87,7 @@ export default async function TransactionsTable({
                           {transaction.credit == 0 ? (
                             "-"
                           ) : (
-                            <FormatWrapper value={transaction.credit} />
+                            <SensitivityMoneySpan decimal="optional">{transaction.credit}</SensitivityMoneySpan>
                           )}
                         </TableCell>
                         <TableCell className={`${TableWidth.description}`}>
@@ -95,7 +96,7 @@ export default async function TransactionsTable({
                         <TableCell
                           className={`${TableWidth.balance_after} text-right`}
                         >
-                          <FormatWrapper value={transaction.balance_after} />
+                          <SensitivityMoneySpan>{transaction.balance_after}</SensitivityMoneySpan>
                         </TableCell>
                       </TableRow>
                     ))}

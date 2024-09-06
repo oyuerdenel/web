@@ -221,7 +221,7 @@ export type AccountTypeResponse = {
   color_code: string; //hex code
 };
 
-export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY";
+export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY" | string;
 
 export type AccountType = "CA" | "BP";
 

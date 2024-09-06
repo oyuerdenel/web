@@ -4,7 +4,7 @@ import { useSensitivity } from "../context/sensitivity";
 import { clsx } from "clsx";
 const WithSensitivity = (WrappedComponent: any) => {
   const { isBlurred } = useSensitivity();
-  const WithSensitivityHOC = ({
+  const WithSensitivityHOC: ((props: any) => JSX.Element) = ({
     className,
     ...props
   }: {

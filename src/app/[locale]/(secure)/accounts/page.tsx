@@ -34,16 +34,16 @@ export default async function Page() {
                 <LuArrowDownUp className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />
               }
               title={t("total-balance")}
-            >{`${format.number(totalBalance)} MNT`}</TotalBalanceCard>
+            >{totalBalance}</TotalBalanceCard>
             <div className="flex flex-row w-[18.75rem] gap-sm">
               <TransfersCard
                 icon={<LuTrendingUp className="group-hover:stroke-success" />}
                 title={t("month-income")}
-              >{`${format.number(totalBalance)} MNT`}</TransfersCard>
+              >{totalBalance}</TransfersCard>
               <TransfersCard
                 icon={<LuTrendingDown className="group-hover:stroke-danger" />}
                 title={t("month-expense")}
-              >{`${format.number(totalBalance)} MNT`}</TransfersCard>
+              >{totalBalance}</TransfersCard>
             </div>
           </div>
           <div className="w-[18.75rem]">

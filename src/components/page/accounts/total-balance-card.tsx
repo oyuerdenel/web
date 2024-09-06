@@ -1,4 +1,5 @@
 "use client";
+import MoneySpan from "@/components/atom/money-span";
 import withSensitivity from "@/components/atom/with-sensitivity";
 import { Card, CardBody, CardHeader, cn } from "@nextui-org/react";
 import { ReactNode } from "react";
@@ -7,12 +8,14 @@ export default function TotalBalanceCard({
   children,
   icon = null,
   title,
+  currency = "MNT",
 }: {
-  children: ReactNode;
+  children: number;
   icon?: ReactNode;
   title: string;
+  currency?: string;
 }) {
-  const Span = withSensitivity((props: any) => <span {...props} />);
+  const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   return (
     <Card
       isHoverable
@@ -31,7 +34,9 @@ export default function TotalBalanceCard({
       </CardHeader>
       <CardBody className="flex flex-row items-center p-0 gap-sm">
         {icon}
-        <Span className="text-base font-semibold">{children}</Span>
+        <Span className="text-base font-semibold" currency={currency}>
+          {children}
+        </Span>
       </CardBody>
     </Card>
   );

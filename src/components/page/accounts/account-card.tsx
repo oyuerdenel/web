@@ -23,11 +23,12 @@ import { useFormatter } from "next-intl";
 import { KeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import MoneySpan from "@/components/atom/money-span";
 
 export default function AccountCard({ account }: { account: Account }) {
   const format = useFormatter();
   const t = useTranslations("accounts");
-  const Span = withSensitivity((props: any) => <span {...props} />);
+  const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   var router = useRouter();
 
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -93,9 +94,8 @@ export default function AccountCard({ account }: { account: Account }) {
           )}
         >
           <div className="text-xs sm:text-[0.625rem]">{t("balance")}</div>
-          <Span className="sm:text-xs">{`${format.number(
-            account.avail_balance
-          )} ${account.currency}`}</Span>
+          <Span className="sm:text-xs" currency={account.currency}>{
+            account.avail_balance}</Span>
         </div>
         <div className="flex flex-row gap-xs">
           <IconButton
