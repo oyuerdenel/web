@@ -49,7 +49,7 @@ export default async function Page() {
           <div className="w-[18.75rem]">
             {accounts?.types?.map((type) => (
               <div key={type.id} className="my-sm">
-                <h3 className="mb-sm font-bold text-xs uppercase">
+                <h3 className="mb-sm font-bold uppercase">
                   {type.name}
                 </h3>
                 <ul className="space-y-3">

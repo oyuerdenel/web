@@ -87,7 +87,7 @@ function Transaction({
 function Th({ className = "", ...props }) {
   return (
     <th
-      className={"bg-default-100 p-1 text-sm font-thin" + className}
+      className={"bg-default-100 p-1 font-thin" + className}
       {...props}
     />
   );

@@ -52,7 +52,7 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
                 "bg-danger-50": !zodparse.success,
               })}
             >
-              <td className="text-sm border-r text-right">{index + 1}</td>
+              <td className="border-r text-right">{index + 1}</td>
               <Cell issues={issues} propKey="type">
                 {row.type}
               </Cell>
@@ -127,7 +127,7 @@ const SmCell = React.forwardRef<
   HTMLTableCellElement,
   React.TdHTMLAttributes<HTMLTableCellElement>
 >(({ className, ...props }, ref) => {
-  return <td ref={ref} className={clsx("text-sm", className)} {...props} />;
+  return <td ref={ref} className={clsx("", className)} {...props} />;
 });
 SmCell.displayName = "SmCell";
 
@@ -198,7 +198,7 @@ const Thead = ({
   children: ReactNode;
   className?: string;
 }) => (
-  <th className="font-normal text-sm p-2" {...props}>
+  <th className="font-normal p-2" {...props}>
     {children}
   </th>
 );

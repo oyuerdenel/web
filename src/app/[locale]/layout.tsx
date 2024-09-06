@@ -36,7 +36,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning className={cn("font-sans antialiased", nunito.variable, "bg-default-200")}>
-      <body>
+      <body className="text-base">
         <ProvidersWithTranslations>
           {children}
         </ProvidersWithTranslations>

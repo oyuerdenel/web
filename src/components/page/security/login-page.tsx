@@ -104,7 +104,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
           ></Button>
           <span className="ml-4 flex-1">
             <div>75771199</div>
-            <span className="text-sm">{t_global("contact-phone")}</span>
+            <span>{t_global("contact-phone")}</span>
           </span>
           <Button
             href="https://play.google.com/store/apps/details?id=com.bogdbank.ebank.v2"
@@ -144,7 +144,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
           </Button>
         </CardFooter>
       </Card>
-      <div className="flex items-center justify-center my-2 text-xs text-center">
+      <div className="flex items-center justify-center my-2 text-center">
         {t_global("copyright").toUpperCase()} <br /> {t_global("version")}{" "}
         {`${version}.${process.env.NEXT_PUBLIC_BUILD_NUMBER}`}
       </div>

@@ -29,10 +29,10 @@ export default function TransfersCard({
         ),
       }}
     >
-      <CardHeader className="text-xs p-0">{title}</CardHeader>
+      <CardHeader className="p-0">{title}</CardHeader>
       <CardBody className="flex flex-row items-center p-0 gap-xs">
         {icon}
-        <Span className="text-xs" currency={currency}>
+        <Span currency={currency}>
           {children}
         </Span>
       </CardBody>

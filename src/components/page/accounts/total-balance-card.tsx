@@ -29,7 +29,7 @@ export default function TotalBalanceCard({
         ),
       }}
     >
-      <CardHeader className="uppercase text-xs p-0 font-bold">
+      <CardHeader className="uppercase p-0 font-bold">
         {title}
       </CardHeader>
       <CardBody className="flex flex-row items-center p-0 gap-sm">

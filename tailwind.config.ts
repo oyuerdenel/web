@@ -68,6 +68,16 @@ const config: Config = {
   theme: {
     extend: {
       // Богд үндсэн өнгө, ямар theme ашиглагдахаас үл хамаарч ашиглаж болно
+      fontSize: {
+        xs: ["0.5rem", "0.625rem"],
+        sm: ["0.625rem", "0.75ren"],
+        base: ["0.75rem", "1rem"],
+        xl: ["0.875rem", "1.25rem"],
+        "2xl": ["1rem", "1.5rem"],
+        "3xl": ["1.125rem", "1.625rem"],
+        "4xl": ["1.25rem", "1.75rem"],
+        "5xl": ["1.5rem", "2rem"],
+      },
       spacing: {
         xxs: "0.125rem", // -0.5
         xs: "0.25rem", // -1, 4px
@@ -93,7 +103,7 @@ const config: Config = {
         pilled: "6.25rem",
       },
       fontFamily: {
-        sans: ['var(--font-nunito)'],
+        sans: ["var(--font-nunito)"],
         bogdIcon: ["bogd", "sans-serif"],
       },
     },
@@ -123,12 +133,6 @@ const config: Config = {
         // Бүх theme дээрх ерөнхий default утгууд байршина
         disabledOpacity: 0.5, // this value is applied as opacity-[value] when the component is disabled
         dividerWeight: "1px", // h-divider the default height applied to the divider component
-        fontSize: {
-          tiny: "10px", // text-tiny
-          small: "12px", // text-small
-          medium: "16px", // text-medium
-          large: "18px", // text-large
-        },
         lineHeight: {
           tiny: "1rem", // text-tiny
           small: "1.25rem", // text-small

@@ -112,7 +112,7 @@ export default function StatementFilter({
         defaultAccount={searchParams?.account_no?.toString()}
       />
       <div className="flex relative">
-        <div className="text-xs absolute -top-[25px]">{t("date")}</div>
+        <div className="absolute -top-[25px]">{t("date")}</div>
         <Button color="default" onPress={onOpen}>
           {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
           <TiArrowRight size={15} />{" "}

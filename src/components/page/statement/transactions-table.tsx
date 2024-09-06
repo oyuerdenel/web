@@ -28,7 +28,7 @@ export default async function TransactionsTable({
 
   return (
     <StatementHeader className={className} showFrom={showFrom}>
-      <TableBody className="text-xs">
+      <TableBody>
         {transactionsResponse?.transactions?.length > 0 ? (
           <>
             {Object.entries(transactionsResponse.groupedData).map(

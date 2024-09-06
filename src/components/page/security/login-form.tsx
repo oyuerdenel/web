@@ -202,7 +202,7 @@ export default function LoginForm({
             />
           </div>
           <div className="p-3 mb-4">
-            <Link href="forgot-password" className="text-xs float-right">
+            <Link href="forgot-password" className="float-right">
               {t("forgot-password")}
             </Link>
           </div>
@@ -253,7 +253,7 @@ export default function LoginForm({
           aria-live="polite"
           aria-atomic="true"
         >
-          <p className="text-sm text-red-500">{errorMessage}</p>
+          <p className="text-red-500">{errorMessage}</p>
         </div>
       )}
     </div>

@@ -58,8 +58,8 @@ export default function RenameModal({
         <ModalBody>
           <form action={formAction}>
             <div className="flex flex-col mb-3 pl-2">
-              <span className="text-xs ">{t("account-number")}</span>
-              <span className="text-s">{account.account_no}</span>
+              <span className="text-sm">{t("account-number")}</span>
+              <span>{account.account_no}</span>
             </div>
             <input type="hidden" name="account_no" value={account.account_no} />
             <Input

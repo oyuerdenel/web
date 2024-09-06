@@ -43,10 +43,10 @@ export default function ExchangesRates({
       <table className="border-separate">
         <thead>
           <tr>
-            <th className="text-sm p-2">{t("currency")}</th>
-            <th className="text-sm p-2">{t("mongol-bank")}</th>
-            <th className="text-sm p-2">{t("buy")}</th>
-            <th className="text-sm p-2">{t("sell")}</th>
+            <th className="p-2">{t("currency")}</th>
+            <th className="p-2">{t("mongol-bank")}</th>
+            <th className="p-2">{t("buy")}</th>
+            <th className="p-2">{t("sell")}</th>
           </tr>
         </thead>
         <tbody>
@@ -66,7 +66,7 @@ export default function ExchangesRates({
                 cursor: "pointer",
               }}
             >
-              <td className="text-sm p-2">{rate.curr_code}</td>
+              <td className="p-2">{rate.curr_code}</td>
               <NumTd>{rate.mongolbank}</NumTd>
               <NumTd>{tab === "cash" ? rate.cash_buy : rate.trans_buy}</NumTd>
               <NumTd>{tab === "cash" ? rate.cash_sell : rate.trans_sell}</NumTd>
@@ -276,6 +276,6 @@ function NumTd({
     minimumFractionDigits: 2,
   });
   return (
-    <td className="text-right text-sm p-2">{formatter.format(children)}₮</td>
+    <td className="text-right p-2">{formatter.format(children)}₮</td>
   );
 }

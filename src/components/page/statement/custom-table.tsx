@@ -48,7 +48,7 @@ function Head({
 }) {
   return (
     <TableHead
-      className={`flex items-center text-white text-sm font-normal ${className}`}
+      className={`flex items-center text-white font-normal ${className}`}
     >
       {children}
     </TableHead>

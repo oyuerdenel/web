@@ -39,7 +39,6 @@ export default function NavProfile({ user }: { user: User }) {
           description={user.email}
           avatarProps={{ size: "sm" }}
           classNames={{
-            name: "text-xs",
             description: "text-tiny",
             wrapper: "hidden md:flex",
             base: "my-auto flex"

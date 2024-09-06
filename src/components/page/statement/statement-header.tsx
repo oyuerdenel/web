@@ -64,7 +64,7 @@ function Head({
 }) {
   return (
     <TableHead
-      className={`overflow-x-auto items-center text-xs font-normal h-6 align-bottom p-1 ${className}`}
+      className={`overflow-x-auto items-center font-normal h-6 align-bottom p-1 ${className}`}
       colSpan={colSpan}
       rowSpan={rowSpan}
     >
