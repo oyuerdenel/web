@@ -94,7 +94,7 @@ export default function AccountCard({ account }: { account: Account }) {
           )}
         >
           <div className="text-xs sm:text-[0.625rem]">{t("balance")}</div>
-          <Span className="sm:text-xs" currency={account.currency}>{
+          <Span className="sm:text-xs" currency={account.currency} decimal="optional">{
             account.avail_balance}</Span>
         </div>
         <div className="flex flex-row gap-xs">
