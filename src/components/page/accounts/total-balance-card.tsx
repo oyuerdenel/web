@@ -34,7 +34,7 @@ export default function TotalBalanceCard({
       </CardHeader>
       <CardBody className="flex flex-row items-center p-0 gap-sm">
         {icon}
-        <Span className="text-base font-semibold" currency={currency}>
+        <Span className="text-lg" currency={currency}>
           {children}
         </Span>
       </CardBody>

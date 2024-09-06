@@ -25,7 +25,7 @@ export default function MoneySpan({
       {integerPart}
       {(decimal == "display" ||
         (decimal == "optional" && Number(decimalPart) > 0)) && (
-        <span className="text-[0.875em] opacity-50">
+        <span className="text-[0.875em] opacity-60">
           .{decimalPart ? decimalPart : "00"}
         </span>
       )}

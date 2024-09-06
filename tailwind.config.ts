@@ -71,12 +71,16 @@ const config: Config = {
       fontSize: {
         xs: ["0.5rem", "0.625rem"],
         sm: ["0.625rem", "0.75ren"],
+        small: ["0.625rem", "0.75ren"],
         base: ["0.75rem", "1rem"],
-        xl: ["0.875rem", "1.25rem"],
-        "2xl": ["1rem", "1.5rem"],
-        "3xl": ["1.125rem", "1.625rem"],
-        "4xl": ["1.25rem", "1.75rem"],
-        "5xl": ["1.5rem", "2rem"],
+        medium: ["0.75rem", "1rem"],
+        lg: ["0.875rem", "1.25rem"],
+        large: ["0.875rem", "1.25rem"],
+        xl: ["1rem", "1.5rem"],
+        "2xl": ["1.125rem", "1.625rem"],
+        "3xl": ["1.25rem", "1.75rem"],
+        "4xl": ["1.5rem", "2rem"],
+        "5xl": ["2rem", "2.5rem"],
       },
       spacing: {
         xxs: "0.125rem", // -0.5

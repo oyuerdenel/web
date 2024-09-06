@@ -7,6 +7,7 @@ import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
 import { Input, Tab, Tabs } from "@nextui-org/react";
 import { toNumber } from "@/lib/utils";
+import MoneySpan from "../atom/money-span";
 
 export default function ExchangesRates({
   exrates,
@@ -272,10 +273,7 @@ function NumTd({
   curr?: string;
 }) {
   if (children === 0) return <td className="text-right">-</td>;
-  const formatter = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: 2,
-  });
   return (
-    <td className="text-right p-2">{formatter.format(children)}₮</td>
+    <td className="text-right p-2"><MoneySpan currency="₮">{children}</MoneySpan></td>
   );
 }

@@ -54,10 +54,10 @@ export default function AccountCard({ account }: { account: Account }) {
         )}
       >
         <div className="flex flex-col items-start">
-          <div className="sm:text-sm">
+          <div className="text-sm">
             {account.account_name}
           </div>
-          <div className="sm:text-sm">{account.account_no}</div>
+          <div className="font-medium">{account.account_no}</div>
         </div>
         <div>
           <Button
@@ -93,8 +93,8 @@ export default function AccountCard({ account }: { account: Account }) {
             "group-focus-within:text-primary"
           )}
         >
-          <div className="sm:text-sm">{t("balance")}</div>
-          <Span className="sm:text-sm" currency={account.currency} decimal="optional">{
+          <div className="text-sm">{t("balance")}</div>
+          <Span currency={account.currency} decimal="optional" className="font-semibold">{
             account.avail_balance}</Span>
         </div>
         <div className="flex flex-row gap-xs">
