@@ -33,7 +33,7 @@ export default function Drawer({
   const handleSelectionChange = (key: Selection) => {
     setSelectedKeys(key as Set<string>);
   };
-  const [width, setWidth] = useState(document.documentElement.clientWidth);
+  const [width, setWidth] = useState(undefined as number | undefined);
 
   const toggleDrawer = (toggleKey: string, force = false) => {
     if (toggleKey != "close") {
