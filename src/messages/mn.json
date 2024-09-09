@@ -216,7 +216,8 @@
     "page": "Хуудас",
     "time": "Цаг",
     "select-daterange": "Хугацаа сонгох",
-    "filter": "Шүүх"
+    "filter": "Шүүх",
+    "account-transferred": "Харилцсан данс"
   },
   "bpay": {
     "loading": "Ачааллаж байна",

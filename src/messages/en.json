@@ -216,7 +216,8 @@
     "page": "Page",
     "time": "Time",
     "select-daterange": "Select date range",
-    "filter": "Filter"
+    "filter": "Filter",
+    "account-transferred": "Account Transferred"
   },
   "bpay": {
     "loading": "Loading",

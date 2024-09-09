@@ -114,8 +114,3 @@ export default async function TransactionsTable({
     </StatementHeader>
   );
 }
-
-const FormatWrapper = ({ value }: { value: number }) => {
-  const format = useFormatter();
-  return <Span>{`${format.number(value)}`}</Span>;
-};

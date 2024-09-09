@@ -10,7 +10,7 @@ import withTranslationsProvider from "@/components/atom/with-translations-provid
 import { LuArrowDownUp, LuTrendingUp, LuTrendingDown } from "react-icons/lu";
 import RecentTransactions from "@/components/page/accounts/recent-transactions";
 import { Suspense } from "react";
-import StatementSkeleton from "@/components/page/statement/statement-skeleton";
+import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
 
@@ -64,7 +64,7 @@ export default async function Page() {
             ))}
           </div>
         </div>
-        <Suspense fallback={<StatementSkeleton />}>
+        <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
           <RecentTransactions />
         </Suspense>
       </div>
