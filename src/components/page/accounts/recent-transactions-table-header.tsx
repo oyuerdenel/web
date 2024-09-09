@@ -14,8 +14,8 @@ export default async function RecentTransactionsTableHeader({
   const t = await getTranslations("statement");
   return (
     <Table className={className}>
-      <TableHeader className="bg-content2 [&_tr]:border-b-content2">
-        <TableRow className="">
+      <TableHeader>
+        <TableRow>
           <Head rowSpan={showFrom?2:1} className={TableWidth.time}>{t("date")}</Head>
           <Head rowSpan={showFrom?2:1} className={TableWidth.logo}></Head>
           {showFrom && <Head colSpan={2}>{t("account")}</Head>}
@@ -28,7 +28,7 @@ export default async function RecentTransactionsTableHeader({
           <Head rowSpan={showFrom?2:1} className={TableWidth.description}>{t("description")}</Head>
           <Head rowSpan={showFrom?2:1} className={TableWidth.balance_after}>{t("balance")}</Head>
         </TableRow>
-        {showFrom && <TableRow className="">
+        {showFrom && <TableRow>
           <Head className={TableWidth.account_no}>{t("account-number")}</Head>
           <Head className={TableWidth.account_name}>{t("account-name")}</Head>
           <Head className={TableWidth.account_no}>{t("account-number")}</Head>

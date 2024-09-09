@@ -33,14 +33,13 @@ export default async function RecentTransactionsTable({
               ([date, transactions]: [string, Transaction[]]) => {
                 return (
                   <Fragment key={`group-${date}`}>
-                    <TableRow className="border-b-1 border-b-content2">
+                    <TableRow>
                       <TableCell colSpan={9}>
                         <span className="leading-6">{date}</span>
                       </TableCell>
                     </TableRow>
                     {transactions.map((transaction) => (
                       <TableRow
-                        className="border-b-1 border-b-content2"
                         key={transaction.jrno}
                       >
                         <TableCell className={`${TableWidth.time}`}>
@@ -49,7 +48,7 @@ export default async function RecentTransactionsTable({
                         <TableCell className={`${TableWidth.logo}`}>
                           <Image
                             alt={transaction.jrno}
-                            className="w-6 h-6 object-contain"
+                            className="min-w-4 min-h-4 w-4 h-4 object-contain"
                             src={transaction.logo_url}
                           />
                         </TableCell>
