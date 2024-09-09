@@ -1,7 +1,7 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
-import { Image } from "@nextui-org/react";
+import { cn, Image } from "@nextui-org/react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import StatementHeader, { TableWidth } from "./statement-header";
 import { getTranslations } from "next-intl/server";
@@ -151,7 +151,7 @@ function TransactionAmount({
       <SensitivityMoneySpan
         decimal="optional"
         currency={currency}
-        className={children > 0 ? "text-success-600" : ""}
+        className={cn(children > 0 ? "text-success-600" : "text-content6", "font-bold")}
       >
         {children}
       </SensitivityMoneySpan>
