@@ -25,9 +25,9 @@
     "2FA-form-channel-title": "Бид таныг мөн эсэхийг баталгаажуулах хэрэгтэй байна.",
     "send": "Явуулах",
     "confirm-code-sent-title": "Баталгаажуулах код илгээгдсэн, оруулна уу",
-    "change-password":"Нууц үг солих",
-    "my-devices":"Миний төхөөрөмж",
-    "sign-out":"Гарах"
+    "change-password": "Нууц үг солих",
+    "my-devices": "Миний төхөөрөмж",
+    "sign-out": "Гарах"
   },
   "accounts": {
     "accounts": "Данс",
@@ -44,7 +44,8 @@
     "save": "Хадгалах",
     "total-balance": "Нийт мөнгөн хөрөнгө",
     "month-income": "Энэ сарын орлого",
-    "month-expense": "Энэ сарын зарлага"
+    "month-expense": "Энэ сарын зарлага",
+    "copied": "хуулагдлаа"
   },
   "global": {
     "hide-sensitive-info": "Мөнгөн дүн нуух",
@@ -182,9 +183,9 @@
     "select-excel-file": "Excel file сонгоно уу",
     "title": "Гарчиг",
     "_no": "№",
-    "corp-trans-history-all":"Бүх гүйлгээ",
-    "corp-trans-history-failure":"Амжилтгүй гүйлгээ",
-    "corp-trans-history-success":"Амжилттай гүйлгээ"
+    "corp-trans-history-all": "Бүх гүйлгээ",
+    "corp-trans-history-failure": "Амжилтгүй гүйлгээ",
+    "corp-trans-history-success": "Амжилттай гүйлгээ"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",

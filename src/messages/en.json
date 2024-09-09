@@ -25,9 +25,9 @@
     "2FA-form-channel-title": "2 factor authentication required for your own security",
     "send": "Send",
     "confirm-code-sent-title": "Confirmation code sent, please enter",
-    "change-password":"Change password",
-    "my-devices":"My devices",
-    "sign-out":"Sign out"
+    "change-password": "Change password",
+    "my-devices": "My devices",
+    "sign-out": "Sign out"
   },
   "accounts": {
     "accounts": "Accounts",
@@ -44,7 +44,8 @@
     "save": "Save",
     "total-balance": "Total Balance",
     "month-income": "Deposits this month",
-    "month-expense": "Withdrawals this month"
+    "month-expense": "Withdrawals this month",
+    "copied": "copied"
   },
   "global": {
     "hide-sensitive-info": "Hide sensitive information",
@@ -182,9 +183,9 @@
     "select-excel-file": "Select Excel file",
     "title": "Title",
     "_no": "#",
-    "corp-trans-history-all":"all",
-    "corp-trans-history-failure":"failure",
-    "corp-trans-history-success":"success"
+    "corp-trans-history-all": "all",
+    "corp-trans-history-failure": "failure",
+    "corp-trans-history-success": "success"
   },
   "statement": {
     "empty": "No statement found",

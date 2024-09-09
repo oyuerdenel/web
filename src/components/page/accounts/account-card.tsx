@@ -66,7 +66,7 @@ export default function AccountCard({ account }: { account: Account }) {
             className="w-xl h-xl min-w-xl"
             onPress={() => {
               navigator.clipboard.writeText(account.account_no);
-              toast.info(`${account.account_no} copied`);
+              toast.info(`${account.account_no} ${t("copied")}`);
             }}
           >
             <LuCopy
