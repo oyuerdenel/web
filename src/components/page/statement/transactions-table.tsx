@@ -95,13 +95,6 @@ export default async function TransactionsTable({
                             </TransactionAmount>
                           )}
                         </TableCell>
-                        <TableCell
-                          className={`${TableWidth.balance_after} text-right`}
-                        >
-                          <SensitivityMoneySpan>
-                            {transaction.balance_after}
-                          </SensitivityMoneySpan>
-                        </TableCell>
                       </TableRow>
                     ))}
                   </Fragment>
