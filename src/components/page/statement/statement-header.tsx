@@ -14,26 +14,16 @@ export default async function StatementHeader({
   const t = await getTranslations("statement");
   return (
     <Table className={className}>
-      <TableHeader className="bg-content2 [&_tr]:border-b-content2">
-        <TableRow className="">
-          <Head rowSpan={showFrom?2:1} className={TableWidth.time}>{t("date")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.logo}></Head>
-          {showFrom && <Head colSpan={2}>{t("from")}</Head>}
-          {showFrom && <Head colSpan={2}>{t("to")}</Head>}
-          {!showFrom && <Head className={TableWidth.account_no}>{t("account-number")}</Head>}
-          {!showFrom && <Head className={TableWidth.account_name}>{t("account-name")}</Head>}
-          <Head rowSpan={showFrom?2:1} className={TableWidth.currency}>{t("currency")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.debit}>{t("income")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.credit}>{t("expense")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.description}>{t("description")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.balance_after}>{t("balance")}</Head>
+      <TableHeader>
+        <TableRow>
+          <Head className={TableWidth.time}>{t("date")}</Head>
+          {showFrom && <Head className={TableWidth.account_no}>{t("account")}</Head>}
+          <Head className={TableWidth.account_name}>{t("account-transferred")}</Head>
+          <Head className={TableWidth.description}>{t("description")}</Head>
+          <Head className={TableWidth.debit}>{t("income")}</Head>
+          <Head className={TableWidth.credit}>{t("expense")}</Head>
+          <Head className={TableWidth.balance_after}>{t("balance")}</Head>
         </TableRow>
-        {showFrom && <TableRow className="">
-          <Head className={TableWidth.account_no}>{t("account-number")}</Head>
-          <Head className={TableWidth.account_name}>{t("account-name")}</Head>
-          <Head className={TableWidth.account_no}>{t("account-number")}</Head>
-          <Head className={TableWidth.account_name}>{t("account-name")}</Head>
-        </TableRow>}
       </TableHeader>
       {children}
     </Table>

@@ -13,6 +13,9 @@ const lightBase = {
     content1: "#fafafa",
     content2: "#f5f5f5",
     content3: "#e5e5e5",
+    content4: "#D4D4D4",
+    content5: "#A3A3A3",
+    content6: "#737373",
     // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     primary: {
       500: "#00674f",
@@ -46,6 +49,11 @@ const darkBase = {
     background: "#090B09", // Ерөнхий dark theme өнгө
     foreground: "#fafafa",
     content1: "#090B09",
+    content2: "#232422",
+    content3: "#3c3b3a",
+    content4: "#555554",
+    content5: "#707070",
+    content6: "#8c8c8c",
     primary: {
       500: "#05C48E",
       400: "#00A075",
