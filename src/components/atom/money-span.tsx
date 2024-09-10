@@ -23,7 +23,7 @@ export default function MoneySpan({
   });
   const [integerPart, decimalPart] = formattedNumber.split(".");
   return (
-    <span className={className}>
+    <span className={`whitespace-nowrap ${className}`}>
       {showPositiveSign && children > 0 ? "+" : ""}
       {integerPart}
       {(decimal == "display" ||

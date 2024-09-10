@@ -17,8 +17,16 @@ export default async function StatementHeader({
       <TableHeader>
         <TableRow>
           <Head className={TableWidth.time}>{t("date")}</Head>
-          {showFrom && <Head className={TableWidth.account_no}>{t("account")}</Head>}
-          <Head className={TableWidth.account_name}>{t("account-transferred")}</Head>
+          {showFrom && (
+            <Head className={TableWidth.account_name2}>{t("account")}</Head>
+          )}
+          <Head
+            className={
+              !showFrom ? TableWidth.account_name : TableWidth.account_name2
+            }
+          >
+            {t("account-transferred")}
+          </Head>
           <Head className={TableWidth.description}>{t("description")}</Head>
           <Head className={TableWidth.debit}>{t("income")}</Head>
           <Head className={TableWidth.credit}>{t("expense")}</Head>
@@ -29,16 +37,17 @@ export default async function StatementHeader({
   );
 }
 export const TableWidth = {
-  date: "basis-[8%] text-center",
-  time: "basis-[6%] text-center",
-  logo: "basis-[5%] text-center",
-  account_no: "basis-[10%] text-start",
-  account_name: "basis-[19%] text-start",
-  currency: "basis-[8%] text-center",
-  debit: "basis-[6%] text-end",
-  credit: "basis-[6%] text-end",
-  description: "basis-[30%] text-start",
-  balance_after: "basis-[10%] text-end",
+  date: "w-auto text-center",
+  time: "w-auto text-center",
+  // logo: "w-[5%] text-center",
+  // account_no: "w-[10%] text-start",
+  account_name: "w-auto text-start",
+  account_name2: "w-auto text-start",
+  // currency: "w-[8%] text-center",
+  debit: "w-auto  text-end",
+  credit: "w-auto text-end",
+  description: "text-start",
+  // balance_after: "w-[10%] text-end",
 };
 function Head({
   className,

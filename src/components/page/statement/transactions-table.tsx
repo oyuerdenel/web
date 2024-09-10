@@ -46,7 +46,7 @@ export default async function TransactionsTable({
                         key={transaction.jrno}
                       >
                         <TableCell
-                          className={`${TableWidth.time} px-xl text-content6 text-sm`}
+                          className={`${TableWidth.time} pl-xl text-content6 text-sm`}
                         >
                           {transaction.time}
                         </TableCell>
