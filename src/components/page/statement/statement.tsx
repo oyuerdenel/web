@@ -22,7 +22,6 @@ export function Statement({
         }
         fallback={<StatementSkeleton />}
       >
-        <StatementSkeleton />
         <StatementTable searchParams={searchParams} />
       </Suspense>
     </StatementPagination>
