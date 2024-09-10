@@ -30,6 +30,7 @@ export default async function StatementHeader({
           <Head className={TableWidth.description}>{t("description")}</Head>
           <Head className={TableWidth.debit}>{t("income")}</Head>
           <Head className={TableWidth.credit}>{t("expense")}</Head>
+          <Head className={TableWidth.balance_after}>{t("balance")}</Head>
         </TableRow>
       </TableHeader>
       {children}
@@ -47,7 +48,7 @@ export const TableWidth = {
   debit: "w-auto  text-end",
   credit: "w-auto text-end",
   description: "text-start",
-  // balance_after: "w-[10%] text-end",
+  balance_after: "w-[10%] text-end",
 };
 function Head({
   className,

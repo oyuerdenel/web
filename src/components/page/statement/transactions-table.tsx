@@ -1,8 +1,13 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
-import { cn, Image } from "@nextui-org/react";
-import { TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { cn, Image, Tab } from "@nextui-org/react";
+import {
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableRow,
+} from "@/components/ui/table";
 import StatementHeader, { TableWidth } from "./statement-header";
 import { getTranslations } from "next-intl/server";
 import { useFormatter, useTranslations } from "next-intl";
@@ -97,6 +102,16 @@ export default async function TransactionsTable({
                             </TransactionAmount>
                           )}
                         </TableCell>
+                        <TableCell
+                          className={`${TableWidth.credit} text-right`}
+                        >
+                          <SensitivityMoneySpan
+                            decimal="display"
+                            currency={transaction.currency}
+                          >
+                            {transaction.balance_after}
+                          </SensitivityMoneySpan>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </Fragment>
@@ -110,6 +125,44 @@ export default async function TransactionsTable({
           </TableRow>
         )}
       </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={showFrom ? 3 : 2}></TableCell>
+          <TableCell className="text-end">
+            <SensitivityMoneySpan
+              decimal="display"
+              className={"font-bold text-content6"}
+            >
+              {transactionsResponse.total_balance_before}
+            </SensitivityMoneySpan>
+          </TableCell>
+          <TableCell className="text-end">
+            <SensitivityMoneySpan
+              decimal="display"
+              showPositiveSign
+              className={"text-success-600 font-bold"}
+            >
+              {transactionsResponse.income}
+            </SensitivityMoneySpan>
+          </TableCell>
+          <TableCell className="text-end">
+            <SensitivityMoneySpan
+              decimal="display"
+              className={"text-content6 font-bold"}
+            >
+              {-transactionsResponse.expenses}
+            </SensitivityMoneySpan>
+          </TableCell>
+          <TableCell className="text-end">
+            <SensitivityMoneySpan
+              decimal="display"
+              className={"text-content6 font-bold"}
+            >
+              {transactionsResponse.total_balance_after}
+            </SensitivityMoneySpan>
+          </TableCell>
+        </TableRow>
+      </TableFooter>
     </StatementHeader>
   );
 }
@@ -149,24 +202,16 @@ function TransactionAmount({
 }) {
   const t = useTranslations("statement");
   return (
-    <div className="flex flex-col items-end">
-      <SensitivityMoneySpan
-        decimal="optional"
-        currency={currency}
-        showPositiveSign
-        className={cn(
-          children > 0 ? "text-success-600" : "text-content6",
-          "font-bold"
-        )}
-      >
-        {children}
-      </SensitivityMoneySpan>
-      <div className="flex flex-row items-center gap-1 text-sm text-content6">
-        <span className="capitalize">{t("balance")}: </span>
-        <SensitivityMoneySpan currency={currency}>
-          {balance}
-        </SensitivityMoneySpan>
-      </div>
-    </div>
+    <SensitivityMoneySpan
+      decimal="optional"
+      currency={currency}
+      showPositiveSign
+      className={cn(
+        children > 0 ? "text-success-600" : "text-content6",
+        "font-bold"
+      )}
+    >
+      {children}
+    </SensitivityMoneySpan>
   );
 }
