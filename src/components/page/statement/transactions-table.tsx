@@ -36,7 +36,7 @@ export default async function TransactionsTable({
                 return (
                   <Fragment key={`group-${date}`}>
                     <TableRow className="border-b-1 border-b-content2">
-                      <TableCell colSpan={9}>
+                      <TableCell colSpan={9} className="px-md">
                         <span className="leading-6">{date}</span>
                       </TableCell>
                     </TableRow>
@@ -45,7 +45,9 @@ export default async function TransactionsTable({
                         className="border-b-1 border-b-content2"
                         key={transaction.jrno}
                       >
-                        <TableCell className={`${TableWidth.time}`}>
+                        <TableCell
+                          className={`${TableWidth.time} px-xl text-content6 text-sm`}
+                        >
                           {transaction.time}
                         </TableCell>
                         {showFrom && (
@@ -151,14 +153,16 @@ function TransactionAmount({
       <SensitivityMoneySpan
         decimal="optional"
         currency={currency}
-        className={cn(children > 0 ? "text-success-600" : "text-content6", "font-bold")}
+        showPositiveSign
+        className={cn(
+          children > 0 ? "text-success-600" : "text-content6",
+          "font-bold"
+        )}
       >
         {children}
       </SensitivityMoneySpan>
       <div className="flex flex-row items-center gap-1 text-sm text-content6">
-        <span className="capitalize">
-          {t("balance")}:{" "}
-        </span>
+        <span className="capitalize">{t("balance")}: </span>
         <SensitivityMoneySpan currency={currency}>
           {balance}
         </SensitivityMoneySpan>

@@ -49,7 +49,7 @@ export default async function StatementTable({
   if (!statement_list) return null;
   return (
     <div className="min-h-32 shrink-0 border rounded border-content3">
-      <TransactionsTable transactionsResponse={statement_list} className="min-w-[65.625rem]" showFrom/>
+      <TransactionsTable transactionsResponse={statement_list} className="min-w-[65.625rem]"/>
     </div>
   );
 }

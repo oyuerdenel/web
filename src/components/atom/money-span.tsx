@@ -8,11 +8,13 @@ export default function MoneySpan({
   currency = "",
   className,
   decimal = "display",
+  showPositiveSign = false,
 }: {
   children: number;
   currency?: string;
   className?: string;
   decimal?: "display" | "optional" | "hide" | string;
+  showPositiveSign?: boolean;
 }) {
   const format = useFormatter();
   const formattedNumber = format.number(children, {
@@ -22,6 +24,7 @@ export default function MoneySpan({
   const [integerPart, decimalPart] = formattedNumber.split(".");
   return (
     <span className={className}>
+      {showPositiveSign && children > 0 ? "+" : ""}
       {integerPart}
       {(decimal == "display" ||
         (decimal == "optional" && Number(decimalPart) > 0)) && (
