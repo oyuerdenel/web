@@ -56,7 +56,7 @@ export default async function TransactionsTable({
                           {transaction.time}
                         </TableCell>
                         {showFrom && (
-                          <TableCell className={`${TableWidth.account_no}`}>
+                          <TableCell className={`${TableWidth.account_name2}`}>
                             <AccountData name={transaction.acc_name}>
                               {transaction.acc_no}
                             </AccountData>

@@ -41,14 +41,14 @@ export const TableWidth = {
   date: "w-auto text-center",
   time: "w-auto text-center",
   // logo: "w-[5%] text-center",
-  // account_no: "w-[10%] text-start",
+  account_no: "w-auto text-start",
   account_name: "w-auto text-start",
   account_name2: "w-auto text-start",
   // currency: "w-[8%] text-center",
   debit: "w-auto  text-end",
   credit: "w-auto text-end",
   description: "text-start",
-  balance_after: "w-[10%] text-end",
+  balance_after: "w-auto text-end",
 };
 function Head({
   className,
