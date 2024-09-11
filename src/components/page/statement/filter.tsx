@@ -21,6 +21,7 @@ import {
   Button,
   useDisclosure,
 } from "@nextui-org/react";
+import { now } from "lodash";
 
 export default function StatementFilter({
   searchParams,
@@ -101,7 +102,7 @@ export default function StatementFilter({
   return (
     <form
       onSubmit={handleSearch}
-      className="flex flex-row space-x-10 items-end my-4"
+      className="flex flex-col sm:flex-row space-x-2 items-end my-4"
       ref={formRef}
     >
       <AccountSelect
@@ -111,13 +112,13 @@ export default function StatementFilter({
         name="account_no"
         defaultAccount={searchParams?.account_no?.toString()}
       />
-      <div className="flex relative">
-        <div className="absolute -top-[25px]">{t("date")}</div>
+      <div className="flex relative flex-row gap-2">
+        <div className="absolute -top-[1.25rem] text-sm">{t("date")}</div>
         <Button color="default" onPress={onOpen}>
-          {formatDate(value?.from || new Date(Date.now()), "yyyy-MM-dd")}{" "}
-          <TiArrowRight size={15} />{" "}
-          {formatDate(value?.to || new Date(Date.now()), "yyyy-MM-dd")}
-          <LuCalendarDays size={15} />
+          <DisplayDate
+            fromDate={value?.from || undefined}
+            toDate={value?.to || undefined}
+          />
         </Button>
         <Modal
           isOpen={isOpen}
@@ -199,5 +200,30 @@ export default function StatementFilter({
         <SubmitButton type="submit">{t("filter")}</SubmitButton>
       </div>
     </form>
+  );
+}
+
+function DisplayDate({
+  fromDate = new Date(Date.now()),
+  toDate = new Date(Date.now()),
+}: {
+  fromDate?: Date;
+  toDate?: Date;
+}) {
+  const t = useTranslations("statement");
+
+  return (
+    <div className="flex flex-row gap-2 items-center">
+      <div className="flex flex-col">
+        <span>{formatDate(fromDate, "yyyy-MM-dd")}</span>
+        <span className="text-sm text-content6">{t("start-date")}</span>
+      </div>
+      <TiArrowRight size={15} />
+      <div className="flex flex-col">
+        <span>{formatDate(toDate, "yyyy-MM-dd")}</span>
+        <span className="text-sm text-content6">{t("end-date")}</span>
+      </div>
+      <LuCalendarDays size={15} />
+    </div>
   );
 }

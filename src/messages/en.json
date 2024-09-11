@@ -202,6 +202,8 @@
     "to": "To",
     "account-number": "Account number",
     "date-range": "Date range",
+    "start-date": "From",
+    "end-date": "To",
     "opening-balance": "Opening balance",
     "closing-balance": "Closing balance",
     "datetime": "Date",

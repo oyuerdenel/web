@@ -106,9 +106,7 @@ export default function AccountSelect({
       renderValue={(items) =>
         items.map(
           (item) =>
-            `${(item as SelectedItemProps<Account>).data?.account_no} - ${
-              (item as SelectedItemProps<Account>).data?.account_name
-            }`
+            <AccountDisplay acct={(item as SelectedItemProps<Account>).data} />
         )
       }
       {...props}
@@ -119,10 +117,21 @@ export default function AccountSelect({
           value={acct.account_no}
           textValue={acct.account_no}
         >
-          {acct.account_no} - {acct.account_name}
+          <AccountDisplay acct={acct} />
         </SelectItem>
       )}
     </Select>
+  );
+}
+
+function AccountDisplay({ acct }: { acct?: Account | null}) {
+  return (
+    <div className="flex flex-col">
+      <span>
+        {acct?.account_no} {acct?.currency.toUpperCase()}
+      </span>
+      <span className="text-content6 text-sm">{acct?.account_name}</span>
+    </div>
   );
 }
 
