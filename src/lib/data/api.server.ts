@@ -20,7 +20,12 @@ import {
 import { cookies, headers } from "next/headers";
 import { ApiObject } from "@/types";
 import { UAParser } from "ua-parser-js";
-import { AuthError, ErrorCode, getJwtPayload, getUnixTimestamp } from "@/lib/utils";
+import {
+  AuthError,
+  ErrorCode,
+  getJwtPayload,
+  getUnixTimestamp,
+} from "@/lib/utils";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { ApiResponse, StatementRequestBody, StatementResponse } from "./types";
@@ -64,7 +69,7 @@ const Api = {
     return callApi(
       { path: "/customer/statement/range" },
       { account_no, start_date, end_date }
-    );
+    ) as Promise<ApiResponse<StatementResponse>>;
   },
 
   getAccountDetails: (account_no: string) => {

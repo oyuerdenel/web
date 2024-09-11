@@ -12,7 +12,11 @@ import { BogdResponse } from "@/types";
 
 export const fetchStatements = async (body: StatementRequestBody) => {
   try {
-    const resp = await Api.getStatementList(body);
+    const resp = await Api.getStatementByRange(
+      body.account_no,
+      body.start_date as string,
+      body.end_date as string
+    );
     return dataResponse(resp.data);
   } catch (e) {
     return errorResponse(e);

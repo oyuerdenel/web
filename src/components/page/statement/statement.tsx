@@ -10,20 +10,15 @@ export function Statement({
   searchParams: StatementRequestBody;
 }) {
   return (
-    <StatementPagination searchParams={searchParams}>
-      <Suspense
-        key={
-          searchParams.account_no +
-          searchParams.start_date +
-          searchParams.end_date +
-          searchParams.page +
-          searchParams.page_size +
-          searchParams.total_page
-        }
-        fallback={<StatementSkeleton />}
-      >
-        <StatementTable searchParams={searchParams} />
-      </Suspense>
-    </StatementPagination>
+    <Suspense
+      key={
+        searchParams.account_no +
+        searchParams.start_date +
+        searchParams.end_date
+      }
+      fallback={<StatementSkeleton />}
+    >
+      <StatementTable searchParams={searchParams} />
+    </Suspense>
   );
 }
