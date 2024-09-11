@@ -49,11 +49,11 @@ function SkeletonRow() {
       </TableCell>
       <TableCell className={`${TableWidth.credit} w-28`}>
         {rnd !== 0 ? (
-          <Skeleton className="h-3 rounded w-2/3 ml-auto before:border-danger-200/30 before:border-t-0" />
+          <Skeleton className="h-3 rounded w-2/3 ml-auto before:border-t-0" />
         ) : null}
       </TableCell>
-      <TableCell className={`${TableWidth.balance_after} align-center`}>
-        <Skeleton className="h-3 rounded w-1/2 ml-auto before:border-t-0" />
+      <TableCell className={`${TableWidth.balance_after} w-28`}>
+        <Skeleton className="h-3 rounded w-2/3 ml-auto before:border-t-0" />
       </TableCell>
     </TableRow>
   );

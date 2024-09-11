@@ -82,7 +82,6 @@ export default async function TransactionsTable({
                           ) : (
                             <TransactionAmount
                               balance={transaction.balance_after}
-                              currency={transaction.currency}
                             >
                               {transaction.debit}
                             </TransactionAmount>
@@ -96,7 +95,6 @@ export default async function TransactionsTable({
                           ) : (
                             <TransactionAmount
                               balance={transaction.balance_after}
-                              currency={transaction.currency}
                             >
                               {-transaction.credit}
                             </TransactionAmount>
@@ -107,7 +105,6 @@ export default async function TransactionsTable({
                         >
                           <SensitivityMoneySpan
                             decimal="display"
-                            currency={transaction.currency}
                           >
                             {transaction.balance_after}
                           </SensitivityMoneySpan>
