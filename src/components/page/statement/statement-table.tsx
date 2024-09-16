@@ -35,9 +35,7 @@ export default function StatementTable({
   );
   const [clientSearchParams, setSearchParams] = useState(searchParams);
 
-  const [transactions, setTransactions] = useState(
-    statementList?.transactions || ([] as Transaction[])
-  );
+  const [transactions, setTransactions] = useState([] as Transaction[]);
   useEffect(() => {
     fetchStatements(searchParams)
       .then((rsp) => {
@@ -45,6 +43,7 @@ export default function StatementTable({
       })
       .then((resp: ModifiedStatementResponse) => {
         setStatementList(resp);
+        setTransactions(resp.transactions);
       })
       .catch((e) => {
         if (e instanceof Error) {
