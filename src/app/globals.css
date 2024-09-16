@@ -10,3 +10,7 @@
 *, ::after, ::before {
   border: 0 solid hsl(var(--bogd-default-200))
 }
+
+tfoot > tr > td {
+  @apply bg-content2;
+}

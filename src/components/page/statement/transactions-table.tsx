@@ -46,22 +46,26 @@ export default function TransactionsTable({
                     </TableRow>
                     {transactions.map((transaction) => (
                       <TableRow
-                        className="border-b-1 border-b-content2"
+                        className="border-b-1 border-b-content2 group"
                         key={transaction.jrno}
                       >
                         <TableCell
-                          className={`${TableWidth.time} pl-xl text-content6 text-sm`}
+                          className={`${TableWidth.time} pl-xl text-content6 text-sm group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.time}
                         </TableCell>
                         {showFrom && (
-                          <TableCell className={`${TableWidth.account_name2}`}>
+                          <TableCell
+                            className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                          >
                             <AccountData name={transaction.acc_name}>
                               {transaction.acc_no}
                             </AccountData>
                           </TableCell>
                         )}
-                        <TableCell className={`${TableWidth.account_name}`}>
+                        <TableCell
+                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                        >
                           <AccountData
                             name={transaction.tofrom_acc_name}
                             icon={transaction.logo_url}
@@ -70,11 +74,13 @@ export default function TransactionsTable({
                             {transaction.tofrom_acc_no}
                           </AccountData>
                         </TableCell>
-                        <TableCell className={`${TableWidth.description}`}>
+                        <TableCell
+                          className={`${TableWidth.description}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                        >
                           {transaction.description}
                         </TableCell>
                         <TableCell
-                          className={` ${TableWidth.debit} text-right`}
+                          className={` ${TableWidth.debit} text-right group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.debit == 0 ? (
                             "-"
@@ -87,20 +93,21 @@ export default function TransactionsTable({
                           )}
                         </TableCell>
                         <TableCell
-                          className={`${TableWidth.credit} text-right`}
+                          className={`${TableWidth.credit} text-right group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.credit == 0 ? (
                             "-"
                           ) : (
                             <TransactionAmount
                               balance={transaction.balance_after}
+                              className="group-hover:text-danger"
                             >
                               {-transaction.credit}
                             </TransactionAmount>
                           )}
                         </TableCell>
                         <TableCell
-                          className={`${TableWidth.credit} text-right`}
+                          className={`${TableWidth.credit} text-right group-hover:bg-content2 group-hover:rounded-br group-hover:border-b group-hover:border-b-primary`}
                         >
                           <SensitivityMoneySpan decimal="display">
                             {transaction.balance_after}
@@ -251,11 +258,13 @@ function AccountData({
 function TransactionAmount({
   children,
   currency = "",
+  className="",
   balance,
 }: {
   children: number;
   currency?: string;
   balance: number;
+  className?: string;
 }) {
   const t = useTranslations("statement");
   return (
@@ -264,7 +273,8 @@ function TransactionAmount({
       showPositiveSign
       className={cn(
         children > 0 ? "text-success-600" : "text-content6",
-        "font-bold"
+        "font-bold",
+        className
       )}
     >
       {children}
