@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import StatementPagination from "./pagination";
 import StatementSkeleton from "./statement-skeleton";
 import StatementTable from "@/components/page/statement/statement-table";
 import { StatementRequestBody } from "@/lib/data/types";
