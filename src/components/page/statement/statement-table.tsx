@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 import StatementFilter from "./filter";
+import StatementSkeleton from "./statement-skeleton";
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
 const initialValues: StatementRequestBody = {
@@ -75,20 +76,22 @@ export default function StatementTable({
     }
   };
 
-  if (!statementList) return null;
-
   return (
     <>
       <StatementFilter
         searchParams={clientSearchParams}
         onFilter={handleFilter}
       />
-      <div className="min-h-32 shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
-        <TransactionsTable
-          transactionsResponse={statementList}
-          transactions={transactions}
-          className="min-w-[65.625rem]"
-        />
+      <div className="min-h-32 flex w-fit shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
+        {!statementList && <StatementSkeleton />}
+        {statementList && (
+          <TransactionsTable
+            filtered={clientSearchParams.type != "all"}
+            transactionsResponse={statementList}
+            transactions={transactions}
+            className="min-w-[65.625rem]"
+          />
+        )}
       </div>
     </>
   );

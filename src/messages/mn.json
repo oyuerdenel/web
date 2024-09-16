@@ -210,6 +210,8 @@
     "all": "Бүгд",
     "income": "Орлого",
     "expense": "Зарлага",
+    "total-income": "Нийт орлого",
+    "total-expense": "Нийт зарлага",
     "balance": "Үлдэгдэл",
     "account": "Данс",
     "name": "Нэр",

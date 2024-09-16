@@ -2,35 +2,32 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { TableWidth } from "./statement-header";
 import { Skeleton } from "@nextui-org/react";
 import StatementHeader from "./statement-header";
-export default function statementSkeleton() {
+export default function StatementSkeleton() {
   return (
-    <div className="min-h-32 w-[70rem] overflow-x-auto whitespace-nowrap shrink-0 border rounded border-content3 self-start">
-      <StatementHeader>
-        <TableBody>
-          <TableRow>
-            <TableCell className={`${TableWidth.date} w-28 `}>
-              <Skeleton className="h-3 rounded my-1.5 w-10/12 before:border-t-0" />
-            </TableCell>
-          </TableRow>
-          {Array.from({ length: 5 }, (v: number, i: number) => (
-            <SkeletonRow key={i} />
-          ))}
-          <TableRow>
-            <TableCell className={`${TableWidth.date} w-28`}>
-              <Skeleton className="h-3 rounded my-1.5 w-10/12 before:border-t-0" />
-            </TableCell>
-          </TableRow>
-          {Array.from({ length: 2 }, (v: number, i: number) => (
-            <SkeletonRow key={i} />
-          ))}
-        </TableBody>
-      </StatementHeader>
-    </div>
+    <StatementHeader className="min-w-[67rem]">
+      <TableBody>
+        <TableRow>
+          <TableCell className={`${TableWidth.date} w-28 `}>
+            <Skeleton className="h-3 rounded my-1.5 w-10/12 before:border-t-0" />
+          </TableCell>
+        </TableRow>
+        {Array.from({ length: 5 }, (v: number, i: number) => (
+          <SkeletonRow key={i} index={i} />
+        ))}
+        <TableRow>
+          <TableCell className={`${TableWidth.date} w-28`}>
+            <Skeleton className="h-3 rounded my-1.5 w-10/12 before:border-t-0" />
+          </TableCell>
+        </TableRow>
+        {Array.from({ length: 2 }, (v: number, i: number) => (
+          <SkeletonRow key={i} index={i} />
+        ))}
+      </TableBody>
+    </StatementHeader>
   );
 }
 
-function SkeletonRow() {
-  const rnd = Math.floor(Math.random() * 4);
+function SkeletonRow({ index }: { index: number }) {
   return (
     <TableRow>
       <TableCell className={`${TableWidth.time} flex justify-end w-20`}>
@@ -43,12 +40,12 @@ function SkeletonRow() {
         <Skeleton className="h-3 rounded before:border-t-0 w-full" />
       </TableCell>
       <TableCell className={`${TableWidth.debit} w-28`}>
-        {rnd === 0 ? (
+        {index % 4 === 0 ? (
           <Skeleton className="h-3 rounded w-2/3 ml-auto bg-success-100 after:bg-success-100 before:via-success-200 before:border-success-200/30 before:border-t-0" />
         ) : null}
       </TableCell>
       <TableCell className={`${TableWidth.credit} w-28`}>
-        {rnd !== 0 ? (
+        {index % 4 !== 0 ? (
           <Skeleton className="h-3 rounded w-2/3 ml-auto before:border-t-0" />
         ) : null}
       </TableCell>

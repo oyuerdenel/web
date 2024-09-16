@@ -210,6 +210,8 @@
     "all": "All",
     "income": "Income",
     "expense": "Expense",
+    "total-income": "Total income",
+    "total-expense": "Total expense",
     "balance": "Balance",
     "account": "Account",
     "name": "Name",

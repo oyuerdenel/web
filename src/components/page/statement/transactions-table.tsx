@@ -18,11 +18,13 @@ export default function TransactionsTable({
   showFrom = false,
   transactionsResponse,
   transactions = [],
+  filtered = false,
 }: {
   className?: string;
   showFrom?: boolean;
   transactionsResponse: ModifiedStatementResponse;
   transactions?: Transaction[];
+  filtered?: boolean;
 }) {
   const t = useTranslations("statement");
 
@@ -117,45 +119,108 @@ export default function TransactionsTable({
           </TableRow>
         )}
       </TableBody>
-      <TableFooter>
-        <TableRow>
-          <TableCell colSpan={showFrom ? 3 : 2}></TableCell>
-          <TableCell className="text-end">
-            <SensitivityMoneySpan
-              decimal="display"
-              className={"font-bold text-content6"}
-            >
-              {transactionsResponse.total_balance_before}
-            </SensitivityMoneySpan>
-          </TableCell>
-          <TableCell className="text-end">
-            <SensitivityMoneySpan
-              decimal="display"
-              showPositiveSign
-              className={"text-success-600 font-bold"}
-            >
-              {transactionsResponse.income}
-            </SensitivityMoneySpan>
-          </TableCell>
-          <TableCell className="text-end">
-            <SensitivityMoneySpan
-              decimal="display"
-              className={"text-content6 font-bold"}
-            >
-              {-transactionsResponse.expenses}
-            </SensitivityMoneySpan>
-          </TableCell>
-          <TableCell className="text-end">
-            <SensitivityMoneySpan
-              decimal="display"
-              className={"text-content6 font-bold"}
-            >
-              {transactionsResponse.total_balance_after}
-            </SensitivityMoneySpan>
-          </TableCell>
-        </TableRow>
-      </TableFooter>
+      {filtered && (
+        <FilteredFooter
+          totalIncome={transactions.reduce(
+            (total, txn) => txn.debit + total,
+            0
+          )}
+          totalExpense={
+            -1 * transactions.reduce((total, txn) => txn.credit + total, 0)
+          }
+          balance={transactions.reduce(
+            (total, txn) => txn.debit - txn.credit + total,
+            0
+          )}
+          showFrom={showFrom}
+        />
+      )}
+      {!filtered && (
+        <NonFilteredFooter
+          transactionsResponse={transactionsResponse}
+          showFrom={showFrom}
+        />
+      )}
     </StatementHeader>
+  );
+}
+
+function FilteredFooter({
+  totalIncome,
+  totalExpense,
+  balance,
+  showFrom = false,
+}: {
+  totalIncome: number;
+  totalExpense: number;
+  balance: number;
+  showFrom?: boolean;
+}) {
+  const t = useTranslations("statement");
+
+  return (
+    <TableFooter>
+      <TableRow>
+        <TableCell colSpan={showFrom ? 4 : 3}></TableCell>
+        <TableCell className="text-end">
+          <FooterAmount
+            className={"text-success-600"}
+            label={t("total-income")}
+          >
+            {totalIncome}
+          </FooterAmount>
+        </TableCell>
+        <TableCell className="text-end">
+          <FooterAmount className={""} label={t("total-expense")}>
+            {totalExpense === -0 ? 0 : totalExpense}
+          </FooterAmount>
+        </TableCell>
+        <TableCell className="text-end">
+          <FooterAmount label={t("balance")}>{balance}</FooterAmount>
+        </TableCell>
+      </TableRow>
+    </TableFooter>
+  );
+}
+
+function NonFilteredFooter({
+  transactionsResponse,
+  showFrom = false,
+}: {
+  transactionsResponse: ModifiedStatementResponse;
+  showFrom?: boolean;
+}) {
+  const t = useTranslations("statement");
+
+  return (
+    <TableFooter>
+      <TableRow>
+        <TableCell colSpan={showFrom ? 3 : 2}></TableCell>
+        <TableCell className="text-end">
+          <FooterAmount label={t("opening-balance")}>
+            {transactionsResponse.total_balance_before}
+          </FooterAmount>
+        </TableCell>
+        <TableCell className="text-end">
+          <FooterAmount
+            className={"text-success-600"}
+            label={t("total-income")}
+          >
+            {transactionsResponse.income}
+          </FooterAmount>
+        </TableCell>
+        <TableCell className="text-end">
+          <FooterAmount className={""} label={t("total-expense")}>
+            {-transactionsResponse.expenses}
+          </FooterAmount>
+        </TableCell>
+        <TableCell className="text-end">
+          <FooterAmount label={t("closing-balance")}>
+            {transactionsResponse.total_balance_after}
+          </FooterAmount>
+        </TableCell>
+      </TableRow>
+    </TableFooter>
   );
 }
 
@@ -195,7 +260,6 @@ function TransactionAmount({
   const t = useTranslations("statement");
   return (
     <SensitivityMoneySpan
-      decimal="optional"
       currency={currency}
       showPositiveSign
       className={cn(
@@ -205,5 +269,36 @@ function TransactionAmount({
     >
       {children}
     </SensitivityMoneySpan>
+  );
+}
+
+function FooterAmount({
+  children,
+  currency = "",
+  label,
+  className = "",
+  decimal = "display",
+}: {
+  children: number;
+  currency?: string;
+  label?: string;
+  className?: string;
+  decimal?: string;
+}) {
+  const t = useTranslations("statement");
+  return (
+    <div className="flex flex-col items-end">
+      {label && (
+        <span className="text-sm font-medium text-default-900">{label}</span>
+      )}
+      <SensitivityMoneySpan
+        decimal={decimal}
+        currency={currency}
+        showPositiveSign
+        className={cn("font-bold text-content6", className)}
+      >
+        {children}
+      </SensitivityMoneySpan>
+    </div>
   );
 }
