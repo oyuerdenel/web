@@ -1,55 +1,96 @@
+"use client";
 import { fetchStatements } from "@/actions/statement";
 import {
   StatementRequestBody,
   StatementResponse,
+  Transaction,
 } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
-import { processResponse } from "@/lib/utils";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import TransactionsTable from "./transactions-table";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { processResponse } from "@/lib/utils/client";
+import { toast } from "sonner";
+import StatementFilter from "./filter";
 
-type ModifiedStatementResponse = StatementResponse & {groupedData: [] };
+type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
 const initialValues: StatementRequestBody = {
   account_no: "",
   start_date: new Date(Date.now()).toISOString().substring(0, 10),
   end_date: new Date(Date.now()).toISOString().substring(0, 10),
-  page: 1,
-  page_size: 25,
-  total_page: 1,
 };
-export default async function StatementTable({
+export default function StatementTable({
   searchParams,
   onFetchedData = () => {},
 }: {
   searchParams: StatementRequestBody;
   onFetchedData?: (totalPages: number) => void;
 }) {
-  const t = await getTranslations("statement");
+  const t = useTranslations("statement");
   searchParams = { ...initialValues, ...searchParams };
-  searchParams.page = Number(searchParams.page).valueOf();
-  searchParams.total_page = Number(searchParams.total_page).valueOf();
-  searchParams.page_size = Number(searchParams.page_size).valueOf();
 
-  var statement_list: ModifiedStatementResponse | undefined = undefined;
-  try {
-    statement_list = processResponse(
-      await fetchStatements(searchParams)
-    ) as ModifiedStatementResponse;
-    searchParams.total_page = statement_list.total_pages;
-    onFetchedData(statement_list.total_pages);
-  } catch (e) {
-    if (e instanceof AuthError) {
-      redirect("/login");
-    } else {
-      throw e;
+  const [statementList, setStatementList] = useState(
+    undefined as ModifiedStatementResponse | undefined
+  );
+  const [clientSearchParams, setSearchParams] = useState(searchParams);
+
+  const [transactions, setTransactions] = useState(
+    statementList?.transactions || ([] as Transaction[])
+  );
+  useEffect(() => {
+    fetchStatements(searchParams)
+      .then((rsp) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((resp: ModifiedStatementResponse) => {
+        setStatementList(resp);
+      })
+      .catch((e) => {
+        if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (e instanceof AuthError) {
+          redirect("/login");
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      });
+  }, []);
+
+  const handleFilter = (params: StatementRequestBody) => {
+    setSearchParams(params);
+
+    let filteredTransactions =
+      statementList?.transactions || ([] as Transaction[]);
+    if (params.type == "expense") {
+      filteredTransactions = filteredTransactions.filter(
+        (txn) => txn.credit > 0
+      );
+    } else if (params.type == "income") {
+      filteredTransactions = filteredTransactions.filter(
+        (txn) => txn.debit > 0
+      );
     }
-  }
+    if (clientSearchParams.type != params.type) {
+      setTransactions(filteredTransactions);
+    }
+  };
 
-  if (!statement_list) return null;
+  if (!statementList) return null;
+
   return (
-    <div className="min-h-32 shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
-      <TransactionsTable transactionsResponse={statement_list} className="min-w-[65.625rem]"/>
-    </div>
+    <>
+      <StatementFilter
+        searchParams={clientSearchParams}
+        onFilter={handleFilter}
+      />
+      <div className="min-h-32 shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
+        <TransactionsTable
+          transactionsResponse={statementList}
+          transactions={transactions}
+          className="min-w-[65.625rem]"
+        />
+      </div>
+    </>
   );
 }

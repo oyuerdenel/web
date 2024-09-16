@@ -3,12 +3,18 @@ import StatementPagination from "./pagination";
 import StatementSkeleton from "./statement-skeleton";
 import StatementTable from "@/components/page/statement/statement-table";
 import { StatementRequestBody } from "@/lib/data/types";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export function Statement({
   searchParams,
 }: {
   searchParams: StatementRequestBody;
 }) {
+  const TranslatedStatementTable = WithTranslationsProvider(StatementTable, [
+    "global",
+    "statement",
+  ]);
+
   return (
     <Suspense
       key={
@@ -18,7 +24,7 @@ export function Statement({
       }
       fallback={<StatementSkeleton />}
     >
-      <StatementTable searchParams={searchParams} />
+      <TranslatedStatementTable searchParams={searchParams} />
     </Suspense>
   );
 }

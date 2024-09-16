@@ -280,10 +280,8 @@ export type BankFee = {
 export type StatementRequestBody = {
   start_date?: string;
   end_date?: string;
-  page?: number;
-  page_size?: number;
   account_no: string;
-  total_page?: number;
+  type?: "all" | "income" | "expense" | string;
   [key: string]: any; //indexable болгов
 };
 
@@ -321,14 +319,11 @@ export type StatementResponse = {
   income: number;
   total_balance_before: number;
   total_balance_after: number;
-  total_pages: number;
   transactions: Transaction[];
   rows: number;
   current_page: number;
   start_date: string;
-  page_size: number;
   expenses: number;
 };
 
-
-export type ModifiedStatementResponse = StatementResponse & {groupedData: [] };
+export type ModifiedStatementResponse = StatementResponse & { groupedData: [] };

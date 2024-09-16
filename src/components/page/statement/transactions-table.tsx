@@ -1,7 +1,7 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
-import { cn, Image, Tab } from "@nextui-org/react";
+import { cn, Image } from "@nextui-org/react";
 import {
   TableBody,
   TableCell,
@@ -9,34 +9,31 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import StatementHeader, { TableWidth } from "./statement-header";
-import { getTranslations } from "next-intl/server";
-import { useFormatter, useTranslations } from "next-intl";
-import Span from "@/components/atom/sensitive-span";
+import { useTranslations } from "next-intl";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 const lodash = require("lodash");
 
-export default async function TransactionsTable({
+export default function TransactionsTable({
   className,
   showFrom = false,
   transactionsResponse,
+  transactions = [],
 }: {
   className?: string;
   showFrom?: boolean;
   transactionsResponse: ModifiedStatementResponse;
+  transactions?: Transaction[];
 }) {
-  const t = await getTranslations("statement");
+  const t = useTranslations("statement");
 
-  transactionsResponse.groupedData = lodash.groupBy(
-    transactionsResponse.transactions,
-    "date"
-  );
+  const groupedData: [] = lodash.groupBy(transactions, "date");
 
   return (
     <StatementHeader className={className} showFrom={showFrom}>
       <TableBody>
-        {transactionsResponse?.transactions?.length > 0 ? (
+        {transactions?.length > 0 ? (
           <>
-            {Object.entries(transactionsResponse.groupedData).map(
+            {Object.entries(groupedData).map(
               ([date, transactions]: [string, Transaction[]]) => {
                 return (
                   <Fragment key={`group-${date}`}>
@@ -103,9 +100,7 @@ export default async function TransactionsTable({
                         <TableCell
                           className={`${TableWidth.credit} text-right`}
                         >
-                          <SensitivityMoneySpan
-                            decimal="display"
-                          >
+                          <SensitivityMoneySpan decimal="display">
                             {transaction.balance_after}
                           </SensitivityMoneySpan>
                         </TableCell>

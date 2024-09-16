@@ -104,10 +104,12 @@ export default function AccountSelect({
       onSelectionChange={handleSelectionChange}
       isLoading={!accounts}
       renderValue={(items) =>
-        items.map(
-          (item) =>
-            <AccountDisplay acct={(item as SelectedItemProps<Account>).data} />
-        )
+        items.map((item) => (
+          <AccountDisplay
+            key={(item as SelectedItemProps<Account>).data?.account_no}
+            acct={(item as SelectedItemProps<Account>).data}
+          />
+        ))
       }
       {...props}
     >
@@ -124,7 +126,7 @@ export default function AccountSelect({
   );
 }
 
-function AccountDisplay({ acct }: { acct?: Account | null}) {
+function AccountDisplay({ acct }: { acct?: Account | null }) {
   return (
     <div className="flex flex-col">
       <span>

@@ -13,9 +13,6 @@ const initialValues: StatementRequestBody = {
   account_no: "",
   start_date: new Date(Date.now()).toISOString(),
   end_date: new Date(Date.now()).toISOString(),
-  page: 1,
-  page_size: 25,
-  total_page: 1,
 };
 
 type ModifiedStatementResponse = StatementResponse & { groupedData: [] };

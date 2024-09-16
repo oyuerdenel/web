@@ -1,8 +1,8 @@
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export default async function StatementHeader({
+export default function StatementHeader({
   className,
   showFrom = false,
   children,
@@ -11,7 +11,7 @@ export default async function StatementHeader({
   showFrom?: boolean;
   children: React.ReactNode;
 }) {
-  const t = await getTranslations("statement");
+  const t = useTranslations("statement");
   return (
     <Table className={className}>
       <TableHeader>

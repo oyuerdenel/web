@@ -20,17 +20,24 @@ import {
   ModalFooter,
   Button,
   useDisclosure,
+  Tabs,
+  Tab,
 } from "@nextui-org/react";
-import { now } from "lodash";
+import ExcelButton from "./excel-button";
+import PdfButton from "./pdf-button";
+import { Key, useState } from "react";
 
 export default function StatementFilter({
   searchParams,
+  onFilter = (searchParams: StatementRequestBody) => {},
 }: {
-  searchParams?: StatementRequestBody;
+  searchParams: StatementRequestBody;
+  onFilter?: (searchParams: StatementRequestBody) => void;
 }) {
   const pathname = usePathname();
   const { replace } = useRouter();
   const current_locale = useLocale();
+  const [editedSearchParams, setSearchParams] = useState(searchParams);
   const formRef = React.useRef<HTMLFormElement | null>(null);
   var locales = mn;
 
@@ -43,8 +50,8 @@ export default function StatementFilter({
   const t = useTranslations("statement");
 
   const [value, setValue] = React.useState({
-    from: new Date(searchParams?.start_date || Date.now()),
-    to: new Date(searchParams?.end_date || Date.now()),
+    from: new Date(editedSearchParams?.start_date || Date.now()),
+    to: new Date(editedSearchParams?.end_date || Date.now()),
   });
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -55,17 +62,15 @@ export default function StatementFilter({
 
   function doSearch(form: HTMLFormElement) {
     const formData = new FormData(form);
-    const params = new URLSearchParams(searchParams);
+    const params = new URLSearchParams(editedSearchParams);
     if (
       formData.get("account_no") != params.get("account_no") ||
       formData.get("start_date") != params.get("start_date") ||
-      formData.get("end_date") != params.get("end_date") ||
-      formData.get("page_size") != params.get("page_size")
+      formData.get("end_date") != params.get("end_date")
     ) {
       params.set("account_no", formData.get("account_no")?.toString() || "");
       params.set("start_date", formData.get("start_date")?.toString() || "");
       params.set("end_date", formData.get("end_date")?.toString() || "");
-      params.set("page_size", formData.get("page_size")?.toString() || "");
     }
     params.delete("total_page");
     params.delete("page");
@@ -99,107 +104,135 @@ export default function StatementFilter({
 
   const { isOpen, onOpen, onClose } = useDisclosure();
 
+  const handleFilterByType = (type: Key) => {
+    setSearchParams({ ...editedSearchParams, type: type as string });
+    const params = new URLSearchParams({
+      ...editedSearchParams,
+      type: type as string,
+    } as {
+      [key: string]: any;
+    });
+    onFilter({ ...editedSearchParams, type: type as string });
+  };
+
   return (
-    <form
-      onSubmit={handleSearch}
-      className="flex flex-col sm:flex-row space-x-2 items-end my-4"
-      ref={formRef}
-    >
-      <AccountSelect
-        label={t("account")}
-        useFilter={false}
-        isRequired
-        name="account_no"
-        defaultAccount={searchParams?.account_no?.toString()}
-      />
-      <div className="flex relative flex-row gap-2">
-        <div className="absolute -top-[1.25rem] text-sm">{t("date")}</div>
-        <Button color="default" onPress={onOpen}>
-          <DisplayDate
-            fromDate={value?.from || undefined}
-            toDate={value?.to || undefined}
+    <>
+      <form
+        onSubmit={handleSearch}
+        className="flex flex-col sm:flex-row gap-2 items-start sm:items-end my-4"
+        ref={formRef}
+      >
+        <AccountSelect
+          label={t("account")}
+          useFilter={false}
+          isRequired
+          name="account_no"
+          defaultAccount={searchParams?.account_no?.toString()}
+        />
+        <div className="flex flex-row gap-2 sm:items-end">
+          <div className="flex flex-col gap-1">
+            <div className="text-sm">{t("date")}</div>
+            <Button color="default" onPress={onOpen}>
+              <DisplayDate
+                fromDate={value?.from || undefined}
+                toDate={value?.to || undefined}
+              />
+            </Button>
+          </div>
+          <Modal
+            isOpen={isOpen}
+            onClose={handleModalClose}
+            onOpenChange={handleOpenChange}
+            size="xl"
+            hideCloseButton
+            placement="top"
+          >
+            <ModalContent>
+              {(onClose) => (
+                <>
+                  <ModalHeader className="flex flex-col gap-1">
+                    {t("select-daterange")}
+                  </ModalHeader>
+                  <ModalBody>
+                    <Calendar
+                      locale={locales}
+                      mode="range"
+                      selected={value}
+                      numberOfMonths={2}
+                      disabled={(date) => date > new Date(Date.now())}
+                      modifiersStyles={{ disabled: { color: "grey" } }}
+                      defaultMonth={value?.from}
+                      initialFocus
+                      onSelect={onDateChanged}
+                    />
+                    <div className="self-end">
+                      <input
+                        hidden
+                        value={
+                          value?.from
+                            ? formatDate(value?.from, "yyyy-MM-dd")
+                            : ""
+                        }
+                        name="start_date"
+                        readOnly
+                      />
+                      <input
+                        hidden
+                        value={
+                          value?.to ? formatDate(value?.to, "yyyy-MM-dd") : ""
+                        }
+                        name="end_date"
+                        readOnly
+                      />
+                    </div>
+                  </ModalBody>
+                  <ModalFooter>
+                    <Button onPress={onClose} type="submit">
+                      {t("filter")}
+                    </Button>
+                  </ModalFooter>
+                </>
+              )}
+            </ModalContent>
+          </Modal>
+          <input
+            hidden
+            readOnly
+            value={formatDate(value?.from, "yyyy-MM-dd")}
+            name="start_date"
           />
-        </Button>
-        <Modal
-          isOpen={isOpen}
-          onClose={handleModalClose}
-          onOpenChange={handleOpenChange}
-          size="xl"
-          hideCloseButton
-          placement="top"
+          <input
+            hidden
+            readOnly
+            value={formatDate(value?.to, "yyyy-MM-dd")}
+            name="end_date"
+          />
+          <SubmitButton type="submit">{t("filter")}</SubmitButton>
+        </div>
+      </form>
+
+      <div className="flex flex-row gap-1">
+        <Tabs
+          aria-label="Options"
+          selectedKey={editedSearchParams.type}
+          onSelectionChange={handleFilterByType}
         >
-          <ModalContent>
-            {(onClose) => (
-              <>
-                <ModalHeader className="flex flex-col gap-1">
-                  {t("select-daterange")}
-                </ModalHeader>
-                <ModalBody>
-                  <Calendar
-                    locale={locales}
-                    mode="range"
-                    selected={value}
-                    numberOfMonths={2}
-                    disabled={(date) => date > new Date(Date.now())}
-                    modifiersStyles={{ disabled: { color: "grey" } }}
-                    defaultMonth={value?.from}
-                    initialFocus
-                    onSelect={onDateChanged}
-                  />
-                  <div className="self-end">
-                    <input
-                      hidden
-                      defaultValue={searchParams?.page_size}
-                      name="page_size"
-                    />
-                    <input
-                      hidden
-                      value={
-                        value?.from ? formatDate(value?.from, "yyyy-MM-dd") : ""
-                      }
-                      name="start_date"
-                      readOnly
-                    />
-                    <input
-                      hidden
-                      value={
-                        value?.to ? formatDate(value?.to, "yyyy-MM-dd") : ""
-                      }
-                      name="end_date"
-                      readOnly
-                    />
-                  </div>
-                </ModalBody>
-                <ModalFooter>
-                  <Button onPress={onClose} type="submit">
-                    {t("filter")}
-                  </Button>
-                </ModalFooter>
-              </>
-            )}
-          </ModalContent>
-        </Modal>
-        <input
-          hidden
-          readOnly
-          defaultValue={searchParams?.page_size}
-          name="page_size"
+          <Tab key={"all"} title={t("all")} />
+          <Tab key={"income"} title={t("income")} />
+          <Tab key={"expense"} title={t("expense")} />
+        </Tabs>
+        <ExcelButton
+          products={"Bogdbank"}
+          productExports={"sheet"}
+          searchParams={editedSearchParams}
         />
-        <input
-          hidden
-          readOnly
-          value={formatDate(value?.from, "yyyy-MM-dd")}
-          name="start_date"
+        <PdfButton
+          products={"Bogdbank"}
+          productExports={"sheet"}
+          searchParams={editedSearchParams}
         />
-        <input
-          hidden
-          readOnly
-          value={formatDate(value?.to, "yyyy-MM-dd")}
-          name="end_date"
-        />
-        <SubmitButton type="submit">{t("filter")}</SubmitButton>
       </div>
-    </form>
+    </>
   );
 }
 
