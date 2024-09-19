@@ -17,7 +17,7 @@ export default function MoneySpan({
   showPositiveSign?: boolean;
 }) {
   const format = useFormatter();
-  const formattedNumber = format.number(children, {
+  const formattedNumber = format.number(children == -0 ? 0 : children, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });

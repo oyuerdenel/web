@@ -179,7 +179,7 @@ function FilteredFooter({
         </TableCell>
         <TableCell className="text-end">
           <FooterAmount className={""} label={t("total-expense")}>
-            {totalExpense === -0 ? 0 : totalExpense}
+            {totalExpense}
           </FooterAmount>
         </TableCell>
         <TableCell className="text-end">
