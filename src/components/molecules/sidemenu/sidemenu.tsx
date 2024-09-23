@@ -78,7 +78,7 @@ export default function SidebarMenu({
               <ListboxItem
                 key={item.link}
                 classNames={{ title: "text-base" }}
-                startContent={
+                startContent={!!ItemIcon &&
                   <div className="p-xxs">
                     <ItemIcon size="1.25rem" />
                   </div>

@@ -68,7 +68,11 @@ export default function TransfersTab({
     name: string;
     href: string;
     icon?: string;
-  }[] = links.filter((link) => !!link);
+  }[] = links.filter((link) => !!link) as {
+    name: string;
+    href: string;
+    icon?: string;
+  }[];
 
   return (
     <Tabs

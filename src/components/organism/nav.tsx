@@ -166,7 +166,7 @@ export default function Nav({
                 )}
                 href={link.link}
               >
-                <ItemIcon size="1.3em" />
+                {!!ItemIcon && <ItemIcon size="1.3em" />}
                 {link.name}
               </Link>
             </NavbarMenuItem>
