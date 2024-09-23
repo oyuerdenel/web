@@ -73,10 +73,8 @@ export default function BankSelect({
     <Select
       // @ts-ignore
       items={banks ?? ([] as Bank[])}
-      labelPlacement="outside"
       isLoading={!banks}
       placeholder=" "
-      className="max-w-xs"
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
       renderValue={(items) =>

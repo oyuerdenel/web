@@ -40,7 +40,7 @@ import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import { getSystemErrorMap } from "util";
 import ConfirmForm from "./confirm-form";
-import { AuthError, BogdError, ErrorCode } from "@/lib/utils";
+import { AuthError, BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC } from "@/global";
@@ -55,7 +55,7 @@ const DEBOUNCE_DELAY = 500;
 
 const initialState: BogdResponse<any> = {
   error: null,
-  data: null
+  data: null,
 };
 
 export type TransactionFormProps = {
@@ -235,25 +235,47 @@ export default function TransactionForm({
         <ChooseAccountBook onChoosePayee={handleChoosePayee} />
       </div>
       <form action={formAction}>
-        <div className="flex flex-col gap-1">
-          <AccountSelect
-            isRequired
-            name="account"
-            defaultAccount={defaultAccount}
-            label={t("select-account")}
-            errorMessage={
-              getError("account", errors) ? t("choose-account") : undefined
-            }
-            onSelectionChange={(accts) => {
-              setErrors(removeError("account", errors));
-              if (accts.length > 0) setSelectedAcct(accts[0]);
-              else setSelectedAcct(undefined);
-            }}
-            isInvalid={!!getError("account", errors)}
-            selectedKeys={
-              selectedAcct ? new Set([selectedAcct.account_no] as string[]) : []
-            }
-          />
+        <div className="flex flex-col gap-sm">
+          <h2 className="uppercase">{t("outgoing-account")}</h2>
+          <div className="flex flex-row gap-sm">
+            <AccountSelect
+              isRequired
+              name="account"
+              defaultAccount={defaultAccount}
+              errorMessage={
+                getError("account", errors) ? t("choose-account") : undefined
+              }
+              onSelectionChange={(accts) => {
+                setErrors(removeError("account", errors));
+                if (accts.length > 0) setSelectedAcct(accts[0]);
+                else setSelectedAcct(undefined);
+              }}
+              isInvalid={!!getError("account", errors)}
+              selectedKeys={
+                selectedAcct
+                  ? new Set([selectedAcct.account_no] as string[])
+                  : []
+              }
+              classNames={{
+                base: "grow"
+              }}
+            />
+            <Input
+              isDisabled
+              label={t("available-balance")}
+              value={
+                formatNumber(selectedAcct?.avail_balance ?? 0) +
+                ` ${selectedAcct?.currency ?? ""}`
+              }
+              classNames={{
+                base: "flex-none w-32",
+                inputWrapper: "h-10 py-1",
+                innerWrapper: "p-0"
+              }}
+            />
+          </div>
+          <Separator />
+          <h2 className="uppercase">{t("receiver")}</h2>
           <BankSelect
             isRequired
             name="bank"
@@ -271,6 +293,10 @@ export default function TransactionForm({
             selectedKeys={
               selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
             }
+
+            classNames={{
+              trigger: "h-12 min-h-12 py-1",
+            }}
           />
           <input
             type="hidden"
@@ -288,13 +314,12 @@ export default function TransactionForm({
             value={selectedBank?.bank_name || ""}
           />
           <input type="hidden" name="fee" value={JSON.stringify(fee)} />
-          <div className="flex flex-col sm:flex-row items-start gap-1">
+          <div className="flex flex-col sm:flex-row items-start gap-sm">
             <Input
               isRequired
               name="accountNo"
               label={t("receivers-account")}
               placeholder="000000000"
-              labelPlacement="outside"
               onValueChange={handleAccountNoChange}
               type="number"
               errorMessage={
@@ -304,11 +329,13 @@ export default function TransactionForm({
               }
               isInvalid={!!getError("accountNo", errors)}
               value={accountNo}
+              classNames={{
+                base: "grow"
+              }}
             />
             <CurrencySelect
               isRequired
               label={t("currency")}
-              labelPlacement="outside"
               name="currency"
               onSelectionChange={(selection: Selection) => {
                 setErrors(removeError("currency", errors));
@@ -324,6 +351,9 @@ export default function TransactionForm({
               }
               isInvalid={!!getError("currency", errors)}
               value={currency}
+              classNames={{
+                base: "flex-none w-32"
+              }}
             />
           </div>
           <Input
@@ -331,7 +361,6 @@ export default function TransactionForm({
             name="accountName"
             label={t("receivers-account-name")}
             placeholder={t("account-name")}
-            labelPlacement="outside"
             value={accountName.masked}
             onValueChange={(value) => {
               setErrors(removeError("acctUnmaskedName", errors));
@@ -360,6 +389,7 @@ export default function TransactionForm({
                 value="1"
                 name="savePayee"
                 onValueChange={handleOpenChange}
+                color="default"
               >
                 {t("save-in-account-book")}
               </Checkbox>
@@ -368,15 +398,16 @@ export default function TransactionForm({
             <Input
               name="payee_name"
               label={t("account-book-name")}
-              labelPlacement="outside"
               placeholder={t("name")}
             />
           </CollapsibleTriggered>
+
+          <Separator />
+          <h2 className="uppercase">{t("transfer-info")}</h2>
           <Input
             isRequired
             name="amount"
             label={t("amount")}
-            labelPlacement="outside"
             placeholder="0.00"
             type="number"
             value={amount.toString()}
@@ -396,12 +427,10 @@ export default function TransactionForm({
             type="number"
             value={fee?.fee_value.toString() || "0"}
             label={fee.fee_name || t("fee")}
-            labelPlacement="outside"
           />
           <Input
             name="description"
             label={t("transaction-description")}
-            labelPlacement="outside"
             placeholder=" "
             onValueChange={setDescription}
             value={description}
@@ -413,6 +442,7 @@ export default function TransactionForm({
                 value="1"
                 name="saveTemplate"
                 onValueChange={handleOpenChange}
+                color="default"
               >
                 {t("save-transaction-template")}
               </Checkbox>
@@ -421,7 +451,6 @@ export default function TransactionForm({
             <Input
               name="template_name"
               label={t("transaction-template-save")}
-              labelPlacement="outside"
               placeholder={t("name")}
             />
           </CollapsibleTriggered>
@@ -438,6 +467,10 @@ export default function TransactionForm({
       />
     </>
   );
+}
+
+function Separator({}) {
+  return <div className="border-t border-dashed my-xs"></div>;
 }
 
 type ZodError = {

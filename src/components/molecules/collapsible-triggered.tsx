@@ -21,7 +21,12 @@ export default function CollapsibleTriggered({
   };
   return (
     <div
-      className={className ?? `border-1 border-default-200 p-4 rounded`}
+      className={
+        className ??
+        `border-1 border-content3 p-4 rounded-lg flex flex-col${
+          isOpen ? " gap-xs" : ""
+        }`
+      }
     >
       {trigger(handleOnOpenChanged)}
       <LazyMotion features={domAnimation}>

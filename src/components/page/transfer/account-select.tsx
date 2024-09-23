@@ -97,9 +97,7 @@ export default function AccountSelect({
     <Select
       // @ts-ignore
       items={accounts ?? ([] as Account[])}
-      labelPlacement="outside"
       placeholder=" "
-      className="max-w-xs"
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
       isLoading={!accounts}

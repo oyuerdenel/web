@@ -26,7 +26,11 @@ export default async function Page({
 
   return (
     <Suspense fallback="loading...">
-      <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
+      <div className="flex flex-row">
+        <div className="w-[25rem]">
+          <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
+        </div>
+      </div>
     </Suspense>
   );
 }
