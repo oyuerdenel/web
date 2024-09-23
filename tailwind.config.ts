@@ -109,10 +109,12 @@ const config: Config = {
         transparent: "transparent",
       },
       borderRadius: {
-        sm: "0.25rem",
-        md: "0.375rem",
-        lg: "1.25rem",
-        pilled: "6.25rem",
+        sm: "0.125rem", // rounded-small
+        small: "0.125rem", // rounded-small
+        medium: "0.25rem", // rounded-medium
+        md: "0.25rem", // rounded-medium
+        large: "0.375rem", // rounded-large
+        lg: "0.375rem", // rounded-large
       },
       fontFamily: {
         sans: ["var(--font-nunito)"],
@@ -152,9 +154,12 @@ const config: Config = {
           large: "1.75rem", // text-large
         },
         radius: {
-          small: "2px", // rounded-small
-          medium: "4px", // rounded-medium
-          large: "6px", // rounded-large
+          sm: "0.125rem", // rounded-small
+          small: "0.125rem", // rounded-small
+          medium: "0.25rem", // rounded-medium
+          md: "0.25rem", // rounded-medium
+          large: "0.375rem", // rounded-large
+          lg: "0.375rem", // rounded-large
         },
         borderWidth: {
           small: "1px", // border-small
@@ -167,11 +172,6 @@ const config: Config = {
           // Зөвхөн сонгогдсон theme дээрх тохиргоонууд энд байршина, Ерөнхий theme-д тохируулсан утгыг өөрчлөх боломжтой
           extend: "light",
           layout: {
-            radius: {
-              small: "1px", // rounded-small
-              medium: "2px", // rounded-medium
-              large: "4px", // rounded-large
-            },
           },
           colors: {
             ...lightBase.colors,
@@ -203,11 +203,6 @@ const config: Config = {
         "corp-light": {
           extend: "light",
           layout: {
-            radius: {
-              small: "2px", // rounded-small
-              medium: "4px", // rounded-medium
-              large: "6px", // rounded-large
-            },
           },
           colors: {
             ...lightBase.colors,

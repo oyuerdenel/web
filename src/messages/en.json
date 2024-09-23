@@ -116,6 +116,12 @@
     "remove": "Remove"
   },
   "transfer": {
+    "domestic": "Domestic",
+    "international": "International",
+    "verify-transfer": "Verify Transfer",
+    "transfer-history": "Transfer History",
+    "pending-transfers": "Pending Transfers",
+    "bulk-transfer": "Bulk transfer",
     "outgoing-account": "Outgoing account",
     "select-account": "Select account",
     "receivers-account": "Receiving account no",

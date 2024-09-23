@@ -1,6 +1,6 @@
 import { authOptions } from "@/app/auth.config";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import CorporateTab from "@/components/page/transfer/corporate-tab";
+import TransfersTab from "@/components/page/transfer/transfers-tab";
 import { isCorporate } from "@/lib/utils/server";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -11,20 +11,19 @@ export default async function TransferLayout({
   children: React.ReactNode;
 }) {
   const session = await getServerSession(authOptions);
-  const CorporateTabsWithTranslations = WithTranslationsProvider(CorporateTab, [
+  const TransfersTabWithTranslations = WithTranslationsProvider(TransfersTab, [
     "global",
     "transfer",
   ]);
   if (!session) redirect("/login?callbackUrl=/transfer");
 
-  if (isCorporate(session)) {
-    return (
-      <div>
-        <CorporateTabsWithTranslations roles={session?.roles} />
-        {children}
-      </div>
-    );
-  }
-
-  return <div>{children}</div>;
+  return (
+    <div>
+      <TransfersTabWithTranslations
+        session={session}
+        isCorporate={isCorporate(session)}
+      />
+      {children}
+    </div>
+  );
 }

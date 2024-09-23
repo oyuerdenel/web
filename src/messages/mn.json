@@ -116,6 +116,12 @@
     "remove": "Remove"
   },
   "transfer": {
+    "domestic": "Дотоод",
+    "international": "Гадаад",
+    "verify-transfer": "Гүйлгээ Хянах",
+    "transfer-history": "Гүйлгээний Түүх",
+    "pending-transfers": "Хүлээгдэж буй",
+    "bulk-transfer": "Багц гүйлгээ",
     "outgoing-account": "Шилжүүлэх данс",
     "select-account": "Данс сонгоно уу",
     "receivers-account": "Хүлээн авагчийн данс",
