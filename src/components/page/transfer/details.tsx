@@ -69,10 +69,10 @@ export default function Details({
         >
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-content2 border-r-1 w-[20rem]">
+              <TableHead className="bg-content2 border-r-1 w-[15rem]">
                 <Bold>Банкны нэр</Bold> / Bank name
               </TableHead>
-              <TableHead className="bg-content2 border-r-1 w-[20rem]">
+              <TableHead className="bg-content2 border-r-1 w-[15rem]">
                 <Bold>Дансны дугаар</Bold> / Account
               </TableHead>
               <TableHead className="bg-content2">
@@ -144,10 +144,10 @@ export default function Details({
         >
           <TableHeader>
             <TableRow>
-              <TableHead className="bg-content2 border-r-1 w-[20rem]">
+              <TableHead className="bg-content2 border-r-1 w-[15rem]">
                 <Bold>Банкны нэр</Bold> / Bank name
               </TableHead>
-              <TableHead className="bg-content2 border-r-1 w-[20rem]">
+              <TableHead className="bg-content2 border-r-1 w-[15rem]">
                 <Bold>Дансны дугаар</Bold> / Account
               </TableHead>
               <TableHead className="bg-content2">
