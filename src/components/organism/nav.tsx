@@ -121,7 +121,7 @@ export default function Nav({
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="sm:hidden"
         />
-        <Logo />
+        <Logo className="h-[3.75rem]"/>
       </NavbarContent>
       <NavbarContent
         justify="end"

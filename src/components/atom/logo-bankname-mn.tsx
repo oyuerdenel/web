@@ -1,12 +1,12 @@
 //@public/images/IT-BB-NY
 const BanknameMN = ({
-  height = 48,
-  width = 48,
+  height = 37,
+  width = 255,
   fill,
   ...props
 }: {
-  height: number;
-  width: number;
+  height?: number;
+  width?: number;
   fill?: string;
   className?: string;
 }) => (
