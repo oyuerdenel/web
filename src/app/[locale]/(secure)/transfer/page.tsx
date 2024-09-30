@@ -3,13 +3,10 @@ import { authOptions } from "@/app/auth.config";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
-import TransactionForm, {
-  TransactionFormProps,
-} from "@/components/page/transfer/form";
+import TransactionForm from "@/components/page/transfer/form";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { Suspense } from "react";
 import Details from "@/components/page/transfer/details";
-import { Transfer } from "@/types";
 
 export default async function Page({
   searchParams,
@@ -32,9 +29,7 @@ export default async function Page({
 
   return (
     <Suspense fallback="loading...">
-          <TranslatedTransactionForm
-            defaultAccount={searchParams?.from_account}
-          />
+      <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
     </Suspense>
   );
 }

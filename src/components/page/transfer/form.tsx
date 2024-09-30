@@ -120,6 +120,7 @@ export default function TransactionForm({
     amount,
     description,
     currency,
+    onDataChange
   ]);
 
   try {

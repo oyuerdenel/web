@@ -40,7 +40,7 @@ export default function Details({
       <div>
         <div className="flex flex-row justify-between items-center">
           <span>
-            <Bold>Хүлээн авагчийн</Bold> / Recipient's:
+            <Bold>Хүлээн авагчийн</Bold> / Recipient&apos;s:
           </span>
           <div className="flex flex-row gap-sm items-center">
             <span className="border-b-1 border-b-foreground border-dashed px-md font-bold">
@@ -135,7 +135,7 @@ export default function Details({
       <div>
         <div className="flex flex-row justify-between items-center">
           <span>
-            <Bold>Шилжүүлэгчийн</Bold> / Sender's:
+            <Bold>Шилжүүлэгчийн</Bold> / Sender&apos;s:
           </span>
         </div>
         <Table
