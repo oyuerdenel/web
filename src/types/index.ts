@@ -18,3 +18,18 @@ export type SidebarObject = {
   link: string;
   icon: string;
 };
+
+export type Transfer = {
+  amount?: number;
+  recipientBank?: string;
+  recipientAccountNumber?: number | string;
+  recipientAccountName?: string;
+  recipientCurrency?: string;
+
+  senderBank?: string;
+  senderAccountNumber?: number | string;
+  senderAccountName?: string;
+  senderCurrency?: string;
+
+  description?: string;
+};

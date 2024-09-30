@@ -82,6 +82,7 @@ export default function TransfersTab({
       onSelectionChange={(key: Key) => {
         router.push(key as string);
       }}
+      className="mb-md"
     >
       {actualLinks.map((link) => {
         const ItemIcon = getComponentForName(link.icon);

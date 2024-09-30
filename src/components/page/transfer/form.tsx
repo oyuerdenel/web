@@ -10,7 +10,7 @@ import {
   Payee,
   Template,
 } from "@/lib/data/types";
-import { BogdResponse } from "@/types";
+import { BogdResponse, Transfer } from "@/types";
 import { useFormState } from "react-dom";
 import {
   ApproveTransactionResponse,
@@ -50,16 +50,13 @@ import CollapsibleTriggered, {
   OnOpenChanged,
 } from "@/components/molecules/collapsible-triggered";
 import { fetchBanks } from "@/actions/public";
+import Details from "./details";
 
 const DEBOUNCE_DELAY = 500;
 
 const initialState: BogdResponse<any> = {
   error: null,
   data: null,
-};
-
-export type TransactionFormProps = {
-  defaultAccount?: string;
 };
 
 const blankFee: BankFee = {
@@ -72,7 +69,11 @@ const blankFee: BankFee = {
 
 export default function TransactionForm({
   defaultAccount,
-}: TransactionFormProps) {
+  onDataChange = (data: Transfer) => {},
+}: {
+  defaultAccount?: string;
+  onDataChange?: (data: Transfer) => void;
+}) {
   const t = useTranslations("transfer");
   const [response, formAction] = useFormState(doTransaction, initialState);
 
@@ -96,6 +97,31 @@ export default function TransactionForm({
   var router = useRouter();
   var formResponse: TransactionFormResponse;
   var formErrors: ZodError[] = [];
+
+  useEffect(() => {
+    onDataChange({
+      recipientBank: selectedBank?.bank_name,
+      recipientAccountNumber: accountNo,
+      recipientAccountName: accountName.masked,
+
+      senderBank: "Богд банк",
+      senderAccountNumber: selectedAcct?.account_no,
+      senderAccountName: selectedAcct?.account_name,
+      senderCurrency: currency,
+
+      description,
+      amount,
+    });
+  }, [
+    selectedBank,
+    selectedAcct,
+    accountNo,
+    accountName,
+    amount,
+    description,
+    currency,
+  ]);
+
   try {
     formResponse = processResponse(response) as TransactionFormResponse;
   } catch (e) {
@@ -229,243 +255,260 @@ export default function TransactionForm({
   }, []);
 
   return (
-    <>
-      <div className="flex gap-2">
-        <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
-        <ChooseAccountBook onChoosePayee={handleChoosePayee} />
-      </div>
-      <form action={formAction}>
-        <div className="flex flex-col gap-sm">
-          <h2 className="uppercase">{t("outgoing-account")}</h2>
-          <div className="flex flex-row gap-sm">
-            <AccountSelect
+    <div className="flex flex-row gap-md">
+      <div className="w-[25rem]">
+        <div className="flex gap-2">
+          <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
+          <ChooseAccountBook onChoosePayee={handleChoosePayee} />
+        </div>
+        <form action={formAction}>
+          <div className="flex flex-col gap-sm">
+            <h2 className="uppercase">{t("outgoing-account")}</h2>
+            <div className="flex flex-row gap-sm">
+              <AccountSelect
+                isRequired
+                name="account"
+                defaultAccount={defaultAccount}
+                errorMessage={
+                  getError("account", errors) ? t("choose-account") : undefined
+                }
+                onSelectionChange={(accts) => {
+                  setErrors(removeError("account", errors));
+                  if (accts.length > 0) setSelectedAcct(accts[0]);
+                  else setSelectedAcct(undefined);
+                }}
+                isInvalid={!!getError("account", errors)}
+                selectedKeys={
+                  selectedAcct
+                    ? new Set([selectedAcct.account_no] as string[])
+                    : []
+                }
+                classNames={{
+                  base: "grow",
+                }}
+              />
+              <Input
+                isDisabled
+                label={t("available-balance")}
+                value={
+                  formatNumber(selectedAcct?.avail_balance ?? 0) +
+                  ` ${selectedAcct?.currency ?? ""}`
+                }
+                classNames={{
+                  base: "flex-none w-32",
+                  inputWrapper: "h-10 py-1",
+                  innerWrapper: "p-0",
+                }}
+              />
+            </div>
+            <Separator />
+            <h2 className="uppercase">{t("receiver")}</h2>
+            <BankSelect
               isRequired
-              name="account"
-              defaultAccount={defaultAccount}
-              errorMessage={
-                getError("account", errors) ? t("choose-account") : undefined
-              }
-              onSelectionChange={(accts) => {
-                setErrors(removeError("account", errors));
-                if (accts.length > 0) setSelectedAcct(accts[0]);
-                else setSelectedAcct(undefined);
+              name="bank"
+              label={t("choose-bank")}
+              onSelectionChange={(banks) => {
+                setErrors(removeError("bankId", errors));
+                if (banks.length > 0) setSelectedBank(banks[0]);
+                else setSelectedBank(undefined);
+                pullAccountName();
               }}
-              isInvalid={!!getError("account", errors)}
+              errorMessage={
+                getError("bankId", errors) ? t("choose-bank") : undefined
+              }
+              isInvalid={!!getError("bankId", errors)}
               selectedKeys={
-                selectedAcct
-                  ? new Set([selectedAcct.account_no] as string[])
-                  : []
+                selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
               }
               classNames={{
-                base: "grow"
+                trigger: "h-12 min-h-12 py-1",
               }}
             />
-            <Input
-              isDisabled
-              label={t("available-balance")}
-              value={
-                formatNumber(selectedAcct?.avail_balance ?? 0) +
-                ` ${selectedAcct?.currency ?? ""}`
-              }
-              classNames={{
-                base: "flex-none w-32",
-                inputWrapper: "h-10 py-1",
-                innerWrapper: "p-0"
-              }}
+            <input
+              type="hidden"
+              name="bankId"
+              value={selectedBank?.bank_code || ""}
             />
-          </div>
-          <Separator />
-          <h2 className="uppercase">{t("receiver")}</h2>
-          <BankSelect
-            isRequired
-            name="bank"
-            label={t("choose-bank")}
-            onSelectionChange={(banks) => {
-              setErrors(removeError("bankId", errors));
-              if (banks.length > 0) setSelectedBank(banks[0]);
-              else setSelectedBank(undefined);
-              pullAccountName();
-            }}
-            errorMessage={
-              getError("bankId", errors) ? t("choose-bank") : undefined
-            }
-            isInvalid={!!getError("bankId", errors)}
-            selectedKeys={
-              selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
-            }
-
-            classNames={{
-              trigger: "h-12 min-h-12 py-1",
-            }}
-          />
-          <input
-            type="hidden"
-            name="bankId"
-            value={selectedBank?.bank_code || ""}
-          />
-          <input
-            type="hidden"
-            name="bankLogoUrl"
-            value={selectedBank?.logo_url || ""}
-          />
-          <input
-            type="hidden"
-            name="bankName"
-            value={selectedBank?.bank_name || ""}
-          />
-          <input type="hidden" name="fee" value={JSON.stringify(fee)} />
-          <div className="flex flex-col sm:flex-row items-start gap-sm">
+            <input
+              type="hidden"
+              name="bankLogoUrl"
+              value={selectedBank?.logo_url || ""}
+            />
+            <input
+              type="hidden"
+              name="bankName"
+              value={selectedBank?.bank_name || ""}
+            />
+            <input type="hidden" name="fee" value={JSON.stringify(fee)} />
+            <div className="flex flex-col sm:flex-row items-start gap-sm">
+              <Input
+                isRequired
+                name="accountNo"
+                label={t("receivers-account")}
+                placeholder="000000000"
+                onValueChange={handleAccountNoChange}
+                type="number"
+                errorMessage={
+                  getError("accountNo", errors)
+                    ? t("please-enter-account-no")
+                    : undefined
+                }
+                isInvalid={!!getError("accountNo", errors)}
+                value={accountNo}
+                classNames={{
+                  base: "grow",
+                }}
+              />
+              <CurrencySelect
+                isRequired
+                label={t("currency")}
+                name="currency"
+                onSelectionChange={(selection: Selection) => {
+                  setErrors(removeError("currency", errors));
+                  const currencies = Array.from(
+                    (selection as Set<React.Key>).values()
+                  ) as string[];
+                  if (!!currencies && currencies.length > 0) {
+                    setCurrency(currencies[0]);
+                  }
+                }}
+                errorMessage={
+                  getError("currency", errors)
+                    ? t("choose-currency")
+                    : undefined
+                }
+                isInvalid={!!getError("currency", errors)}
+                value={currency}
+                classNames={{
+                  base: "flex-none w-32",
+                }}
+              />
+            </div>
             <Input
               isRequired
-              name="accountNo"
-              label={t("receivers-account")}
-              placeholder="000000000"
-              onValueChange={handleAccountNoChange}
-              type="number"
+              name="accountName"
+              label={t("receivers-account-name")}
+              placeholder={t("account-name")}
+              value={accountName.masked}
+              onValueChange={(value) => {
+                setErrors(removeError("acctUnmaskedName", errors));
+                setAccountName({ unmasked: value, masked: value });
+              }}
+              startContent={
+                isLoading ? (
+                  <Spinner aria-label="Loading..." color="default" size="sm" />
+                ) : undefined
+              }
+              isInvalid={!!getError("acctUnmaskedName", errors)}
               errorMessage={
-                getError("accountNo", errors)
-                  ? t("please-enter-account-no")
+                getError("acctUnmaskedName", errors)
+                  ? t("please-enter-account-name")
                   : undefined
               }
-              isInvalid={!!getError("accountNo", errors)}
-              value={accountNo}
-              classNames={{
-                base: "grow"
-              }}
             />
-            <CurrencySelect
+            <input
+              type="hidden"
+              name="acctUnmaskedName"
+              value={accountName.unmasked}
+            />
+            <CollapsibleTriggered
+              trigger={(handleOpenChange: OnOpenChanged) => (
+                <Checkbox
+                  value="1"
+                  name="savePayee"
+                  onValueChange={handleOpenChange}
+                  color="default"
+                >
+                  {t("save-in-account-book")}
+                </Checkbox>
+              )}
+            >
+              <Input
+                name="payee_name"
+                label={t("account-book-name")}
+                placeholder={t("name")}
+              />
+            </CollapsibleTriggered>
+
+            <Separator />
+            <h2 className="uppercase">{t("transfer-info")}</h2>
+            <Input
               isRequired
-              label={t("currency")}
-              name="currency"
-              onSelectionChange={(selection: Selection) => {
-                setErrors(removeError("currency", errors));
-                const currencies = Array.from(
-                  (selection as Set<React.Key>).values()
-                ) as string[];
-                if (!!currencies && currencies.length > 0) {
-                  setCurrency(currencies[0]);
-                }
+              name="amount"
+              label={t("amount")}
+              placeholder="0.00"
+              type="number"
+              value={amount.toString()}
+              onValueChange={(value) => {
+                setAmount(parseFloat(value));
+                setErrors(removeError("amount", errors));
               }}
               errorMessage={
-                getError("currency", errors) ? t("choose-currency") : undefined
+                getError("amount", errors)
+                  ? t("greater-than-0-amount")
+                  : undefined
               }
-              isInvalid={!!getError("currency", errors)}
-              value={currency}
-              classNames={{
-                base: "flex-none w-32"
-              }}
+              isInvalid={!!getError("amount", errors)}
             />
+            <Input
+              isReadOnly
+              type="number"
+              value={fee?.fee_value.toString() || "0"}
+              label={fee.fee_name || t("fee")}
+            />
+            <Input
+              name="description"
+              label={t("transaction-description")}
+              placeholder=" "
+              onValueChange={setDescription}
+              value={description}
+            />
+
+            <CollapsibleTriggered
+              trigger={(handleOpenChange: OnOpenChanged) => (
+                <Checkbox
+                  value="1"
+                  name="saveTemplate"
+                  onValueChange={handleOpenChange}
+                  color="default"
+                >
+                  {t("save-transaction-template")}
+                </Checkbox>
+              )}
+            >
+              <Input
+                name="template_name"
+                label={t("transaction-template-save")}
+                placeholder={t("name")}
+              />
+            </CollapsibleTriggered>
+            <SubmitButton color="primary">{t("transfer")}</SubmitButton>
           </div>
-          <Input
-            isRequired
-            name="accountName"
-            label={t("receivers-account-name")}
-            placeholder={t("account-name")}
-            value={accountName.masked}
-            onValueChange={(value) => {
-              setErrors(removeError("acctUnmaskedName", errors));
-              setAccountName({ unmasked: value, masked: value });
-            }}
-            startContent={
-              isLoading ? (
-                <Spinner aria-label="Loading..." color="default" size="sm" />
-              ) : undefined
-            }
-            isInvalid={!!getError("acctUnmaskedName", errors)}
-            errorMessage={
-              getError("acctUnmaskedName", errors)
-                ? t("please-enter-account-name")
-                : undefined
-            }
-          />
-          <input
-            type="hidden"
-            name="acctUnmaskedName"
-            value={accountName.unmasked}
-          />
-          <CollapsibleTriggered
-            trigger={(handleOpenChange: OnOpenChanged) => (
-              <Checkbox
-                value="1"
-                name="savePayee"
-                onValueChange={handleOpenChange}
-                color="default"
-              >
-                {t("save-in-account-book")}
-              </Checkbox>
-            )}
-          >
-            <Input
-              name="payee_name"
-              label={t("account-book-name")}
-              placeholder={t("name")}
-            />
-          </CollapsibleTriggered>
+        </form>
+        <ConfirmForm
+          onClose={handleConfirmClose}
+          visible={approveVisible}
+          transactionFormData={formResponse?.sanitizedFormData}
+          otpMessage={formResponse?.otpMessage}
+          isCorporate={formResponse?.isCorporate || false}
+          onSuccess={handleConfirmSuccess}
+        />
+      </div>
+      <Details transfer={{
+      recipientBank: selectedBank?.bank_name,
+      recipientAccountNumber: accountNo,
+      recipientAccountName: accountName.masked,
+      recipientCurrency: currency,
 
-          <Separator />
-          <h2 className="uppercase">{t("transfer-info")}</h2>
-          <Input
-            isRequired
-            name="amount"
-            label={t("amount")}
-            placeholder="0.00"
-            type="number"
-            value={amount.toString()}
-            onValueChange={(value) => {
-              setAmount(parseFloat(value));
-              setErrors(removeError("amount", errors));
-            }}
-            errorMessage={
-              getError("amount", errors)
-                ? t("greater-than-0-amount")
-                : undefined
-            }
-            isInvalid={!!getError("amount", errors)}
-          />
-          <Input
-            isReadOnly
-            type="number"
-            value={fee?.fee_value.toString() || "0"}
-            label={fee.fee_name || t("fee")}
-          />
-          <Input
-            name="description"
-            label={t("transaction-description")}
-            placeholder=" "
-            onValueChange={setDescription}
-            value={description}
-          />
+      senderBank: "Богд банк",
+      senderAccountNumber: selectedAcct?.account_no,
+      senderAccountName: selectedAcct?.account_name,
+      senderCurrency: selectedAcct?.currency,
 
-          <CollapsibleTriggered
-            trigger={(handleOpenChange: OnOpenChanged) => (
-              <Checkbox
-                value="1"
-                name="saveTemplate"
-                onValueChange={handleOpenChange}
-                color="default"
-              >
-                {t("save-transaction-template")}
-              </Checkbox>
-            )}
-          >
-            <Input
-              name="template_name"
-              label={t("transaction-template-save")}
-              placeholder={t("name")}
-            />
-          </CollapsibleTriggered>
-          <SubmitButton color="primary">{t("transfer")}</SubmitButton>
-        </div>
-      </form>
-      <ConfirmForm
-        onClose={handleConfirmClose}
-        visible={approveVisible}
-        transactionFormData={formResponse?.sanitizedFormData}
-        otpMessage={formResponse?.otpMessage}
-        isCorporate={formResponse?.isCorporate || false}
-        onSuccess={handleConfirmSuccess}
-      />
-    </>
+      description,
+      amount,
+    }}/>
+    </div>
   );
 }
 

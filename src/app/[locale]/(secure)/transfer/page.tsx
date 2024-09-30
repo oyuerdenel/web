@@ -8,6 +8,8 @@ import TransactionForm, {
 } from "@/components/page/transfer/form";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { Suspense } from "react";
+import Details from "@/components/page/transfer/details";
+import { Transfer } from "@/types";
 
 export default async function Page({
   searchParams,
@@ -21,16 +23,18 @@ export default async function Page({
     "global",
     "transfer",
   ]);
+  const TranslatedDetails = withTranslationsProvider(Details, [
+    "global",
+    "transfer",
+  ]);
 
   if (!session) redirect("/login?callbackUrl=/transfer");
 
   return (
     <Suspense fallback="loading...">
-      <div className="flex flex-row">
-        <div className="w-[25rem]">
-          <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
-        </div>
-      </div>
+          <TranslatedTransactionForm
+            defaultAccount={searchParams?.from_account}
+          />
     </Suspense>
   );
 }

@@ -13,11 +13,13 @@ export default function Logo({
   logoNameWidth = LOGO_NAME_WIDTH,
   logoNameHeight = LOGO_NAME_HEIGHT,
   className,
+  fill,
 }: {
   imageDimension?: number;
   logoNameWidth?: number;
   logoNameHeight?: number;
   className?: string;
+  fill?: string;
 }) {
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
@@ -35,13 +37,13 @@ export default function Logo({
       <LogoIcon
         width={imageDimension}
         height={imageDimension}
-        fill={semanticColors[semanticTheme].default[900]}
+        fill={fill || semanticColors[semanticTheme].default[900]}
         className="hover:rotate-[120deg] hover:drop-shadow-md ease-in-out duration-300 float-left origin-[50%_50%] leading-[50px]"
       />
       <LogoComponent
         width={logoNameWidth}
         height={logoNameHeight}
-        fill={semanticColors[semanticTheme].default[900]}
+        fill={fill || semanticColors[semanticTheme].default[900]}
       />
     </Link>
   );
