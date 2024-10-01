@@ -53,7 +53,7 @@ export default async function Page() {
                   {type.name}
                 </h3>
                 <ul className="space-y-3">
-                  {type.accounts.map((account) => (
+                  {type.accounts.sort((a, b) => a.order - b.order).map((account) => (
                     <AccountCardWrapper
                       key={account.account_no}
                       account={account}

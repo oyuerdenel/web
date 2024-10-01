@@ -51,6 +51,8 @@ import CollapsibleTriggered, {
 } from "@/components/molecules/collapsible-triggered";
 import { fetchBanks } from "@/actions/public";
 import Details from "./details";
+import { useCookies } from "react-cookie";
+import { useSession } from "next-auth/react";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -75,6 +77,8 @@ export default function TransactionForm({
   onDataChange?: (data: Transfer) => void;
 }) {
   const t = useTranslations("transfer");
+  const [cookies] = useCookies(["isCorporate", "roles"]);
+  const { data: session } = useSession();
   const [response, formAction] = useFormState(doTransaction, initialState);
 
   const [selectedBank, setSelectedBank] = useState(
@@ -503,7 +507,7 @@ export default function TransactionForm({
 
       senderBank: "Богд банк",
       senderAccountNumber: selectedAcct?.account_no,
-      senderAccountName: selectedAcct?.account_name,
+      senderAccountName: !!cookies.isCorporate ? session?.user.companyName : selectedAcct?.account_name,
       senderCurrency: selectedAcct?.currency,
 
       description,

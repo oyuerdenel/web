@@ -5,6 +5,7 @@ import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { AuthProvider } from "@/components/context/auth";
 import { SensitivityProvider } from "@/components/context/sensitivity";
 import { Toaster } from "@/components/ui/sonner";
+import { SessionProvider } from "next-auth/react";
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <NextUIProvider>
@@ -21,8 +22,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               "citizen-dark",
             ]}
           >
-            <Toaster richColors position="top-right" closeButton />
-            {children}
+            <SessionProvider>
+              <Toaster richColors position="top-right" closeButton />
+              {children}
+            </SessionProvider>
           </NextThemesProvider>
         </SensitivityProvider>
       </AuthProvider>

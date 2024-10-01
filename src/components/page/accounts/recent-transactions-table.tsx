@@ -3,9 +3,12 @@ import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
 import { Image } from "@nextui-org/react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
-import RecentTransactionsTableHeader, { TableWidth } from "./recent-transactions-table-header";
+import RecentTransactionsTableHeader, {
+  TableWidth,
+} from "./recent-transactions-table-header";
 import { getTranslations } from "next-intl/server";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
+import AccountData from "@/components/molecules/account-data";
 const lodash = require("lodash");
 
 export default async function RecentTransactionsTable({
@@ -14,7 +17,7 @@ export default async function RecentTransactionsTable({
   transactionsResponse,
 }: {
   className?: string;
-  showFrom?: boolean,
+  showFrom?: boolean;
   transactionsResponse: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");
@@ -39,30 +42,25 @@ export default async function RecentTransactionsTable({
                       </TableCell>
                     </TableRow>
                     {transactions.map((transaction) => (
-                      <TableRow
-                        key={transaction.jrno}
-                      >
+                      <TableRow key={transaction.jrno}>
                         <TableCell className={`${TableWidth.time}`}>
                           {transaction.time}
                         </TableCell>
-                        <TableCell className={`${TableWidth.logo}`}>
-                          <Image
-                            alt={transaction.jrno}
-                            className="min-w-4 min-h-4 w-4 h-4 object-contain"
-                            src={transaction.logo_url}
-                          />
-                        </TableCell>
-                        {showFrom && <TableCell className={`${TableWidth.account_no}`}>
-                          {transaction.acc_no}
-                        </TableCell>}
-                        {showFrom && <TableCell className={`${TableWidth.account_name}`}>
-                          {transaction.acc_name}
-                        </TableCell>}
-                        <TableCell className={`${TableWidth.account_no}`}>
-                          {transaction.tofrom_acc_no}
-                        </TableCell>
+                        {showFrom && (
+                          <TableCell className={`${TableWidth.account_no}`}>
+                            <AccountData name={transaction.acc_name}>
+                              {transaction.acc_no}
+                            </AccountData>
+                          </TableCell>
+                        )}
                         <TableCell className={`${TableWidth.account_name}`}>
-                          {transaction.tofrom_acc_name}
+                          <AccountData
+                            name={transaction.tofrom_acc_name}
+                            icon={transaction.logo_url}
+                            bank={transaction.tofrom_bank_name}
+                          >
+                            {transaction.tofrom_acc_no}
+                          </AccountData>
                         </TableCell>
                         <TableCell
                           className={`${TableWidth.currency} text-center`}
@@ -75,7 +73,9 @@ export default async function RecentTransactionsTable({
                           {transaction.debit == 0 ? (
                             "-"
                           ) : (
-                            <SensitivityMoneySpan decimal="optional">{transaction.debit}</SensitivityMoneySpan>
+                            <SensitivityMoneySpan decimal="optional">
+                              {transaction.debit}
+                            </SensitivityMoneySpan>
                           )}
                         </TableCell>
                         <TableCell
@@ -84,7 +84,9 @@ export default async function RecentTransactionsTable({
                           {transaction.credit == 0 ? (
                             "-"
                           ) : (
-                            <SensitivityMoneySpan decimal="optional">{transaction.credit}</SensitivityMoneySpan>
+                            <SensitivityMoneySpan decimal="optional">
+                              {transaction.credit}
+                            </SensitivityMoneySpan>
                           )}
                         </TableCell>
                         <TableCell className={`${TableWidth.description}`}>
@@ -93,7 +95,9 @@ export default async function RecentTransactionsTable({
                         <TableCell
                           className={`${TableWidth.balance_after} text-right`}
                         >
-                          <SensitivityMoneySpan>{transaction.balance_after}</SensitivityMoneySpan>
+                          <SensitivityMoneySpan>
+                            {transaction.balance_after}
+                          </SensitivityMoneySpan>
                         </TableCell>
                       </TableRow>
                     ))}
