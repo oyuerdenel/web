@@ -124,7 +124,7 @@ export default function TransactionForm({
     amount,
     description,
     currency,
-    onDataChange
+    onDataChange,
   ]);
 
   try {
@@ -499,20 +499,24 @@ export default function TransactionForm({
           onSuccess={handleConfirmSuccess}
         />
       </div>
-      <Details transfer={{
-      recipientBank: selectedBank?.bank_name,
-      recipientAccountNumber: accountNo,
-      recipientAccountName: accountName.masked,
-      recipientCurrency: currency,
+      <Details
+        transfer={{
+          recipientBank: selectedBank?.bank_name,
+          recipientAccountNumber: accountNo,
+          recipientAccountName: accountName.masked,
+          recipientCurrency: currency,
 
-      senderBank: "Богд банк",
-      senderAccountNumber: selectedAcct?.account_no,
-      senderAccountName: !!cookies.isCorporate ? session?.user.companyName : selectedAcct?.account_name,
-      senderCurrency: selectedAcct?.currency,
+          senderBank: "Богд банк",
+          senderAccountNumber: selectedAcct?.account_no,
+          senderAccountName: !!cookies.isCorporate
+            ? session?.user.companyName
+            : selectedAcct?.account_name,
+          senderCurrency: selectedAcct?.currency,
 
-      description,
-      amount,
-    }}/>
+          description,
+          amount,
+        }}
+      />
     </div>
   );
 }
