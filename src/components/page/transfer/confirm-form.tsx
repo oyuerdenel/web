@@ -3,11 +3,11 @@ import {
   ApproveTransactionResponse,
   TransactionFormResponse,
 } from "@/actions/transfer";
-import { Input, Button, CancelButton, SubmitButton } from "@/components/atom";
+import { Input, Button, SubmitButton } from "@/components/atom";
 import { TransactionFormData } from "@/types/transfer";
 import { useFormState } from "react-dom";
 import { approveTransaction } from "@/actions/transfer";
-import { BogdResponse } from "@/types";
+import { BogdResponse, Transfer } from "@/types";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
 import {
@@ -17,10 +17,13 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-  useDisclosure,
 } from "@nextui-org/react";
 import { ReactNode, useEffect, useState } from "react";
 import { BankFee } from "@/lib/data/types";
+import { transferBulk } from "@/actions/transfer/bulk";
+import Separator from "@/components/atom/separator";
+import MoneySpan from "@/components/atom/money-span";
+import { isEmpty } from "lodash";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -31,6 +34,7 @@ export default function ConfirmForm({
   visible = false,
   onClose = () => {},
   transactionFormData,
+  transfer,
   otpMessage,
   isCorporate,
   onSuccess = (message, transId) => {},
@@ -41,6 +45,7 @@ export default function ConfirmForm({
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
   isCorporate: boolean;
+  transfer: Transfer;
   onSuccess?: (message: string, transId?: number) => void;
 }) {
   const t = useTranslations("transfer");
@@ -66,43 +71,50 @@ export default function ConfirmForm({
   };
   if (!transactionFormData) return null;
   return (
-    <Modal isOpen={visible} onClose={handleModalClose}>
+    <Modal isOpen={visible} onClose={handleModalClose} backdrop="blur">
       <ModalContent>
         <form action={formAction}>
           <ModalHeader></ModalHeader>
           <ModalBody>
-            <TransactionDetails transactionFormData={transactionFormData} />
-            {!!otpMessage && <span>{otpMessage}</span>}
-            {!!otpMessage && !isCorporate && (
+            <TransactionDetails
+              transactionFormData={transactionFormData}
+              transfer={transfer}
+            />
+            <Section>
+              <SectionHeader>{t("confirm")}</SectionHeader>
+              {!!otpMessage && <span>{otpMessage}</span>}
+              {!!otpMessage && !isCorporate && (
+                <Input
+                  isRequired
+                  name="otp"
+                  label={t("otp")}
+                  labelPlacement="outside"
+                  placeholder="000000"
+                />
+              )}
+              <input
+                type="hidden"
+                value={JSON.stringify(transactionFormData)}
+                name="transactionFormData"
+              />
               <Input
                 isRequired
-                name="otp"
-                label={t("otp")}
-                labelPlacement="outside"
-                placeholder="000000"
+                variant="bordered"
+                color="primary"
+                type="password"
+                name="password"
+                label={
+                  otpMessage && isCorporate ? t("otp") : t("transfer-password")
+                }
               />
-            )}
-            <input
-              type="hidden"
-              value={JSON.stringify(transactionFormData)}
-              name="transactionFormData"
-            />
-            <Input
-              isRequired
-              type="password"
-              name="password"
-              labelPlacement="outside"
-              label={
-                otpMessage && isCorporate ? t("otp") : t("transfer-password")
-              }
-            />
+            </Section>
             {!!errorMessage && (
               <span className="text-warning">{errorMessage}</span>
             )}
           </ModalBody>
           <ModalFooter>
-            <SubmitButton color="primary">{t("confirm")}</SubmitButton>
             <Button onPress={handleModalClose}>{t("change")}</Button>
+            <SubmitButton color="primary">{t("confirm")}</SubmitButton>
           </ModalFooter>
         </form>
       </ModalContent>
@@ -112,62 +124,104 @@ export default function ConfirmForm({
 
 function TransactionDetails({
   transactionFormData,
+  transfer,
 }: {
   transactionFormData: TransactionFormData;
+  transfer: Transfer;
 }) {
   const t = useTranslations("transfer");
-  const fee: BankFee =
-    JSON.parse(transactionFormData?.fee || "{}") || undefined;
+
+  console.log("description: ", transfer.description);
+  console.log("senderAccountName: ", transfer.senderAccountName);
+
   return (
-    <div className="flex flex-col gap-1 rounded border-1 p-2 border-foreground-200 bg-default-100">
-      <Row>
-        <span>{t("outgoing-account")}</span>
-        <Value>{transactionFormData.account}</Value>
-      </Row>
-      <Row>
-        <span>{t("bank")}</span>
-        <Value>
-          <div>{transactionFormData.bankName}</div>
-          <Image
-            classNames={{
-              wrapper: "inline-block mt-1 ml-2",
-            }}
-            alt={transactionFormData.bankName || undefined}
-            className="w-5 h-5 object-contain"
-            src={transactionFormData.bankLogoUrl || undefined}
-          />
-        </Value>
-      </Row>
-      <Row>
-        <span>{t("receivers-account")}</span>
-        <Value>
-          {transactionFormData.accountNo} {transactionFormData.currency}
-        </Value>
-      </Row>
-      <Row>
-        <span>{t("receivers-account-name")}</span>
-        <Value>{transactionFormData.accountName}</Value>
-      </Row>
-      <Row>
-        <span>{t("amount")}</span>
-        <Value>{transactionFormData.amount}</Value>
-      </Row>
-      <Row>
-        <span>{fee?.fee_name || t("fee")}</span>
-        <Value>{fee?.fee_value || 0}</Value>
-      </Row>
-      <div>
-        <span>{t("transaction-description")}</span>
-        <Value>{transactionFormData.description}</Value>
-      </div>
+    <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">
+      <Section>
+        <SectionHeader>{t("outgoing-account")}</SectionHeader>
+        <Panel>
+          <Subtitle>{transfer.senderAccountName}</Subtitle>
+          <Title>{transfer.senderAccountNumber}</Title>
+        </Panel>
+      </Section>
+      <Separator />
+      <Section>
+        <SectionHeader>{t("receiver")}</SectionHeader>
+        <Panel imgSrc={transfer?.recipientBankObj?.logo_url}>
+          <Subtitle>{t("receiving-bank")}</Subtitle>
+          <Title>{transfer.recipientBank}</Title>
+        </Panel>
+        <Panel>
+          <Subtitle>{t("receivers-account")}</Subtitle>
+          <Title>{transfer.recipientAccountNumber}</Title>
+        </Panel>
+        <Panel>
+          <Subtitle>{t("receivers-account-name")}</Subtitle>
+          <Title>{transfer.recipientAccountName}</Title>
+        </Panel>
+      </Section>
+      <Separator />
+      <Section>
+        <SectionHeader>{t("transfer-info")}</SectionHeader>
+        <div className="gap-sm flex flex-row">
+          <Panel className="flex-1">
+            <Subtitle>{t("amount")}</Subtitle>
+            <Title>
+              <MoneySpan>{transfer.amount || 0}</MoneySpan>
+            </Title>
+          </Panel>
+          <Panel>
+            <Subtitle>{t("currency")}</Subtitle>
+            <Title>{transfer.senderCurrency}</Title>
+          </Panel>
+        </div>
+        <Panel>
+          <Subtitle>{t("transaction-description")}</Subtitle>
+          <Title>
+            {transfer.description !== "" ? transfer.description : ""}
+          </Title>
+        </Panel>
+      </Section>
     </div>
   );
 }
 
-function Row({ children }: { children: ReactNode }) {
-  return <div className="flex-row flex justify-between">{children}</div>;
+function SectionHeader({ children }: { children: ReactNode }) {
+  return <span className="font-semibold uppercase">{children}</span>;
 }
 
-function Value({ children }: { children: ReactNode }) {
-  return <div className="font-bold flex flex-row items-center">{children}</div>;
+function Section({ children }:{children: ReactNode}) {
+  return <div className="flex flex-col gap-sm">{children}</div>
+}
+
+function Panel({
+  children,
+  className = "",
+  imgSrc,
+}: {
+  children: ReactNode;
+  className?: string;
+  imgSrc?: string;
+}) {
+  return (
+    <div
+      className={`flex flex-row px-md py-sm border rounded-lg border-content4 gap-sm items-center ${className}`}
+    >
+      {imgSrc && (
+        <Image alt={imgSrc} className="w-6 h-6 object-contain" src={imgSrc} />
+      )}
+      <div className="flex-col flex">{children}</div>
+    </div>
+  );
+}
+
+function Subtitle({ children }: { children: ReactNode }) {
+  return (
+    <span className="text-content6 text-sm font-medium">
+      {children || "\u00A0"}
+    </span>
+  );
+}
+
+function Title({ children }: { children: ReactNode }) {
+  return <span className="font-semibold">{children || "\u00A0"}</span>;
 }

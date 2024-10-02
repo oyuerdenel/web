@@ -53,6 +53,7 @@ import { fetchBanks } from "@/actions/public";
 import Details from "./details";
 import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
+import Separator from "@/components/atom/separator";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -306,7 +307,7 @@ export default function TransactionForm({
                 }}
               />
             </div>
-            <Separator />
+            <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver")}</h2>
             <BankSelect
               isRequired
@@ -434,8 +435,7 @@ export default function TransactionForm({
                 placeholder={t("name")}
               />
             </CollapsibleTriggered>
-
-            <Separator />
+            <Separator className="my-xs" />
             <h2 className="uppercase">{t("transfer-info")}</h2>
             <Input
               isRequired
@@ -494,6 +494,23 @@ export default function TransactionForm({
           onClose={handleConfirmClose}
           visible={approveVisible}
           transactionFormData={formResponse?.sanitizedFormData}
+          transfer={{
+            recipientBank: selectedBank?.bank_name,
+            recipientAccountNumber: accountNo,
+            recipientAccountName: accountName.masked,
+            recipientCurrency: currency,
+            recipientBankObj: selectedBank,
+
+            senderBank: "Богд банк",
+            senderAccountNumber: selectedAcct?.account_no,
+            senderAccountName: !!cookies.isCorporate
+              ? session?.user.companyName || selectedAcct?.account_name
+              : selectedAcct?.account_name,
+            senderCurrency: selectedAcct?.currency,
+
+            description,
+            amount,
+          }}
           otpMessage={formResponse?.otpMessage}
           isCorporate={formResponse?.isCorporate || false}
           onSuccess={handleConfirmSuccess}
@@ -509,7 +526,7 @@ export default function TransactionForm({
           senderBank: "Богд банк",
           senderAccountNumber: selectedAcct?.account_no,
           senderAccountName: !!cookies.isCorporate
-            ? session?.user.companyName
+            ? session?.user.companyName || selectedAcct?.account_name
             : selectedAcct?.account_name,
           senderCurrency: selectedAcct?.currency,
 
@@ -519,10 +536,6 @@ export default function TransactionForm({
       />
     </div>
   );
-}
-
-function Separator({}) {
-  return <div className="border-t border-dashed my-xs"></div>;
 }
 
 type ZodError = {

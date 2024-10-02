@@ -5,13 +5,16 @@ import { useTheme } from "next-themes";
 
 export { type InputProps };
 
-export default function Input({ children, ...props }: InputProps) {
+export default function Input({ children, className, ...props }: InputProps) {
   const { resolvedTheme } = useTheme();
-  if(resolvedTheme?.includes("citizen")) {
-    
+  if (resolvedTheme?.includes("citizen")) {
   }
 
-  return <NextUIInput {...props}>{children}</NextUIInput>;
+  return (
+    <NextUIInput {...props} className={className}>
+      {children}
+    </NextUIInput>
+  );
 
   /*
   return (

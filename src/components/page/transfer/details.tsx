@@ -22,7 +22,6 @@ export default function Details({
   date?: Date;
   transfer: Transfer;
 }) {
-
   const { resolvedTheme } = useTheme();
   const semanticTheme = resolvedTheme?.includes("dark") ? "dark" : "light";
   // @ts-ignore
@@ -31,7 +30,7 @@ export default function Details({
   return (
     <div className="flex flex-col bg-content1 border-content4 border gap-md p-md w-full">
       <div className="flex flex-row justify-between items-center">
-        <Logo fill={logoColor}/>
+        <Logo fill={logoColor} />
         <div className="text-[1.25rem] uppercase">
           <Bold>Мөнгөн шилжүүлэг</Bold> / Money transfer
         </div>
@@ -105,9 +104,9 @@ export default function Details({
               <TableCell className="border-r-1 px-md py-md">
                 {formatNumber(transfer.amount) || "0"}
               </TableCell>
-              <TableCell className="px-md py-md" colSpan={2}>{
-                numberToWords(transfer.amount)
-}</TableCell>
+              <TableCell className="px-md py-md" colSpan={2}>
+                {numberToWords(transfer.amount)}
+              </TableCell>
             </TableRow>
             <TableRow>
               <TableHead className="bg-content2 border-r-1">
@@ -170,11 +169,14 @@ export default function Details({
             </TableRow>
             <TableRow>
               <TableHead className="bg-content2" colSpan={3}>
-                <Bold>Тэмдэглэл(Утас, регистрийн дугаар, бусад)</Bold> / Note (Telephone, registration №, other):
+                <Bold>Тэмдэглэл(Утас, регистрийн дугаар, бусад)</Bold> / Note
+                (Telephone, registration №, other):
               </TableHead>
             </TableRow>
             <TableRow>
-              <TableCell className="px-md py-md" colSpan={3}>{transfer.description}</TableCell>
+              <TableCell className="px-md py-md" colSpan={3}>
+                {transfer.description}
+              </TableCell>
             </TableRow>
           </TableBody>
         </Table>
@@ -187,17 +189,59 @@ function Bold({ children }: { children: ReactNode }) {
   return <span className="font-bold">{children}</span>;
 }
 
-
 function numberToWords(num?: number) {
-  if(!num) return "";
+  if (!num) return "";
   if (num === 0) return "тэг";
 
   const belowEleven = [
-    "", "нэг", "хоёр", "гурав", "дөрөв", "тав", "зургаа", "долоо", "найм", "ес", "арав"
+    "",
+    "нэг",
+    "хоёр",
+    "гурав",
+    "дөрөв",
+    "тав",
+    "зургаа",
+    "долоо",
+    "найм",
+    "ес",
+    "арав",
   ];
-  const tensBy10 = ["", "арав", "хорь", "гуч", "дөч", "тавь", "жар", "дал", "ная", "ер"];
-  const digits = ["", "нэг", "хоёр", "гурван", "дөрвөн", "таван", "зургаан", "долоон", "найман", "есөн"]
-  const tens = ["", "арван", "хорин", "гучин", "дөчин", "тавин", "жаран", "далан", "наян", "ерин"];
+  const tensBy10 = [
+    "",
+    "арав",
+    "хорь",
+    "гуч",
+    "дөч",
+    "тавь",
+    "жар",
+    "дал",
+    "ная",
+    "ер",
+  ];
+  const digits = [
+    "",
+    "нэг",
+    "хоёр",
+    "гурван",
+    "дөрвөн",
+    "таван",
+    "зургаан",
+    "долоон",
+    "найман",
+    "есөн",
+  ];
+  const tens = [
+    "",
+    "арван",
+    "хорин",
+    "гучин",
+    "дөчин",
+    "тавин",
+    "жаран",
+    "далан",
+    "наян",
+    "ерин",
+  ];
   const thousands = ["", "мянга", "сая", "тэрбум"];
 
   function helper(n: number, last = false): string {
@@ -205,9 +249,16 @@ function numberToWords(num?: number) {
     else if (n < 11 && last) return belowEleven[n] + " ";
     else if (n > 2 && n <= 9) return digits[n] + " ";
     else if (n < 11) return belowEleven[n] + " ";
-    else if (n % 10 == 0 && n < 100 && last) return tensBy10[Math.floor(n / 10)];
-    else if (n < 100) return tens[Math.floor(n / 10)] + " " + helper(n % 10, last);
-    else return digits[Math.floor(n / 100)] + (n % 100 === 0 && last ? " зуу ": " зуун ") + helper(n % 100, last);
+    else if (n % 10 == 0 && n < 100 && last)
+      return tensBy10[Math.floor(n / 10)];
+    else if (n < 100)
+      return tens[Math.floor(n / 10)] + " " + helper(n % 10, last);
+    else
+      return (
+        digits[Math.floor(n / 100)] +
+        (n % 100 === 0 && last ? " зуу " : " зуун ") +
+        helper(n % 100, last)
+      );
   }
 
   let result = "";
@@ -215,7 +266,12 @@ function numberToWords(num?: number) {
 
   while (num > 0) {
     if (num % 1000 !== 0) {
-      result = helper(num % 1000, thousandIndex == 0) + " " + thousands[thousandIndex] + " " + result;
+      result =
+        helper(num % 1000, thousandIndex == 0) +
+        " " +
+        thousands[thousandIndex] +
+        " " +
+        result;
     }
     num = Math.floor(num / 1000);
     thousandIndex++;

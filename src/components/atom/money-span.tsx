@@ -10,7 +10,7 @@ export default function MoneySpan({
   decimal = "display",
   showPositiveSign = false,
 }: {
-  children: number;
+  children?: number;
   currency?: string;
   className?: string;
   decimal?: "display" | "optional" | "hide" | string;

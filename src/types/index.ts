@@ -1,3 +1,5 @@
+import { Bank } from "@/lib/data/types";
+
 export type BogdResponse<type> = {
   error?: string | null;
   code?: string;
@@ -22,6 +24,7 @@ export type SidebarObject = {
 export type Transfer = {
   amount?: number;
   recipientBank?: string;
+  recipientBankObj?: Bank;
   recipientAccountNumber?: number | string;
   recipientAccountName?: string;
   recipientCurrency?: string;
