@@ -16,22 +16,26 @@ export default function MoneySpan({
   decimal?: "display" | "optional" | "hide" | string;
   showPositiveSign?: boolean;
 }) {
-  const format = useFormatter();
-  const formattedNumber = format.number(children == -0 ? 0 : children, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  const [integerPart, decimalPart] = formattedNumber.split(".");
-  return (
-    <span className={`whitespace-nowrap ${className}`}>
-      {showPositiveSign && children > 0 ? "+" : ""}
-      {integerPart}
-      {(decimal == "display" ||
+  var value = "-";
+  if (children || children === 0 || children === -0) {
+    const format = useFormatter();
+    const formattedNumber = format.number(children == -0 ? 0 : children, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const [integerPart, decimalPart] = formattedNumber.split(".");
+    value = `${showPositiveSign && children > 0 ? "+" : ""}${integerPart}${
+      (decimal == "display" ||
         (decimal == "optional" && Number(decimalPart) > 0)) && (
         <span className="text-[0.875em] opacity-60">
           .{decimalPart ? decimalPart : "00"}
         </span>
-      )}
+      )
+    }`;
+  }
+  return (
+    <span className={`whitespace-nowrap ${className}`}>
+      {value}
       {currency ? " " + currency : ""}
     </span>
   );
