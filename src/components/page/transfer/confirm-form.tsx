@@ -1,4 +1,5 @@
 "use client";
+import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
 import {
   ApproveTransactionResponse,
   TransactionFormResponse,
@@ -113,8 +114,12 @@ export default function ConfirmForm({
             )}
           </ModalBody>
           <ModalFooter>
-            <Button onPress={handleModalClose}>{t("change")}</Button>
-            <SubmitButton color="primary">{t("confirm")}</SubmitButton>
+            <Button onPress={handleModalClose} startContent={<HiOutlineArrowLeft className="text-[1.5em]" />} className="flex-1">
+              {t("change")}
+            </Button>
+            <SubmitButton color="primary" endContent={<HiOutlineArrowRight className="text-[1.5em]" />} className="flex-1">
+              {t("confirm")}
+            </SubmitButton>
           </ModalFooter>
         </form>
       </ModalContent>
@@ -189,8 +194,8 @@ function SectionHeader({ children }: { children: ReactNode }) {
   return <span className="font-semibold uppercase">{children}</span>;
 }
 
-function Section({ children }:{children: ReactNode}) {
-  return <div className="flex flex-col gap-sm">{children}</div>
+function Section({ children }: { children: ReactNode }) {
+  return <div className="flex flex-col gap-sm">{children}</div>;
 }
 
 function Panel({

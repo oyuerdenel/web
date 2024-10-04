@@ -467,6 +467,7 @@ export default function TransactionForm({
               placeholder=" "
               onValueChange={setDescription}
               value={description}
+              autoComplete="off"
             />
 
             <CollapsibleTriggered
