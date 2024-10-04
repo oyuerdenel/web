@@ -2,6 +2,7 @@
 
 import { useFormatter } from "next-intl";
 import WithSensitivity from "./with-sensitivity";
+import { ReactNode } from "react";
 
 export default function MoneySpan({
   children,
@@ -16,7 +17,7 @@ export default function MoneySpan({
   decimal?: "display" | "optional" | "hide" | string;
   showPositiveSign?: boolean;
 }) {
-  var value = "-";
+  var value = "-" as string | ReactNode;
   if (children || children === 0 || children === -0) {
     const format = useFormatter();
     const formattedNumber = format.number(children == -0 ? 0 : children, {
@@ -24,14 +25,17 @@ export default function MoneySpan({
       maximumFractionDigits: 2,
     });
     const [integerPart, decimalPart] = formattedNumber.split(".");
-    value = `${showPositiveSign && children > 0 ? "+" : ""}${integerPart}${
-      (decimal == "display" ||
-        (decimal == "optional" && Number(decimalPart) > 0)) && (
-        <span className="text-[0.875em] opacity-60">
-          .{decimalPart ? decimalPart : "00"}
-        </span>
-      )
-    }`;
+    value = (
+      <>
+        {`${showPositiveSign && children > 0 ? "+" : ""}${integerPart}`}
+        {(decimal == "display" ||
+          (decimal == "optional" && Number(decimalPart) > 0)) && (
+          <span className="text-[0.875em] opacity-60">
+            .{decimalPart ? decimalPart : "00"}
+          </span>
+        )}
+      </>
+    );
   }
   return (
     <span className={`whitespace-nowrap ${className}`}>
