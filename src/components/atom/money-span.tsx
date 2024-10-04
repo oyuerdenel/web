@@ -18,8 +18,8 @@ export default function MoneySpan({
   showPositiveSign?: boolean;
 }) {
   var value = "-" as string | ReactNode;
+  const format = useFormatter();
   if (children || children === 0 || children === -0) {
-    const format = useFormatter();
     const formattedNumber = format.number(children == -0 ? 0 : children, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,

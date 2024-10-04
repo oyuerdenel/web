@@ -1,6 +1,6 @@
 import { useDebouncedCallback } from "use-debounce";
 import { Input } from ".";
-import { InputProps } from "./input";
+import { InputProps } from "@nextui-org/react";
 import { ChangeEventHandler } from "react";
 
 export type DebouncedInputProps = InputProps & {
