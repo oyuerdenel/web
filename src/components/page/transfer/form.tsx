@@ -295,9 +295,7 @@ export default function TransactionForm({
                   ` ${selectedAcct?.currency ?? ""}`
                 }
                 classNames={{
-                  base: "flex-none w-32",
-                  inputWrapper: "h-10 py-1",
-                  innerWrapper: "p-0",
+                  base: "flex-none w-32"
                 }}
               />
             </div>
@@ -320,9 +318,6 @@ export default function TransactionForm({
               selectedKeys={
                 selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
               }
-              classNames={{
-                trigger: "h-12 min-h-12 py-1",
-              }}
             />
             <input
               type="hidden"

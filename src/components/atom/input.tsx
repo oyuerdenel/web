@@ -10,8 +10,16 @@ const Input = extendVariants(NextUIInput, {
         inputWrapper: "border-1",
       },
     },
+    size: {
+      md: {
+        inputWrapper: "py-sm px-md h-12",
+        innerWrapper: "pb-0"
+      },
+    },
   },
-  defaultVariants: {},
+  defaultVariants: {
+    size: "md"
+  },
   compoundVariants: [],
 });
 

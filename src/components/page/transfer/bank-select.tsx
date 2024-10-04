@@ -2,13 +2,13 @@
 
 import { Bank, BankListResponse } from "@/lib/data/types";
 import {
-  Select,
   SelectItem,
   Image,
   SelectProps,
   SelectedItemProps,
 } from "@nextui-org/react";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
+import Select from "@/components/atom/select";
 
 import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
@@ -94,22 +94,25 @@ export default function BankSelect({
       }
       {...props}
     >
-      {(bank: Bank) => (
-        <SelectItem
-          key={bank.bic_code}
-          value={bank.bic_code}
-          textValue={bank.bic_code}
-          startContent={
-            <Image
-              alt={bank.bank_name}
-              className="w-6 h-6 object-contain"
-              src={bank.logo_url}
-            />
-          }
-        >
-          {bank.bank_name}
-        </SelectItem>
-      )}
+      {
+        //@ts-ignore
+        (bank: Bank) => (
+          <SelectItem
+            key={bank.bic_code}
+            value={bank.bic_code}
+            textValue={bank.bic_code}
+            startContent={
+              <Image
+                alt={bank.bank_name}
+                className="w-6 h-6 object-contain"
+                src={bank.logo_url}
+              />
+            }
+          >
+            {bank.bank_name}
+          </SelectItem>
+        )
+      }
     </Select>
   );
 }

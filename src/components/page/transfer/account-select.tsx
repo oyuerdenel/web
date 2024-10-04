@@ -1,18 +1,10 @@
 "use client";
-import { Account, AccountType } from "@/lib/data/types";
-import {
-  Select,
-  SelectItem,
-  SelectProps,
-  SelectedItemProps,
-} from "@nextui-org/react";
+import { Account } from "@/lib/data/types";
+import { SelectItem, SelectProps, SelectedItemProps } from "@nextui-org/react";
+import Select from "@/components/atom/select";
 import { useEffect, useState, ReactNode } from "react";
 
-import {
-  AccountListResponse,
-  AccountTypeResponse,
-  Bank,
-} from "@/lib/data/types";
+import { AccountListResponse, AccountTypeResponse } from "@/lib/data/types";
 import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
@@ -111,15 +103,18 @@ export default function AccountSelect({
       }
       {...props}
     >
-      {(acct: Account) => (
-        <SelectItem
-          key={acct.account_no}
-          value={acct.account_no}
-          textValue={acct.account_no}
-        >
-          <AccountDisplay acct={acct} />
-        </SelectItem>
-      )}
+      {
+        //@ts-ignore
+        (acct: Account) => (
+          <SelectItem
+            key={acct.account_no}
+            value={acct.account_no}
+            textValue={acct.account_no}
+          >
+            <AccountDisplay acct={acct} />
+          </SelectItem>
+        )
+      }
     </Select>
   );
 }

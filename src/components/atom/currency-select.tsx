@@ -1,7 +1,6 @@
 "use client";
 import React from "react";
 import {
-  Select,
   SelectItem,
   SelectProps,
   SelectedItemProps,
@@ -10,6 +9,7 @@ import { useState, useEffect } from "react";
 import { fetchCurrencies } from "@/actions/public";
 import { processResponse } from "@/lib/utils/client";
 import { type Selection } from "@nextui-org/react";
+import Select from "@/components/atom/select";
 
 type TempCurrency = {
   code: string;
