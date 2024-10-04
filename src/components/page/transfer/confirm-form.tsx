@@ -25,6 +25,7 @@ import { transferBulk } from "@/actions/transfer/bulk";
 import Separator from "@/components/atom/separator";
 import MoneySpan from "@/components/atom/money-span";
 import { isEmpty } from "lodash";
+import Alert from "@/components/molecules/alert";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -72,8 +73,13 @@ export default function ConfirmForm({
   };
   if (!transactionFormData) return null;
   return (
-    <Modal isOpen={visible} onClose={handleModalClose} backdrop="blur" size="xl">
-      <ModalContent>
+    <Modal
+      isOpen={visible}
+      onClose={handleModalClose}
+      backdrop="blur"
+      size="xl"
+    >
+      <ModalContent className="bg-background">
         <form action={formAction}>
           <ModalHeader></ModalHeader>
           <ModalBody>
@@ -83,7 +89,9 @@ export default function ConfirmForm({
             />
             <Section>
               <SectionHeader>{t("confirm")}</SectionHeader>
-              {!!otpMessage && <span>{otpMessage}</span>}
+              {!!otpMessage && (
+                <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
+              )}
               {!!otpMessage && !isCorporate && (
                 <Input
                   isRequired
@@ -114,10 +122,18 @@ export default function ConfirmForm({
             )}
           </ModalBody>
           <ModalFooter>
-            <Button onPress={handleModalClose} startContent={<HiOutlineArrowLeft className="text-[1.5em]" />} className="flex-1">
+            <Button
+              onPress={handleModalClose}
+              startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
+              className="flex-1"
+            >
               {t("change")}
             </Button>
-            <SubmitButton color="primary" endContent={<HiOutlineArrowRight className="text-[1.5em]" />} className="flex-1">
+            <SubmitButton
+              color="primary"
+              endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
+              className="flex-1"
+            >
               {t("confirm")}
             </SubmitButton>
           </ModalFooter>
@@ -135,9 +151,6 @@ function TransactionDetails({
   transfer: Transfer;
 }) {
   const t = useTranslations("transfer");
-
-  console.log("description: ", transfer.description);
-  console.log("senderAccountName: ", transfer.senderAccountName);
 
   return (
     <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">

@@ -8,7 +8,7 @@ import { SiSmart } from "react-icons/si";
 
 const lightBase = {
   colors: {
-    background: "#fafafa", // Ерөнхий light theme өнгө
+    background: "#fff", // Ерөнхий light theme өнгө
     foreground: "#09090b",
     content1: "#fafafa",
     content2: "#f5f5f5",
@@ -46,7 +46,7 @@ const lightBase = {
 
 const darkBase = {
   colors: {
-    background: "#090B09", // Ерөнхий dark theme өнгө
+    background: "#000", // Ерөнхий dark theme өнгө
     foreground: "#fafafa",
     content1: "#090B09",
     content2: "#232422",
@@ -171,8 +171,7 @@ const config: Config = {
         "citizen-light": {
           // Зөвхөн сонгогдсон theme дээрх тохиргоонууд энд байршина, Ерөнхий theme-д тохируулсан утгыг өөрчлөх боломжтой
           extend: "light",
-          layout: {
-          },
+          layout: {},
           colors: {
             ...lightBase.colors,
           },
@@ -202,8 +201,7 @@ const config: Config = {
         },
         "corp-light": {
           extend: "light",
-          layout: {
-          },
+          layout: {},
           colors: {
             ...lightBase.colors,
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
@@ -223,8 +221,8 @@ const config: Config = {
               foreground: "#000000",
               DEFAULT: "#f4f4f5", /// Туслах өнгө
             },
-            background: "#fafafa", // corp-light дээр тусгайлан өнгө ашиглах бол
-            foreground: "#09090b",
+            background: "#fff", // corp-light дээр тусгайлан өнгө ашиглах бол
+            foreground: "#000",
           },
         },
         "corp-dark": {

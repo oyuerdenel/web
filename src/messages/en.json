@@ -194,7 +194,8 @@
     "_no": "#",
     "corp-trans-history-all": "all",
     "corp-trans-history-failure": "failure",
-    "corp-trans-history-success": "success"
+    "corp-trans-history-success": "success",
+    "note": "Note"
   },
   "statement": {
     "empty": "No statement found",

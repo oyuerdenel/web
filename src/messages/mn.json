@@ -194,7 +194,8 @@
     "_no": "№",
     "corp-trans-history-all": "Бүх гүйлгээ",
     "corp-trans-history-failure": "Амжилтгүй гүйлгээ",
-    "corp-trans-history-success": "Амжилттай гүйлгээ"
+    "corp-trans-history-success": "Амжилттай гүйлгээ",
+    "note": "Санамж"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",
