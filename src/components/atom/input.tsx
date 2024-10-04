@@ -1,30 +1,18 @@
 "use client";
 
-import { Input as NextUIInput, InputProps } from "@nextui-org/react";
+import { extendVariants, Input as NextUIInput } from "@nextui-org/react";
 import { useTheme } from "next-themes";
 
-export { type InputProps };
+const Input = extendVariants(NextUIInput, {
+  variants: {
+    variant: {
+      bordered: {
+        inputWrapper: "border-1",
+      },
+    },
+  },
+  defaultVariants: {},
+  compoundVariants: [],
+});
 
-export default function Input({ children, className, ...props }: InputProps) {
-  const { resolvedTheme } = useTheme();
-  if (resolvedTheme?.includes("citizen")) {
-  }
-
-  return (
-    <NextUIInput {...props} className={className}>
-      {children}
-    </NextUIInput>
-  );
-
-  /*
-  return (
-    <Input
-      className={className}
-      radius={resolvedTheme?.includes('citizen') ? 'none' : 'sm'}
-      {...props}
-    >
-      {children}
-    </Input>
-  )
-  */
-}
+export default Input;

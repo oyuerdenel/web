@@ -72,7 +72,7 @@ export default function ConfirmForm({
   };
   if (!transactionFormData) return null;
   return (
-    <Modal isOpen={visible} onClose={handleModalClose} backdrop="blur">
+    <Modal isOpen={visible} onClose={handleModalClose} backdrop="blur" size="xl">
       <ModalContent>
         <form action={formAction}>
           <ModalHeader></ModalHeader>

@@ -19,26 +19,20 @@ import {
 } from "@/actions/transfer";
 import { fetchAccountName, fetchAccounts } from "@/actions/account";
 import {
-  ChangeEvent,
-  ChangeEventHandler,
   useCallback,
   useEffect,
   useState,
 } from "react";
 import {
   Input,
-  DebouncedInput,
   CurrencySelect,
   SubmitButton,
 } from "@/components/atom";
 import { Checkbox, Spinner, type Selection } from "@nextui-org/react";
-import { Button } from "@/components/atom";
-import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { useDebouncedCallback } from "use-debounce";
 import { AccountSelect, BankSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
-import { getSystemErrorMap } from "util";
 import ConfirmForm from "./confirm-form";
 import { AuthError, BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
@@ -396,7 +390,7 @@ export default function TransactionForm({
               label={t("receivers-account-name")}
               placeholder={t("account-name")}
               value={accountName.masked}
-              onValueChange={(value) => {
+              onValueChange={(value: string) => {
                 setErrors(removeError("acctUnmaskedName", errors));
                 setAccountName({ unmasked: value, masked: value });
               }}
@@ -444,7 +438,7 @@ export default function TransactionForm({
               placeholder="0.00"
               type="number"
               value={amount.toString()}
-              onValueChange={(value) => {
+              onValueChange={(value: string) => {
                 setAmount(parseFloat(value));
                 setErrors(removeError("amount", errors));
               }}
