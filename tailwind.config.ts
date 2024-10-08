@@ -27,13 +27,26 @@ const lightBase = {
     },
     // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     secondary: {
+      50: "#ffeedd",
+      100: "#ffd2b2", /// Ашиглах заавар: <Button className='bg-secondary-100' radius='sm'>Primary</Button>
+      200: "#fab584",
+      300: "#f79855",
+      400: "#f37b26",
+      500: "#d9620c",
+      600: "#aa4c07",
+      700: "#7a3504",
+      800: "#4a2000",
+      900: "#1e0800",
+      foreground: "#ffffff",
+    },
+    warning: {
       500: "#BD8235",
       400: "#CD9742",
       300: "#D6AD60",
       200: "#E7D2A1",
       100: "#F2E8CF",
       foreground: "#ffffff",
-      DEFAULT: "#CD9742", /// Туслах өнгө
+      DEFAULT: "#CD9742",
     },
     success: {
       DEFAULT: "#008060",
@@ -46,8 +59,8 @@ const lightBase = {
       300: "#b3d9cf",
       200: "#cce6df",
       100: "#e6f2ef",
-      50:  "#f2f9f7"
-    }
+      50: "#f2f9f7",
+    },
   },
 };
 
@@ -216,6 +229,20 @@ const config: Config = {
             // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             background: "#fff", // corp-light дээр тусгайлан өнгө ашиглах бол
             foreground: "#000",
+            secondary: {
+              50: "#f2f2f3",
+              100: "#d7d7d7", /// Ашиглах заавар: <Button className='bg-secondary-100' radius='sm'>Primary</Button>
+              200: "#bcbcbc",
+              300: "#a3a3a3",
+              400: "#888889",
+              500: "#6e6e6f",
+              600: "#565656",
+              700: "#3d3d3d",
+              800: "#242424",
+              900: "#0c0c0d",
+              foreground: "#000000",
+              DEFAULT: "#f4f4f5", /// Туслах өнгө
+            },
           },
         },
         "corp-dark": {
@@ -223,6 +250,20 @@ const config: Config = {
           layout: {},
           colors: {
             ...darkBase.colors,
+            secondary: {
+              50: "#f2f2f8",
+              100: "#d7d7da",
+              200: "#bdbdc0",
+              300: "#a2a2a5",
+              400: "#88888c",
+              500: "#6f6f72",
+              600: "#56565a",
+              700: "#3d3d40",
+              800: "#252528",
+              900: "#0c0c12",
+              foreground: "#fafafa",
+              DEFAULT: "#27272a", /// Туслах өнгө
+            },
             // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             // Secondary буюу туслах өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
             // background: "#09090b", // corp-dark дээр тусгайлан өнгө ашиглах бол

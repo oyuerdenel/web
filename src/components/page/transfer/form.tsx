@@ -489,7 +489,7 @@ export default function TransactionForm({
                 // e.preventDefault();
 
                 // setFinishedModalVisible(true);
-                // setFinishSuccess(true);
+                // setFinishSuccess(false);
                 // setFinishMessage("Гүйлгээ амжилттай");
                 // return false;
               }}
@@ -533,7 +533,7 @@ export default function TransactionForm({
         <ModalContent
           className={cn(
             "border-b-2",
-            finishSuccess ? "border-primary" : "border-secondary"
+            finishSuccess ? "border-primary" : "border-warning"
           )}
         >
           {finishSuccess && (
@@ -608,9 +608,9 @@ function ResponseFailed({
 }) {
   return (
     <ModalBody className="flex flex-col items-center mt-lg">
-      <CiCircleRemove className="text-[6rem] text-secondary" />
+      <CiCircleRemove className="text-[6rem] text-warning" />
       {title && (
-        <span className="text-secondary uppercase font-bold">{title}</span>
+        <span className="text-warning uppercase font-bold">{title}</span>
       )}
       {children}
     </ModalBody>
