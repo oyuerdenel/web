@@ -19,11 +19,11 @@ export default function AccountData({
   const t = useTranslations("global");
 
   return (
-    <div className="flex flex-col">
-      <div className="flex flex-row items-center gap-1">
-        {icon && (
-          <Image alt={bank} className="w-4 h-4 object-contain" src={icon} />
-        )}
+    <div className="flex flex-row items-center gap-sm">
+      {icon && (
+        <Image alt={bank} className="w-8 h-8 min-w-8 object-contain" src={icon} />
+      )}
+      <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
           {children}
           <div className="invisible group-hover:visible">
@@ -46,8 +46,8 @@ export default function AccountData({
             </Button>
           </div>
         </div>
+        <span className="text-sm capitalize text-content6">{name}</span>
       </div>
-      <span className="text-sm capitalize text-content6">{name}</span>
     </div>
   );
 }
