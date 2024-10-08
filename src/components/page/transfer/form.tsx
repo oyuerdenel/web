@@ -1,5 +1,5 @@
 "use client";
-import { CiCircleCheck, CiCircleRemove  } from "react-icons/ci";
+import { CiCircleCheck, CiCircleRemove } from "react-icons/ci";
 
 import {
   Account,
@@ -262,8 +262,8 @@ export default function TransactionForm({
   }, []);
 
   return (
-    <div className="flex flex-row gap-md">
-      <div className="w-[25rem]">
+    <div className="flex flex-row gap-md justify-center">
+      <div className="w-[36rem]">
         <div className="flex gap-2">
           <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
           <ChooseAccountBook onChoosePayee={handleChoosePayee} />
@@ -484,7 +484,16 @@ export default function TransactionForm({
                 placeholder={t("name")}
               />
             </CollapsibleTriggered>
-            <SubmitButton color="primary">{t("transfer")}</SubmitButton>
+            <SubmitButton color="primary"
+              onClick={(e) => {
+                // e.preventDefault();
+
+                // setFinishedModalVisible(true);
+                // setFinishSuccess(true);
+                // setFinishMessage("Гүйлгээ амжилттай");
+                // return false;
+              }}
+            >{t("transfer")}</SubmitButton>
           </div>
         </form>
         <ConfirmForm
@@ -513,27 +522,10 @@ export default function TransactionForm({
           onSuccess={handleConfirmSuccess}
         />
       </div>
-      <Details
-        transfer={{
-          recipientBank: selectedBank?.bank_name,
-          recipientAccountNumber: accountNo,
-          recipientAccountName: accountName.masked,
-          recipientCurrency: currency,
-
-          senderBank: "Богд банк",
-          senderAccountNumber: selectedAcct?.account_no,
-          senderAccountName: !!cookies.isCorporate
-            ? session?.user.companyName || selectedAcct?.account_name
-            : selectedAcct?.account_name,
-          senderCurrency: selectedAcct?.currency,
-
-          description,
-          amount,
-        }}
-      />
       <Modal
         isOpen={finishedModalVisible}
-        backdrop="blur"
+        backdrop="opaque"
+        size={finishSuccess?"5xl":undefined}
         onClose={() => {
           setFinishedModalVisible(false);
         }}
@@ -545,7 +537,25 @@ export default function TransactionForm({
           )}
         >
           {finishSuccess && (
-            <ResponseSuccess title={t("success")}>
+            <ResponseSuccess
+              title={t("success")}
+              transfer={{
+                recipientBank: selectedBank?.bank_name,
+                recipientAccountNumber: accountNo,
+                recipientAccountName: accountName.masked,
+                recipientCurrency: currency,
+
+                senderBank: "Богд банк",
+                senderAccountNumber: selectedAcct?.account_no,
+                senderAccountName: !!cookies.isCorporate
+                  ? session?.user.companyName || selectedAcct?.account_name
+                  : selectedAcct?.account_name,
+                senderCurrency: selectedAcct?.currency,
+
+                description,
+                amount,
+              }}
+            >
               {finishMessage}
             </ResponseSuccess>
           )}
@@ -571,9 +581,11 @@ export default function TransactionForm({
 function ResponseSuccess({
   children,
   title,
+  transfer,
 }: {
   children: ReactNode;
   title?: string;
+  transfer: Transfer;
 }) {
   return (
     <ModalBody className="flex flex-col items-center mt-lg">
@@ -582,6 +594,7 @@ function ResponseSuccess({
         <span className="text-success uppercase font-bold">{title}</span>
       )}
       {children}
+      <Details transfer={transfer} />
     </ModalBody>
   );
 }
