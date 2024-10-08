@@ -97,7 +97,7 @@ export default function AccountCard({ account }: { account: Account }) {
           <Span currency={account.currency} decimal="optional" className="font-semibold">{
             account.avail_balance}</Span>
         </div>
-        <div className="flex flex-row gap-xs">
+        <div className="flex flex-row gap-xs invisible group-hover:visible">
           <IconButton
             onPress={() => {
               router.replace("/transfer/?from_account=" + account.account_no);
