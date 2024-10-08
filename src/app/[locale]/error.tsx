@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/atom";
 
 export default function Error({
   error,
@@ -20,14 +21,14 @@ export default function Error({
   return (
     <div>
       <h2>{t("error.unknown-error")}</h2>
-      <button
+      <Button
         onClick={
           // Attempt to recover by trying to re-render the segment
           () => reset()
         }
       >
         {t("try-again")}
-      </button>
+      </Button>
     </div>
   );
 }

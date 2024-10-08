@@ -1,4 +1,9 @@
-import { Image } from "@nextui-org/react";
+"use client";
+import { cn, Image } from "@nextui-org/react";
+import Button from "../atom/button";
+import { LuCopy } from "react-icons/lu";
+import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 export default function AccountData({
   children,
@@ -11,13 +16,36 @@ export default function AccountData({
   icon?: string;
   bank?: string;
 }) {
+  const t = useTranslations("global");
+
   return (
     <div className="flex flex-col">
       <div className="flex flex-row items-center gap-1">
         {icon && (
           <Image alt={bank} className="w-4 h-4 object-contain" src={icon} />
         )}
-        <span>{children}</span>
+        <div className="group flex flex-row items-center gap-1">
+          {children}
+          <div className="invisible group-hover:visible">
+            <Button
+              isIconOnly
+              variant="light"
+              className="w-lg h-lg min-w-lg"
+              onPress={() => {
+                navigator.clipboard.writeText(children);
+                toast.info(`${children} ${t("copied")}`);
+              }}
+            >
+              <LuCopy
+                size="1.25em"
+                className={cn(
+                  "group-hover:text-primary",
+                  "group-focus-within:text-primary"
+                )}
+              />
+            </Button>
+          </div>
+        </div>
       </div>
       <span className="text-sm capitalize text-content6">{name}</span>
     </div>

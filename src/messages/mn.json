@@ -109,7 +109,8 @@
     },
     "loan-calc": "Зээлийн тооцоолуур",
     "change-theme": "Өнгө солих",
-    "change-locale": "Хэл солих"
+    "change-locale": "Хэл солих",
+    "copied": "хуулагдлаа"
   },
   "devices": {
     "my-devices": "My devices",

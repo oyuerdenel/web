@@ -1,14 +1,15 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
-import { Image } from "@nextui-org/react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import RecentTransactionsTableHeader, {
   TableWidth,
 } from "./recent-transactions-table-header";
 import { getTranslations } from "next-intl/server";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
-import AccountData from "@/components/molecules/account-data";
+
+import NonTranslatedAccountData from "@/components/molecules/account-data";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 const lodash = require("lodash");
 
 export default async function RecentTransactionsTable({
@@ -21,6 +22,11 @@ export default async function RecentTransactionsTable({
   transactionsResponse: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");
+
+  const AccountData = WithTranslationsProvider(NonTranslatedAccountData, [
+    "global",
+    "statement",
+  ]);
 
   transactionsResponse.groupedData = lodash.groupBy(
     transactionsResponse.transactions,

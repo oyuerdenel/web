@@ -109,7 +109,8 @@
     },
     "loan-calc": "Loan calculator",
     "change-theme": "Change theme",
-    "change-locale": "Switch language"
+    "change-locale": "Switch language",
+    "copied": "copied"
   },
   "devices": {
     "my-devices": "My devices",
