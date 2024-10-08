@@ -68,7 +68,7 @@ export default async function RecentTransactionsTable({
                           {transaction.currency}
                         </TableCell>
                         <TableCell
-                          className={`text-success-600 ${TableWidth.debit} text-right`}
+                          className={`text-success ${TableWidth.debit} text-right`}
                         >
                           {transaction.debit == 0 ? (
                             "-"
