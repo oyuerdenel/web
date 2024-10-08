@@ -37,6 +37,7 @@ const lightBase = {
       700: "#7a3504",
       800: "#4a2000",
       900: "#1e0800",
+      DEFAULT: "#f79855",
       foreground: "#ffffff",
     },
     warning: {
