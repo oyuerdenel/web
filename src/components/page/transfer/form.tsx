@@ -1,4 +1,5 @@
 "use client";
+import { CiCircleCheck, CiCircleRemove  } from "react-icons/ci";
 
 import {
   Account,
@@ -18,17 +19,18 @@ import {
   doTransaction,
 } from "@/actions/transfer";
 import { fetchAccountName, fetchAccounts } from "@/actions/account";
+import { ReactNode, useCallback, useEffect, useState } from "react";
+import { Input, CurrencySelect, SubmitButton, Button } from "@/components/atom";
 import {
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
-import {
-  Input,
-  CurrencySelect,
-  SubmitButton,
-} from "@/components/atom";
-import { Checkbox, Spinner, type Selection } from "@nextui-org/react";
+  Checkbox,
+  cn,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  Spinner,
+  type Selection,
+} from "@nextui-org/react";
 import { useDebouncedCallback } from "use-debounce";
 import { AccountSelect, BankSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
@@ -48,6 +50,7 @@ import Details from "./details";
 import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
 import Separator from "@/components/atom/separator";
+import { time } from "console";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -92,7 +95,11 @@ export default function TransactionForm({
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [approveVisible, setApproveVisible] = useState(false);
+  const [finishedModalVisible, setFinishedModalVisible] = useState(false);
+  const [finishSuccess, setFinishSuccess] = useState(false);
+  const [finishMessage, setFinishMessage] = useState("");
   const { onOpenAuthRequiredModal } = useAuth();
+
   var router = useRouter();
   var formResponse: TransactionFormResponse;
   var formErrors: ZodError[] = [];
@@ -137,9 +144,9 @@ export default function TransactionForm({
 
   const handleConfirmSuccess = useCallback(
     (message: string, transId?: number) => {
-      router.replace(
-        "/transfer/success?trans_id=" + transId + "&message=" + message
-      );
+      setFinishedModalVisible(true);
+      setFinishSuccess(true);
+      setFinishMessage(message);
     },
     [router]
   );
@@ -295,7 +302,7 @@ export default function TransactionForm({
                   ` ${selectedAcct?.currency ?? ""}`
                 }
                 classNames={{
-                  base: "flex-none w-32"
+                  base: "flex-none w-32",
                 }}
               />
             </div>
@@ -524,7 +531,76 @@ export default function TransactionForm({
           amount,
         }}
       />
+      <Modal
+        isOpen={finishedModalVisible}
+        backdrop="blur"
+        onClose={() => {
+          setFinishedModalVisible(false);
+        }}
+      >
+        <ModalContent
+          className={cn(
+            "border-b-2",
+            finishSuccess ? "border-primary" : "border-secondary"
+          )}
+        >
+          {finishSuccess && (
+            <ResponseSuccess title={t("success")}>
+              {finishMessage}
+            </ResponseSuccess>
+          )}
+          {!finishSuccess && (
+            <ResponseFailed title={t("failed")}>{finishMessage}</ResponseFailed>
+          )}
+          <ModalFooter className="justify-center items-center">
+            <Button
+              color={finishSuccess ? "primary" : "secondary"}
+              onClick={() => {
+                setFinishedModalVisible(false);
+              }}
+            >
+              {finishSuccess ? t("close") : t("try-again")}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </div>
+  );
+}
+
+function ResponseSuccess({
+  children,
+  title,
+}: {
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <ModalBody className="flex flex-col items-center mt-lg">
+      <CiCircleCheck className="text-[6rem] text-success" />
+      {title && (
+        <span className="text-success uppercase font-bold">{title}</span>
+      )}
+      {children}
+    </ModalBody>
+  );
+}
+
+function ResponseFailed({
+  children,
+  title,
+}: {
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <ModalBody className="flex flex-col items-center mt-lg">
+      <CiCircleRemove className="text-[6rem] text-secondary" />
+      {title && (
+        <span className="text-secondary uppercase font-bold">{title}</span>
+      )}
+      {children}
+    </ModalBody>
   );
 }
 

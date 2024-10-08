@@ -141,6 +141,7 @@
     "transaction-description": "Гүйлгээний утга",
     "description": "Утга",
     "success": "Гүйлгээ амжилттай",
+    "failed": "Амжилтгүй",
     "transaction-id": "Гүйлгээний дугаар",
     "confirm": "Баталгаажуулах",
     "change": "Засах",
@@ -195,7 +196,8 @@
     "corp-trans-history-all": "Бүх гүйлгээ",
     "corp-trans-history-failure": "Амжилтгүй гүйлгээ",
     "corp-trans-history-success": "Амжилттай гүйлгээ",
-    "note": "Санамж"
+    "note": "Санамж",
+    "try-again": "Дахин оролдох"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",

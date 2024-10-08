@@ -2,7 +2,6 @@
 import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
 import {
   ApproveTransactionResponse,
-  TransactionFormResponse,
 } from "@/actions/transfer";
 import { Input, Button, SubmitButton } from "@/components/atom";
 import { TransactionFormData } from "@/types/transfer";
@@ -20,11 +19,8 @@ import {
   ModalHeader,
 } from "@nextui-org/react";
 import { ReactNode, useEffect, useState } from "react";
-import { BankFee } from "@/lib/data/types";
-import { transferBulk } from "@/actions/transfer/bulk";
 import Separator from "@/components/atom/separator";
 import MoneySpan from "@/components/atom/money-span";
-import { isEmpty } from "lodash";
 import Alert from "@/components/molecules/alert";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {

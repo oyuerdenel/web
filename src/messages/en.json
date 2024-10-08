@@ -141,6 +141,7 @@
     "transaction-description": "Description",
     "description": "Description",
     "success": "Successful transfer",
+    "failed": "Failed",
     "transaction-id": "Transaction id",
     "confirm": "Confirm",
     "change": "Change",
@@ -195,7 +196,8 @@
     "corp-trans-history-all": "all",
     "corp-trans-history-failure": "failure",
     "corp-trans-history-success": "success",
-    "note": "Note"
+    "note": "Note",
+    "try-again": "Try again"
   },
   "statement": {
     "empty": "No statement found",
