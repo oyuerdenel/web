@@ -59,7 +59,7 @@ export default function AccountCard({ account }: { account: Account }) {
           </div>
           <div className="font-medium">{account.account_no}</div>
         </div>
-        <div>
+        <div className="invisible group-hover:visible">
           <Button
             isIconOnly
             variant="light"
