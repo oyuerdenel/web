@@ -64,6 +64,7 @@ export default async function RecentTransactionsTable({
                             name={transaction.tofrom_acc_name}
                             icon={transaction.logo_url}
                             bank={transaction.tofrom_bank_name}
+                            bankCode={transaction.tofrom_bank_name}
                           >
                             {transaction.tofrom_acc_no}
                           </AccountData>

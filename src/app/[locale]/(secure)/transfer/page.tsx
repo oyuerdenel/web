@@ -11,7 +11,11 @@ import Details from "@/components/page/transfer/details";
 export default async function Page({
   searchParams,
 }: {
-  searchParams?: { from_account?: string };
+  searchParams?: {
+    from_account?: string;
+    to_account?: string;
+    to_bank?: string;
+  };
 }) {
   const session = await getServerSession(authOptions);
   // const t = useTranslations("transaction");
@@ -29,7 +33,11 @@ export default async function Page({
 
   return (
     <Suspense fallback="loading...">
-      <TranslatedTransactionForm defaultAccount={searchParams?.from_account} />
+      <TranslatedTransactionForm
+        defaultAccount={searchParams?.from_account}
+        defaultToAccountNo={searchParams?.to_account}
+        defaultToBank={searchParams?.to_bank}
+      />
     </Suspense>
   );
 }

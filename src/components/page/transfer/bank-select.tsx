@@ -17,10 +17,12 @@ import { fetchBanks } from "@/actions/public";
 import { type Selection } from "@nextui-org/react";
 
 export default function BankSelect({
+  defaultBankCode,
   onSelectionChange,
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
+  defaultBankCode?: string;
   onSelectionChange: (banks: Bank[]) => void;
 }) {
   const [banks, setBanks] = useState(undefined as Bank[] | undefined);
@@ -59,7 +61,16 @@ export default function BankSelect({
 
   useEffect(() => {
     if (banks?.length && banks.length > 0) {
-      var selected = banks.find((bank) => bank.is_bogd);
+      var selected: Bank | undefined;
+      if (defaultBankCode) {
+        selected = banks.find(
+          (bank) =>
+            bank.bank_code == defaultBankCode ||
+            bank.bank_name.toLowerCase() == defaultBankCode.toLowerCase()
+        );
+      } else {
+        selected = banks.find((bank) => bank.is_bogd);
+      }
       if (selected) {
         var selection = new Set<string>();
         selection.add(selected?.bic_code);

@@ -50,7 +50,6 @@ import Details from "./details";
 import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
 import Separator from "@/components/atom/separator";
-import { time } from "console";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -69,9 +68,13 @@ const blankFee: BankFee = {
 
 export default function TransactionForm({
   defaultAccount,
+  defaultToAccountNo,
+  defaultToBank,
   onDataChange = (data: Transfer) => {},
 }: {
   defaultAccount?: string;
+  defaultToAccountNo?: string;
+  defaultToBank?: string;
   onDataChange?: (data: Transfer) => void;
 }) {
   const t = useTranslations("transfer");
@@ -85,7 +88,9 @@ export default function TransactionForm({
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
-  const [accountNo, setAccountNo] = useState("");
+  const [accountNo, setAccountNo] = useState(
+    defaultToAccountNo || ("" as string)
+  );
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState(0);
   const [description, setDescription] = useState("");
@@ -311,6 +316,7 @@ export default function TransactionForm({
             <BankSelect
               isRequired
               name="bank"
+              defaultBankCode={defaultToBank}
               label={t("choose-bank")}
               onSelectionChange={(banks) => {
                 setErrors(removeError("bankId", errors));
@@ -484,16 +490,18 @@ export default function TransactionForm({
                 placeholder={t("name")}
               />
             </CollapsibleTriggered>
-            <SubmitButton color="primary"
+            <SubmitButton
+              color="primary"
               onClick={(e) => {
                 // e.preventDefault();
-
                 // setFinishedModalVisible(true);
                 // setFinishSuccess(false);
                 // setFinishMessage("Гүйлгээ амжилттай");
                 // return false;
               }}
-            >{t("transfer")}</SubmitButton>
+            >
+              {t("transfer")}
+            </SubmitButton>
           </div>
         </form>
         <ConfirmForm
@@ -525,7 +533,7 @@ export default function TransactionForm({
       <Modal
         isOpen={finishedModalVisible}
         backdrop="opaque"
-        size={finishSuccess?"5xl":undefined}
+        size={finishSuccess ? "5xl" : undefined}
         onClose={() => {
           setFinishedModalVisible(false);
         }}

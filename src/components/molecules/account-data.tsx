@@ -2,26 +2,35 @@
 import { cn, Image } from "@nextui-org/react";
 import Button from "../atom/button";
 import { LuCopy } from "react-icons/lu";
+import { RiSendPlaneFill } from "react-icons/ri";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
 export default function AccountData({
   children,
   name,
   icon,
   bank,
+  bankCode,
 }: {
   children: string;
   name: string;
   icon?: string;
   bank?: string;
+  bankCode?: string;
 }) {
   const t = useTranslations("global");
+  const { push } = useRouter();
 
   return (
     <div className="flex flex-row items-center gap-sm">
       {icon && (
-        <Image alt={bank} className="w-8 h-8 min-w-8 object-contain" src={icon} />
+        <Image
+          alt={bank}
+          className="w-8 h-8 min-w-8 object-contain"
+          src={icon}
+        />
       )}
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
@@ -37,6 +46,25 @@ export default function AccountData({
               }}
             >
               <LuCopy
+                size="1.25em"
+                className={cn(
+                  "group-hover:text-primary",
+                  "group-focus-within:text-primary"
+                )}
+              />
+            </Button>
+            <Button
+              isIconOnly
+              variant="light"
+              className="w-lg h-lg min-w-lg"
+              onPress={() => {
+                push(
+                  `/transfer?to_account=${children}` +
+                    (bankCode ? `&to_bank=${bankCode}` : "")
+                );
+              }}
+            >
+              <RiSendPlaneFill
                 size="1.25em"
                 className={cn(
                   "group-hover:text-primary",
