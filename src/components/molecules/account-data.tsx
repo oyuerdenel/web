@@ -13,12 +13,14 @@ export default function AccountData({
   icon,
   bank,
   bankCode,
+  currency,
 }: {
   children: string;
-  name: string;
+  name?: string | null;
   icon?: string;
   bank?: string;
   bankCode?: string;
+  currency?: string;
 }) {
   const t = useTranslations("global");
   const { push } = useRouter();
@@ -34,7 +36,7 @@ export default function AccountData({
       )}
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
-          {children}
+          {`${children}${currency ? " " + currency.toUpperCase() : ""}`}
           <div className="invisible group-hover:visible">
             <Button
               isIconOnly
@@ -74,7 +76,9 @@ export default function AccountData({
             </Button>
           </div>
         </div>
-        <span className="text-sm capitalize text-content6">{name}</span>
+        {name && (
+          <span className="text-sm capitalize text-content6">{name}</span>
+        )}
       </div>
     </div>
   );

@@ -163,6 +163,7 @@
     "account": "Account",
     "receiving": "Receiving",
     "from": "From",
+    "to": "To",
     "no-transaction-templates": "No transaction templates saved",
     "close": "Close",
     "errors": {
@@ -198,7 +199,9 @@
     "corp-trans-history-failure": "failure",
     "corp-trans-history-success": "success",
     "note": "Note",
-    "try-again": "Try again"
+    "try-again": "Try again",
+    "txn-status": "Transaction status",
+    "txns": "transaction(s)"
   },
   "statement": {
     "empty": "No statement found",

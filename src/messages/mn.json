@@ -163,6 +163,7 @@
     "account": "Данс",
     "receiving": "Хүлээн авах",
     "from": "Хаанаас",
+    "to": "Хаашаа",
     "no-transaction-templates": "Гүйлгээний загвар хоосон байна",
     "close": "Хаах",
     "errors": {
@@ -198,7 +199,9 @@
     "corp-trans-history-failure": "Амжилтгүй гүйлгээ",
     "corp-trans-history-success": "Амжилттай гүйлгээ",
     "note": "Санамж",
-    "try-again": "Дахин оролдох"
+    "try-again": "Дахин оролдох",
+    "txn-status": "Гүйлгээний төлөв",
+    "txns": "гүйлгээ"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",

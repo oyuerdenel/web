@@ -103,6 +103,7 @@ export type TransactionsByType = {
   approved_date_1: string | null;
   approved_user_2: string | null;
   approved_date_2: string | null;
+  date?: string | null;
 };
 
 export type TransferTransaction = {

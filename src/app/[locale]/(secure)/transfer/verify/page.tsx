@@ -1,7 +1,5 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
-import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import PendingVerificationTransactions from "@/components/page/transfer/verify/list";
 import { Suspense } from "react";
 

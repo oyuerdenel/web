@@ -9,6 +9,8 @@ import { AuthError } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import CorporateTransaction from "../corp-transaction";
 import { getTranslations } from "next-intl/server";
+import CorpTransactionsTable from "../corp-transactions/table";
+import TransactionsBody from "../corp-transactions/table-body";
 
 export default async function PendingTransactionsList() {
 
@@ -30,6 +32,12 @@ export default async function PendingTransactionsList() {
     const t = await getTranslations("global");
     return <span>{t("list-empty")}</span>;
   }
+
+  return (
+    <CorpTransactionsTable>
+      <TransactionsBody>{verificationPendingTransactions.data.list}</TransactionsBody>
+    </CorpTransactionsTable>
+  );
 
   return verificationPendingTransactions.data?.list?.map((type) => (
     <CorporateTransaction type={type} key={type.trans_id} />
