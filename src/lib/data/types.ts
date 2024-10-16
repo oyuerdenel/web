@@ -110,6 +110,7 @@ export type TransactionsByType = {
 export const TransactionStatus = {
   PENDING: 0,
   COMPLETE: 1,
+  PENDING_VERIFICATION: 2,
 };
 
 export type TransferTransaction = {

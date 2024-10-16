@@ -1,16 +1,29 @@
 import { BogdResponse } from "@/types";
 import { TransactionsByType, TransactionStatus } from "../data/types";
 
-export const setTransactionStatuses = (txns: TransactionsByType[]) => {
+export const setTransactionStatuses = (
+  txns: TransactionsByType[],
+  force: string | null = null
+) => {
   txns.forEach((txn) => {
-    console.log("type: ", txn.trans_status);
+    // console.log("type: ", txn.trans_status);
     switch (txn.trans_status.toLowerCase()) {
       case "хүлээгдэж буй":
-        txn.status = TransactionStatus.PENDING;
+        if (force?.toLowerCase() === "verify") {
+          txn.status = TransactionStatus.PENDING_VERIFICATION;
+        } else {
+          txn.status = TransactionStatus.PENDING;
+        }
         break;
 
       case "гүйлгээ хийгдсэн":
         txn.status = TransactionStatus.COMPLETE;
+        break;
+
+      default:
+      case "хянасан (1-р гарын үсэг)":
+      case "хянасан (2-р гарын үсэг)":
+        txn.status = TransactionStatus.PENDING;
         break;
     }
   });
