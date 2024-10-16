@@ -6,7 +6,7 @@ export const setTransactionStatuses = (
   force: string | null = null
 ) => {
   txns.forEach((txn) => {
-    // console.log("type: ", txn.trans_status);
+    console.log("type: ", txn);
     switch (txn.trans_status.toLowerCase()) {
       case "хүлээгдэж буй":
         if (force?.toLowerCase() === "verify") {
@@ -22,8 +22,10 @@ export const setTransactionStatuses = (
 
       default:
       case "хянасан (1-р гарын үсэг)":
-      case "хянасан (2-р гарын үсэг)":
         txn.status = TransactionStatus.PENDING;
+        break;
+      case "хянасан (2-р гарын үсэг)":
+        txn.status = TransactionStatus.PENDING_APPROVAL;
         break;
     }
   });
