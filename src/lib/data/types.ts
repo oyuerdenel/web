@@ -104,6 +104,12 @@ export type TransactionsByType = {
   approved_user_2: string | null;
   approved_date_2: string | null;
   date?: string | null;
+  status?: number | undefined;
+};
+
+export const TransactionStatus = {
+  PENDING: 0,
+  COMPLETE: 1,
 };
 
 export type TransferTransaction = {

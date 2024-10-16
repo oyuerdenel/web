@@ -1,4 +1,20 @@
 import { BogdResponse } from "@/types";
+import { TransactionsByType, TransactionStatus } from "../data/types";
+
+export const setTransactionStatuses = (txns: TransactionsByType[]) => {
+  txns.forEach((txn) => {
+    console.log("type: ", txn.trans_status);
+    switch (txn.trans_status.toLowerCase()) {
+      case "хүлээгдэж буй":
+        txn.status = TransactionStatus.PENDING;
+        break;
+
+      case "гүйлгээ хийгдсэн":
+        txn.status = TransactionStatus.COMPLETE;
+        break;
+    }
+  });
+};
 
 export const encodeFormBody = (body: object) => {
   var formdata = Object.entries(body)
@@ -198,15 +214,16 @@ export const getCurrency = (code: string) => {
 };
 
 export const titleCase = (str: string) => {
-  var splitStr = str.toLowerCase().split(' ');
+  var splitStr = str.toLowerCase().split(" ");
   for (var i = 0; i < splitStr.length; i++) {
-      // You do not need to check if i is larger than splitStr length, as your for does that for you
-      // Assign it back to the array
-      splitStr[i] = splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);
+    // You do not need to check if i is larger than splitStr length, as your for does that for you
+    // Assign it back to the array
+    splitStr[i] =
+      splitStr[i].charAt(0).toUpperCase() + splitStr[i].substring(1);
   }
   // Directly return the joined string
-  return splitStr.join(' ');
-}
+  return splitStr.join(" ");
+};
 
 export const Currencies: {
   [key: string]: {

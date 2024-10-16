@@ -1,19 +1,12 @@
-import { Button, CancelButton } from "@/components/atom";
 import { APIS, callApi } from "@/lib/data/api.server";
-import {
-  ApiResponse,
-  TransactionListResponse,
-  TransactionsByType,
-} from "@/lib/data/types";
-import { AuthError } from "@/lib/utils";
+import { ApiResponse, TransactionListResponse } from "@/lib/data/types";
+import { AuthError, setTransactionStatuses } from "@/lib/utils";
 import { redirect } from "next/navigation";
-import CorporateTransaction from "../corp-transaction";
 import { getTranslations } from "next-intl/server";
 import CorpTransactionsTable from "../corp-transactions/table";
 import TransactionsBody from "../corp-transactions/table-body";
 
 export default async function PendingTransactionsList() {
-
   var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
   try {
     verificationPendingTransactions = (await callApi(
@@ -33,13 +26,13 @@ export default async function PendingTransactionsList() {
     return <span>{t("list-empty")}</span>;
   }
 
+  setTransactionStatuses(verificationPendingTransactions.data.list);
+
   return (
     <CorpTransactionsTable>
-      <TransactionsBody>{verificationPendingTransactions.data.list}</TransactionsBody>
+      <TransactionsBody>
+        {verificationPendingTransactions.data.list}
+      </TransactionsBody>
     </CorpTransactionsTable>
   );
-
-  return verificationPendingTransactions.data?.list?.map((type) => (
-    <CorporateTransaction type={type} key={type.trans_id} />
-  ));
 }

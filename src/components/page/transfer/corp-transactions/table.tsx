@@ -1,13 +1,13 @@
 import { TableHead, Table, TableRow, TableHeader } from "@/components/ui/table";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
 
-export default async function CorpTransactionsTable({
+export default function CorpTransactionsTable({
   children,
 }: {
   children?: ReactNode;
 }) {
-  const t = await getTranslations("transfer");
+  const t = useTranslations("transfer");
   return (
     <Table>
       <TableHeader>

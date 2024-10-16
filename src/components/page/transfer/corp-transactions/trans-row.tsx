@@ -6,14 +6,14 @@ import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import Button from "@/components/atom/button";
 
 import { CiViewList } from "react-icons/ci";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export default async function TransactionRow({
+export default function TransactionRow({
   children,
 }: {
   children: TransactionsByType;
 }) {
-  const t = await getTranslations("transfer");
+  const t = useTranslations("transfer");
   const txn = children;
   return (
     <TableRow key={txn.trans_id}>
@@ -24,7 +24,10 @@ export default async function TransactionRow({
       </TableCell>
       <TableCell>
         {txn.transactions.length == 1 && (
-          <AccountData currency={txn.transactions[0].trg_curr} name={txn.transactions[0].trg_bank}>
+          <AccountData
+            currency={txn.transactions[0].trg_curr}
+            name={txn.transactions[0].trg_bank}
+          >
             {txn.transactions[0].trg_acc}
           </AccountData>
         )}
@@ -51,8 +54,6 @@ export default async function TransactionRow({
     </TableRow>
   );
 }
-
-
 
 function DisplayTransactionsButton({
   children,

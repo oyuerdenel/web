@@ -47,8 +47,4 @@ export default async function PendingVerificationTransactionsList() {
       <TransactionsBody>{verificationPendingTransactions.data.list}</TransactionsBody>
     </CorpTransactionsTable>
   );
-
-  return verificationPendingTransactions.data?.list?.map((type) => (
-    <TransactionVerificationWithTranslations key={type.trans_id} type={type} />
-  ));
 }
