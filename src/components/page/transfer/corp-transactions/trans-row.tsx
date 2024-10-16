@@ -3,17 +3,18 @@ import { TableCell, TableRow } from "@/components/ui/table";
 
 import AccountData from "@/components/molecules/account-data";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
-import Button from "@/components/atom/button";
-
-import { CiViewList } from "react-icons/ci";
-import { useTranslations } from "next-intl";
+import BulkTransactionCell from "./bulk-transactions-cell";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default function TransactionRow({
   children,
 }: {
   children: TransactionsByType;
 }) {
-  const t = useTranslations("transfer");
+  const BulkTransactionCellTranslated = WithTranslationsProvider(BulkTransactionCell, [
+    "transfer",
+    "global",
+  ]);
   const txn = children;
   return (
     <TableRow key={txn.trans_id}>
@@ -32,13 +33,7 @@ export default function TransactionRow({
           </AccountData>
         )}
         {txn.transactions.length > 1 && (
-          <Button variant="light" className="px-ssm py-sm -mx-ssm -my-sm">
-            <DisplayTransactionsButton
-              subtitle={`${txn.transactions.length} ${t("txns").toLowerCase()}`}
-            >
-              {t("bulk-transfer")}
-            </DisplayTransactionsButton>
-          </Button>
+          <BulkTransactionCellTranslated>{txn.transactions}</BulkTransactionCellTranslated>
         )}
       </TableCell>
       <TableCell>
@@ -52,23 +47,5 @@ export default function TransactionRow({
       <TableCell>{txn.trans_name}</TableCell>
       <TableCell>{txn.trans_status}</TableCell>
     </TableRow>
-  );
-}
-
-function DisplayTransactionsButton({
-  children,
-  subtitle,
-}: {
-  children: string;
-  subtitle: string;
-}) {
-  return (
-    <div className="flex flex-row items-center gap-sm">
-      <CiViewList className="text-[1.5rem]" />
-      <div className="flex flex-col items-start">
-        <span>{children}</span>
-        <span className="text-sm capitalize text-content6">{subtitle}</span>
-      </div>
-    </div>
   );
 }

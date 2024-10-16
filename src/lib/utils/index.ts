@@ -6,7 +6,7 @@ export const setTransactionStatuses = (
   force: string | null = null
 ) => {
   txns.forEach((txn) => {
-    console.log("type: ", txn);
+    // console.log("type: ", txn);
     switch (txn.trans_status.toLowerCase()) {
       case "хүлээгдэж буй":
         if (force?.toLowerCase() === "verify") {

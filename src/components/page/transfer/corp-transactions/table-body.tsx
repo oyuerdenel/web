@@ -2,6 +2,7 @@ import { TransactionsByType } from "@/lib/data/types";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Fragment } from "react";
 import TransactionRow from "./trans-row";
+import WithTranslations from "@/components/atom/with-translations";
 
 const lodash = require("lodash");
 
@@ -16,6 +17,8 @@ export default function TransactionsBody({
 
   const groupedData: [] = lodash.groupBy(children, "date");
 
+  const TransactionRowTranslated = WithTranslations(TransactionRow, ["transfer"]);
+
   return (
     <TableBody>
       {Object.entries(groupedData).map(
@@ -27,7 +30,7 @@ export default function TransactionsBody({
               </TableCell>
             </TableRow>
             {transactions.map((txn) => (
-              <TransactionRow key={txn.trans_id}>{txn}</TransactionRow>
+              <TransactionRowTranslated key={txn.trans_id}>{txn}</TransactionRowTranslated>
             ))}
           </Fragment>
         )
