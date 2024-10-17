@@ -1,9 +1,19 @@
 "use client";
+import IconBoxText from "@/components/atom/icon-box-text";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { TransferTransaction } from "@/lib/data/types";
-import { Modal, ModalBody, ModalContent, ModalProps } from "@nextui-org/react";
+import {
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalHeader,
+  ModalProps,
+} from "@nextui-org/react";
+import { useTranslations } from "next-intl";
+import { CiClock1 } from "react-icons/ci";
+import { TbSum } from "react-icons/tb";
 
 export default function TransactionsModal({
   children,
@@ -11,6 +21,7 @@ export default function TransactionsModal({
 }: Omit<ModalProps, "children"> & {
   children: TransferTransaction[];
 }) {
+  const t = useTranslations("transfer");
   const total = children.reduce(
     (totalAmount, txn0) => totalAmount + txn0.amount,
     0
@@ -18,11 +29,12 @@ export default function TransactionsModal({
   return (
     <Modal {...props}>
       <ModalContent>
+        <ModalHeader>{t("bulk-transfer-list")}</ModalHeader>
         <ModalBody>
           <Table>
             <TableBody>
               {children.map((txn, index) => (
-                <TableRow key={txn.id}>
+                <TableRow key={`${txn.trans_id}_${index}`}>
                   <TableCell>{index + 1}</TableCell>
                   <TableCell>
                     <AccountData currency={txn.trg_curr} name={txn.trg_bank}>
@@ -34,17 +46,29 @@ export default function TransactionsModal({
                       {txn.amount}
                     </SensitivityMoneySpan>
                   </TableCell>
+                  <TableCell>
+                    <CiClock1 className="text-default-600 text-[1.5em]" />
+                  </TableCell>
                 </TableRow>
               ))}
+              <TableRow>
+                <TableCell colSpan={2} className="">
+                  <IconBoxText
+                    icon={<TbSum className="text-[2em]"/>}
+                    subtitle={t("total-num-of-txns", {
+                      total: children.length,
+                    })}
+                  >
+                    {t("total-amount")}
+                  </IconBoxText>
+                </TableCell>
+                <TableCell>
+                  <SensitivityMoneySpan decimal="display">
+                    {total}
+                  </SensitivityMoneySpan>
+                </TableCell>
+              </TableRow>
             </TableBody>
-            <TableRow>
-              <TableCell colSpan={2}>Нийт:</TableCell>
-              <TableCell>
-                <SensitivityMoneySpan decimal="display">
-                  {total}
-                </SensitivityMoneySpan>
-              </TableCell>
-            </TableRow>
           </Table>
         </ModalBody>
       </ModalContent>

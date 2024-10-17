@@ -46,6 +46,7 @@ export default function TransactionRow({
       </TableCell>
       <TableCell>{txn.trans_name}</TableCell>
       <TableCell>{txn.trans_status}</TableCell>
+      <TableCell>үйлдэл</TableCell>
     </TableRow>
   );
 }

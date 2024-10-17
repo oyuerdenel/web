@@ -201,7 +201,10 @@
     "note": "Note",
     "try-again": "Try again",
     "txn-status": "Transaction status",
-    "txns": "transaction(s)"
+    "txns": "transaction(s)",
+    "bulk-transfer-list": "Bulk transfer list",
+    "total-amount": "Total amount",
+    "total-num-of-txns": "Sum of {total} transactions"
   },
   "statement": {
     "empty": "No statement found",
