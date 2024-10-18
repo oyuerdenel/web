@@ -45,7 +45,7 @@ export default function FilteredTransactions({
         <Radio value="failure">{t("corp-trans-history-failure")}</Radio>
       </RadioGroup>
       <CorpTransactionsTable>
-        <TransactionsBody>{filtered}</TransactionsBody>
+        <TransactionsBody skipIntlWrap>{filtered}</TransactionsBody>
       </CorpTransactionsTable>
     </div>
   );

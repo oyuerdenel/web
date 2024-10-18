@@ -8,14 +8,19 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 
 export default function TransactionRow({
   children,
+  skipIntlWrap = false,
 }: {
   children: TransactionsByType;
+  skipIntlWrap?: boolean;
 }) {
-  const BulkTransactionCellTranslated = WithTranslationsProvider(BulkTransactionCell, [
-    "transfer",
-    "global",
-  ]);
   const txn = children;
+  let BulkTransactionCellTranslated = BulkTransactionCell;
+  if (!skipIntlWrap) {
+    BulkTransactionCellTranslated = WithTranslationsProvider(
+      BulkTransactionCell,
+      ["transfer", "global"]
+    );
+  }
   return (
     <TableRow key={txn.trans_id}>
       <TableCell className="pl-md">
@@ -33,7 +38,9 @@ export default function TransactionRow({
           </AccountData>
         )}
         {txn.transactions.length > 1 && (
-          <BulkTransactionCellTranslated>{txn.transactions}</BulkTransactionCellTranslated>
+          <BulkTransactionCellTranslated>
+            {txn.transactions}
+          </BulkTransactionCellTranslated>
         )}
       </TableCell>
       <TableCell>

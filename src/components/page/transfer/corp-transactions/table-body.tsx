@@ -2,14 +2,16 @@ import { TransactionsByType } from "@/lib/data/types";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Fragment } from "react";
 import TransactionRow from "./trans-row";
-import WithTranslations from "@/components/atom/with-translations";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 const lodash = require("lodash");
 
 export default function TransactionsBody({
   children,
+  skipIntlWrap = false,
 }: {
   children: TransactionsByType[];
+  skipIntlWrap?: boolean;
 }) {
   children.forEach((txn) => {
     txn.date = txn.created_date.substring(0, 10);
@@ -17,7 +19,12 @@ export default function TransactionsBody({
 
   const groupedData: [] = lodash.groupBy(children, "date");
 
-  const TransactionRowTranslated = WithTranslations(TransactionRow, ["transfer"]);
+  let TransactionRowTranslated = TransactionRow;
+  if (!skipIntlWrap) {
+    TransactionRowTranslated = WithTranslationsProvider(TransactionRow, [
+      "transfer", "global"
+    ]);
+  }
 
   return (
     <TableBody>
@@ -30,7 +37,12 @@ export default function TransactionsBody({
               </TableCell>
             </TableRow>
             {transactions.map((txn) => (
-              <TransactionRowTranslated key={txn.trans_id}>{txn}</TransactionRowTranslated>
+              <TransactionRowTranslated
+                key={txn.trans_id}
+                skipIntlWrap={skipIntlWrap}
+              >
+                {txn}
+              </TransactionRowTranslated>
             ))}
           </Fragment>
         )
