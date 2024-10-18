@@ -10,6 +10,7 @@ import {
   ModalContent,
   ModalHeader,
   ModalProps,
+  Tooltip,
 } from "@nextui-org/react";
 import { useTranslations } from "next-intl";
 import { CiCircleAlert, CiCircleCheck, CiClock1 } from "react-icons/ci";
@@ -41,9 +42,32 @@ export default function TransactionsModal({
                   <CiClock1 className="text-default-600 text-[1.5em]" />
                 );
                 if (type == TransactionStatus.COMPLETE) {
-                  if (txn.success)
-                    icon = <CiCircleCheck className="text-success text-[1.5em]" />;
-                  else icon = <CiCircleAlert className="text-warning text-[1.5em]" />;
+                  if (!txn.success)
+                    icon = (
+                      <Tooltip
+                        showArrow={true}
+                        content={txn.return_msg}
+                        color="success"
+                        placement="top-end"
+                      >
+                        <span>
+                          <CiCircleCheck className="text-success text-[1.5em]" />
+                        </span>
+                      </Tooltip>
+                    );
+                  else
+                    icon = (
+                      <Tooltip
+                        showArrow={true}
+                        content={txn.return_msg}
+                        color="warning"
+                        placement="top-end"
+                      >
+                        <span>
+                          <CiCircleAlert className="text-warning text-[1.5em]" />
+                        </span>
+                      </Tooltip>
+                    );
                 }
                 return (
                   <TableRow key={`${txn.trans_id}_${index}`}>
