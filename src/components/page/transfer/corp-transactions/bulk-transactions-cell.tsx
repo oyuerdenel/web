@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/atom";
-import { TransferTransaction } from "@/lib/data/types";
+import { TransactionStatus, TransferTransaction } from "@/lib/data/types";
 import { CiViewList } from "react-icons/ci";
 import TransactionsModal from "./transactions-modal";
 import { useState } from "react";
@@ -8,8 +8,10 @@ import { useTranslations } from "next-intl";
 
 export default function BulkTransactionCell({
   children,
+  type = TransactionStatus.PENDING,
 }: {
   children: TransferTransaction[];
+  type?: number;
 }) {
   const t = useTranslations("transfer");
   const [modalIsOpen, setModalIsOpen] = useState(false);
@@ -31,6 +33,7 @@ export default function BulkTransactionCell({
         onClose={() => {
           setModalIsOpen(false);
         }}
+        type={type}
       >
         {children}
       </TransactionsModal>

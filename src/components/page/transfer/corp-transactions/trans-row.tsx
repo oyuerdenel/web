@@ -38,7 +38,7 @@ export default function TransactionRow({
           </AccountData>
         )}
         {txn.transactions.length > 1 && (
-          <BulkTransactionCellTranslated>
+          <BulkTransactionCellTranslated type={txn.status}>
             {txn.transactions}
           </BulkTransactionCellTranslated>
         )}
