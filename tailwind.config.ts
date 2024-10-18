@@ -61,6 +61,7 @@ const lightBase = {
       200: "#cce6df",
       100: "#e6f2ef",
       50: "#f2f9f7",
+      foreground: "#ffffff",
     },
   },
 };

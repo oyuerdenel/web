@@ -15,6 +15,7 @@ import {
 import { useTranslations } from "next-intl";
 import { CiCircleAlert, CiCircleCheck, CiClock1 } from "react-icons/ci";
 import { TbSum } from "react-icons/tb";
+import TransactionStatusIcon from "../read/transaction-status-icon";
 
 export default function TransactionsModal({
   children,
@@ -42,32 +43,7 @@ export default function TransactionsModal({
                   <CiClock1 className="text-default-600 text-[1.5em]" />
                 );
                 if (type == TransactionStatus.COMPLETE) {
-                  if (!txn.success)
-                    icon = (
-                      <Tooltip
-                        showArrow={true}
-                        content={txn.return_msg}
-                        color="success"
-                        placement="top-end"
-                      >
-                        <span>
-                          <CiCircleCheck className="text-success text-[1.5em]" />
-                        </span>
-                      </Tooltip>
-                    );
-                  else
-                    icon = (
-                      <Tooltip
-                        showArrow={true}
-                        content={txn.return_msg}
-                        color="warning"
-                        placement="top-end"
-                      >
-                        <span>
-                          <CiCircleAlert className="text-warning text-[1.5em]" />
-                        </span>
-                      </Tooltip>
-                    );
+                  icon = <TransactionStatusIcon type={type} txn={txn} />;
                 }
                 return (
                   <TableRow key={`${txn.trans_id}_${index}`}>

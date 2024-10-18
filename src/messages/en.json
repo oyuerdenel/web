@@ -204,7 +204,9 @@
     "txns": "transaction(s)",
     "bulk-transfer-list": "Bulk transfer list",
     "total-amount": "Total amount",
-    "total-num-of-txns": "Sum of {total} transactions"
+    "total-num-of-txns": "Sum of {total} transactions",
+    "num-failed": "{num} succeeded",
+    "num-success": "{num} failed"
   },
   "statement": {
     "empty": "No statement found",

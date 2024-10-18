@@ -3,7 +3,7 @@ import { Button } from "@/components/atom";
 import { TransactionStatus, TransferTransaction } from "@/lib/data/types";
 import { CiViewList } from "react-icons/ci";
 import TransactionsModal from "./transactions-modal";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { useTranslations } from "next-intl";
 
 export default function BulkTransactionCell({
@@ -15,6 +15,37 @@ export default function BulkTransactionCell({
 }) {
   const t = useTranslations("transfer");
   const [modalIsOpen, setModalIsOpen] = useState(false);
+  let subtitle: ReactNode = `${children.length} ${t("txns").toLowerCase()}`;
+  if (type == TransactionStatus.COMPLETE) {
+    const succeeded = children.reduce(
+      (total, txn) => (!txn.success ? total + 1 : total),
+      0
+    );
+    const failed = children.reduce(
+      (total, txn) => (txn.success ? total + 1 : total),
+      0
+    );
+
+    subtitle = (
+      <div className="flex flex-row gap-1">
+        {failed > 0 && (
+          <span className="text-warning">
+            {t("num-failed", {
+              num: failed,
+            })}
+          </span>
+        )}
+        {succeeded > 0 && (
+          <span className="text-success">
+            {t("num-success", {
+              num: succeeded,
+            })}
+          </span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <Button
       variant="light"
@@ -23,9 +54,7 @@ export default function BulkTransactionCell({
         setModalIsOpen(true);
       }}
     >
-      <DisplayTransactionsButton
-        subtitle={`${children.length} ${t("txns").toLowerCase()}`}
-      >
+      <DisplayTransactionsButton subtitle={subtitle}>
         {t("bulk-transfer")}
       </DisplayTransactionsButton>
       <TransactionsModal
@@ -46,14 +75,14 @@ function DisplayTransactionsButton({
   subtitle,
 }: {
   children: string;
-  subtitle: string;
+  subtitle: ReactNode;
 }) {
   return (
     <div className="flex flex-row items-center gap-sm">
       <CiViewList className="text-[1.5rem]" />
       <div className="flex flex-col items-start">
         <span>{children}</span>
-        <span className="text-sm capitalize text-content6">{subtitle}</span>
+        <span className="text-sm text-content6">{subtitle}</span>
       </div>
     </div>
   );
