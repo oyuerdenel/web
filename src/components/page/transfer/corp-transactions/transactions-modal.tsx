@@ -53,7 +53,7 @@ export default function TransactionsModal({
                         {txn.trg_acc}
                       </AccountData>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-end">
                       <SensitivityMoneySpan decimal="display">
                         {txn.amount}
                       </SensitivityMoneySpan>
@@ -63,7 +63,7 @@ export default function TransactionsModal({
                 );
               })}
               <TableRow>
-                <TableCell colSpan={2} className="">
+                <TableCell colSpan={2} className="text-end">
                   <IconBoxText
                     icon={<TbSum className="text-[2em]" />}
                     subtitle={t("total-num-of-txns", {
@@ -73,7 +73,7 @@ export default function TransactionsModal({
                     {t("total-amount")}
                   </IconBoxText>
                 </TableCell>
-                <TableCell>
+                <TableCell className="text-end">
                   <SensitivityMoneySpan decimal="display">
                     {total}
                   </SensitivityMoneySpan>
