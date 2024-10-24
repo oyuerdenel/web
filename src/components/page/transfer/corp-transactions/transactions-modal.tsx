@@ -95,15 +95,17 @@ export default function TransactionsModal({
                       content={t.rich("failed-transactions-amount", {
                         num: numFailed,
                         amount: (chunks) => (
-                          <SensitivityMoneySpan decimal="display" className="text-warning">
-                            {totalFailed}
-                          </SensitivityMoneySpan>
+                          <span className="text-warning">
+                            (
+                            <SensitivityMoneySpan decimal="display">
+                              {totalFailed}
+                            </SensitivityMoneySpan>
+                            )
+                          </span>
                         ),
                       })}
                       classNames={{
-                        content: [
-                          "flex flex-row",
-                        ],
+                        content: ["flex flex-row gap-1"],
                       }}
                       color="default"
                       placement="top-end"
