@@ -205,8 +205,9 @@
     "bulk-transfer-list": "Багц гүйлгээ жагсаалт",
     "total-amount": "Нийт мөнгөн дүн",
     "total-num-of-txns": "{total} ширхэг гүйлгээний төлбөр",
-    "num-failed": "{num} амжилтгүй гүйлгээ",
-    "num-success": "{num} амжилттай гүйлгээ"
+    "num-failed": "{num} амжилтгүй",
+    "num-success": "{num} амжилттай",
+    "failed-transactions-amount": "{num} ширхэг гүйлгээ (<amount>{amount}</amount>) амжилтгүй болсон байна."
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",

@@ -27,7 +27,17 @@ export default function TransactionsModal({
 }) {
   const t = useTranslations("transfer");
   const total = children.reduce(
-    (totalAmount, txn0) => totalAmount + txn0.amount,
+    (totalAmount, txn0) => totalAmount + (!txn0.success ? txn0.amount : 0),
+    0
+  );
+
+  const totalFailed = children.reduce(
+    (totalAmount, txn0) => totalAmount + (txn0.success ? txn0.amount : 0),
+    0
+  );
+
+  const numFailed = children.reduce(
+    (totalAmount, txn0) => totalAmount + (txn0.success ? 1 : 0),
     0
   );
 
@@ -78,6 +88,32 @@ export default function TransactionsModal({
                     {total}
                   </SensitivityMoneySpan>
                 </TableCell>
+                {totalFailed > 0 && (
+                  <TableCell>
+                    <Tooltip
+                      showArrow={true}
+                      content={t.rich("failed-transactions-amount", {
+                        num: numFailed,
+                        amount: (chunks) => (
+                          <SensitivityMoneySpan decimal="display" className="text-warning">
+                            {totalFailed}
+                          </SensitivityMoneySpan>
+                        ),
+                      })}
+                      classNames={{
+                        content: [
+                          "flex flex-row",
+                        ],
+                      }}
+                      color="default"
+                      placement="top-end"
+                    >
+                      <span>
+                        <CiCircleAlert className="text-warning text-[1.5em]" />
+                      </span>
+                    </Tooltip>
+                  </TableCell>
+                )}
               </TableRow>
             </TableBody>
           </Table>
