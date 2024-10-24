@@ -77,7 +77,7 @@ export default function TransactionsModal({
                   <IconBoxText
                     icon={<TbSum className="text-[2em]" />}
                     subtitle={t("total-num-of-txns", {
-                      total: children.length,
+                      total: children.length - numFailed,
                     })}
                   >
                     {t("total-amount")}
