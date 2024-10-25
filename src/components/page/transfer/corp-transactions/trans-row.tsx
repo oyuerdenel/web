@@ -13,6 +13,8 @@ import { Tooltip } from "@nextui-org/react";
 import { ReactNode } from "react";
 import { CiCircleAlert, CiCircleCheck } from "react-icons/ci";
 import TransactionStatusIcon from "../read/transaction-status-icon";
+import { RiZoomInFill } from "react-icons/ri";
+import { format } from "date-fns";
 
 export default function TransactionRow({
   children,
@@ -29,8 +31,20 @@ export default function TransactionRow({
       ["transfer", "global"]
     );
   }
+
+  const displayDate =
+    txn.completed_date ||
+    txn.approved_date_2 ||
+    txn.approved_date_1 ||
+    txn.created_date;
+
   return (
     <TableRow key={txn.trans_id}>
+      <TableCell
+        className={`pl-xl text-content6 text-sm group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
+      >
+        {displayDate ? format(new Date(displayDate), "HH:mm:ss") : ""}
+      </TableCell>
       <TableCell className="pl-md">
         <AccountData currency={txn.transactions[0].src_curr}>
           {txn.transactions[0].src_acc}
@@ -67,7 +81,7 @@ export default function TransactionRow({
       </TableCell>
       <TableCell>{txn.trans_name}</TableCell>
       <TableCell>{txn.trans_status}</TableCell>
-      <TableCell>үйлдэл</TableCell>
+      <TableCell></TableCell>
     </TableRow>
   );
 }

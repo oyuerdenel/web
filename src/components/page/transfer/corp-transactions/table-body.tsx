@@ -14,7 +14,14 @@ export default function TransactionsBody({
   skipIntlWrap?: boolean;
 }) {
   children.forEach((txn) => {
-    txn.date = txn.created_date.substring(0, 10);
+    const date =
+      txn.completed_date ||
+      txn.approved_date_2 ||
+      txn.approved_date_1 ||
+      txn.created_date ||
+      "";
+
+    txn.date = date.substring(0, 10);
   });
 
   const groupedData: [] = lodash.groupBy(children, "date");
@@ -22,7 +29,8 @@ export default function TransactionsBody({
   let TransactionRowTranslated = TransactionRow;
   if (!skipIntlWrap) {
     TransactionRowTranslated = WithTranslationsProvider(TransactionRow, [
-      "transfer", "global"
+      "transfer",
+      "global",
     ]);
   }
 

@@ -12,6 +12,7 @@ export default function CorpTransactionsTable({
     <Table>
       <TableHeader>
         <TableRow>
+          <TableHead>{t("date")}</TableHead>
           <TableHead>{t("from")}</TableHead>
           <TableHead>{t("to")}</TableHead>
           <TableHead>{t("amount")}</TableHead>
