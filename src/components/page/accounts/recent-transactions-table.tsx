@@ -54,7 +54,7 @@ export default async function RecentTransactionsTable({
                         </TableCell>
                         {showFrom && (
                           <TableCell className={`${TableWidth.account_no}`}>
-                            <AccountData name={transaction.acc_name}>
+                            <AccountData name={transaction.acc_name} disableActions>
                               {transaction.acc_no}
                             </AccountData>
                           </TableCell>

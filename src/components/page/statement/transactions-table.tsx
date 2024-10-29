@@ -59,7 +59,7 @@ export default function TransactionsTable({
                           <TableCell
                             className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                           >
-                            <AccountData name={transaction.acc_name}>
+                            <AccountData name={transaction.acc_name} disableActions>
                               {transaction.acc_no}
                             </AccountData>
                           </TableCell>

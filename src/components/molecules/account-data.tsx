@@ -14,6 +14,7 @@ export default function AccountData({
   bank,
   bankCode,
   currency,
+  disableActions = false,
 }: {
   children: string;
   name?: string | null;
@@ -21,6 +22,7 @@ export default function AccountData({
   bank?: string;
   bankCode?: string;
   currency?: string;
+  disableActions?: boolean;
 }) {
   const t = useTranslations("global");
   const { push } = useRouter();
@@ -37,44 +39,46 @@ export default function AccountData({
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
           {`${children}${currency ? " " + currency.toUpperCase() : ""}`}
-          <div className="invisible group-hover:visible">
-            <Button
-              isIconOnly
-              variant="light"
-              className="w-lg h-lg min-w-lg"
-              onPress={() => {
-                navigator.clipboard.writeText(children);
-                toast.info(`${children} ${t("copied")}`);
-              }}
-            >
-              <LuCopy
-                size="1.25em"
-                className={cn(
-                  "group-hover:text-primary",
-                  "group-focus-within:text-primary"
-                )}
-              />
-            </Button>
-            <Button
-              isIconOnly
-              variant="light"
-              className="w-lg h-lg min-w-lg"
-              onPress={() => {
-                push(
-                  `/transfer?to_account=${children}` +
-                    (bankCode ? `&to_bank=${bankCode}` : "")
-                );
-              }}
-            >
-              <RiSendPlaneFill
-                size="1.25em"
-                className={cn(
-                  "group-hover:text-primary",
-                  "group-focus-within:text-primary"
-                )}
-              />
-            </Button>
-          </div>
+          {!disableActions && (
+            <div className="invisible group-hover:visible">
+              <Button
+                isIconOnly
+                variant="light"
+                className="w-lg h-lg min-w-lg"
+                onPress={() => {
+                  navigator.clipboard.writeText(children);
+                  toast.info(`${children} ${t("copied")}`);
+                }}
+              >
+                <LuCopy
+                  size="1.25em"
+                  className={cn(
+                    "group-hover:text-primary",
+                    "group-focus-within:text-primary"
+                  )}
+                />
+              </Button>
+              <Button
+                isIconOnly
+                variant="light"
+                className="w-lg h-lg min-w-lg"
+                onPress={() => {
+                  push(
+                    `/transfer?to_account=${children}` +
+                      (bankCode ? `&to_bank=${bankCode}` : "")
+                  );
+                }}
+              >
+                <RiSendPlaneFill
+                  size="1.25em"
+                  className={cn(
+                    "group-hover:text-primary",
+                    "group-focus-within:text-primary"
+                  )}
+                />
+              </Button>
+            </div>
+          )}
         </div>
         {name && (
           <span className="text-sm capitalize text-content6">{name}</span>

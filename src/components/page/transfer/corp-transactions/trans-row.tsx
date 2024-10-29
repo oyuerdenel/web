@@ -46,7 +46,7 @@ export default function TransactionRow({
         {displayDate ? format(new Date(displayDate), "HH:mm:ss") : ""}
       </TableCell>
       <TableCell className="pl-md">
-        <AccountData currency={txn.transactions[0].src_curr}>
+        <AccountData currency={txn.transactions[0].src_curr} disableActions>
           {txn.transactions[0].src_acc}
         </AccountData>
       </TableCell>
