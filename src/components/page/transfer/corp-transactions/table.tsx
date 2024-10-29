@@ -9,19 +9,21 @@ export default function CorpTransactionsTable({
 }) {
   const t = useTranslations("transfer");
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("date")}</TableHead>
-          <TableHead>{t("from")}</TableHead>
-          <TableHead>{t("to")}</TableHead>
-          <TableHead>{t("amount")}</TableHead>
-          <TableHead>{t("description")}</TableHead>
-          <TableHead>{t("txn-status")}</TableHead>
-          <TableHead></TableHead>
-        </TableRow>
-      </TableHeader>
-      {children}
-    </Table>
+    <div className="min-h-32 w-full overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content3 self-start">
+      <Table className="w-full">
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("date")}</TableHead>
+            <TableHead>{t("from")}</TableHead>
+            <TableHead>{t("to")}</TableHead>
+            <TableHead className="text-end">{t("amount")}</TableHead>
+            <TableHead>{t("name")}</TableHead>
+            <TableHead>{t("txn-status")}</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        {children}
+      </Table>
+    </div>
   );
 }

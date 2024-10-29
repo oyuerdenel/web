@@ -10,6 +10,7 @@ import { SensitivityMoneySpan } from "@/components/atom/money-span";
 
 import NonTranslatedAccountData from "@/components/molecules/account-data";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+import withCutString from "@/components/atom/with-cut-string";
 const lodash = require("lodash");
 
 export default async function RecentTransactionsTable({
@@ -22,6 +23,7 @@ export default async function RecentTransactionsTable({
   transactionsResponse: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");
+  const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   const AccountData = WithTranslationsProvider(NonTranslatedAccountData, [
     "global",
@@ -54,7 +56,10 @@ export default async function RecentTransactionsTable({
                         </TableCell>
                         {showFrom && (
                           <TableCell className={`${TableWidth.account_no}`}>
-                            <AccountData name={transaction.acc_name} disableActions>
+                            <AccountData
+                              name={transaction.acc_name}
+                              disableActions
+                            >
                               {transaction.acc_no}
                             </AccountData>
                           </TableCell>
@@ -97,7 +102,9 @@ export default async function RecentTransactionsTable({
                           )}
                         </TableCell>
                         <TableCell className={`${TableWidth.description}`}>
-                          {transaction.description}
+                          <ShortenedSpan maxLength={50}>
+                            {transaction.description}
+                          </ShortenedSpan>
                         </TableCell>
                         <TableCell
                           className={`${TableWidth.balance_after} text-right`}

@@ -9,12 +9,9 @@ import AccountData from "@/components/molecules/account-data";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import BulkTransactionCell from "./bulk-transactions-cell";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import { Tooltip } from "@nextui-org/react";
-import { ReactNode } from "react";
-import { CiCircleAlert, CiCircleCheck } from "react-icons/ci";
 import TransactionStatusIcon from "../read/transaction-status-icon";
-import { RiZoomInFill } from "react-icons/ri";
 import { format } from "date-fns";
+import withCutString from "@/components/atom/with-cut-string";
 
 export default function TransactionRow({
   children,
@@ -37,6 +34,9 @@ export default function TransactionRow({
     txn.approved_date_2 ||
     txn.approved_date_1 ||
     txn.created_date;
+
+
+  const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   return (
     <TableRow key={txn.trans_id}>
@@ -79,7 +79,7 @@ export default function TransactionRow({
           )}
         </SensitivityMoneySpan>
       </TableCell>
-      <TableCell>{txn.trans_name}</TableCell>
+      <TableCell className="w-full"><ShortenedSpan maxLength={150}>{txn.transactions.length == 1 ? txn.transactions[0].description : txn.trans_name}</ShortenedSpan></TableCell>
       <TableCell>{txn.trans_status}</TableCell>
       <TableCell></TableCell>
     </TableRow>

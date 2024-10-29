@@ -12,6 +12,7 @@ import StatementHeader, { TableWidth } from "./statement-header";
 import { useTranslations } from "next-intl";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
+import withCutString from "@/components/atom/with-cut-string";
 const lodash = require("lodash");
 
 export default function TransactionsTable({
@@ -30,6 +31,7 @@ export default function TransactionsTable({
   const t = useTranslations("statement");
 
   const groupedData: [] = lodash.groupBy(transactions, "date");
+  const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   return (
     <StatementHeader className={className} showFrom={showFrom}>
@@ -59,7 +61,10 @@ export default function TransactionsTable({
                           <TableCell
                             className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                           >
-                            <AccountData name={transaction.acc_name} disableActions>
+                            <AccountData
+                              name={transaction.acc_name}
+                              disableActions
+                            >
                               {transaction.acc_no}
                             </AccountData>
                           </TableCell>
@@ -78,7 +83,9 @@ export default function TransactionsTable({
                         <TableCell
                           className={`${TableWidth.description}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
-                          {transaction.description}
+                          <ShortenedSpan maxLength={150}>
+                            {transaction.description}
+                          </ShortenedSpan>
                         </TableCell>
                         <TableCell
                           className={` ${TableWidth.debit} text-right group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
@@ -235,7 +242,7 @@ function NonFilteredFooter({
 function TransactionAmount({
   children,
   currency = "",
-  className="",
+  className = "",
   balance,
 }: {
   children: number;
