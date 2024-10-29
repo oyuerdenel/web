@@ -45,7 +45,11 @@
     "total-balance": "Нийт мөнгөн хөрөнгө",
     "month-income": "Энэ сарын орлого",
     "month-expense": "Энэ сарын зарлага",
-    "copied": "хуулагдлаа"
+    "copied": "хуулагдлаа",
+    "change-account-name": "Дансны нэр солих",
+    "show-statement": "Дансны хуулга харах",
+    "transfer-from-this-account": "Данснаас гүйлгээ хийх",
+    "copy-account-number": "Дансны дугаар хуулах"
   },
   "global": {
     "hide-sensitive-info": "Мөнгөн дүн нуух",

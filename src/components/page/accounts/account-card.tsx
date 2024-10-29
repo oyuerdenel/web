@@ -10,6 +10,8 @@ import {
   CardBody,
   CardHeader,
   cn,
+  forwardRef,
+  Tooltip,
   useDisclosure,
 } from "@nextui-org/react";
 import {
@@ -20,15 +22,17 @@ import {
   LuSend,
 } from "react-icons/lu";
 import { useFormatter } from "next-intl";
-import { KeyboardEvent, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
+import withTooltip from "@/components/atom/with-tooltip";
 
 export default function AccountCard({ account }: { account: Account }) {
   const format = useFormatter();
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
+  const TooltipButton = withTooltip(Button);
+  const TooltipIconButton = withTooltip(IconButton);
   var router = useRouter();
 
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -54,16 +58,15 @@ export default function AccountCard({ account }: { account: Account }) {
         )}
       >
         <div className="flex flex-col items-start">
-          <div className="text-sm">
-            {account.account_name}
-          </div>
+          <div className="text-sm">{account.account_name}</div>
           <div className="font-medium">{account.account_no}</div>
         </div>
         <div className="invisible group-hover:visible">
-          <Button
+          <TooltipButton
             isIconOnly
             variant="light"
             className="w-xl h-xl min-w-xl"
+            content={t("copy-account-number")}
             onPress={() => {
               navigator.clipboard.writeText(account.account_no);
               toast.info(`${account.account_no} ${t("copied")}`);
@@ -76,7 +79,7 @@ export default function AccountCard({ account }: { account: Account }) {
                 "group-focus-within:text-primary-foreground"
               )}
             />
-          </Button>
+          </TooltipButton>
         </div>
       </CardHeader>
       <CardBody
@@ -94,34 +97,39 @@ export default function AccountCard({ account }: { account: Account }) {
           )}
         >
           <div className="text-sm">{t("balance")}</div>
-          <Span currency={account.currency} decimal="optional" className="font-semibold">{
-            account.avail_balance}</Span>
+          <Span
+            currency={account.currency}
+            decimal="optional"
+            className="font-semibold"
+          >
+            {account.avail_balance}
+          </Span>
         </div>
         <div className="flex flex-row gap-xs invisible group-hover:visible">
-          <IconButton
+          <TooltipIconButton
+            content={t("transfer-from-this-account")}
             onPress={() => {
               router.replace("/transfer/?from_account=" + account.account_no);
             }}
           >
             <LuSend size="0.75rem" />
-          </IconButton>
-          <IconButton
+          </TooltipIconButton>
+          <TooltipIconButton
+            content={t("show-statement")}
             onPress={() => {
               router.replace("/statement/?account_no=" + account.account_no);
             }}
           >
             <LuFileText size="0.75rem" />
-          </IconButton>
-          <IconButton>
-            <LuBarChart3 size="0.75rem" />
-          </IconButton>
-          <IconButton
+          </TooltipIconButton>
+          <TooltipIconButton
+            content={t("change-account-name")}
             onPress={() => {
               onOpen();
             }}
           >
             <LuPencil size="0.75rem" />
-          </IconButton>
+          </TooltipIconButton>
         </div>
       </CardBody>
       <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
@@ -129,9 +137,10 @@ export default function AccountCard({ account }: { account: Account }) {
   );
 }
 
-function IconButton({ children, ...props }: ButtonProps) {
+const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
   return (
     <Button
+      ref={ref}
       isIconOnly
       variant="bordered"
       className={`rounded-sm w-xl h-xl sm:w-lg sm:h-lg p-sm
@@ -144,4 +153,4 @@ function IconButton({ children, ...props }: ButtonProps) {
       {children}
     </Button>
   );
-}
+});

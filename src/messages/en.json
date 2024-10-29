@@ -45,7 +45,11 @@
     "total-balance": "Total Balance",
     "month-income": "Deposits this month",
     "month-expense": "Withdrawals this month",
-    "copied": "copied"
+    "copied": "copied",
+    "change-account-name": "Change account name",
+    "show-statement": "Go to statement",
+    "transfer-from-this-account": "Transfer from account",
+    "copy-account-number": "Copy account number"
   },
   "global": {
     "hide-sensitive-info": "Hide sensitive information",
