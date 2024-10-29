@@ -17,6 +17,7 @@ export default async function Layout({
 }) {
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
+  if (!session) redirect("/login");
 
   const NavWithTranslations = WithTranslationsProvider(Nav, [
     "global",

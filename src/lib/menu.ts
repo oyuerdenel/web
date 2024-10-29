@@ -12,18 +12,17 @@ export default function Links(
       link: "/accounts",
       icon: "home",
     },
-    !isCorporate ||
-    roles.indexOf(ROLES.TRANSFER) > -1 ||
-    roles.indexOf(ROLES.VERIFY_TRANSFER) > -1
-      ? {
-          name: t("transaction"),
-          link:
-            !isCorporate || roles.indexOf(ROLES.TRANSFER) > -1
-              ? "/transfer"
-              : "/transfer/verify",
-          icon: "transaction",
-        }
-      : undefined,
+    (!isCorporate || roles.includes(ROLES.TRANSFER)) && {
+      name: t("transaction"),
+      link: "/transfer",
+      icon: "transaction",
+    },
+    isCorporate &&
+      roles.includes(ROLES.VERIFY_TRANSFER) && {
+        name: t("verify-transfer"),
+        link: "/verify/transfer",
+        icon: "transaction",
+      },
     {
       name: "Test",
       link: "/test",

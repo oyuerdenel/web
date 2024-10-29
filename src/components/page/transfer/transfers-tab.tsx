@@ -41,19 +41,19 @@ export default function TransfersTab({
     isCorporate && roles?.indexOf(ROLE_VERIFY_TRANSFER) > -1
       ? {
           name: t("verify-transfer"),
-          href: "/transfer/verify",
+          href: "/verify/transfer",
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLE_VERIFY_TRANSFER) > -1
       ? {
           name: t("pending-transfers"),
-          href: "/transfer/pending",
+          href: "/verify/transfer/pending",
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLE_READ) > -1
       ? {
           name: t("transfer-history"),
-          href: "/transfer/read",
+          href: "/verify/transfer/read",
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLE_TRANSFER) > -1
