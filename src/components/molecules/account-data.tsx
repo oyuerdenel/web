@@ -38,9 +38,9 @@ export default function AccountData({
       )}
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
-          {`${children}${currency ? " " + currency.toUpperCase() : ""}`}
+          <span className="whitespace-nowrap">{`${children}${currency ? " " + currency.toUpperCase() : ""}`}</span>
           {!disableActions && (
-            <div className="invisible group-hover:visible">
+            <div className="invisible group-hover:visible flex flex-row">
               <Button
                 isIconOnly
                 variant="light"

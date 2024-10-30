@@ -16,10 +16,12 @@ import { useTranslations } from "next-intl";
 import { CiCircleAlert, CiCircleCheck, CiClock1 } from "react-icons/ci";
 import { TbSum } from "react-icons/tb";
 import TransactionStatusIcon from "../read/transaction-status-icon";
+import { ReactNode } from "react";
 
 export default function TransactionsModal({
   children,
   type = 0,
+  size = "2xl",
   ...props
 }: Omit<ModalProps, "children"> & {
   children: TransferTransaction[];
@@ -42,7 +44,7 @@ export default function TransactionsModal({
   );
 
   return (
-    <Modal {...props}>
+    <Modal size={size} {...props}>
       <ModalContent>
         <ModalHeader>{t("bulk-transfer-list")}</ModalHeader>
         <ModalBody>
@@ -55,6 +57,13 @@ export default function TransactionsModal({
                 if (type == TransactionStatus.COMPLETE) {
                   icon = <TransactionStatusIcon type={type} txn={txn} />;
                 }
+
+                var desc: ReactNode = txn.description;
+
+                if (txn.description && txn?.description.length > 100) {
+                  desc = <Tooltip content={desc}><span>{desc}</span></Tooltip>;
+                }
+
                 return (
                   <TableRow key={`${txn.trans_id}_${index}`}>
                     <TableCell>{index + 1}</TableCell>
@@ -62,6 +71,11 @@ export default function TransactionsModal({
                       <AccountData currency={txn.trg_curr} name={txn.trg_bank}>
                         {txn.trg_acc}
                       </AccountData>
+                    </TableCell>
+                    <TableCell className="py-0 px-0">
+                      <div className="max-w-64 w-64 h-8 max-h-8 overflow-hidden">
+                        {desc}
+                      </div>
                     </TableCell>
                     <TableCell className="text-end">
                       <SensitivityMoneySpan decimal="display">
@@ -83,6 +97,7 @@ export default function TransactionsModal({
                     {t("total-amount")}
                   </IconBoxText>
                 </TableCell>
+                <TableCell></TableCell>
                 <TableCell className="text-end">
                   <SensitivityMoneySpan decimal="display">
                     {total}
