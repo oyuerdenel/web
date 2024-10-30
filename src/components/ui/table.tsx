@@ -93,7 +93,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("py-sm px-ssm [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("py-xs px-sm [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ));
