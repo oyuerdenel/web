@@ -49,7 +49,7 @@ export default function TransactionsModal({
         <ModalHeader>{t("bulk-transfer-list")}</ModalHeader>
         <ModalBody className="justify-center">
           <div className="min-h-32 overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content2">
-            <Table>
+            <Table className="w-full">
               <TableBody>
                 {children.map((txn, index) => {
                   let icon = (
@@ -97,7 +97,7 @@ export default function TransactionsModal({
                 <TableRow className="bg-content2">
                   <TableCell
                     colSpan={2}
-                    className="text-end  border-t-primary border-t"
+                    className="text-end border-t-primary border-t"
                   >
                     <IconBoxText
                       icon={<TbSum className="text-[2em]" />}
@@ -108,14 +108,14 @@ export default function TransactionsModal({
                       {t("total-amount")}
                     </IconBoxText>
                   </TableCell>
-                  <TableCell className=" border-t-primary border-t"></TableCell>
+                  <TableCell className="border-t-primary border-t"></TableCell>
                   <TableCell className="text-end border-t-primary border-t">
                     <SensitivityMoneySpan decimal="display">
                       {total}
                     </SensitivityMoneySpan>
                   </TableCell>
-                  {totalFailed > 0 && (
-                    <TableCell className="border-t-primary border-t">
+                  <TableCell className="border-t-primary border-t">
+                    {totalFailed > 0 && (
                       <Tooltip
                         showArrow={true}
                         content={t.rich("failed-transactions-amount", {
@@ -140,8 +140,8 @@ export default function TransactionsModal({
                           <CiCircleAlert className="text-warning text-[1.5em]" />
                         </span>
                       </Tooltip>
-                    </TableCell>
-                  )}
+                    )}
+                  </TableCell>
                 </TableRow>
               </TableBody>
             </Table>

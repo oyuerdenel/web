@@ -49,7 +49,7 @@ export default function BulkTransactionCell({
   return (
     <Button
       variant="light"
-      className="px-ssm py-sm -mx-ssm -my-sm"
+      className="px-sm py-xs -mx-sm -my-xs w-full justify-start"
       onPress={() => {
         setModalIsOpen(true);
       }}
