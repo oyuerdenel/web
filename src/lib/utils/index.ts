@@ -22,10 +22,10 @@ export const setTransactionStatuses = (
 
       default:
       case "хянасан (1-р гарын үсэг)":
-        txn.status = TransactionStatus.PENDING;
+        txn.status = TransactionStatus.PENDING; //хүлээгдэж буй
         break;
       case "хянасан (2-р гарын үсэг)":
-        txn.status = TransactionStatus.PENDING_APPROVAL;
+        txn.status = TransactionStatus.PENDING_APPROVAL; //гүйлгээ илгээх
         break;
     }
   });

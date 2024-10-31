@@ -1,8 +1,9 @@
+"use client"
 import { TransactionsByType } from "@/lib/data/types";
 import { format } from "date-fns";
+import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
-import { BsClipboard2, BsClipboard2Check  } from "react-icons/bs";
-import { IconType } from "react-icons/lib";
+import { BsClipboard2, BsClipboard2Check } from "react-icons/bs";
 
 export default function TransactionProgress({
   txn,
@@ -10,28 +11,29 @@ export default function TransactionProgress({
   txn: TransactionsByType;
 }) {
   const children = [];
+  const t = useTranslations("transfer");
 
   children.push(
     <Cell
-      type={"Гүйлгээ үүсгэсэн"}
+      type={t("transaction-created")}
       title={txn.created_user}
       subtitle={txn.created_date}
       icon={<BsClipboard2 className="text-primary text-[1rem]" />}
     />
   );
-  if(txn.approved_date_1) {
+  if (txn.approved_date_1) {
     children.push(
       <Cell
-        type={"1-р гарын үсэг"}
+        type={t("first-signature")}
         title={txn.approved_user_1 || ""}
         subtitle={txn.approved_date_1.substring(-4)}
         icon={<BsClipboard2Check className="text-primary text-[1rem]" />}
       />
     );
-    if(txn.approved_date_2) {
+    if (txn.approved_date_2) {
       children.push(
         <Cell
-          type={"2-р гарын үсэг"}
+          type={t("second-signature")}
           title={txn.approved_user_2 || ""}
           subtitle={txn.approved_date_2}
           icon={<BsClipboard2Check className="text-primary text-[1rem]" />}
@@ -54,13 +56,15 @@ function Cell({
   subtitle: string;
 }) {
   return (
-    <div className="flex flex-col p-sm border-primary border-1 rounded">
+    <div className="flex flex-col p-sm border-primary border-1 rounded min-w-60">
       {type && <span>{type}</span>}
       <div className="flex flex-row items-center gap-sm">
         {icon}
         <div className="flex flex-col">
           <span className="text-sm font-medium">{title}</span>
-          <span className="text-sm font-medium text-content6">{format(subtitle, "yyyy-MM-dd HH:mm:ss")}</span>
+          <span className="text-sm font-medium text-content6">
+            {format(subtitle, "yyyy-MM-dd HH:mm:ss")}
+          </span>
         </div>
       </div>
     </div>

@@ -59,6 +59,7 @@ export default async function RecentTransactionsTable({
                             <AccountData
                               name={transaction.acc_name}
                               disableActions
+                              currency={transaction.currency}
                             >
                               {transaction.acc_no}
                             </AccountData>
@@ -74,10 +75,15 @@ export default async function RecentTransactionsTable({
                             {transaction.tofrom_acc_no}
                           </AccountData>
                         </TableCell>
-                        <TableCell
+                        {!showFrom && (<TableCell
                           className={`${TableWidth.currency} text-center`}
                         >
                           {transaction.currency}
+                        </TableCell>)}
+                        <TableCell className={`${TableWidth.description}`}>
+                          <ShortenedSpan maxLength={50}>
+                            {transaction.description}
+                          </ShortenedSpan>
                         </TableCell>
                         <TableCell
                           className={`text-success ${TableWidth.debit} text-right`}
@@ -100,11 +106,6 @@ export default async function RecentTransactionsTable({
                               {transaction.credit}
                             </SensitivityMoneySpan>
                           )}
-                        </TableCell>
-                        <TableCell className={`${TableWidth.description}`}>
-                          <ShortenedSpan maxLength={50}>
-                            {transaction.description}
-                          </ShortenedSpan>
                         </TableCell>
                         <TableCell
                           className={`${TableWidth.balance_after} text-right`}

@@ -211,7 +211,10 @@
     "total-num-of-txns": "{total} ширхэг гүйлгээний төлбөр",
     "num-failed": "{num} амжилтгүй",
     "num-success": "{num} амжилттай",
-    "failed-transactions-amount": "{num} ширхэг гүйлгээ <amount>{amount}</amount> амжилтгүй болсон байна."
+    "failed-transactions-amount": "{num} ширхэг гүйлгээ <amount>{amount}</amount> амжилтгүй болсон байна.",
+    "transaction-created": "Гүйлгээ үүсгэсэн",
+    "first-signature": "1-р гарын үсэг",
+    "second-signature": "2-р гарын үсэг"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",

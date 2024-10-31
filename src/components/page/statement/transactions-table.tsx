@@ -95,6 +95,7 @@ export default function TransactionsTable({
                           ) : (
                             <TransactionAmount
                               balance={transaction.balance_after}
+                              className="group-hover:font-bold"
                             >
                               {transaction.debit}
                             </TransactionAmount>
@@ -108,7 +109,7 @@ export default function TransactionsTable({
                           ) : (
                             <TransactionAmount
                               balance={transaction.balance_after}
-                              className="group-hover:text-danger"
+                              className="group-hover:text-danger group-hover:font-bold"
                             >
                               {-transaction.credit}
                             </TransactionAmount>
@@ -256,8 +257,8 @@ function TransactionAmount({
       currency={currency}
       showPositiveSign
       className={cn(
-        children > 0 ? "text-success-600" : "text-content6",
-        "font-bold",
+        children > 0 ? "text-success" : "text-default-700",
+        "font-semi",
         className
       )}
     >

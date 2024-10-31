@@ -12,7 +12,7 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 import TransactionStatusIcon from "../read/transaction-status-icon";
 import { format } from "date-fns";
 import withCutString from "@/components/atom/with-cut-string";
-import { Tooltip } from "@nextui-org/react";
+import { Popover, PopoverTrigger, Button, PopoverContent } from "@nextui-org/react";
 import TransactionProgress from "./transaction-progress";
 
 export default function TransactionRow({
@@ -40,18 +40,18 @@ export default function TransactionRow({
   const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   return (
-    <TableRow key={txn.trans_id}>
+    <TableRow key={txn.trans_id} className=" group">
       <TableCell
         className={`pl-xl text-content6 text-sm group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
       >
         {displayDate ? format(new Date(displayDate), "HH:mm:ss") : ""}
       </TableCell>
-      <TableCell className="pl-md">
+      <TableCell className="pl-md group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
         <AccountData currency={txn.transactions[0].src_curr} disableActions>
           {txn.transactions[0].src_acc}
         </AccountData>
       </TableCell>
-      <TableCell>
+      <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
         {txn.transactions.length == 1 && (
           <div className="flex flex-row justify-between items-center">
             <AccountData
@@ -72,7 +72,14 @@ export default function TransactionRow({
           </BulkTransactionCellTranslated>
         )}
       </TableCell>
-      <TableCell className="text-end">
+      <TableCell className="w-full group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
+        <ShortenedSpan maxLength={150}>
+          {txn.transactions.length == 1
+            ? txn.transactions[0].description
+            : txn.trans_name}
+        </ShortenedSpan>
+      </TableCell>
+      <TableCell className="text-end group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
         <SensitivityMoneySpan decimal="display">
           {txn.transactions.reduce(
             (totalAmount, txn0) => totalAmount + txn0.amount,
@@ -80,19 +87,19 @@ export default function TransactionRow({
           )}
         </SensitivityMoneySpan>
       </TableCell>
-      <TableCell className="w-full">
-        <ShortenedSpan maxLength={150}>
-          {txn.transactions.length == 1
-            ? txn.transactions[0].description
-            : txn.trans_name}
-        </ShortenedSpan>
+      <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
+        <Popover placement="top" showArrow>
+          <PopoverTrigger>
+            <Button className="px-sm py-xs -mx-sm -my-xs" variant="flat">
+              {txn.trans_status}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <TransactionProgress txn={txn} />
+          </PopoverContent>
+        </Popover>
       </TableCell>
-      <TableCell>
-        <Tooltip content={<TransactionProgress txn={txn} />}>
-          {txn.trans_status}
-        </Tooltip>
-      </TableCell>
-      <TableCell></TableCell>
+      <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary"></TableCell>
     </TableRow>
   );
 }

@@ -16,14 +16,28 @@ export default async function RecentTransactionsTableHeader({
     <Table className={className}>
       <TableHeader>
         <TableRow>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.time}>{t("date")}</Head>
+          <Head rowSpan={showFrom ? 2 : 1} className={TableWidth.time}>
+            {t("date")}
+          </Head>
           {showFrom && <Head>{t("account")}</Head>}
           <Head>{t("account-transferred")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.currency}>{t("currency")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.debit}>{t("income")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.credit}>{t("expense")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.description}>{t("description")}</Head>
-          <Head rowSpan={showFrom?2:1} className={TableWidth.balance_after}>{t("balance")}</Head>
+          {!showFrom && (
+            <Head rowSpan={showFrom ? 2 : 1} className={TableWidth.currency}>
+              {t("currency")}
+            </Head>
+          )}
+          <Head rowSpan={showFrom ? 2 : 1} className={TableWidth.description}>
+            {t("description")}
+          </Head>
+          <Head rowSpan={showFrom ? 2 : 1} className={TableWidth.debit}>
+            {t("income")}
+          </Head>
+          <Head rowSpan={showFrom ? 2 : 1} className={TableWidth.credit}>
+            {t("expense")}
+          </Head>
+          <Head rowSpan={showFrom ? 2 : 1} className={TableWidth.balance_after}>
+            {t("balance")}
+          </Head>
         </TableRow>
       </TableHeader>
       {children}

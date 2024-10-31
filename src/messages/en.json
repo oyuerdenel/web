@@ -210,7 +210,10 @@
     "total-amount": "Total amount",
     "total-num-of-txns": "Sum of {total} transactions",
     "num-failed": "{num} succeeded",
-    "num-success": "{num} failed"
+    "num-success": "{num} failed",
+    "transaction-created": "Transaction created",
+    "first-signature": "1st signature",
+    "second-signature": "2nd signature"
   },
   "statement": {
     "empty": "No statement found",
