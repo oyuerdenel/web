@@ -12,6 +12,8 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 import TransactionStatusIcon from "../read/transaction-status-icon";
 import { format } from "date-fns";
 import withCutString from "@/components/atom/with-cut-string";
+import { Tooltip } from "@nextui-org/react";
+import TransactionProgress from "./transaction-progress";
 
 export default function TransactionRow({
   children,
@@ -34,7 +36,6 @@ export default function TransactionRow({
     txn.approved_date_2 ||
     txn.approved_date_1 ||
     txn.created_date;
-
 
   const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
@@ -79,8 +80,18 @@ export default function TransactionRow({
           )}
         </SensitivityMoneySpan>
       </TableCell>
-      <TableCell className="w-full"><ShortenedSpan maxLength={150}>{txn.transactions.length == 1 ? txn.transactions[0].description : txn.trans_name}</ShortenedSpan></TableCell>
-      <TableCell>{txn.trans_status}</TableCell>
+      <TableCell className="w-full">
+        <ShortenedSpan maxLength={150}>
+          {txn.transactions.length == 1
+            ? txn.transactions[0].description
+            : txn.trans_name}
+        </ShortenedSpan>
+      </TableCell>
+      <TableCell>
+        <Tooltip content={<TransactionProgress txn={txn} />}>
+          {txn.trans_status}
+        </Tooltip>
+      </TableCell>
       <TableCell></TableCell>
     </TableRow>
   );
