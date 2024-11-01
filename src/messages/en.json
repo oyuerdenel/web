@@ -213,7 +213,8 @@
     "num-success": "{num} failed",
     "transaction-created": "Transaction created",
     "first-signature": "1st signature",
-    "second-signature": "2nd signature"
+    "second-signature": "2nd signature",
+    "transaction-completed": "Transaction completed"
   },
   "statement": {
     "empty": "No statement found",

@@ -3,7 +3,7 @@ import { TransactionsByType } from "@/lib/data/types";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
-import { BsClipboard2, BsClipboard2Check } from "react-icons/bs";
+import { BsClipboard2, BsClipboard2Check, BsClipboard2Plus  } from "react-icons/bs";
 
 export default function TransactionProgress({
   txn,
@@ -27,7 +27,7 @@ export default function TransactionProgress({
         type={t("first-signature")}
         title={txn.approved_user_1 || ""}
         subtitle={txn.approved_date_1.substring(-4)}
-        icon={<BsClipboard2Check className="text-primary text-[1rem]" />}
+        icon={<BsClipboard2Plus className="text-primary text-[1rem]" />}
       />
     );
     if (txn.approved_date_2) {
@@ -36,9 +36,19 @@ export default function TransactionProgress({
           type={t("second-signature")}
           title={txn.approved_user_2 || ""}
           subtitle={txn.approved_date_2}
-          icon={<BsClipboard2Check className="text-primary text-[1rem]" />}
+          icon={<BsClipboard2Plus className="text-primary text-[1rem]" />}
         />
       );
+      if (txn.completed_date) {
+        children.push(
+          <Cell
+            type={t("transaction-completed")}
+            title={txn.approved_user_2 || ""}
+            subtitle={txn.completed_date}
+            icon={<BsClipboard2Check className="text-primary text-[1rem]" />}
+          />
+        );
+      }
     }
   }
   return <div className="flex flex-col gap-sm p-md">{children}</div>;

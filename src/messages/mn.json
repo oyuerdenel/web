@@ -214,7 +214,8 @@
     "failed-transactions-amount": "{num} ширхэг гүйлгээ <amount>{amount}</amount> амжилтгүй болсон байна.",
     "transaction-created": "Гүйлгээ үүсгэсэн",
     "first-signature": "1-р гарын үсэг",
-    "second-signature": "2-р гарын үсэг"
+    "second-signature": "2-р гарын үсэг",
+    "transaction-completed": "Гүйлгээ хийгдсэн"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",
