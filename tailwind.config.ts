@@ -101,6 +101,7 @@ const config: Config = {
       fontSize: {
         xs: ["0.5rem", "0.625rem"],
         sm: ["0.625rem", "0.75ren"],
+        tiny: ["0.625rem", "0.75ren"],
         small: ["0.625rem", "0.75ren"],
         base: ["0.75rem", "1rem"],
         medium: ["0.75rem", "1rem"],

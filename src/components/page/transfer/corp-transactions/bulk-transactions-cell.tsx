@@ -9,6 +9,7 @@ import { useTranslations } from "next-intl";
 export default function BulkTransactionCell({
   children,
   type = TransactionStatus.PENDING,
+  ...props
 }: {
   children: TransferTransaction[];
   type?: number;
@@ -53,6 +54,8 @@ export default function BulkTransactionCell({
       onPress={() => {
         setModalIsOpen(true);
       }}
+      size="sm"
+      {...props}
     >
       <DisplayTransactionsButton subtitle={subtitle}>
         {t("bulk-transfer")}

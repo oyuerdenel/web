@@ -1,8 +1,5 @@
-import {
-  TransactionsByType,
-  TransactionStatus,
-  TransferTransaction,
-} from "@/lib/data/types";
+"use client";
+import { TransactionsByType } from "@/lib/data/types";
 import { TableCell, TableRow } from "@/components/ui/table";
 
 import AccountData from "@/components/molecules/account-data";
@@ -12,24 +9,70 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 import TransactionStatusIcon from "../read/transaction-status-icon";
 import { format } from "date-fns";
 import withCutString from "@/components/atom/with-cut-string";
-import { Popover, PopoverTrigger, Button, PopoverContent } from "@nextui-org/react";
+import {
+  Popover,
+  PopoverTrigger,
+  Button,
+  PopoverContent,
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+} from "@nextui-org/react";
 import TransactionProgress from "./transaction-progress";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { processResponse } from "@/lib/utils/client";
+import { toast } from "sonner";
+import { AuthError, BogdError } from "@/lib/utils";
+import { BogdResponse } from "@/types";
+import { useAuth } from "@/components/context/auth";
+import { signTransaction } from "@/actions/transfer";
+import { CancelButton } from "@/components/atom";
 
 export default function TransactionRow({
   children,
-  skipIntlWrap = false,
+  isVerify = false,
 }: {
   children: TransactionsByType;
-  skipIntlWrap?: boolean;
+  isVerify?: boolean;
 }) {
   const txn = children;
-  let BulkTransactionCellTranslated = BulkTransactionCell;
-  if (!skipIntlWrap) {
-    BulkTransactionCellTranslated = WithTranslationsProvider(
-      BulkTransactionCell,
-      ["transfer", "global"]
-    );
-  }
+  const signTransactionWithId = signTransaction.bind(null, txn.trans_id);
+  const [approveModalIsOpen, setApproveVisible] = useState(false);
+  const [pending, setPending] = useState(false);
+
+  const { onOpenAuthRequiredModal } = useAuth();
+  const t = useTranslations("transfer");
+
+  const handleApproveButton = () => {
+    setApproveVisible(true);
+  };
+
+  const handleApproveModalClose = () => {
+    setApproveVisible(false);
+  };
+
+  const handleApprove = async () => {
+    setPending(true);
+    try {
+      const response = (await signTransactionWithId()) as BogdResponse<any>;
+      const processedResponse = processResponse(response);
+      toast.success(t("success"));
+    } catch (e) {
+      // console.log("handleApprove.catch: ", e);
+      if (e instanceof AuthError) {
+        onOpenAuthRequiredModal("/verify/transfer");
+      } else if (e instanceof BogdError) {
+        toast.error(e.message);
+      } else {
+        toast.error(e as string);
+      }
+    }
+    setPending(false);
+    setApproveVisible(false);
+  };
 
   const displayDate =
     txn.completed_date ||
@@ -67,9 +110,9 @@ export default function TransactionRow({
           </div>
         )}
         {txn.transactions.length > 1 && (
-          <BulkTransactionCellTranslated type={txn.status}>
+          <BulkTransactionCell type={txn.status}>
             {txn.transactions}
-          </BulkTransactionCellTranslated>
+          </BulkTransactionCell>
         )}
       </TableCell>
       <TableCell className="w-full group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
@@ -90,7 +133,7 @@ export default function TransactionRow({
       <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
         <Popover placement="top" showArrow>
           <PopoverTrigger>
-            <Button className="px-sm py-xs -mx-sm -my-xs" variant="flat">
+            <Button className="px-sm py-xs -mx-sm -my-xs" variant="flat" size="sm">
               {txn.trans_status}
             </Button>
           </PopoverTrigger>
@@ -99,7 +142,53 @@ export default function TransactionRow({
           </PopoverContent>
         </Popover>
       </TableCell>
-      <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary"></TableCell>
+      {isVerify && (
+        <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary h-full">
+          <Button size="sm">{t && t("cancel-transfer")}</Button>
+          <Button color="primary" onPress={handleApproveButton} size="sm" className="ml-xs">
+            {t && t("approve-transfer")}
+          </Button>
+          <ApproveTransferModal
+            isOpen={approveModalIsOpen}
+            onClose={handleApproveModalClose}
+            onApprove={handleApprove}
+            pending={pending}
+          />
+        </TableCell>
+      )}
     </TableRow>
+  );
+}
+
+function ApproveTransferModal({
+  pending,
+  isOpen,
+  onClose,
+  onApprove,
+}: {
+  pending: boolean;
+  isOpen: boolean;
+  onClose: () => void;
+  onApprove: () => void;
+}) {
+  const t = useTranslations("global");
+  return (
+    <Modal isOpen={isOpen} onClose={onClose}>
+      <ModalContent>
+        <ModalHeader></ModalHeader>
+        <ModalBody>{t("are-you-sure")}</ModalBody>
+        <ModalFooter>
+          <CancelButton onPress={onClose} />
+          <Button
+            isLoading={pending}
+            isDisabled={pending}
+            color="primary"
+            onPress={onApprove}
+          >
+            {t("approve")}
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
   );
 }

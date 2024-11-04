@@ -8,9 +8,11 @@ const lodash = require("lodash");
 
 export default function TransactionsBody({
   children,
+  isVerify = false,
   skipIntlWrap = false,
 }: {
   children: TransactionsByType[];
+  isVerify?: boolean;
   skipIntlWrap?: boolean;
 }) {
   children.forEach((txn) => {
@@ -45,10 +47,7 @@ export default function TransactionsBody({
               </TableCell>
             </TableRow>
             {transactions.map((txn) => (
-              <TransactionRowTranslated
-                key={txn.trans_id}
-                skipIntlWrap={skipIntlWrap}
-              >
+              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify}>
                 {txn}
               </TransactionRowTranslated>
             ))}

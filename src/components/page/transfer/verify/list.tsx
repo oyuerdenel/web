@@ -32,8 +32,8 @@ export default async function PendingVerificationTransactionsList() {
   setTransactionStatuses(verificationPendingTransactions.data.list, "verify");
 
   return (
-    <CorpTransactionsTable>
-      <TransactionsBody>
+    <CorpTransactionsTable hasActions>
+      <TransactionsBody isVerify>
         {verificationPendingTransactions.data.list}
       </TransactionsBody>
     </CorpTransactionsTable>
