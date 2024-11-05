@@ -24,6 +24,7 @@ export default function TransactionProgress({
   if (txn.approved_date_1) {
     children.push(
       <Cell
+        key={`first_sign`}
         type={t("first-signature")}
         title={txn.approved_user_1 || ""}
         subtitle={txn.approved_date_1.substring(-4)}
@@ -33,6 +34,7 @@ export default function TransactionProgress({
     if (txn.approved_date_2) {
       children.push(
         <Cell
+          key={`second_sign`}
           type={t("second-signature")}
           title={txn.approved_user_2 || ""}
           subtitle={txn.approved_date_2}
@@ -42,6 +44,7 @@ export default function TransactionProgress({
       if (txn.completed_date) {
         children.push(
           <Cell
+            key={`transaction_complete`}
             type={t("transaction-completed")}
             title={txn.approved_user_2 || ""}
             subtitle={txn.completed_date}

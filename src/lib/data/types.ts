@@ -112,6 +112,7 @@ export const TransactionStatus = {
   COMPLETE: 1,
   PENDING_VERIFICATION: 2,
   PENDING_APPROVAL: 3,
+  PENDING_SEND_APPROVAL: 4,
 };
 
 export type TransferTransaction = {

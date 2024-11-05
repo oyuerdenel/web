@@ -18,7 +18,8 @@ export default function Links(
       icon: "transaction",
     },
     isCorporate &&
-      roles.includes(ROLES.VERIFY_TRANSFER) && {
+      (roles.includes(ROLES.VERIFY_TRANSFER) ||
+        roles.includes(ROLES.TRANSFER)) && {
         name: t("verify-transfer"),
         link: "/verify/transfer",
         icon: "transaction",

@@ -11,6 +11,8 @@ export const setTransactionStatuses = (
       case "хүлээгдэж буй":
         if (force?.toLowerCase() === "verify") {
           txn.status = TransactionStatus.PENDING_VERIFICATION;
+        } else if (force?.toLowerCase() === "send") {
+          txn.status = TransactionStatus.PENDING_SEND_APPROVAL;
         } else {
           txn.status = TransactionStatus.PENDING;
         }
@@ -25,7 +27,11 @@ export const setTransactionStatuses = (
         txn.status = TransactionStatus.PENDING; //хүлээгдэж буй
         break;
       case "хянасан (2-р гарын үсэг)":
-        txn.status = TransactionStatus.PENDING_APPROVAL; //гүйлгээ илгээх
+        if (force?.toLowerCase() === "send") {
+          txn.status = TransactionStatus.PENDING_SEND_APPROVAL; //гүйлгээ илгээхelse {
+        } else {
+          txn.status = TransactionStatus.PENDING_APPROVAL;
+        }
         break;
     }
   });

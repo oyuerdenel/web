@@ -216,7 +216,9 @@
     "second-signature": "2nd signature",
     "transaction-completed": "Transaction completed",
     "cancel-this-transfer": "Are you sure you want to cancel this transfer?",
-    "success-cancel": "Transaction cancelled successfully"
+    "success-cancel": "Transaction cancelled successfully",
+    "send-transfer": "Process transfer",
+    "process-txn-prompt": "Are you sure you want to process this transaction?"
   },
   "statement": {
     "empty": "No statement found",

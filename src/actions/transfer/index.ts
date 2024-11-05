@@ -38,11 +38,15 @@ export async function signTransaction(transId: string) {
   return updateTransaction(transId, "verify");
 }
 
+export async function processTransaction(transId: string) {
+  return updateTransaction(transId, "transfer");
+}
+
 export async function cancelTransaction(transId: string) {
   return updateTransaction(transId, "cancel");
 }
 
-async function updateTransaction(transId: string, status: "verify" | "cancel") {
+async function updateTransaction(transId: string, status: "verify" | "cancel" | "transfer") {
   var response: ApiResponse<any> | undefined = undefined;
 
   try {
