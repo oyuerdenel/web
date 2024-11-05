@@ -128,6 +128,7 @@ export default function StatementFilter({
           isRequired
           name="account_no"
           defaultAccount={searchParams?.account_no?.toString()}
+          className="w-[16rem]"
         />
         <div className="flex flex-row gap-2 sm:items-end">
           <div className="flex flex-col gap-1">
