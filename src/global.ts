@@ -31,3 +31,5 @@ export const ROLES = {
   VERIFY_TRANSFER: "VERIFY",
   READ: "READ",
 }
+
+export const NAV_BAR_HEIGHT = 80;

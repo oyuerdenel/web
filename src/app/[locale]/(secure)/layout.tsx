@@ -10,6 +10,8 @@ import Nav from "@/components/organism/nav";
 import ResizableLayout from "@/components/organism/resizable-layout";
 import Links from "@/lib/menu";
 
+import { NAV_BAR_HEIGHT } from "@/global";
+
 export default async function Layout({
   children,
 }: {
@@ -34,7 +36,6 @@ export default async function Layout({
 
   const links = Links(isCorporate(session), session.roles, t);
 
-  const NAV_BAR_HEIGHT = 80;
   return (
     <div className="h-full">
       <NavWithTranslations
