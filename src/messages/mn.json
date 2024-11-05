@@ -215,7 +215,9 @@
     "transaction-created": "Гүйлгээ үүсгэсэн",
     "first-signature": "1-р гарын үсэг",
     "second-signature": "2-р гарын үсэг",
-    "transaction-completed": "Гүйлгээ хийгдсэн"
+    "transaction-completed": "Гүйлгээ хийгдсэн",
+    "cancel-this-transfer": "Энэ гүйлгээг цуцлахад итгэлтэй байна уу?",
+    "success-cancel": "Гүйлгээг амжилттай цуцлалаа"
   },
   "statement": {
     "empty": "Тохирох гүйлгээ олдсонгүй",

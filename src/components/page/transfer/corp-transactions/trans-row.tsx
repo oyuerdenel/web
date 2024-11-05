@@ -28,8 +28,9 @@ import { toast } from "sonner";
 import { AuthError, BogdError } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
-import { signTransaction } from "@/actions/transfer";
+import { cancelTransaction, signTransaction } from "@/actions/transfer";
 import { CancelButton } from "@/components/atom";
+import PromptModal from "@/components/molecules/prompt-modal";
 
 export default function TransactionRow({
   children,
@@ -39,8 +40,10 @@ export default function TransactionRow({
   isVerify?: boolean;
 }) {
   const txn = children;
+  const cancelTransactionWithId = cancelTransaction.bind(null, txn.trans_id);
   const signTransactionWithId = signTransaction.bind(null, txn.trans_id);
   const [approveModalIsOpen, setApproveVisible] = useState(false);
+  const [cancelModalIsOpen, setCancelVisible] = useState(false);
   const [pending, setPending] = useState(false);
 
   const { onOpenAuthRequiredModal } = useAuth();
@@ -49,8 +52,35 @@ export default function TransactionRow({
   const handleApproveButton = () => {
     setApproveVisible(true);
   };
+  const handleCancelButton = () => {
+    setCancelVisible(true);
+  };
 
   const handleApproveModalClose = () => {
+    setApproveVisible(false);
+  };
+
+  const handleCancelModalClose = () => {
+    setCancelVisible(false);
+  };
+
+  const handleCancel = async () => {
+    setPending(true);
+    try {
+      const response = (await cancelTransactionWithId()) as BogdResponse<any>;
+      const processedResponse = processResponse(response);
+      toast.success(t("success-cancel"));
+    } catch (e) {
+      // console.log("handleApprove.catch: ", e);
+      if (e instanceof AuthError) {
+        onOpenAuthRequiredModal("/verify/transfer");
+      } else if (e instanceof BogdError) {
+        toast.error(e.message);
+      } else {
+        toast.error(e as string);
+      }
+    }
+    setPending(false);
     setApproveVisible(false);
   };
 
@@ -133,7 +163,11 @@ export default function TransactionRow({
       <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary">
         <Popover placement="top" showArrow>
           <PopoverTrigger>
-            <Button className="px-sm py-xs -mx-sm -my-xs" variant="flat" size="sm">
+            <Button
+              className="px-sm py-xs -mx-sm -my-xs"
+              variant="flat"
+              size="sm"
+            >
               {txn.trans_status}
             </Button>
           </PopoverTrigger>
@@ -144,10 +178,26 @@ export default function TransactionRow({
       </TableCell>
       {isVerify && (
         <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary h-full">
-          <Button size="sm">{t && t("cancel-transfer")}</Button>
-          <Button color="primary" onPress={handleApproveButton} size="sm" className="ml-xs">
+          <Button size="sm" onPress={handleCancelButton}>
+            {t && t("cancel-transfer")}
+          </Button>
+          <Button
+            color="primary"
+            onPress={handleApproveButton}
+            size="sm"
+            className="ml-xs"
+          >
             {t && t("approve-transfer")}
           </Button>
+          <PromptModal
+            isOpen={cancelModalIsOpen}
+            onClose={handleCancelModalClose}
+            onApprove={handleCancel}
+            pending={pending}
+            title={t("cancel-transfer")}
+            prompt={t("cancel-this-transfer")}
+            positiveText={t("cancel-transfer")}
+          />
           <ApproveTransferModal
             isOpen={approveModalIsOpen}
             onClose={handleApproveModalClose}

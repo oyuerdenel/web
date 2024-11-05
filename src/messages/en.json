@@ -214,7 +214,9 @@
     "transaction-created": "Transaction created",
     "first-signature": "1st signature",
     "second-signature": "2nd signature",
-    "transaction-completed": "Transaction completed"
+    "transaction-completed": "Transaction completed",
+    "cancel-this-transfer": "Are you sure you want to cancel this transfer?",
+    "success-cancel": "Transaction cancelled successfully"
   },
   "statement": {
     "empty": "No statement found",
