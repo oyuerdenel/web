@@ -31,8 +31,6 @@ export default async function PendingVerificationTransactionsList() {
   }
   setTransactionStatuses(verificationPendingTransactions.data.list, "send");
 
-  console.log("list: ", verificationPendingTransactions.data.list);
-
   return (
     <CorpTransactionsTable hasActions>
       <TransactionsBody isVerify>
