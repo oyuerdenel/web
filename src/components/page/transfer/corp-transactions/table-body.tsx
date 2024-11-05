@@ -3,6 +3,7 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { Fragment } from "react";
 import TransactionRow from "./trans-row";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+import { getUnixTime } from "date-fns";
 
 const lodash = require("lodash");
 
@@ -26,6 +27,10 @@ export default function TransactionsBody({
     txn.date = date.substring(0, 10);
   });
 
+  children.sort(
+    (a: TransactionsByType, b: TransactionsByType) =>
+      getUnixTime(b.date as string) - getUnixTime(a.date as string)
+  );
   const groupedData: [] = lodash.groupBy(children, "date");
 
   let TransactionRowTranslated = TransactionRow;
