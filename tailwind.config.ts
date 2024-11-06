@@ -76,6 +76,12 @@ const darkBase = {
     content4: "#555554",
     content5: "#707070",
     content6: "#8c8c8c",
+    white50: "#090B09",
+    white100: "#232422",
+    white200: "#3c3b3a",
+    white300: "#555554",
+    white400: "#707070",
+    white500: "#8c8c8c",
     primary: {
       500: "#05C48E",
       400: "#00A075",
