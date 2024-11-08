@@ -256,7 +256,19 @@
     "time": "Time",
     "select-daterange": "Select date range",
     "filter": "Filter",
-    "account-transferred": "Account Transferred"
+    "account-transferred": "Account Transferred",
+    "filter-noun":"Filter",
+    "filter-range-today":"Today",
+    "filter-range-3days":"Last 3 days",
+    "filter-range-7days":"Last 7 days",
+    "filter-range-1month":"Last 1 month",
+    "filter-range-3months":"Last 3 months",
+    "filter-account":"Filter by account",
+    "filter-amount":"Filter by amount",
+    "filter-min-amount":"Min amount",
+    "filter-max-amount":"Max amount",
+    "filter-description":"Filter by desription",
+    "filter-clear":"Clear"
   },
   "bpay": {
     "loading": "Loading",

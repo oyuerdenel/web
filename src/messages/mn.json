@@ -257,7 +257,19 @@
     "time": "Цаг",
     "select-daterange": "Хугацаа сонгох",
     "filter": "Шүүх",
-    "account-transferred": "Харилцсан данс"
+    "account-transferred": "Харилцсан данс",
+    "filter-noun":"ШҮҮЛТҮҮР",
+    "filter-range-today":"Өнөөдөр",
+    "filter-range-3days":"Сүүлийн 3 хоног",
+    "filter-range-7days":"Сүүлийн 7 хоног",
+    "filter-range-1month":"Сүүлийн 1 сар",
+    "filter-range-3months":"Сүүлийн 3 сар",
+    "filter-account":"Дансны дугаараа шүүх",
+    "filter-amount":"Мөнгөн дүнгээр шүүх",
+    "filter-min-amount":"Доод дүн",
+    "filter-max-amount":"Дээд дүн",
+    "filter-description":"Гүйлгээний утгаар шүүх",
+    "filter-clear":"Цэвэрлэх"
   },
   "bpay": {
     "loading": "Ачааллаж байна",
