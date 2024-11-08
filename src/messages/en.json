@@ -218,7 +218,8 @@
     "cancel-this-transfer": "Are you sure you want to cancel this transfer?",
     "success-cancel": "Transaction cancelled successfully",
     "send-transfer": "Process transfer",
-    "process-txn-prompt": "Are you sure you want to process this transaction?"
+    "process-txn-prompt": "Are you sure you want to process this transaction?",
+    "list-empty": "No data"
   },
   "statement": {
     "empty": "No statement found",

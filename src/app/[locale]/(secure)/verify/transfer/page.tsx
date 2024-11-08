@@ -1,14 +1,11 @@
-import PendingVerificationTransactions from "@/components/page/transfer/verify/list";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+import TransactionsList from "@/components/page/transfer/corp-transactions/list";
 
-export default function Page() {
-  const PendingVerificationTransactionsWithTranslations =
-    WithTranslationsProvider(PendingVerificationTransactions, [
-      "global",
-      "transfer",
-    ]);
+export default function Page(props: any) {
+  const TransactionsWithTranslations = WithTranslationsProvider(
+    TransactionsList,
+    ["global", "transfer"]
+  );
 
-  return <PendingVerificationTransactionsWithTranslations />;
+  return <TransactionsWithTranslations listType={"verify"} />;
 }
-
-//GET_TRANSACTIONS_LIST

@@ -1,11 +1,11 @@
-import PendingTransactions from "@/components/page/transfer/pending/list";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
+import TransactionsList from "@/components/page/transfer/corp-transactions/list";
 
-export default function Page() {
-  const PendingTransactionsWithTranslations = WithTranslationsProvider(
-    PendingTransactions,
+export default function Page(props: any) {
+  const TransactionsWithTranslations = WithTranslationsProvider(
+    TransactionsList,
     ["global", "transfer"]
   );
 
-  return <PendingTransactionsWithTranslations />;
+  return <TransactionsWithTranslations listType={"pending"} />;
 }

@@ -1,13 +1,13 @@
-import ApproveTransactions from "@/components/page/transfer/approve/list";
+import TransactionsList from "@/components/page/transfer/corp-transactions/list";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default function Page() {
-  const PendingTransactionsWithTranslations = WithTranslationsProvider(
-    ApproveTransactions,
+  const TransactionsWithTranslations = WithTranslationsProvider(
+    TransactionsList,
     ["global", "transfer"]
   );
 
-  return <PendingTransactionsWithTranslations />;
+  return <TransactionsWithTranslations listType={"transfer"} />;
 }
 
 //GET_TRANSACTIONS_LIST

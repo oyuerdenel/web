@@ -17,6 +17,7 @@ export default function ReadTransactionsList() {
   const [transactions, setTransactions] = useState(
     null as TransactionListResponse | null
   );
+
   useEffect(() => {
     getCorpTransactionsList("read")
       .then((rsp: BogdResponse<TransactionListResponse>) => {
@@ -36,10 +37,6 @@ export default function ReadTransactionsList() {
         }
       });
   }, []);
-
-  if (!transactions?.list?.length) {
-    return <span>{t("list-empty")}</span>;
-  }
 
   return <FilteredTransactions data={transactions?.list} />;
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { TransactionsByType } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import CorpTransactionsTable from "../corp-transactions/table";
@@ -11,7 +11,7 @@ import Filter from "./filter";
 export default function FilteredTransactions({
   data,
 }: {
-  data: TransactionsByType[];
+  data?: TransactionsByType[];
 }) {
   const { data: session } = useSession();
   if (!session) redirect("/login?callbackUrl=/verify/transfer/read");
@@ -21,34 +21,49 @@ export default function FilteredTransactions({
 
   const { setHeader } = useContext(LayoutContext);
 
-  const handleFilterChange = (filter: string) => {
-    switch (filter) {
-      case "success":
-        setFiltered(
-          data.filter((obj) => obj.transactions.every((item) => !item.success))
-        );
-        break;
-      case "failure":
-        setFiltered(
-          data.filter((obj) => obj.transactions.some((item) => item.success))
-        );
-        break;
-      default:
-      case "all":
-        setFiltered(data);
-        break;
-    }
-  };
+  const handleFilterChange = useCallback(
+    (filter: string) => {
+      if (data) {
+        switch (filter) {
+          case "success":
+            setFiltered(
+              data.filter((obj) =>
+                obj.transactions.every((item) => !item.success)
+              )
+            );
+            break;
+          case "failure":
+            setFiltered(
+              data.filter((obj) =>
+                obj.transactions.some((item) => item.success)
+              )
+            );
+            break;
+          default:
+          case "all":
+            setFiltered(data);
+            break;
+        }
+      }
+    },
+    [data]
+  );
 
   useEffect(() => {
     setHeader(<Filter onChange={handleFilterChange} />);
   }, []);
 
+  useEffect(() => {
+    setFiltered(data);
+  }, [data]);
+
+  if (!filtered || !filtered?.length) {
+    return <span>{t("list-empty")}</span>;
+  }
+
   return (
-    <div>
-      <CorpTransactionsTable>
-        <TransactionsBody skipIntlWrap>{filtered}</TransactionsBody>
-      </CorpTransactionsTable>
-    </div>
+    <CorpTransactionsTable>
+      <TransactionsBody skipIntlWrap>{filtered}</TransactionsBody>
+    </CorpTransactionsTable>
   );
 }
