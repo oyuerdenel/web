@@ -1,42 +1,45 @@
-import { APIS, callApi } from "@/lib/data/api.server";
-import { ApiResponse, TransactionListResponse } from "@/lib/data/types";
+"use client";
+import { TransactionListResponse } from "@/lib/data/types";
 import { AuthError, setTransactionStatuses } from "@/lib/utils";
-import { redirect } from "next/navigation";
-import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import { getTranslations } from "next-intl/server";
 import FilteredTransactions from "@/components/page/transfer/read/filtered-transactions";
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
+import { getCorpTransactionsList } from "@/actions/transfer";
+import { BogdResponse } from "@/types";
+import { processResponse } from "@/lib/utils/client";
+import { toast } from "sonner";
 
-export default async function PendingVerificationTransactionsList() {
-  var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
-  const ReadTransactionWithTranslations = WithTranslationsProvider(
-    FilteredTransactions,
-    ["global", "transfer"]
+export default function ReadTransactionsList() {
+  const t = useTranslations("global");
+  const router = useRouter();
+
+  const [transactions, setTransactions] = useState(
+    null as TransactionListResponse | null
   );
-  try {
-    verificationPendingTransactions = (await callApi(
-      APIS.GET_TRANSACTIONS_LIST,
-      { list_type: "read" }
-    )) as ApiResponse<TransactionListResponse>;
-  } catch (e) {
-    if (e instanceof AuthError) {
-      redirect("/login?callbackUrl=/transfer/read");
-    } else {
-      throw e;
-    }
-  }
+  useEffect(() => {
+    getCorpTransactionsList("read")
+      .then((rsp: BogdResponse<TransactionListResponse>) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((resp) => {
+        setTransactionStatuses(resp.list);
+        setTransactions(resp);
+      })
+      .catch((e) => {
+        if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (e instanceof AuthError) {
+          router.push("/login?callbackUrl=/verify/transfer/read");
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      });
+  }, []);
 
-  if (!verificationPendingTransactions.data?.list?.length) {
-    const t = await getTranslations("global");
+  if (!transactions?.list?.length) {
     return <span>{t("list-empty")}</span>;
   }
 
-  setTransactionStatuses(verificationPendingTransactions.data.list);
-
-  return (
-    <div>
-      <ReadTransactionWithTranslations
-        data={verificationPendingTransactions.data?.list}
-      />
-    </div>
-  );
+  return <FilteredTransactions data={transactions?.list} />;
 }

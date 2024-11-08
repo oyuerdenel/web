@@ -12,7 +12,7 @@ import { isCorporate as isCorporateSession } from "@/lib/utils/server";
 import { BogdResponse } from "@/types";
 import { authOptions } from "@/app/auth.config";
 import { getServerSession } from "next-auth";
-import { APIS, callApi } from "@/lib/data/api.server";
+import Api, { APIS, callApi } from "@/lib/data/api.server";
 import {
   ApiResponse,
   Currency,
@@ -46,7 +46,22 @@ export async function cancelTransaction(transId: string) {
   return updateTransaction(transId, "cancel");
 }
 
-async function updateTransaction(transId: string, status: "verify" | "cancel" | "transfer") {
+export async function getCorpTransactionsList(
+  list_type: string | "read" | "verify" | "transfer" | "pending"
+) {
+
+  try {
+    const resp = await Api.getCorpTransactionsList(list_type);
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+async function updateTransaction(
+  transId: string,
+  status: "verify" | "cancel" | "transfer"
+) {
   var response: ApiResponse<any> | undefined = undefined;
 
   try {

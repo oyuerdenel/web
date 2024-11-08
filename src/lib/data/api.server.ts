@@ -28,7 +28,12 @@ import {
 } from "@/lib/utils";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
-import { ApiResponse, StatementRequestBody, StatementResponse } from "./types";
+import {
+  ApiResponse,
+  StatementRequestBody,
+  StatementResponse,
+  TransactionListResponse,
+} from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
 
@@ -36,6 +41,13 @@ export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
 
 const Api = {
+  getCorpTransactionsList: (
+    list_type: string | "read" | "verify" | "transfer" | "pending"
+  ) =>
+    callApi(APIS.GET_TRANSACTIONS_LIST, { list_type }) as Promise<
+      ApiResponse<TransactionListResponse>
+    >,
+
   getStatementList: (body: StatementRequestBody) => {
     return callApi(APIS.STATEMENT, body) as Promise<
       ApiResponse<StatementResponse>

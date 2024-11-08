@@ -5,9 +5,12 @@ export default function corpTransVerifyMenuLinks({
   session,
   isCorporate = false,
 }: {
-  session: Session;
+  session?: Session | null;
   isCorporate: boolean;
 }) {
+  if (!session) {
+    return [];
+  }
   const { roles } = session;
 
   var links: ({ name: string; href: string; icon?: string } | undefined)[] = [

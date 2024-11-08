@@ -1,14 +1,13 @@
 import ApproveTransactions from "@/components/page/transfer/approve/list";
-import { Suspense } from "react";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
-export default async function Page() {
-  return (
-    <div>
-      <Suspense fallback="loading...">
-        <ApproveTransactions />
-      </Suspense>
-    </div>
+export default function Page() {
+  const PendingTransactionsWithTranslations = WithTranslationsProvider(
+    ApproveTransactions,
+    ["global", "transfer"]
   );
+
+  return <PendingTransactionsWithTranslations />;
 }
 
 //GET_TRANSACTIONS_LIST

@@ -1,38 +1,50 @@
-import { APIS, callApi } from "@/lib/data/api.server";
-import { ApiResponse, TransactionListResponse } from "@/lib/data/types";
+"use client"
+import { TransactionListResponse } from "@/lib/data/types";
 import { AuthError, setTransactionStatuses } from "@/lib/utils";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import CorpTransactionsTable from "../corp-transactions/table";
 import TransactionsBody from "../corp-transactions/table-body";
+import { useContext, useEffect, useState } from "react";
+import { getCorpTransactionsList } from "@/actions/transfer";
+import { BogdResponse } from "@/types";
+import { processResponse } from "@/lib/utils/client";
+import { useTranslations } from "next-intl";
+import { LayoutContext } from "@/app/[locale]/(secure)/verify/transfer/client-layout";
 
-export default async function PendingTransactionsList() {
-  var verificationPendingTransactions: ApiResponse<TransactionListResponse>;
-  try {
-    verificationPendingTransactions = (await callApi(
-      APIS.GET_TRANSACTIONS_LIST,
-      { list_type: "pending" }
-    )) as ApiResponse<TransactionListResponse>;
-  } catch (e) {
-    if (e instanceof AuthError) {
-      redirect("/login?callbackUrl=/transfer/pending");
-    } else {
-      throw e;
-    }
-  }
+export default function PendingTransactionsList() {
+  const { setHeader } = useContext(LayoutContext);
 
-  if (!verificationPendingTransactions.data?.list?.length) {
-    const t = await getTranslations("global");
+  const t = useTranslations("global");
+  const [transactions, setTransactions] = useState(
+    null as unknown as TransactionListResponse
+  );
+
+  useEffect(() => {
+    setHeader();
+    getCorpTransactionsList("pending")
+      .then((resp: BogdResponse<TransactionListResponse>) =>
+        Promise.resolve(processResponse(resp))
+      )
+      .then((resp: TransactionListResponse) => {
+        setTransactionStatuses(resp.list);
+        setTransactions(resp);
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          redirect("/login?callbackUrl=/transfer/pending");
+        } else {
+          throw e;
+        }
+      });
+  }, []);
+
+  if (!transactions?.list?.length) {
     return <span>{t("list-empty")}</span>;
   }
 
-  setTransactionStatuses(verificationPendingTransactions.data.list);
-
   return (
     <CorpTransactionsTable>
-      <TransactionsBody>
-        {verificationPendingTransactions.data.list}
-      </TransactionsBody>
+      <TransactionsBody skipIntlWrap>{transactions.list}</TransactionsBody>
     </CorpTransactionsTable>
   );
 }

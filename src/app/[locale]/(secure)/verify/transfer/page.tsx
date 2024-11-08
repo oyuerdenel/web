@@ -1,19 +1,14 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/app/auth.config";
 import PendingVerificationTransactions from "@/components/page/transfer/verify/list";
-import { Suspense } from "react";
-import { getTranslations } from "next-intl/server";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
-export default async function Page() {
-  const session = await getServerSession(authOptions);
+export default function Page() {
+  const PendingVerificationTransactionsWithTranslations =
+    WithTranslationsProvider(PendingVerificationTransactions, [
+      "global",
+      "transfer",
+    ]);
 
-  return (
-    <div>
-      <Suspense fallback={"loading..."}>
-        <PendingVerificationTransactions />
-      </Suspense>
-    </div>
-  );
+  return <PendingVerificationTransactionsWithTranslations />;
 }
 
 //GET_TRANSACTIONS_LIST
