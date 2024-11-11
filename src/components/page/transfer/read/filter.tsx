@@ -8,7 +8,6 @@ export default function Filter({
 }) {
   const t = useTranslations("transfer");
   const handleSubmit = (value: string) => {
-    console.log("handleSubmit", value);
     onChange(value);
   };
 
