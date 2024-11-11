@@ -264,31 +264,34 @@ export default function StatementTable({
                           <Container_Amount label={t('filter-min-amount')}>
                             <FilterInput
                               change={filterArray.minAmountFilter !== initialFilterValue.minAmountFilter}
-                              type="number"
                               name="min_amount"
-                              placeholder="10.000"
-                              value={filterArray.minAmountFilter.toString()}
-                              onChange={(e) =>
-                                setFilterArray({
-                                  ...filterArray,
-                                  minAmountFilter: Number(e.target.value),
-                                })
-                              }
+                              placeholder="10.00"
+                              value={format.number(filterArray.minAmountFilter, { maximumFractionDigits: 2 })}
+                              onChange={(e) =>{
+                                var numericValue = toNumber(e.target.value);
+                                if (!isNaN(numericValue)) {
+                                  setFilterArray({
+                                    ...filterArray,
+                                    minAmountFilter: numericValue,
+                                  });
+                                }
+                              }}
                             />
                           </Container_Amount>
                           <Container_Amount label={t('filter-max-amount')}>
                             <FilterInput
                               change={filterArray.maxAmountFilter !== initialFilterValue.maxAmountFilter}
-                              type="number"
                               name="max_amount"
                               placeholder="000000000"
-                              value={filterArray.maxAmountFilter.toString()}
-                              onChange={(e) =>
+                              value={format.number(filterArray.maxAmountFilter, { maximumFractionDigits: 2 })}
+                              onChange={(e) =>{
+                                var numericValue = toNumber(e.target.value);
+                                numericValue = !isNaN(numericValue) ? numericValue : filterArray.maxAmountFilter
                                 setFilterArray({
                                   ...filterArray,
-                                  maxAmountFilter: Number(e.target.value),
-                                })
-                              }
+                                  maxAmountFilter: numericValue,
+                                });
+                              }}
                             />
                           </Container_Amount>
                         </div>
