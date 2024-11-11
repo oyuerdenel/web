@@ -23,7 +23,6 @@ export default function FilteredTransactions({
 
   const handleFilterChange = useCallback(
     (filter: string) => {
-      console.log("filter", filter);
       if (data) {
         switch (filter) {
           case "success":
