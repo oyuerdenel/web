@@ -2,9 +2,14 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { TableWidth } from "./statement-header";
 import { Skeleton } from "@nextui-org/react";
 import StatementHeader from "./statement-header";
-export default function StatementSkeleton() {
+import clsx from "clsx";
+export default function StatementSkeleton({
+  className,
+}: {
+  className?: string;
+}) {
   return (
-    <StatementHeader className="min-w-[67rem]">
+    <StatementHeader className={clsx("min-w-[67rem]", className)}>
       <TableBody>
         <TableRow>
           <TableCell className={`${TableWidth.date} w-28 `}>

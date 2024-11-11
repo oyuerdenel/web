@@ -82,14 +82,14 @@ export default function StatementTable({
         searchParams={clientSearchParams}
         onFilter={handleFilter}
       />
-      <div className="min-h-32 flex w-fit shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
-        {!statementList && <StatementSkeleton />}
+      <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto w-full">
+        {!statementList && <StatementSkeleton className="w-full" />}
         {statementList && (
           <TransactionsTable
             filtered={clientSearchParams.type != "all"}
             transactionsResponse={statementList}
             transactions={transactions}
-            className="min-w-[65.625rem]"
+            className="min-w-[65.625rem] w-full"
           />
         )}
       </div>

@@ -59,7 +59,7 @@ export default function TransactionsTable({
                         </TableCell>
                         {showFrom && (
                           <TableCell
-                            className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                            className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
                           >
                             <AccountData
                               name={transaction.acc_name}
@@ -70,7 +70,7 @@ export default function TransactionsTable({
                           </TableCell>
                         )}
                         <TableCell
-                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
                         >
                           <AccountData
                             name={transaction.tofrom_acc_name}
