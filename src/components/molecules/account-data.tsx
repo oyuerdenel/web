@@ -38,7 +38,9 @@ export default function AccountData({
       )}
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
-          <span className="whitespace-nowrap">{`${children}${currency ? " " + currency.toUpperCase() : ""}`}</span>
+          <span className="whitespace-nowrap">{`${children}${
+            currency ? " " + currency.toUpperCase() : ""
+          }`}</span>
           {!disableActions && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button
@@ -46,7 +48,7 @@ export default function AccountData({
                 variant="light"
                 className="w-lg h-lg min-w-lg"
                 onPress={() => {
-                  navigator.clipboard.writeText(children);
+                  navigator?.clipboard?.writeText(children);
                   toast.info(`${children} ${t("copied")}`);
                 }}
               >

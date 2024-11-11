@@ -68,7 +68,7 @@ export default function AccountCard({ account }: { account: Account }) {
             className="w-xl h-xl min-w-xl"
             content={t("copy-account-number")}
             onPress={() => {
-              navigator.clipboard.writeText(account.account_no);
+              navigator?.clipboard?.writeText(account.account_no);
               toast.info(`${account.account_no} ${t("copied")}`);
             }}
           >
