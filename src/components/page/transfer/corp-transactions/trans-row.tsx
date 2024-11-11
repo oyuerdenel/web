@@ -197,7 +197,7 @@ export default function TransactionRow({
         <Popover placement="top" showArrow>
           <PopoverTrigger>
             <Button
-              className="px-sm py-xs -mx-sm -my-xs"
+              className="px-sm py-xs -mx-sm -my-xs text-sm"
               variant="flat"
               size="sm"
             >

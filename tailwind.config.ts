@@ -105,19 +105,19 @@ const config: Config = {
     extend: {
       // Богд үндсэн өнгө, ямар theme ашиглагдахаас үл хамаарч ашиглаж болно
       fontSize: {
-        xs: ["0.5rem", "0.625rem"],
-        sm: ["0.625rem", "0.75ren"],
-        tiny: ["0.625rem", "0.75ren"],
-        small: ["0.625rem", "0.75ren"],
-        base: ["0.75rem", "1rem"],
-        medium: ["0.75rem", "1rem"],
-        lg: ["0.875rem", "1.25rem"],
-        large: ["0.875rem", "1.25rem"],
-        xl: ["1rem", "1.5rem"],
-        "2xl": ["1.125rem", "1.625rem"],
-        "3xl": ["1.25rem", "1.75rem"],
-        "4xl": ["1.5rem", "2rem"],
-        "5xl": ["2rem", "2.5rem"],
+        xs: ["0.625rem", "0.75rem"],
+        tiny: ["0.625rem", "0.75rem"],
+        sm: ["0.75rem", "1rem"],
+        small: ["0.75rem", "1rem"],
+        base: ["0.875rem", "1.25rem"],
+        medium: ["0.875rem", "1.25rem"],
+        lg: ["1rem", "1.5rem"],
+        large: ["1rem", "1.5rem"],
+        xl: ["1.125rem", "1.625rem"],
+        "2xl": ["1.25rem", "1.75rem"],
+        "3xl": ["1.5rem", "2rem"],
+        "4xl": ["2rem", "2.5rem"],
+        "5xl": ["3rem", "3.5rem"],
       },
       spacing: {
         xxs: "0.125rem", // -0.5

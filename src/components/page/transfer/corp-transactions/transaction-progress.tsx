@@ -15,6 +15,7 @@ export default function TransactionProgress({
 
   children.push(
     <Cell
+      key={`created`}
       type={t("transaction-created")}
       title={txn.created_user}
       subtitle={txn.created_date}
