@@ -269,10 +269,12 @@ export default function TransactionForm({
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
-        <div className="flex gap-2">
-          <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
-          <ChooseAccountBook onChoosePayee={handleChoosePayee} />
-        </div>
+        {!!cookies.isCorporate && (
+          <div className="flex gap-2">
+            <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
+            <ChooseAccountBook onChoosePayee={handleChoosePayee} />
+          </div>
+        )}
         <form action={formAction}>
           <div className="flex flex-col gap-sm">
             <h2 className="uppercase">{t("outgoing-account")}</h2>
@@ -419,24 +421,26 @@ export default function TransactionForm({
               name="acctUnmaskedName"
               value={accountName.unmasked}
             />
-            <CollapsibleTriggered
-              trigger={(handleOpenChange: OnOpenChanged) => (
-                <Checkbox
-                  value="1"
-                  name="savePayee"
-                  onValueChange={handleOpenChange}
-                  color="default"
-                >
-                  {t("save-in-account-book")}
-                </Checkbox>
-              )}
-            >
-              <Input
-                name="payee_name"
-                label={t("account-book-name")}
-                placeholder={t("name")}
-              />
-            </CollapsibleTriggered>
+            {!!cookies.isCorporate && (
+              <CollapsibleTriggered
+                trigger={(handleOpenChange: OnOpenChanged) => (
+                  <Checkbox
+                    value="1"
+                    name="savePayee"
+                    onValueChange={handleOpenChange}
+                    color="default"
+                  >
+                    {t("save-in-account-book")}
+                  </Checkbox>
+                )}
+              >
+                <Input
+                  name="payee_name"
+                  label={t("account-book-name")}
+                  placeholder={t("name")}
+                />
+              </CollapsibleTriggered>
+            )}
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("transfer-info")}</h2>
             <Input
@@ -472,24 +476,26 @@ export default function TransactionForm({
               autoComplete="off"
             />
 
-            <CollapsibleTriggered
-              trigger={(handleOpenChange: OnOpenChanged) => (
-                <Checkbox
-                  value="1"
-                  name="saveTemplate"
-                  onValueChange={handleOpenChange}
-                  color="default"
-                >
-                  {t("save-transaction-template")}
-                </Checkbox>
-              )}
-            >
-              <Input
-                name="template_name"
-                label={t("transaction-template-save")}
-                placeholder={t("name")}
-              />
-            </CollapsibleTriggered>
+            {!!cookies.isCorporate && (
+              <CollapsibleTriggered
+                trigger={(handleOpenChange: OnOpenChanged) => (
+                  <Checkbox
+                    value="1"
+                    name="saveTemplate"
+                    onValueChange={handleOpenChange}
+                    color="default"
+                  >
+                    {t("save-transaction-template")}
+                  </Checkbox>
+                )}
+              >
+                <Input
+                  name="template_name"
+                  label={t("transaction-template-save")}
+                  placeholder={t("name")}
+                />
+              </CollapsibleTriggered>
+            )}
             <SubmitButton
               color="primary"
               onClick={(e) => {
