@@ -326,14 +326,31 @@ export type StatementRecentResponses = {
 
 export type StatementResponse = {
   end_date: string;
-  income: number;
   total_balance_before: number;
   total_balance_after: number;
   transactions: Transaction[];
+  start_date: string;
+  income: number;
   rows: number;
   current_page: number;
-  start_date: string;
   expenses: number;
 };
 
 export type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
+
+export type StateInvoice = {
+  ref_num: string,
+  tamount: number,
+  craccount: string,
+  craccountname: string,
+  tmean: string,
+  payee_id: string,
+  payee_name: string,
+  payer_reg: string,
+  payer_name: string,
+  payment_desc: string,
+  payment_rel_id: string,
+  payment_ref: string,
+  payment_type: string,
+  payment_rel_name: string,
+};
