@@ -155,9 +155,8 @@ export default function Nav({
         </NavbarItem>
       </NavbarContent>
       <NavbarMenu className="bg-background gap-2 pt-6">
-
-        {links.map((linksa,index) =>( 
-          linksa.objects.map((link, objIndex) => {
+        {links.map((links) =>( 
+          links.map((link) => {
           const ItemIcon = getComponentForName(link.icon);
             return (
               <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>

@@ -19,13 +19,9 @@ export type SidebarObject = {
   name: string;
   link: string;
   icon: string;
-  hasNumber:boolean
+  hasNumber?:boolean
 };
-export type SidebarWithSection ={
-  objects: SidebarObject[];
-  action : string
-}
-
+export type SidebarWithSection = SidebarObject[];
 export type Transfer = {
   amount?: number;
   recipientBank?: string;
