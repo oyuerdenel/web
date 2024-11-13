@@ -25,7 +25,7 @@ export default function TransfersTab({
     <Tabs
       aria-label="Options"
       selectedKey={pathname}
-      color="primary"
+      color="secondary"
       onSelectionChange={(key: Key) => {
         router.push(key as string);
       }}
@@ -38,9 +38,9 @@ export default function TransfersTab({
           <Tab
             key={link?.href}
             title={
-              <div className="flex flex-row gap-xs items-center">
-                {!!ItemIcon && <ItemIcon className="text-medium" />}
-                <span>{t(link.name)}</span>
+              <div className="flex flex-row gap-sm items-center">
+                {!!ItemIcon && <ItemIcon className="text-lg" />}
+                <span className="font-semibold">{t(link.name)}</span>
               </div>
             }
           />

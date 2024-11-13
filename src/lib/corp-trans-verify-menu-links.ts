@@ -18,24 +18,28 @@ export default function corpTransVerifyMenuLinks({
       ? {
           name: "send-transfer",
           href: "/verify/transfer/send",
+          icon: "transaction"
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLES.VERIFY_TRANSFER) > -1
       ? {
           name: "verify-transfer",
           href: "/verify/transfer",
+          icon: "verify"
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLES.VERIFY_TRANSFER) > -1
       ? {
           name: "pending-transfers",
           href: "/verify/transfer/pending",
+          icon: "pending"
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLES.READ) > -1
       ? {
           name: "transfer-history",
           href: "/verify/transfer/read",
+          icon: "history"
         }
       : undefined,
   ];

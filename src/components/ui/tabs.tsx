@@ -13,13 +13,27 @@ const Tabs = extendVariants(PrimitiveTabs, {
           "p-sm bg-content2",
         ],
         tab: [  // <- tab element slot
-          "data-[hover-unselected=true]:bg-content1 data-[hover-unselected=true]:opacity-1 rounded-lg",
+          "data-[hover-unselected=true]:bg-content1 data-[hover-unselected=true]:opacity-1 rounded-lg text-base",
         ],
         tabContent: [
           "text-foreground"
         ],
         cursor: [
           "rounded-lg"
+        ]
+      },
+      secondary: { // <- add a new color variant
+        tabList: [ // <- tab wrapper slot
+          "p-sm bg-content2",
+        ],
+        tab: [  // <- tab element slot
+          "data-[hover-unselected=true]:bg-background data-[hover-unselected=true]:opacity-1 rounded-lg text-base",
+        ],
+        tabContent: [
+          "text-foreground group-data-[selected=true]:text-background"
+        ],
+        cursor: [
+          "rounded-lg bg-foreground"
         ]
       },
     }

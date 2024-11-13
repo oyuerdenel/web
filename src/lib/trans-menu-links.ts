@@ -22,12 +22,14 @@ export default function transMenuLinks({
       ? {
           name: "international",
           href: "/transfer/international",
+          icon: "international"
         }
       : undefined,
     isCorporate && roles?.indexOf(ROLES.TRANSFER) > -1
       ? {
           name: "bulk-transfer",
           href: "/transfer/bulk",
+          icon: "bulk"
         }
       : undefined,
   ];
