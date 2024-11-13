@@ -7,7 +7,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { cn } from "@nextui-org/react";
-import { SidebarObject } from "@/types";
+import { SidebarObject, SidebarWithSection } from "@/types";
 import SidebarMenu from "../molecules/sidemenu/sidemenu";
 import { usePathname } from "next/navigation";
 
@@ -20,7 +20,7 @@ export default function ResizableLayout({
 }: {
   children: ReactNode;
   navBarHeight: number;
-  links: SidebarObject[];
+  links: SidebarWithSection[];
   companyName: string;
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);

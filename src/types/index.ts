@@ -19,7 +19,12 @@ export type SidebarObject = {
   name: string;
   link: string;
   icon: string;
+  hasNumber:boolean
 };
+export type SidebarWithSection ={
+  objects: SidebarObject[];
+  action : string
+}
 
 export type Transfer = {
   amount?: number;

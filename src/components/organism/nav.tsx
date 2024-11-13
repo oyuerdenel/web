@@ -155,23 +155,26 @@ export default function Nav({
         </NavbarItem>
       </NavbarContent>
       <NavbarMenu className="bg-background gap-2 pt-6">
-        {links.map((link) => {
+
+        {links.map((linksa,index) =>( 
+          linksa.objects.map((link, objIndex) => {
           const ItemIcon = getComponentForName(link.icon);
-          return (
-            <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
-              <Link
-                className={cn(
-                  "p-2 rounded w-full inline-flex flex-row gap-1.5 hover:bg-content2",
-                  pathname == link.link ? "bg-primary-200" : ""
-                )}
-                href={link.link}
-              >
-                {!!ItemIcon && <ItemIcon size="1.3em" />}
-                {link.name}
-              </Link>
-            </NavbarMenuItem>
-          );
-        })}
+            return (
+              <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
+                <Link
+                  className={cn(
+                    "p-2 rounded w-full inline-flex flex-row gap-1.5 hover:bg-content2",
+                    pathname == link.link ? "bg-primary-200" : ""
+                  )}
+                  href={link.link}
+                >
+                  {!!ItemIcon && <ItemIcon size="1.3em" />}
+                  {link.name}
+                </Link>
+              </NavbarMenuItem>
+            );
+          })
+        ))}
         <Divider className="my-2" />
         {drawerLinks.map((link) => (
           <NavbarMenuItem key={`menu-${link.name}`} className={"px-0 -my-1"}>
