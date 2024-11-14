@@ -28,6 +28,7 @@ export default function SidebarMenu({
 
   useEffect(() => {
     setShowCompany(cookies.isCorporate);
+    //eslint-disable-next-line
   }, []);
 
   return (
@@ -39,6 +40,7 @@ export default function SidebarMenu({
       )}
       <div className="flex h-full">
         <Listbox
+          aria-label="Side menu"
           selectionMode="single"
           hideSelectedIcon
           classNames={{ base: "", list: "" }}
@@ -70,29 +72,29 @@ export default function SidebarMenu({
             )))
           }}
         > 
-          {items.map((item, index) => (
+          {items.map((section, index) => (
             <ListboxSection key={index} className="m-0" aria-label={`Section for ${index}`} showDivider dividerProps={{as: ()=> <Separator className="mx-sm"/>}}>
-              {item.map((obj) => {
-                const ItemIcon = getComponentForName(obj.icon);
+              {section.map((item) => {
+                const ItemIcon = getComponentForName(item.icon);
                 return (
                   <ListboxItem
-                    key={obj.link}
+                    key={item.link}
                     startContent={!!ItemIcon &&
                       <ItemIcon strokeWidth={1.5} size="1.25rem"/>
                     }
                     endContent={
-                      obj.hasNumber==true?(
+                      item.hasNumber==true?(
                         <div className="flex items-center justify-center text-default-400 h-5 w-5 rounded-full border-1 border-content4 bg-content3">
                           <span className="text-xs text-primary-400">{"16"}</span>
                         </div>
                       ) : null
                     }
-                    textValue={obj.name}
+                    textValue={item.name}
                     selectedIcon={({ isSelected }) =>
                       isSelected ? <TbChevronRight /> : undefined
                     }
                   >
-                    {obj.name}
+                    {item.name}
                   </ListboxItem>
                 )
               })}

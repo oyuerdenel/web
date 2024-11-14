@@ -162,7 +162,7 @@ export default function Nav({
               <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
                 <Link
                   className={cn(
-                    "p-2 rounded w-full inline-flex flex-row gap-1.5 hover:bg-content2",
+                    "p-2 rounded w-full inline-flex flex-row gap-lg hover:bg-content2",
                     pathname == link.link ? "bg-primary-200" : ""
                   )}
                   href={link.link}
