@@ -2,9 +2,12 @@ import { BogdResponse } from "@/types";
 import { TransactionsByType, TransactionStatus } from "../data/types";
 
 export const setTransactionStatuses = (
-  txns: TransactionsByType[],
+  txns?: TransactionsByType[] | null,
   force: string | null = null
 ) => {
+  if (!txns || !Array.isArray(txns)) {
+    return;
+  }
   txns.forEach((txn) => {
     // console.log("type: ", txn);
     switch (txn.trans_status.toLowerCase()) {
