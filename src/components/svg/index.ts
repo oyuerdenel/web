@@ -1,22 +1,15 @@
 import { ReactNode } from "react";
 import { IconType } from "react-icons/lib";
-import {
-  LuHome,
-  LuSend,
-  LuAlertCircle,
-  LuClock,
-  LuCalendarClock,
-  LuClipboardList
-} from "react-icons/lu";
 import { IoEarthOutline } from "react-icons/io5";
+import { LuHome, LuSend, LuAlertCircle, LuClock, LuCalendarClock, LuClipboardList, LuPencil, LuBookmark, LuRecycle, LuSettings, LuLandmark, LuFileBarChart, LuCalculator, LuMapPin, LuContact, LuHelpCircle  } from "react-icons/lu";
 
 export function getComponentForName(name: string | undefined): IconType | null {
   switch (name) {
     default:
       return null;
-    case "home":
+    case "accounts":
       return LuHome;
-    case "transaction":
+    case "transfer":
       return LuSend;
     case "verify":
       return LuAlertCircle;
@@ -28,5 +21,27 @@ export function getComponentForName(name: string | undefined): IconType | null {
       return IoEarthOutline;
     case "bulk":
       return LuClipboardList;
+    case "pencil":
+      return LuPencil;
+    case "statement":
+      return LuCalendarClock;
+    case "bookmark":
+      return LuBookmark;
+    case "payment":
+      return LuRecycle;
+    case "purchased-loan":
+      return LuLandmark;
+    case "settings":
+      return LuSettings;
+    case "exchange-rate":
+      return LuFileBarChart;
+    case "calculator":
+      return LuCalculator;
+    case "locations":
+      return LuMapPin;
+    case "contact":
+      return LuContact;
+    case "FAQ":
+      return LuHelpCircle;
   }
 }
