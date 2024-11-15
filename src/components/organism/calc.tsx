@@ -60,6 +60,7 @@ export default function Calc() {
       setTotalInterest(totalInterestPaid);
       setMonthlyPayments(payments);
     }
+    // eslint-disable-next-line
   }, [displayDetails]);
 
   const handleSetMonthlyPayment = (value: number) => {

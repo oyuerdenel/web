@@ -50,7 +50,7 @@ export default function BulkTransactionCell({
   return (
     <Button
       variant="light"
-      className="px-sm py-xs -mx-sm -my-xs w-full justify-start"
+      className="px-sm py-xs -mx-sm -my-xs justify-start"
       onPress={() => {
         setModalIsOpen(true);
       }}
@@ -84,7 +84,7 @@ function DisplayTransactionsButton({
     <div className="flex flex-row items-center gap-sm">
       <CiViewList className="text-[1.5rem]" />
       <div className="flex flex-col items-start">
-        <span>{children}</span>
+        <span className="text-base">{children}</span>
         <span className="text-sm text-content6">{subtitle}</span>
       </div>
     </div>
