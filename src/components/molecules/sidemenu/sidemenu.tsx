@@ -46,8 +46,8 @@ export default function SidebarMenu({
           classNames={{ base: "", list: "" }}
           itemClasses={{
             base: cn(
-              "rounded-md gap-ssm text-content6 py-sm border-b-1 border-b-transparent",
-              isCollapsed ? "px-xs" : "px-sm",
+              "rounded-md text-content6 py-sm my-xs border-b-1 border-b-transparent",
+              isCollapsed ? "pl-md gap-0" : "px-sm gap-ssm",
               "data-[hover=true]:bg-background",
               "data-[hover=true]:text-content6",
               "data-[hover=true]:border-b-content4",
@@ -57,7 +57,9 @@ export default function SidebarMenu({
               "aria-selected:!bg-foreground",
               "aria-selected:!text-content2"
             ),
-            title: "text-base"
+            title: cn("text-base", {
+              "text-transparent": isCollapsed
+            })
           }}
           defaultSelectedKeys={new Set([pathname])}
           disallowEmptySelection
@@ -83,7 +85,7 @@ export default function SidebarMenu({
                   <ListboxItem
                     key={item.link}
                     startContent={!!ItemIcon &&
-                      <ItemIcon strokeWidth={1.5} size="1.25rem"/>
+                      <ItemIcon strokeWidth={1.5} size="1.25rem" className="w-[20px]"/>
                     }
                     endContent={
                       item.hasNumber==true?(
