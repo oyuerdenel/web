@@ -27,7 +27,7 @@ Build:Production:
   script:
     - |
       cat > .env.production << EOF
-      NEXTAUTH_URL=http://new.ebogdbank.com
+      NEXTAUTH_URL=https://new.ebogdbank.com
       NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
       NEXT_WEBPACK_USEPOLLING=0
       API_HOST=https://apiv21.ebogdbank.com/main
