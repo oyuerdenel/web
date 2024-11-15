@@ -20,7 +20,7 @@ export default function SidebarMenu({
   companyName: string;
   isCollapsed?: boolean;
 }) {
- 
+
   const router = useRouter();
   const pathname = usePathname();
   const [cookies] = useCookies(["isCorporate", "roles"]);
@@ -46,20 +46,19 @@ export default function SidebarMenu({
           classNames={{ base: "", list: "" }}
           itemClasses={{
             base: cn(
-              "rounded-md gap-ssm text-content6 py-sm my-xs",
+              "rounded-md gap-ssm text-content6 py-sm border-b-1 border-b-transparent",
               isCollapsed ? "px-xs" : "px-sm",
               "data-[hover=true]:bg-background",
               "data-[hover=true]:text-content6",
-              "data-[hover=true]:border-b-1",
               "data-[hover=true]:border-b-content4",
               "data-[selectable=true]:focus:bg-background",
               "data-[selectable=true]:focus:text-content6",
-              "data-[selectable=true]:focus:border-b-1",
               "data-[selectable=true]:focus:border-b-content4",
               "aria-selected:!bg-foreground",
               "aria-selected:!text-content2"
-            )
-          }}        
+            ),
+            title: "text-base"
+          }}
           defaultSelectedKeys={new Set([pathname])}
           disallowEmptySelection
           onSelectionChange={(keys) => {
@@ -68,12 +67,16 @@ export default function SidebarMenu({
                 if (obj.link == Array.from(keys)[0]) {
                   router.push(obj.link);
                 }
-              } 
+              }
             )))
           }}
-        > 
+        >
           {items.map((section, index) => (
-            <ListboxSection key={index} className="m-0" aria-label={`Section for ${index}`} showDivider dividerProps={{as: ()=> <Separator className="mx-sm"/>}}>
+            <ListboxSection key={index} className="m-0" aria-label={`Section for ${index}`} showDivider dividerProps={{as: ()=> <Separator className="mx-sm"/>}}
+              classNames={{
+                group: "gap-sm flex flex-col"
+              }}
+            >
               {section.map((item) => {
                 const ItemIcon = getComponentForName(item.icon);
                 return (
@@ -99,7 +102,7 @@ export default function SidebarMenu({
                 )
               })}
             </ListboxSection>
-          ))}   
+          ))}
         </Listbox>
       </div>
     </div>
