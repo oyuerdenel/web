@@ -54,6 +54,8 @@ Build:Production:
 Deploy:Production:
   stage: deploy
   before_script:
+    - echo "SSH_PROD_HOST is set to:" 
+    - echo $SSH_PROD_HOST
     - mkdir ~/.ssh
     - echo "$SSH_ID_PRIVATE" | base64 -d > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
