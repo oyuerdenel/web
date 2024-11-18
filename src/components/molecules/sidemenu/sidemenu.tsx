@@ -43,11 +43,11 @@ export default function SidebarMenu({
           aria-label="Side menu"
           selectionMode="single"
           hideSelectedIcon
-          classNames={{ base: "", list: "" }}
+          classNames={{ base: "p-sm", list: "gap-sm" }}
           itemClasses={{
             base: cn(
-              "rounded-md text-content6 py-sm my-xs border-b-1 border-b-transparent",
-              isCollapsed ? "pl-md gap-0" : "px-sm gap-ssm",
+              "rounded-md gap-ssm text-content6 border-b-1 border-b-transparent",
+              isCollapsed ? "px-xs" : "px-sm",
               "data-[hover=true]:bg-background",
               "data-[hover=true]:text-content6",
               "data-[hover=true]:border-b-content4",
@@ -85,7 +85,9 @@ export default function SidebarMenu({
                   <ListboxItem
                     key={item.link}
                     startContent={!!ItemIcon &&
-                      <ItemIcon strokeWidth={1.5} size="1.25rem" className="w-[20px]"/>
+                      <div className="p-xxs">
+                        <ItemIcon strokeWidth={1.5} size="1.25rem" />
+                      </div>
                     }
                     endContent={
                       item.hasNumber==true?(
