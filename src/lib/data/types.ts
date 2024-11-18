@@ -1,3 +1,5 @@
+import { LoDashExplicitNumberArrayWrapper } from "lodash";
+
 export interface ExchangeRate {
   rate_order: number;
   curr_code: string;
@@ -292,6 +294,10 @@ export type StatementRequestBody = {
   end_date?: string;
   account_no: string;
   type?: "all" | "income" | "expense" | string;
+  minAmount?: number;
+  maxAmount?: number;
+  account?: string;
+  description?: string;
   [key: string]: any; //indexable болгов
 };
 
@@ -339,18 +345,18 @@ export type StatementResponse = {
 export type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
 
 export type StateInvoice = {
-  ref_num: string,
-  tamount: number,
-  craccount: string,
-  craccountname: string,
-  tmean: string,
-  payee_id: string,
-  payee_name: string,
-  payer_reg: string,
-  payer_name: string,
-  payment_desc: string,
-  payment_rel_id: string,
-  payment_ref: string,
-  payment_type: string,
-  payment_rel_name: string,
+  ref_num: string;
+  tamount: number;
+  craccount: string;
+  craccountname: string;
+  tmean: string;
+  payee_id: string;
+  payee_name: string;
+  payer_reg: string;
+  payer_name: string;
+  payment_desc: string;
+  payment_rel_id: string;
+  payment_ref: string;
+  payment_type: string;
+  payment_rel_name: string;
 };

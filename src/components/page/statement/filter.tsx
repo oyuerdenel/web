@@ -1,10 +1,10 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
-import { StatementRequestBody } from "@/lib/data/types";
+import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import * as React from "react";
-import { formatDate } from "date-fns";
+import { formatDate, isAfter, isBefore, subDays, subMonths } from "date-fns";
 
 import { Calendar } from "@/components/ui/calendar";
 import { useLocale } from "next-intl";
@@ -12,6 +12,7 @@ import { mn, enUS } from "date-fns/locale";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
+import { CiFilter } from "react-icons/ci";
 import {
   Modal,
   ModalContent,
@@ -26,13 +27,17 @@ import {
 import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
+import FilterModal, { FilterType } from "./filter-modal";
 
 export default function StatementFilter({
   searchParams,
   onFilter = (searchParams: StatementRequestBody) => {},
 }: {
   searchParams: StatementRequestBody;
-  onFilter?: (searchParams: StatementRequestBody) => void;
+  onFilter?: (
+    searchParams: StatementRequestBody,
+    filters?: ((txns: Transaction[]) => Transaction[])[]
+  ) => void;
 }) {
   const pathname = usePathname();
   const { replace } = useRouter();
@@ -103,6 +108,90 @@ export default function StatementFilter({
   }, []);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const {
+    isOpen: isOpenFilter,
+    onOpenChange: onOpenChangeFilter,
+    onOpen: onOpenFilter,
+  } = useDisclosure();
+
+  const handleFilterModalChange = (filter: FilterType) => {
+    console.log("handleFilterModalChange: ", filter);
+    const params = new URLSearchParams(searchParams);
+    const filters = [];
+
+    if (filter.description) {
+      filters.push((txns: Transaction[]) =>
+        txns.filter((txn) => txn.description == filter.description)
+      );
+    }
+    if (filter.account) {
+      filters.push((txns: Transaction[]) =>
+        txns.filter((txn) => txn.tofrom_acc_no == filter.account)
+      );
+    }
+    if (filter.minAmount != 0) {
+      filters.push((txns: Transaction[]) =>
+        txns.filter(
+          (txn) =>
+            txn.debit >= filter.minAmount || txn.credit >= filter.minAmount
+        )
+      );
+    }
+    if (filter.maxAmount != 0) {
+      filters.push((txns: Transaction[]) =>
+        txns.filter(
+          (txn) =>
+            (txn.debit <= filter.maxAmount && txn.credit === 0) ||
+            (txn.credit <= filter.maxAmount && txn.debit === 0)
+        )
+      );
+    }
+    if (filter.range != "") {
+      let newStartDate = null;
+      let newEndDate = new Date(Date.now());
+      if (searchParams.start_date)
+        newStartDate = new Date(searchParams.start_date);
+      else {
+        newStartDate = new Date(Date.now());
+      }
+
+      if (searchParams.end_date) newEndDate = new Date(searchParams.end_date);
+
+      switch (filter.range) {
+        default:
+        case "today":
+          newStartDate = new Date(Date.now()).setHours(0, 0, 0, 0);
+          break;
+        case "three_days":
+          newStartDate = subDays(Date.now(), 3).setHours(0, 0, 0, 0);
+          break;
+        case "week":
+          newStartDate = subDays(Date.now(), 7).setHours(0, 0, 0, 0);
+          break;
+        case "one_month":
+          newStartDate = subMonths(Date.now(), 1).setHours(0, 0, 0, 0);
+          break;
+        case "three_months":
+          newStartDate = subMonths(Date.now(), 3).setHours(0, 0, 0, 0);
+          break;
+      }
+
+      filters.push((txns: Transaction[]) =>
+        txns.filter((txn) => isAfter(txn.date, newStartDate) && newEndDate)
+      );
+
+      /**
+       * @todo count 00:00:00 in consideration
+       */
+      if (
+        isBefore(newStartDate, `${searchParams.start_date}`) ||
+        isAfter(newEndDate, `${searchParams.end_date}`)
+      ) {
+        // replace(`${pathname}?${params.toString()}`);
+      }
+    }
+    onFilter(editedSearchParams, filters);
+  };
 
   const handleFilterByType = (type: Key) => {
     setSearchParams({ ...editedSearchParams, type: type as string });
@@ -123,7 +212,7 @@ export default function StatementFilter({
         ref={formRef}
       >
         <AccountSelect
-          label={t("account")}
+          aria-label={t("account")}
           useFilter={false}
           isRequired
           name="account_no"
@@ -207,6 +296,15 @@ export default function StatementFilter({
             readOnly
             value={formatDate(value?.to, "yyyy-MM-dd")}
             name="end_date"
+          />
+          <Button onPress={onOpenFilter} isIconOnly>
+            <CiFilter className="text-3xl" />
+          </Button>
+          <FilterModal
+            isOpen={isOpenFilter}
+            onOpenChange={onOpenChangeFilter}
+            searchParams={searchParams}
+            onFilterChange={handleFilterModalChange}
           />
           <SubmitButton type="submit">{t("filter")}</SubmitButton>
         </div>
