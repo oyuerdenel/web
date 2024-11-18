@@ -58,6 +58,7 @@ export default function StatementTable({
           toast.error(e as string);
         }
       });
+    //eslint-ignore-next-line
   }, []);
 
   const applyFilters = () => {
@@ -93,9 +94,7 @@ export default function StatementTable({
 
   useEffect(() => {
     applyFilters();
-  }, [clientSearchParams, filters, statementList]);
-
-  console.log("clientSearchParams", clientSearchParams);
+  }, [clientSearchParams, filters, statementList, applyFilters]);
 
   return (
     <>
@@ -108,7 +107,7 @@ export default function StatementTable({
         {statementList && (
           <TransactionsTable
             filtered={
-              clientSearchParams.type != "all" && !!clientSearchParams.type ||
+              (clientSearchParams.type != "all" && !!clientSearchParams.type) ||
               !!clientSearchParams.account ||
               !!clientSearchParams.description ||
               !!clientSearchParams.maxAmount ||
