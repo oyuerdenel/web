@@ -4,7 +4,14 @@ import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import * as React from "react";
-import { formatDate, isAfter, isBefore, subDays, subMonths } from "date-fns";
+import {
+  format,
+  formatDate,
+  isAfter,
+  isBefore,
+  subDays,
+  subMonths,
+} from "date-fns";
 
 import { Calendar } from "@/components/ui/calendar";
 import { useLocale } from "next-intl";
@@ -44,6 +51,9 @@ export default function StatementFilter({
   const current_locale = useLocale();
   const [editedSearchParams, setSearchParams] = useState(searchParams);
   const formRef = React.useRef<HTMLFormElement | null>(null);
+  const [filters, setFilters] = useState(
+    [] as ((txns: Transaction[]) => Transaction[])[]
+  );
   var locales = mn;
 
   if (current_locale == "mn") {
@@ -115,21 +125,23 @@ export default function StatementFilter({
   } = useDisclosure();
 
   const handleFilterModalChange = (filter: FilterType) => {
-    console.log("handleFilterModalChange: ", filter);
     const params = new URLSearchParams(searchParams);
     const filters = [];
 
     if (filter.description) {
+      params.set("description", filter.description);
       filters.push((txns: Transaction[]) =>
         txns.filter((txn) => txn.description == filter.description)
       );
     }
     if (filter.account) {
+      params.set("account", filter.account);
       filters.push((txns: Transaction[]) =>
         txns.filter((txn) => txn.tofrom_acc_no == filter.account)
       );
     }
     if (filter.minAmount != 0) {
+      params.set("minAmount", filter.minAmount.toString());
       filters.push((txns: Transaction[]) =>
         txns.filter(
           (txn) =>
@@ -138,6 +150,7 @@ export default function StatementFilter({
       );
     }
     if (filter.maxAmount != 0) {
+      params.set("maxAmount", filter.maxAmount.toString());
       filters.push((txns: Transaction[]) =>
         txns.filter(
           (txn) =>
@@ -154,8 +167,6 @@ export default function StatementFilter({
       else {
         newStartDate = new Date(Date.now());
       }
-
-      if (searchParams.end_date) newEndDate = new Date(searchParams.end_date);
 
       switch (filter.range) {
         default:
@@ -180,16 +191,17 @@ export default function StatementFilter({
         txns.filter((txn) => isAfter(txn.date, newStartDate) && newEndDate)
       );
 
-      /**
-       * @todo count 00:00:00 in consideration
-       */
       if (
         isBefore(newStartDate, `${searchParams.start_date}`) ||
         isAfter(newEndDate, `${searchParams.end_date}`)
       ) {
-        // replace(`${pathname}?${params.toString()}`);
+        params.set("start_date", format(newStartDate, "yyyy-MM-dd"));
+        params.set("end_date", format(newEndDate, "yyyy-MM-dd"));
+        replace(`${pathname}?${params.toString()}`);
+        return;
       }
     }
+    setFilters(filters);
     onFilter(editedSearchParams, filters);
   };
 
@@ -201,7 +213,7 @@ export default function StatementFilter({
     } as {
       [key: string]: any;
     });
-    onFilter({ ...editedSearchParams, type: type as string });
+    onFilter({ ...editedSearchParams, type: type as string }, filters);
   };
 
   return (

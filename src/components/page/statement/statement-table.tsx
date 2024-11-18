@@ -36,6 +36,7 @@ export default function StatementTable({
   );
   const [clientSearchParams, setSearchParams] = useState(searchParams);
   const [transactions, setTransactions] = useState([] as Transaction[]);
+
   useEffect(() => {
     fetchStatements(searchParams)
       .then((rsp) => {
@@ -94,7 +95,6 @@ export default function StatementTable({
         searchParams={clientSearchParams}
         onFilter={handleFilter}
       />
-      <div></div>
       <div className="min-h-32 flex w-fit shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
         {!statementList && <StatementSkeleton />}
         {statementList && (
