@@ -50,10 +50,10 @@ export default function StatementTable({
         setTransactions(resp.transactions);
       })
       .catch((e) => {
-        if (e instanceof Error) {
-          toast.error(e.message);
-        } else if (e instanceof AuthError) {
+        if (e instanceof AuthError) {
           redirect("/login");
+        } else if (e instanceof Error) {
+          toast.error(e.message);
         } else if (!!e) {
           toast.error(e as string);
         }
@@ -80,7 +80,6 @@ export default function StatementTable({
       );
     }
 
-    // if (clientSearchParams.type != params.type) {
     setTransactions(filteredTransactions);
   };
 
@@ -96,6 +95,8 @@ export default function StatementTable({
     applyFilters();
   }, [clientSearchParams, filters, statementList]);
 
+  console.log("clientSearchParams", clientSearchParams);
+
   return (
     <>
       <StatementFilter
@@ -106,7 +107,13 @@ export default function StatementTable({
         {!statementList && <StatementSkeleton />}
         {statementList && (
           <TransactionsTable
-            filtered={clientSearchParams.type != "all"}
+            filtered={
+              clientSearchParams.type != "all" && !!clientSearchParams.type ||
+              !!clientSearchParams.account ||
+              !!clientSearchParams.description ||
+              !!clientSearchParams.maxAmount ||
+              !!clientSearchParams.minAmount
+            }
             transactionsResponse={statementList}
             transactions={transactions}
             className="min-w-[65.625rem] w-full"

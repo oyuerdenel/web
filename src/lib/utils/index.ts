@@ -1,6 +1,18 @@
 import { BogdResponse } from "@/types";
 import { TransactionsByType, TransactionStatus } from "../data/types";
 
+export const urlSearchParamsToObject = (
+  params: URLSearchParams
+): Record<string, string> => {
+  const obj: Record<string, string> = {};
+
+  params.forEach((value, key) => {
+    obj[key] = value;
+  });
+
+  return obj;
+};
+
 export const setTransactionStatuses = (
   txns?: TransactionsByType[] | null,
   force: string | null = null

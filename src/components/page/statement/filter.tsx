@@ -35,6 +35,7 @@ import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
+import { urlSearchParamsToObject } from "@/lib/utils";
 
 export default function StatementFilter({
   searchParams,
@@ -125,7 +126,7 @@ export default function StatementFilter({
   } = useDisclosure();
 
   const handleFilterModalChange = (filter: FilterType) => {
-    const params = new URLSearchParams(searchParams);
+    const params = new URLSearchParams(editedSearchParams);
     const filters = [];
 
     if (filter.description) {
@@ -133,12 +134,16 @@ export default function StatementFilter({
       filters.push((txns: Transaction[]) =>
         txns.filter((txn) => txn.description == filter.description)
       );
+    } else {
+      params.delete("description");
     }
     if (filter.account) {
       params.set("account", filter.account);
       filters.push((txns: Transaction[]) =>
         txns.filter((txn) => txn.tofrom_acc_no == filter.account)
       );
+    } else {
+      params.delete("account");
     }
     if (filter.minAmount != 0) {
       params.set("minAmount", filter.minAmount.toString());
@@ -148,6 +153,8 @@ export default function StatementFilter({
             txn.debit >= filter.minAmount || txn.credit >= filter.minAmount
         )
       );
+    } else {
+      params.delete("minAmount");
     }
     if (filter.maxAmount != 0) {
       params.set("maxAmount", filter.maxAmount.toString());
@@ -158,6 +165,8 @@ export default function StatementFilter({
             (txn.credit <= filter.maxAmount && txn.debit === 0)
         )
       );
+    } else {
+      params.delete("maxAmount");
     }
     if (filter.range != "") {
       let newStartDate = null;
@@ -202,7 +211,17 @@ export default function StatementFilter({
       }
     }
     setFilters(filters);
-    onFilter(editedSearchParams, filters);
+    setSearchParams({
+      ...urlSearchParamsToObject(params),
+      account_no: searchParams.account_no,
+    });
+    onFilter(
+      {
+        ...urlSearchParamsToObject(params),
+        account_no: searchParams.account_no,
+      },
+      filters
+    );
   };
 
   const handleFilterByType = (type: Key) => {
