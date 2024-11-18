@@ -43,11 +43,11 @@ export default function SidebarMenu({
           aria-label="Side menu"
           selectionMode="single"
           hideSelectedIcon
-          classNames={{ base: "p-sm", list: "gap-sm" }}
+          classNames={{ base: "", list: "gap-sm" }}
           itemClasses={{
             base: cn(
               "rounded-md gap-ssm text-content6 border-b-1 border-b-transparent",
-              isCollapsed ? "px-xs" : "px-sm",
+              isCollapsed ? "px-sm" : "px-sm",
               "data-[hover=true]:bg-background",
               "data-[hover=true]:text-content6",
               "data-[hover=true]:border-b-content4",
@@ -57,9 +57,7 @@ export default function SidebarMenu({
               "aria-selected:!bg-foreground",
               "aria-selected:!text-content2"
             ),
-            title: cn("text-base", {
-              "text-transparent": isCollapsed
-            })
+            title: "text-base"
           }}
           defaultSelectedKeys={new Set([pathname])}
           disallowEmptySelection
