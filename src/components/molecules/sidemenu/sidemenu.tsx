@@ -47,7 +47,6 @@ export default function SidebarMenu({
           itemClasses={{
             base: cn(
               "rounded-md gap-ssm text-content6 border-b-1 border-b-transparent",
-              isCollapsed ? "px-sm" : "px-sm",
               "data-[hover=true]:bg-background",
               "data-[hover=true]:text-content6",
               "data-[hover=true]:border-b-content4",
