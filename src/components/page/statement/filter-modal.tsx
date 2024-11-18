@@ -10,7 +10,7 @@ import {
   RadioGroup,
 } from "@nextui-org/react";
 import { useFormatter, useTranslations } from "next-intl";
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { toNumber } from "@/lib/utils";
 import { StatementRequestBody } from "@/lib/data/types";
 
@@ -43,7 +43,23 @@ export default function FilterModal({
 }) {
   const t = useTranslations("statement");
   const format = useFormatter();
-  const [filter, setFilter] = useState(initialFilterValue);
+  const [filter, setFilter] = useState({
+    description: searchParams.description ?? initialFilterValue.description,
+    account: searchParams.account ?? initialFilterValue.account,
+    minAmount: searchParams.minAmount ?? initialFilterValue.minAmount,
+    maxAmount: searchParams.maxAmount ?? initialFilterValue.maxAmount,
+    range: initialFilterValue.range,
+  });
+
+  useEffect(() => {
+    onFilterChange({
+      description: searchParams.description ?? initialFilterValue.description,
+      account: searchParams.account ?? initialFilterValue.account,
+      minAmount: searchParams.minAmount ?? initialFilterValue.minAmount,
+      maxAmount: searchParams.maxAmount ?? initialFilterValue.maxAmount,
+      range: initialFilterValue.range,
+    });
+  }, []);
 
   const handleClear = () => {
     setFilter(initialFilterValue);
@@ -57,7 +73,6 @@ export default function FilterModal({
       range: value,
     }));
   };
-
 
   const ranges = [
     { value: "today", label: `${t("filter-range-today")}` },

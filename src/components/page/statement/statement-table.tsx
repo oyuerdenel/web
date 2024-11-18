@@ -36,6 +36,9 @@ export default function StatementTable({
   );
   const [clientSearchParams, setSearchParams] = useState(searchParams);
   const [transactions, setTransactions] = useState([] as Transaction[]);
+  const [filters, setFilters] = useState(
+    [] as ((txns: Transaction[]) => Transaction[])[] | undefined
+  );
 
   useEffect(() => {
     fetchStatements(searchParams)
@@ -57,21 +60,14 @@ export default function StatementTable({
       });
   }, []);
 
-  let filteredTransactions =
-    statementList?.transactions || ([] as Transaction[]);
-
-  const handleFilter = (
-    params: StatementRequestBody,
-    filters?: ((txns: Transaction[]) => Transaction[])[]
-  ) => {
-    setSearchParams(params);
-
-    //let filteredTransactions = statementList?.transactions || ([] as Transaction[]);
-    if (params.type == "expense") {
+  const applyFilters = () => {
+    let filteredTransactions =
+      statementList?.transactions || ([] as Transaction[]);
+    if (clientSearchParams.type == "expense") {
       filteredTransactions = filteredTransactions.filter(
         (txn) => txn.credit > 0
       );
-    } else if (params.type == "income") {
+    } else if (clientSearchParams.type == "income") {
       filteredTransactions = filteredTransactions.filter(
         (txn) => txn.debit > 0
       );
@@ -86,8 +82,19 @@ export default function StatementTable({
 
     // if (clientSearchParams.type != params.type) {
     setTransactions(filteredTransactions);
-    // }
   };
+
+  const handleFilter = (
+    params: StatementRequestBody,
+    filters?: ((txns: Transaction[]) => Transaction[])[]
+  ) => {
+    setSearchParams(params);
+    setFilters(filters);
+  };
+
+  useEffect(() => {
+    applyFilters();
+  }, [clientSearchParams, filters, statementList]);
 
   return (
     <>
