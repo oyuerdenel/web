@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
-import { PiWarningCircleThin } from "react-icons/pi";
+
+import { PiWarningCircleThin, PiXCircleThin, PiInfoThin } from "react-icons/pi";
 
 export default function Alert({
   children,
@@ -10,17 +11,33 @@ export default function Alert({
   children: ReactNode;
   icon?: ReactNode;
   title?: ReactNode;
-  variant?: "warning" | string;
+  variant?: "warning" | "danger" | "info" | string;
 }) {
   var titleColor = "";
   var borderColor = "border-default";
-  if (variant == "warning") {
-    titleColor = "text-warning";
-    borderColor = "border-warning"
-    icon = <PiWarningCircleThin  className={`text-[2.75rem] ${titleColor}`}/>;
+  switch (variant) {
+    case "warning":
+      titleColor = "text-warning";
+      borderColor = "border-warning";
+      icon = <PiWarningCircleThin className={`text-[2.75rem] ${titleColor}`} />;
+      break;
+
+    case "danger":
+      titleColor = "text-danger";
+      borderColor = "border-danger";
+      icon = <PiXCircleThin className={`text-[2.75rem] ${titleColor}`} />;
+      break;
+
+    case "info":
+      titleColor = "text-default";
+      borderColor = "border-default";
+      icon = <PiInfoThin className={`text-[2.75rem] ${titleColor}`} />;
+      break;
   }
   return (
-    <div className={`flex flex-row py-sm px-md items-center gap-md bg-content1 rounded-lg border-b ${borderColor}`}>
+    <div
+      className={`flex flex-row py-sm px-md items-center gap-md bg-content1 rounded-lg border-b ${borderColor}`}
+    >
       {icon && <div>{icon}</div>}
       <div className="flex flex-col">
         {title && <div className={titleColor}>{title}</div>}

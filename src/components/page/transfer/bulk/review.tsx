@@ -2,14 +2,27 @@
 
 import { CiWarning } from "react-icons/ci";
 import { Row, RowSchema } from "@/types/excel";
-import { Tooltip } from "@nextui-org/react";
+import { cn, Tooltip } from "@nextui-org/react";
 import clsx from "clsx";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import { ZodIssue } from "zod";
 import React from "react";
 
-export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
+export function getIssueCount(data: Row[]) {
+  return data.reduce((count, row) => {
+    const zodparse = RowSchema.safeParse(row);
+    return zodparse.success ? 0 : 1;
+  }, 0);
+}
+
+export default function ReviewBulkTransfer({
+  data,
+  className = "",
+}: {
+  data: Row[];
+  className?: string;
+}) {
   var issueCount = 0;
   var totalAmount = 0;
   var totalErronousAmount = 0;
@@ -17,7 +30,9 @@ export default function ReviewBulkTransfer({ data }: { data: Row[] }) {
   const formatter = useFormatter();
   const t = useTranslations("transfer");
   return (
-    <table className="border-spacing-px border-separate">
+    <table
+      className={cn(`border-spacing-px border-separate w-[95%]`, className)}
+    >
       <thead>
         <tr>
           <Thead>{t("_no")}</Thead>
