@@ -10,8 +10,8 @@ const LOGO_NAME_WIDTH = 130;
 const LOGO_NAME_HEIGHT = 25;
 export default function Logo({
   imageDimension = LOGO_IMAGE_DIMENSION,
-  logoNameWidth = LOGO_NAME_WIDTH,
-  logoNameHeight = LOGO_NAME_HEIGHT,
+  logoNameWidth = LOGO_NAME_WIDTH*1.2,
+  logoNameHeight = LOGO_NAME_HEIGHT*1.2,
   className,
   fill,
 }: {
