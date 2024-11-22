@@ -51,15 +51,15 @@ export default function AccountCard({ account }: { account: Account }) {
     >
       <CardHeader
         className={cn(
-          "flex flex-row justify-between p-sm",
+          "flex flex-row justify-between gap-xs py-ssm px-md",
           "bg-content2",
           "group-hover:bg-primary group-hover:text-primary-foreground",
           "group-focus-within:bg-primary group-focus-within:text-primary-foreground"
         )}
       >
-        <div className="flex flex-col items-start">
-          <div className="text-sm">{account.account_name}</div>
-          <div className="font-medium">{account.account_no}</div>
+        <div className="flex flex-col items-start gap-xxs">
+          <div className="">{account.account_name}</div>
+          <div className="text-lg font-semibold">{account.account_no}</div>
         </div>
         <div className="invisible group-hover:visible">
           <TooltipButton
@@ -84,7 +84,7 @@ export default function AccountCard({ account }: { account: Account }) {
       </CardHeader>
       <CardBody
         className={cn(
-          "flex flex-row justify-between items-center p-sm gap-sm",
+          "flex flex-row justify-between items-center gap-xs py-ssm px-md",
           "group-hover:bg-background",
           "group-focus-within:bg-background"
         )}
@@ -96,11 +96,11 @@ export default function AccountCard({ account }: { account: Account }) {
             "group-focus-within:text-primary"
           )}
         >
-          <div className="text-sm">{t("balance")}</div>
+          <div className="">{t("balance")}</div>
           <Span
             currency={account.currency}
             decimal="optional"
-            className="font-semibold"
+            className=" text-lg font-bold"
           >
             {account.avail_balance}
           </Span>
