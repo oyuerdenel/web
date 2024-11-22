@@ -1,5 +1,5 @@
 "use client";
-import React, { ReactNode } from "react";
+import React, { ReactNode, useCallback } from "react";
 import { fetchStatements } from "@/actions/statement";
 import {
   StatementRequestBody,
@@ -47,7 +47,6 @@ export default function StatementTable({
       })
       .then((resp: ModifiedStatementResponse) => {
         setStatementList(resp);
-        setTransactions(resp.transactions);
       })
       .catch((e) => {
         if (e instanceof AuthError) {
@@ -61,7 +60,16 @@ export default function StatementTable({
     //eslint-ignore-next-line
   }, []);
 
-  const applyFilters = () => {
+  const handleFilter = (
+    params: StatementRequestBody,
+    filters?: ((txns: Transaction[]) => Transaction[])[]
+  ) => {
+    setSearchParams(params);
+    setFilters(filters);
+  };
+
+  useEffect(() => {
+    console.log("applying filters");
     let filteredTransactions =
       statementList?.transactions || ([] as Transaction[]);
     if (clientSearchParams.type == "expense") {
@@ -82,19 +90,7 @@ export default function StatementTable({
     }
 
     setTransactions(filteredTransactions);
-  };
-
-  const handleFilter = (
-    params: StatementRequestBody,
-    filters?: ((txns: Transaction[]) => Transaction[])[]
-  ) => {
-    setSearchParams(params);
-    setFilters(filters);
-  };
-
-  useEffect(() => {
-    applyFilters();
-  }, [clientSearchParams, filters, statementList, applyFilters]);
+  }, [clientSearchParams, filters, statementList]);
 
   return (
     <>
@@ -102,8 +98,8 @@ export default function StatementTable({
         searchParams={clientSearchParams}
         onFilter={handleFilter}
       />
-      <div className="min-h-32 flex w-fit shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
-        {!statementList && <StatementSkeleton />}
+      <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto w-[97%]">
+        {!statementList && <StatementSkeleton className="w-full" />}
         {statementList && (
           <TransactionsTable
             filtered={
