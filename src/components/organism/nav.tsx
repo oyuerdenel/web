@@ -24,7 +24,7 @@ import Logo from "../atom/logo";
 import { useTheme } from "next-themes";
 import { CiDark, CiLight } from "react-icons/ci";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n";
+import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useSensitivity } from "../context/sensitivity";
 import { FiEyeOff, FiEye } from "react-icons/fi";
 import Links from "@/lib/menu";
@@ -55,9 +55,9 @@ export default function Nav({
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener("scroll", handleScroll);
     };
   }, [isScrolled]);
 
@@ -107,7 +107,7 @@ export default function Nav({
       isBlurred={false}
       className={cn(
         `rounded leading-[${navBarHeight}px] mx-2 mt-2 w-full transition-colors duration-500`,
-        isScrolled?'backdrop-blur bg-background/40':'bg-background'
+        isScrolled ? "backdrop-blur bg-background/40" : "bg-background"
       )}
       style={{
         width: "calc(100% - 1rem)",
@@ -121,7 +121,7 @@ export default function Nav({
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           className="sm:hidden"
         />
-        <Logo className="h-[3.75rem]"/>
+        <Logo className="h-[3.75rem]" />
       </NavbarContent>
       <NavbarContent
         justify="end"
@@ -155,9 +155,9 @@ export default function Nav({
         </NavbarItem>
       </NavbarContent>
       <NavbarMenu className="bg-background gap-2 pt-6">
-        {links.map((links) =>( 
+        {links.map((links) =>
           links.map((link) => {
-          const ItemIcon = getComponentForName(link.icon);
+            const ItemIcon = getComponentForName(link.icon);
             return (
               <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
                 <Link
@@ -173,7 +173,7 @@ export default function Nav({
               </NavbarMenuItem>
             );
           })
-        ))}
+        )}
         <Divider className="my-2" />
         {drawerLinks.map((link) => (
           <NavbarMenuItem key={`menu-${link.name}`} className={"px-0 -my-1"}>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, usePathname } from "@/i18n";
+import { useRouter, usePathname } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 
 const imgMng = require("@public/images/flag-mongolia-48.png");
@@ -14,7 +14,7 @@ export default function LocaleSwitcher(props: ButtonProps) {
   const locale = useLocale();
 
   const handleToggle = () => {
-    router.push(pathname, { locale: locale == "mn" ? "en" : "mn" });
+    router.push(`${locale == "mn" ? "en" : "mn"}/${pathname}`);
   };
 
   return (
