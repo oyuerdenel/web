@@ -24,7 +24,6 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    const { total_balance: totalBalance } = accounts;
     return (
       <div className="flex flex-col md:flex-row">
         <div className="mr-sm sm:mr-md">
@@ -34,37 +33,43 @@ export default async function Page() {
                 <LuArrowDownUp className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />
               }
               title={t("total-balance")}
-            >{totalBalance}</TotalBalanceCard>
+            >
+              {accounts.total_balance}
+            </TotalBalanceCard>
             <div className="flex flex-row w-[18.75rem] gap-sm">
               <TransfersCard
                 icon={<LuTrendingUp className="group-hover:stroke-success" />}
-                title={t("month-income")}
-              >{totalBalance}</TransfersCard>
+                title={t("total-payable")}
+              >
+                {accounts.total_payable}
+              </TransfersCard>
               <TransfersCard
                 icon={<LuTrendingDown className="group-hover:stroke-danger" />}
-                title={t("month-expense")}
-              >{totalBalance}</TransfersCard>
+                title={t("total-difference")}
+              >
+                {accounts.total_diff}
+              </TransfersCard>
             </div>
           </div>
           <div className="w-[18.75rem]">
             {accounts?.types?.map((type) => (
               <div key={type.id} className="my-sm">
-                <h3 className="mb-sm font-bold uppercase">
-                  {type.name}
-                </h3>
+                <h3 className="mb-sm font-bold uppercase">{type.name}</h3>
                 <ul className="space-y-3">
-                  {type.accounts.sort((a, b) => a.order - b.order).map((account) => (
-                    <AccountCardWrapper
-                      key={account.account_no}
-                      account={account}
-                    />
-                  ))}
+                  {type.accounts
+                    .sort((a, b) => a.order - b.order)
+                    .map((account) => (
+                      <AccountCardWrapper
+                        key={account.account_no}
+                        account={account}
+                      />
+                    ))}
                 </ul>
               </div>
             ))}
           </div>
         </div>
-        <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
+        <Suspense fallback={<RecentTransactionsSkeleton showFrom />}>
           <RecentTransactions />
         </Suspense>
       </div>

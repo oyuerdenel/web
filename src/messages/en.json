@@ -43,6 +43,8 @@
     "close-account": "Close account",
     "save": "Save",
     "total-balance": "Total Balance",
+    "total-payable": "Total Payable",
+    "total-difference": "Difference",
     "month-income": "Deposits this month",
     "month-expense": "Withdrawals this month",
     "copied": "copied",
