@@ -41,7 +41,7 @@ export default function Alert({
       {icon && <div>{icon}</div>}
       <div className="flex flex-col">
         {title && <div className={titleColor}>{title}</div>}
-        <div>{children}</div>
+        <div className="text-default-600">{children}</div>
       </div>
     </div>
   );
