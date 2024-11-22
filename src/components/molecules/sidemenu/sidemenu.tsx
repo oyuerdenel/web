@@ -46,7 +46,7 @@ export default function SidebarMenu({
           classNames={{ base: "", list: "gap-sm" }}
           itemClasses={{
             base: cn(
-              "rounded-md gap-ssm text-content6 border-b-1 border-b-transparent",
+              "rounded-md gap-ssm text-default-700 border-b-1 border-b-transparent",
               "data-[hover=true]:bg-background",
               "data-[hover=true]:text-content6",
               "data-[hover=true]:border-b-content4",
