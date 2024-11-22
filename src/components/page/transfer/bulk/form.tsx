@@ -29,7 +29,7 @@ export default function TransferBulkForm() {
 
   useEffect(() => {
     if (state.data) {
-      setIssueCount(getIssueCount(state.data));
+      setIssueCount(getIssueCount(JSON.parse(state.data)));
     } else {
       setIssueCount(0);
     }
@@ -144,7 +144,7 @@ export default function TransferBulkForm() {
           className={"w-full"}
           classNames={{
             input: "w-full",
-            label: "w-[9.125rem] text-end pr-0 mr-md",
+            label: "w-[8.875rem] text-end pr-0 mr-md",
             mainWrapper: "w-full",
           }}
           onValueChange={setPassword}
@@ -158,6 +158,7 @@ export default function TransferBulkForm() {
           <Alert variant="info">{secondState.message || "test message"}</Alert>
         )}
         <SubmitButton
+          className="self-start"
           isDisabled={
             !state?.data || issueCount > 0 || !password || password.length == 0
           }
