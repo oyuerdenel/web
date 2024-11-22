@@ -202,7 +202,7 @@ export default function StatementFilter({
 
       if (
         isBefore(newStartDate, `${searchParams.start_date}`) ||
-        isAfter(newEndDate, `${searchParams.end_date}`)
+        isAfter(newEndDate.setHours(0, 0, 0, 0), `${searchParams.end_date}`)
       ) {
         params.set("start_date", format(newStartDate, "yyyy-MM-dd"));
         params.set("end_date", format(newEndDate, "yyyy-MM-dd"));

@@ -69,7 +69,6 @@ export default function StatementTable({
   };
 
   useEffect(() => {
-    console.log("applying filters");
     let filteredTransactions =
       statementList?.transactions || ([] as Transaction[]);
     if (clientSearchParams.type == "expense") {
