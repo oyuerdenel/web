@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
-
 import Providers from "@/app/providers";
-import "../globals.css";
+import "./globals.css";
 import { getTranslations } from "next-intl/server";
 import { Nunito } from 'next/font/google';
 import { cn } from "@/lib/tailwindUtils";
