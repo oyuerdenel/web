@@ -5,6 +5,7 @@ import Api from "@/lib/data/api.server";
 
 import XLSX from "xlsx-js-style";
 import { Row, RowSchema } from "@/types/excel";
+import { ZodIssue } from "zod";
 
 const SAMPLE_DESCRIPTION_SEARCH_STRING = "Тайлбар";
 
@@ -140,11 +141,26 @@ export const uploadBulkXlsx = async (
     rawData.splice(
       rawData.findIndex((row) => (row.recieverBank as string) === SAMPLE_DESCRIPTION_SEARCH_STRING)
     );
+    var issueCount = 0;
     rawData.forEach((row) => {
+      const zodparse = RowSchema.safeParse(row);
+      var issues: ZodIssue[] | undefined = undefined;
+      if (!zodparse.success) {
+        issueCount++;
+      }
+
       row.amount = +row.amount;
       row.type = +row.type as 1 | 2;
       row.importantAmount = +row.importantAmount as 1 | 2;
     });
+
+    if(issueCount > 0) {
+      return {
+        message: "error",
+        error: "Алдаатай дата",
+        data: JSON.stringify(rawData),
+      };
+    }
 
     const rsp = await Api.getCorporateOtp();
     if (!rsp.success) {

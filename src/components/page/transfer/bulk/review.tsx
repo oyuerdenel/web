@@ -13,7 +13,7 @@ export function getIssueCount(data?: Row[] | null) {
   if (!data) return 0;
   return data.reduce((count, row) => {
     const zodparse = RowSchema.safeParse(row);
-    return zodparse.success ? 0 : 1;
+    return count + (zodparse.success ? 0 : 1);
   }, 0);
 }
 

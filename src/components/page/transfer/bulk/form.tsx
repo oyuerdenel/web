@@ -108,7 +108,6 @@ export default function TransferBulkForm() {
               <SubmitButton>{t("upload")}</SubmitButton>
             </div>
           </div>
-          {state?.error && <span className="text-danger">{state.error}</span>}
         </form>
       </div>
       {state?.data && (
@@ -123,7 +122,7 @@ export default function TransferBulkForm() {
             {t("alert-bulk-transfer-issue-count-text")}
           </Alert>
         )}
-        {state?.data && (
+        {!state?.error && (
           <Alert title={t("note").toUpperCase()}>
             {t.rich("alert-bulk-transfer-otp-email-text", {
               email: () => <strong>{session?.user?.email}</strong>,
@@ -151,7 +150,7 @@ export default function TransferBulkForm() {
         />
         {secondState?.error && (
           <Alert variant="danger" title={t("warning").toUpperCase()}>
-            {secondState.error || "test error"}
+            {secondState.error}
           </Alert>
         )}
         {secondState?.message && (
