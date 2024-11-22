@@ -22,6 +22,63 @@ lint:
         - '**/*.tsx'
         - package-lock.json
 
+Build:Staging:
+  stage: build
+  script:
+    - |
+      cat > .env.production << EOF
+      NEXTAUTH_URL=http://192.168.10.17
+      NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      NEXT_WEBPACK_USEPOLLING=0
+      API_HOST=https://apiv21.ebogdbank.com/main
+      ENC_SECRET=${EXTERNAL_ENC_SECRET}
+      ENABLE_EMAIL_2FA=false
+      NEXT_PUBLIC_BUILD_NUMBER=$CI_PIPELINE_IID
+      BPAY_USERNAME=${BPAY_USERNAME}
+      BPAY_PASSWORD=${BPAY_PASSWORD}
+      BPAY_HOST=${BPAY_HOST}
+      EOF
+    - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
+    - docker push $DOCKER_REGISTRY/bb-ib:staging
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
+      changes:
+        - 'src/**/*'
+        - 'public/**/*'
+        - '**/*.ts'
+        - '**/*.tsx'
+        - package-lock.json
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+      when: manual
+
+Deploy:Staging:
+  stage: deploy
+  before_script:
+    - mkdir ~/.ssh
+    - echo "$SSH_ID_PRIVATE" | base64 -d > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H $SSH_HOST > ~/.ssh/known_hosts
+  script:
+    - ssh $SSH_USER@$SSH_HOST "docker system prune -f"
+    - ssh $SSH_USER@$SSH_HOST "docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_PASS $DOCKER_REGISTRY"
+    - ssh $SSH_USER@$SSH_HOST "docker pull $DOCKER_REGISTRY/bb-ib:staging"
+    - ssh $SSH_USER@$SSH_HOST "docker container rm -f bb-ib || true"
+    - ssh $SSH_USER@$SSH_HOST "docker run -d --name bb-ib --restart always -p 3000:3000 $DOCKER_REGISTRY/bb-ib:staging"
+  after_script:
+    - rm -rf ~/.ssh
+  needs:
+    ["Build:Staging"]
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
+      changes:
+        - 'src/**/*'
+        - 'public/**/*'
+        - '**/*.ts'
+        - '**/*.tsx'
+        - package-lock.json
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
+      when: manual
+
 Build:Production:
   stage: build
   script:
@@ -77,63 +134,6 @@ Deploy:Production:
         - '**/*.tsx'
         - package-lock.json
       when: manual
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
-      when: manual
-
-Build:Staging:
-  stage: build
-  script:
-    - |
-      cat > .env.production << EOF
-      NEXTAUTH_URL=http://192.168.10.17
-      NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
-      NEXT_WEBPACK_USEPOLLING=0
-      API_HOST=https://apiv21.ebogdbank.com/main
-      ENC_SECRET=${EXTERNAL_ENC_SECRET}
-      ENABLE_EMAIL_2FA=false
-      NEXT_PUBLIC_BUILD_NUMBER=$CI_PIPELINE_IID
-      BPAY_USERNAME=${BPAY_USERNAME}
-      BPAY_PASSWORD=${BPAY_PASSWORD}
-      BPAY_HOST=${BPAY_HOST}
-      EOF
-    - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
-    - docker push $DOCKER_REGISTRY/bb-ib:staging
-  rules:
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
-      changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
-        - package-lock.json
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
-      when: manual
-
-Deploy:Staging:
-  stage: deploy
-  before_script:
-    - mkdir ~/.ssh
-    - echo "$SSH_ID_PRIVATE" | base64 -d > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan -H $SSH_HOST > ~/.ssh/known_hosts
-  script:
-    - ssh $SSH_USER@$SSH_HOST "docker system prune -f"
-    - ssh $SSH_USER@$SSH_HOST "docker login -u $DOCKER_REGISTRY_USER -p $DOCKER_REGISTRY_PASS $DOCKER_REGISTRY"
-    - ssh $SSH_USER@$SSH_HOST "docker pull $DOCKER_REGISTRY/bb-ib:staging"
-    - ssh $SSH_USER@$SSH_HOST "docker container rm -f bb-ib || true"
-    - ssh $SSH_USER@$SSH_HOST "docker run -d --name bb-ib --restart always -p 3000:3000 $DOCKER_REGISTRY/bb-ib:staging"
-  after_script:
-    - rm -rf ~/.ssh
-  needs:
-    ["Build:Staging"]
-  rules:
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
-      changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
-        - package-lock.json
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       when: manual
 
