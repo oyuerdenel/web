@@ -122,7 +122,7 @@ export default function TransferBulkForm() {
             {t("alert-bulk-transfer-issue-count-text")}
           </Alert>
         )}
-        {!state?.error && (
+        {!state?.error && !!state?.message && (
           <Alert title={t("note").toUpperCase()}>
             {t.rich("alert-bulk-transfer-otp-email-text", {
               email: () => <strong>{session?.user?.email}</strong>,
