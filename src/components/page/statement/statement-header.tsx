@@ -19,14 +19,21 @@ export default function StatementHeader({
         <TableRow>
           <Head className={`${TableWidth.time}`}>{t("date")}</Head>
           {showFrom && (
-            <Head className={`${TableWidth.account_name2}`}>{t("account")}</Head>
+            <Head className={`${TableWidth.account_name2}`}>
+              {t("account")}
+            </Head>
           )}
           <Head
-            className={`${!showFrom ? TableWidth.account_name : TableWidth.account_name2}`}
+            className={`${
+              !showFrom ? TableWidth.account_name : TableWidth.account_name2
+            }`}
           >
             {t("account-transferred")}
           </Head>
-          <Head className={`${TableWidth.description}`}>{t("description")}</Head>
+          <Head className={TableWidth.account_name}>{t("currency")}</Head>
+          <Head className={`${TableWidth.description}`}>
+            {t("description")}
+          </Head>
           <Head className={`${TableWidth.debit}`}>{t("income")}</Head>
           <Head className={`${TableWidth.credit}`}>{t("expense")}</Head>
           <Head className={`${TableWidth.balance_after}`}>{t("balance")}</Head>

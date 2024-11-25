@@ -41,6 +41,9 @@ function SkeletonRow({ index }: { index: number }) {
       <TableCell className={`${TableWidth.account_name} w-24`}>
         <Skeleton className="h-3 rounded before:border-t-0 w-16" />
       </TableCell>
+      <TableCell className={`${TableWidth.account_name} w-24`}>
+        <Skeleton className="h-3 rounded before:border-t-0 w-16" />
+      </TableCell>
       <TableCell className={`${TableWidth.description}`}>
         <Skeleton className="h-3 rounded before:border-t-0 w-full" />
       </TableCell>

@@ -81,6 +81,11 @@ export default function TransactionsTable({
                           </AccountData>
                         </TableCell>
                         <TableCell
+                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
+                        >
+                          {transaction.currency}
+                        </TableCell>
+                        <TableCell
                           className={`${TableWidth.description}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           <ShortenedSpan maxLength={150}>
