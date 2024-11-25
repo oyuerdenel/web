@@ -107,6 +107,8 @@ Build:Production:
         - package-lock.json
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       when: manual
+  dependencies:
+    - "Build:Staging"
 
 Deploy:Production:
   stage: deploy
