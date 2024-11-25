@@ -286,26 +286,6 @@ export default function StatementFilter({
                       initialFocus
                       onSelect={onDateChanged}
                     />
-                    <div className="self-end">
-                      <input
-                        hidden
-                        value={
-                          value?.from
-                            ? formatDate(value?.from, "yyyy-MM-dd")
-                            : ""
-                        }
-                        name="start_date"
-                        readOnly
-                      />
-                      <input
-                        hidden
-                        value={
-                          value?.to ? formatDate(value?.to, "yyyy-MM-dd") : ""
-                        }
-                        name="end_date"
-                        readOnly
-                      />
-                    </div>
                   </ModalBody>
                   <ModalFooter>
                     <Button onPress={onClose} type="submit">
@@ -319,13 +299,13 @@ export default function StatementFilter({
           <input
             hidden
             readOnly
-            value={formatDate(value?.from, "yyyy-MM-dd")}
+            value={value?.from ? formatDate(value.from, "yyyy-MM-dd") : ""}
             name="start_date"
           />
           <input
             hidden
             readOnly
-            value={formatDate(value?.to, "yyyy-MM-dd")}
+            value={value?.to ? formatDate(value.to, "yyyy-MM-dd") : ""}
             name="end_date"
           />
           <Button onPress={onOpenFilter} isIconOnly>

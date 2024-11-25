@@ -281,6 +281,7 @@ export default function TransactionForm({
             <div className="flex flex-row gap-sm">
               <AccountSelect
                 isRequired
+                aria-label={t("account")}
                 name="account"
                 defaultAccount={defaultAccount}
                 errorMessage={
