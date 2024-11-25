@@ -16,10 +16,10 @@ lint:
   rules:
     - if: ($CI_COMMIT_REF_NAME == "master" || $CI_PIPELINE_SOURCE == "merge_request_event")  && $CI_PROJECT_NAMESPACE == "internet-banking"
       changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
+        - "src/**/*"
+        - "public/**/*"
+        - "**/*.ts"
+        - "**/*.tsx"
         - package-lock.json
 
 Build:Staging:
@@ -43,10 +43,10 @@ Build:Staging:
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
       changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
+        - "src/**/*"
+        - "public/**/*"
+        - "**/*.ts"
+        - "**/*.tsx"
         - package-lock.json
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       when: manual
@@ -66,15 +66,15 @@ Deploy:Staging:
     - ssh $SSH_USER@$SSH_HOST "docker run -d --name bb-ib --restart always -p 3000:3000 $DOCKER_REGISTRY/bb-ib:staging"
   after_script:
     - rm -rf ~/.ssh
-  needs:
-    ["Build:Staging"]
+  dependencies:
+    - "Build:Staging"
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
       changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
+        - "src/**/*"
+        - "public/**/*"
+        - "**/*.ts"
+        - "**/*.tsx"
         - package-lock.json
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       when: manual
@@ -100,10 +100,10 @@ Build:Production:
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
       changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
+        - "src/**/*"
+        - "public/**/*"
+        - "**/*.ts"
+        - "**/*.tsx"
         - package-lock.json
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       when: manual
@@ -125,17 +125,16 @@ Deploy:Production:
     - ssh $SSH_PROD_USER@$SSH_PROD_HOST "docker run -d --name bb-ib --restart always -p 3000:3000 $DOCKER_REGISTRY/bb-ib:prod"
   after_script:
     - rm -rf ~/.ssh
-  needs:
-    ["Build:Production"]
+  dependencies:
+    - "Build:Production"
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking" && $CI_PIPELINE_SOURCE != "merge_request_event"
       changes:
-        - 'src/**/*'
-        - 'public/**/*'
-        - '**/*.ts'
-        - '**/*.tsx'
+        - "src/**/*"
+        - "public/**/*"
+        - "**/*.ts"
+        - "**/*.tsx"
         - package-lock.json
       when: manual
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PROJECT_NAMESPACE == "internet-banking"
       when: manual
-
