@@ -3,17 +3,14 @@ import { authOptions } from "@/app/auth.config";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
-import { AccountListResponse, Account, AccountTypeResponse, AccountDetailResponse } from "@/lib/data/types";
+import { AccountListResponse, Account, AccountTypeResponse } from "@/lib/data/types";
 import { redirect } from "next/navigation";
 import AccountCard from "@/components/page/accounts/account-card";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { LuArrowDownUp, LuTrendingUp, LuTrendingDown } from "react-icons/lu";
-import RecentTransactions from "@/components/page/accounts/recent-transactions";
 import { ReactNode, Suspense } from "react";
-import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
-import CreateAccountCard from "@/components/page/accounts/create-account-card";
 import { AccountTypeCheckin, AccountTypeLoan, AccountTypeSaving } from "@/components/page/accounts/account-types";
 
 export default async function Page() {
@@ -27,10 +24,27 @@ export default async function Page() {
 
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    const { total_balance: totalBalance } = accounts;
-    const checkin = accounts.types.filter((type) => type.name === "Харилцах");
-    const loan = accounts.types.filter((type) => type.name === "Зээл");
-    const saving = accounts.types.filter((type) => type.name === "Хадгаламж");
+    const checkin = accounts?.types?.find((type) => type.name === "Харилцах") || {
+      name: "Харилцах",
+      accounts: [],
+      order: 0,
+      id: 0,
+      color_code: "",
+    };
+    const loan = accounts?.types?.find((type) => type.name === "Зээл") || {
+      name: "Зээл",
+      accounts: [],
+      order: 0,
+      id: 0,
+      color_code: "",
+    };
+    const saving = accounts?.types?.find((type) => type.name === "Хадгаламж") || {
+      name: "Хадгаламж",
+      accounts: [],
+      order: 0,
+      id: 0,
+      color_code: "",
+    };
     return (
       <div className="flex flex-col md:flex-row">
         <div className="mr-sm sm:mr-md w-full">
@@ -59,15 +73,9 @@ export default async function Page() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-x-xl">
-            {checkin?.map((type) => (
-              <AccountCCCCC key={type.id} type={type} typeName={type.name}><AccountTypeCheckin/></AccountCCCCC>
-            ))}
-            {loan?.map((type) => (
-              <AccountCCCCC key={type.id} type={type} typeName={type.name}><AccountTypeLoan/></AccountCCCCC>
-            ))}
-            {saving?.map((type) => (
-              <AccountCCCCC key={type.id} type={type} typeName={type.name}><AccountTypeSaving/></AccountCCCCC>
-            ))}
+            {checkin&&(<AccountWrapperByType listByType={checkin} name={checkin.name}><AccountTypeCheckin/></AccountWrapperByType>)}
+            {loan&&(<AccountWrapperByType listByType={loan} name={loan.name}><AccountTypeLoan/></AccountWrapperByType>)}
+            {saving&&(<AccountWrapperByType listByType={saving} name={saving.name}><AccountTypeSaving/></AccountWrapperByType>)}
           </div>
         </div>
         {/* <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
@@ -84,15 +92,15 @@ export default async function Page() {
   }
 }
 
-const AccountCCCCC = ({ typeName, type, children }: { typeName: String, type: AccountTypeResponse, children:ReactNode }) => {
+const AccountWrapperByType = ({ listByType, name, children }: { listByType: AccountTypeResponse, name?:String, children?:ReactNode }) => {
   return (
-    <div className="my-sm">
-      <h3 className="mb-sm font-bold uppercase">
-        {typeName}
+    <div className="space-y-md">
+      <h3 className="font-bold uppercase">
+        {name}
       </h3>
       <ul className="space-y-md">
-        {type.accounts.sort((a, b) => a.order - b.order).map((account) => (
-          <AccountCardWrapper
+        {listByType?.accounts?.sort((a, b) => a.order - b.order).map((account) => (
+          <AccountWrapperByItem
             key={account.account_no}
             account={account}
           />
@@ -103,7 +111,7 @@ const AccountCCCCC = ({ typeName, type, children }: { typeName: String, type: Ac
   );
 };
 
-const AccountCardWrapper = ({ account }: { account: Account }) => {
+const AccountWrapperByItem = ({ account }: { account: Account }) => {
   const AccountCardWithTranslations = withTranslationsProvider(AccountCard, [
     "accounts",
   ]);
