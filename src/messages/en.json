@@ -51,7 +51,22 @@
     "change-account-name": "Change account name",
     "show-statement": "Go to statement",
     "transfer-from-this-account": "Transfer from account",
-    "copy-account-number": "Copy account number"
+    "see-account-number":"See account number",
+    "see-iban-number":"See IBAN number",
+    "copy-account-number": "Copy IBAN numbe",
+    "copy-iban-number": "IBAN дугаар хуулах",
+    "create-account-by-online": "Create account by online",
+    "create-account-description": "Bank services can be accessed quickly using Bogd Bank's Mobile Banking.",
+    "create-account": "Create account",
+    "get-loan-by-online": "Get loan by online",
+    "get-loan-description": "Bank services can be accessed quickly using Bogd Bank's Mobile Banking.",
+    "get-loan": "Get loan",
+    "open-saving-by-online": "Open saving by online",
+    "open-saving-description": "Bank services can be accessed quickly using Bogd Bank's Mobile Banking.",
+    "open-saving": "Open saving",
+    "current":"Current",
+    "loan":"Loan",
+    "saving":"Savings"
   },
   "global": {
     "hide-sensitive-info": "Hide sensitive information",

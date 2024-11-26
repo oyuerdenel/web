@@ -8,42 +8,48 @@ import {
 } from "react-icons/lu";
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
+import { useTranslations } from "next-intl";
+
+
 export function AccountTypeCheckin() {
+  const t = useTranslations("accounts");
   var router = useRouter();
   return (
     <CreateAccountCard
       onClick={() => {
         router.replace("https://www.ebogdbank.com/accSall/accSallType");
       }}
-      buttonName="Данс нээх"
-      title="Онлайнаар данс нээх"
-      description="Богд Банкны Мобайл банкыг ашиглан хүссэн газраас банкны бүх үйлчилгээг түргэн шуурхай авах боломжтой."
+      buttonName={t("create-account")}
+      title={t("create-account-by-online")}
+      description={t("create-account-description")}
     />
   );
 }
 export function AccountTypeLoan() {
+  const t = useTranslations("accounts");
   var router = useRouter();
   return (
     <CreateAccountCard
       onClick={ () => {
         router.replace("https://www.ebogdbank.com/loanInfo/page");
       }}
-      buttonName="Зээл авах"
-      title="Онлайнаар зээл авах"
-      description="Богд банк Таны санхүүгийн бүх төрлийн хэрэгцээ шаардлагад нийцсэн зээлийн бүтээгдэхүүн үзүүлж байна."
+      buttonName={t("get-loan")}
+      title={t("get-loan-by-online")}
+      description={t("get-loan-description")}
     />
   );
 }
 export function AccountTypeSaving() { 
+  const t = useTranslations("accounts");
   var router = useRouter();
   return (
     <CreateAccountCard
       onClick={() => {
         router.replace("https://www.ebogdbank.com/savings/savingsSallType");
       }}
-      buttonName="Хадгаламж нээх"
-      title="Онлайнаар хадгаламж нээх"
-      description="Богд банк Таны санхүүгийн шаардлагад нийцсэн зээлийн бүтээгдэхүүн, үйлчилгээг түргэн шуурхай үзүүлж байна."
+      buttonName={t("open-saving")}
+      title={t("open-saving-by-online")}
+      description={t("open-saving-description")}
     />
   );
 }

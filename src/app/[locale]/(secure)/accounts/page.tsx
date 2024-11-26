@@ -12,6 +12,7 @@ import { ReactNode, Suspense } from "react";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
 import { AccountTypeCheckin, AccountTypeLoan, AccountTypeSaving } from "@/components/page/accounts/account-types";
+import { useLocale } from "next-intl";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -21,25 +22,24 @@ export default async function Page() {
   const format = await getFormatter();
   const t = await getTranslations("accounts");
   let accounts: AccountListResponse;
-
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    const checkin = accounts?.types?.find((type) => type.name === "Харилцах") || {
-      name: "Харилцах",
+    const checkin = accounts?.types?.find((type) => type.name === t('current')) || {
+      name: t('current'),
       accounts: [],
       order: 0,
       id: 0,
       color_code: "",
     };
-    const loan = accounts?.types?.find((type) => type.name === "Зээл") || {
-      name: "Зээл",
+    const loan = accounts?.types?.find((type) => type.name === t('loan')) || {
+      name: t('loan'),
       accounts: [],
       order: 0,
       id: 0,
       color_code: "",
     };
-    const saving = accounts?.types?.find((type) => type.name === "Хадгаламж") || {
-      name: "Хадгаламж",
+    const saving = accounts?.types?.find((type) => type.name === t('saving')) || {
+      name: t('saving'),
       accounts: [],
       order: 0,
       id: 0,
@@ -73,9 +73,9 @@ export default async function Page() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-x-xl">
-            {checkin&&(<AccountWrapperByType listByType={checkin} name={checkin.name}><AccountTypeCheckin/></AccountWrapperByType>)}
-            {loan&&(<AccountWrapperByType listByType={loan} name={loan.name}><AccountTypeLoan/></AccountWrapperByType>)}
-            {saving&&(<AccountWrapperByType listByType={saving} name={saving.name}><AccountTypeSaving/></AccountWrapperByType>)}
+            {checkin&&(<AccountWrapperByType listByType={checkin} name={checkin.name}><AccountTypeCheckinWrapper/></AccountWrapperByType>)}
+            {loan&&(<AccountWrapperByType listByType={loan} name={loan.name}><AccountTypeLoanWrapper/></AccountWrapperByType>)}
+            {saving&&(<AccountWrapperByType listByType={saving} name={saving.name}><AccountTypeSavingWrapper/></AccountWrapperByType>)}
           </div>
         </div>
         {/* <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
@@ -121,3 +121,31 @@ const AccountWrapperByItem = ({ account }: { account: Account }) => {
     </li>
   );
 };
+
+const AccountTypeCheckinWrapper = () => {
+  const AccountTypeCheckinWithTranslations = withTranslationsProvider(AccountTypeCheckin, [
+    "accounts",
+  ]);
+  return (
+    <AccountTypeCheckinWithTranslations/>
+  );
+};
+const AccountTypeLoanWrapper = () => {
+  const AccountTypeLoanWithTranslations = withTranslationsProvider(AccountTypeLoan, [
+    "accounts",
+  ]);
+  return (
+    <AccountTypeLoanWithTranslations/>
+  );
+};
+
+const AccountTypeSavingWrapper = () => {
+  const AccountTypeSavingWithTranslations = withTranslationsProvider(AccountTypeSaving, [
+    "accounts",
+  ]);
+  return (
+    <AccountTypeSavingWithTranslations/>
+  );
+};
+
+

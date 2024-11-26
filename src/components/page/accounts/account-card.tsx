@@ -65,7 +65,7 @@ export default function AccountCard({ account }: { account: Account }) {
             <TooltipButton
               isIconOnly
               variant="light"
-              content={Iban?"Dansnii dugaar harah":"IBAN HARAH"}
+              content={Iban ? t("see-account-number") : t("see-iban-number")}
               onPress={handleToggleIban}
             >
               <div className={cn(
@@ -80,7 +80,7 @@ export default function AccountCard({ account }: { account: Account }) {
               isIconOnly
               variant="light"
               className="w-xl h-xl min-w-xl"
-              content={Iban?"IBAN DUGAAR HUULAH":t("copy-account-number")}
+              content={Iban?t("copy-iban-number"):t("copy-account-number")}
               onPress={()=>clickCopy((account.account_no))}
             >
               <LuCopy
