@@ -237,7 +237,7 @@
     "alert-bulk-transfer-issue-count-text": "You must fix the above errors on the excel to proceed with bulk transfer",
     "alert-bulk-transfer-otp-email-text": "Your OTP has been sent to <email></email>. Please enter this OTP in order to continue transaction.",
     "warning": "Warning",
-    "reset": "Reset"
+    "clear": "Clear"
   },
   "statement": {
     "empty": "No statement found",

@@ -512,7 +512,7 @@ export default function TransactionForm({
             </CollapsibleTriggered>
             <div className="flex flex-row gap-sm">
               <Button onPress={handleReset} className="self-start">
-                {t("reset")}
+                {t("clear")}
               </Button>
               <SubmitButton
                 className="flex-1"
