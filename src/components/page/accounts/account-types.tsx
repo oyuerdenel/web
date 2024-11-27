@@ -1,11 +1,12 @@
 "use client";
 import {
-  LuBarChart3,
   LuCopy,
-  LuFileText,
-  LuPencil,
-  LuSend,
+  LuPiggyBank,
+  LuHand,
 } from "react-icons/lu";
+import {
+  cn,
+} from "@nextui-org/react";
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";
@@ -22,6 +23,15 @@ export function AccountTypeCheckin() {
       buttonName={t("create-account")}
       title={t("create-account-by-online")}
       description={t("create-account-description")}
+      icon={<LuCopy
+        size="3rem"
+        strokeWidth={1.5}
+        className={cn(
+          "mr-sm",
+          "group-hover:text-primary-foreground",
+          "group-focus-within:text-primary-foreground"
+        )}
+      />}
     />
   );
 }
@@ -36,6 +46,15 @@ export function AccountTypeLoan() {
       buttonName={t("get-loan")}
       title={t("get-loan-by-online")}
       description={t("get-loan-description")}
+      icon={<LuHand
+        size="3rem"
+        strokeWidth={1.5}
+        className={cn(
+          "mr-sm",
+          "group-hover:text-primary-foreground",
+          "group-focus-within:text-primary-foreground"
+        )}
+      />}
     />
   );
 }
@@ -50,6 +69,15 @@ export function AccountTypeSaving() {
       buttonName={t("open-saving")}
       title={t("open-saving-by-online")}
       description={t("open-saving-description")}
+      icon={<LuPiggyBank
+        size="3rem"
+        strokeWidth={1.5}
+        className={cn(
+          "mr-sm",
+          "group-hover:text-primary-foreground",
+          "group-focus-within:text-primary-foreground"
+        )}
+      />}
     />
   );
 }

@@ -226,11 +226,11 @@ export type AccountListResponse = {
 };
 
 export type AccountTypeResponse = {
-  accounts: Account[];
-  order: number;
-  id: number;
-  name: string;
-  color_code: string; //hex code
+  accounts?: Account[];
+  order?: number;
+  id?: number;
+  name?: string;
+  color_code?: string; //hex code
 };
 
 export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY" | string;

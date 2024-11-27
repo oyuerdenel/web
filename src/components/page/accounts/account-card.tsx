@@ -63,7 +63,6 @@ export default function AccountCard({ account }: { account: Account }) {
           </div>
           <div className="flex items-center invisible group-hover:visible">
             <TooltipButton
-              isIconOnly
               variant="light"
               content={Iban ? t("see-account-number") : t("see-iban-number")}
               onPress={handleToggleIban}
@@ -73,7 +72,7 @@ export default function AccountCard({ account }: { account: Account }) {
                 "group-hover:text-primary-foreground",
                 "group-focus-within:text-primary-foreground"
               )}>
-                { Iban ? 'Данс' : 'IBAN' }
+                { Iban ? t('account') : t('iban') }
               </div>
             </TooltipButton>
             <TooltipButton

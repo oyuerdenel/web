@@ -11,22 +11,16 @@ import {
 } from "react-icons/lu";
 import AccountCardBase from "./account-card-base";
 import { SubmitButton } from "@/components/atom";
+import { ReactNode } from "react";
 
-export default function CreateAccountCard({ buttonName, title, description, onClick  }: { buttonName:String, title: String, description: String, onClick:()=>void }) {
+export default function CreateAccountCard({ icon=null, title, description, buttonName,  onClick  }: { icon:ReactNode, title: String, description: String, buttonName:String, onClick:()=>void }) {
   return (
     <AccountCardBase
       headerClassName="py-xs"
       bodyClassName="justify-center"
       header={
         <>
-          <LuCopy
-            size="3rem"
-            className={cn(
-              "mr-sm",
-              "group-hover:text-primary-foreground",
-              "group-focus-within:text-primary-foreground"
-            )}
-          />
+          {icon}
           <div className="flex flex-col items-start">
             <div className={cn(
                 "text-lg font-bold text-primary",

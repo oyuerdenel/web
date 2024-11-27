@@ -51,6 +51,8 @@
     "change-account-name": "Дансны нэр солих",
     "show-statement": "Дансны хуулга харах",
     "transfer-from-this-account": "Данснаас гүйлгээ хийх",
+    "iban":"IBAN",
+    "account":"Данс",
     "see-account-number":"Дансны дугаар харах",
     "see-iban-number":"IBAN дугаар харах",
     "copy-account-number": "Дансны дугаар хуулах",

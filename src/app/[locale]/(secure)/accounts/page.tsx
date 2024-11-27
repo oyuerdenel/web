@@ -8,11 +8,10 @@ import { redirect } from "next/navigation";
 import AccountCard from "@/components/page/accounts/account-card";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { LuArrowDownUp, LuTrendingUp, LuTrendingDown } from "react-icons/lu";
-import { ReactNode, Suspense } from "react";
+import React, { Component, ReactElement, ReactNode, Suspense } from "react";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
 import { AccountTypeCheckin, AccountTypeLoan, AccountTypeSaving } from "@/components/page/accounts/account-types";
-import { useLocale } from "next-intl";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -24,27 +23,9 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    const checkin = accounts?.types?.find((type) => type.name === t('current')) || {
-      name: t('current'),
-      accounts: [],
-      order: 0,
-      id: 0,
-      color_code: "",
-    };
-    const loan = accounts?.types?.find((type) => type.name === t('loan')) || {
-      name: t('loan'),
-      accounts: [],
-      order: 0,
-      id: 0,
-      color_code: "",
-    };
-    const saving = accounts?.types?.find((type) => type.name === t('saving')) || {
-      name: t('saving'),
-      accounts: [],
-      order: 0,
-      id: 0,
-      color_code: "",
-    };
+    const checkin = accounts?.types?.find((type) => type.id == 20 ) || {name:t('current')}
+    const loan = accounts?.types?.find((type) => type.id == 10 ) || {name:t('loan')}
+    const saving = accounts?.types?.find((type) => type.id == 30 )|| {name:t('saving')}
     return (
       <div className="flex flex-col md:flex-row">
         <div className="mr-sm sm:mr-md w-full">
@@ -73,9 +54,9 @@ export default async function Page() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-x-xl">
-            {checkin&&(<AccountWrapperByType listByType={checkin} name={checkin.name}><AccountTypeCheckinWrapper/></AccountWrapperByType>)}
-            {loan&&(<AccountWrapperByType listByType={loan} name={loan.name}><AccountTypeLoanWrapper/></AccountWrapperByType>)}
-            {saving&&(<AccountWrapperByType listByType={saving} name={saving.name}><AccountTypeSavingWrapper/></AccountWrapperByType>)}
+            {checkin&&(<AccountWrapperByType listByType={checkin} name={checkin.name}><TranslationWrapper accountByType={AccountTypeCheckin}/></AccountWrapperByType>)}
+            {loan&&(<AccountWrapperByType listByType={loan} name={loan.name}><TranslationWrapper accountByType={AccountTypeLoan}/></AccountWrapperByType>)}
+            {saving&&(<AccountWrapperByType listByType={saving} name={saving.name}><TranslationWrapper accountByType={AccountTypeSaving}/></AccountWrapperByType>)}
           </div>
         </div>
         {/* <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
@@ -92,7 +73,7 @@ export default async function Page() {
   }
 }
 
-const AccountWrapperByType = ({ listByType, name, children }: { listByType: AccountTypeResponse, name?:String, children?:ReactNode }) => {
+const AccountWrapperByType = ({ listByType, name, children }: { listByType?: AccountTypeResponse, name?:String, children?:ReactNode }) => {
   return (
     <div className="space-y-md">
       <h3 className="font-bold uppercase">
@@ -121,31 +102,12 @@ const AccountWrapperByItem = ({ account }: { account: Account }) => {
     </li>
   );
 };
-
-const AccountTypeCheckinWrapper = () => {
-  const AccountTypeCheckinWithTranslations = withTranslationsProvider(AccountTypeCheckin, [
+const TranslationWrapper  = ({ accountByType } : { accountByType: any })  => {
+  const AccountByTypeTranslations = withTranslationsProvider(accountByType, [
     "accounts",
   ]);
   return (
-    <AccountTypeCheckinWithTranslations/>
+    <AccountByTypeTranslations/>
   );
-};
-const AccountTypeLoanWrapper = () => {
-  const AccountTypeLoanWithTranslations = withTranslationsProvider(AccountTypeLoan, [
-    "accounts",
-  ]);
-  return (
-    <AccountTypeLoanWithTranslations/>
-  );
-};
-
-const AccountTypeSavingWrapper = () => {
-  const AccountTypeSavingWithTranslations = withTranslationsProvider(AccountTypeSaving, [
-    "accounts",
-  ]);
-  return (
-    <AccountTypeSavingWithTranslations/>
-  );
-};
-
+}
 
