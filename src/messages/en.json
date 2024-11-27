@@ -236,7 +236,8 @@
     "bulk-transfer-description": "In order to make bulk transfer you will need to use excel templatem, you can download it <clickHere>here</clickHere>. You can reuse this template later.",
     "alert-bulk-transfer-issue-count-text": "You must fix the above errors on the excel to proceed with bulk transfer",
     "alert-bulk-transfer-otp-email-text": "Your OTP has been sent to <email></email>. Please enter this OTP in order to continue transaction.",
-    "warning": "Warning"
+    "warning": "Warning",
+    "reset": "Reset"
   },
   "statement": {
     "empty": "No statement found",

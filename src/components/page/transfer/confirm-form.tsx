@@ -1,8 +1,6 @@
 "use client";
 import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
-import {
-  ApproveTransactionResponse,
-} from "@/actions/transfer";
+import { ApproveTransactionResponse } from "@/actions/transfer";
 import { Input, Button, SubmitButton } from "@/components/atom";
 import { TransactionFormData } from "@/types/transfer";
 import { useFormState } from "react-dom";
@@ -50,10 +48,12 @@ export default function ConfirmForm({
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     const formResponse: ApproveTransactionResponse | undefined =
       processResponse(response) as ApproveTransactionResponse | undefined;
 
+    setLoading(false);
     if (formResponse?.success) {
       // console.log("formResponse", formResponse);
       onClose();
@@ -126,9 +126,13 @@ export default function ConfirmForm({
               {t("change")}
             </Button>
             <SubmitButton
+              onSubmit={(e) => {
+                setLoading(true);
+              }}
               color="primary"
               endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
               className="flex-1"
+              isLoading={loading}
             >
               {t("confirm")}
             </SubmitButton>

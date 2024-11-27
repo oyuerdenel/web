@@ -266,15 +266,31 @@ export default function TransactionForm({
     });
   }, []);
 
+  const handleReset = () => {
+    setSelectedBank(undefined);
+    setSelectedAcct(undefined);
+    setAccountNo("");
+    setAccountName({ unmasked: "", masked: "" });
+    setAmount(0);
+    setDescription("");
+    setCurrency("MNT");
+    setFee(blankFee);
+    setIsLoading(false);
+    setErrors(undefined);
+    setApproveVisible(false);
+    setFinishSuccess(false);
+    setFinishMessage("");
+  };
+
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
-        {!!cookies.isCorporate && (
-          <div className="flex gap-2">
-            <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
+        <div className="flex gap-2">
+          <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
+          {!cookies.isCorporate && (
             <ChooseAccountBook onChoosePayee={handleChoosePayee} />
-          </div>
-        )}
+          )}
+        </div>
         <form action={formAction}>
           <div className="flex flex-col gap-sm">
             <h2 className="uppercase">{t("outgoing-account")}</h2>
@@ -422,7 +438,7 @@ export default function TransactionForm({
               name="acctUnmaskedName"
               value={accountName.unmasked}
             />
-            {!!cookies.isCorporate && (
+            {!cookies.isCorporate && (
               <CollapsibleTriggered
                 trigger={(handleOpenChange: OnOpenChanged) => (
                   <Checkbox
@@ -476,39 +492,42 @@ export default function TransactionForm({
               value={description}
               autoComplete="off"
             />
-
-            {!!cookies.isCorporate && (
-              <CollapsibleTriggered
-                trigger={(handleOpenChange: OnOpenChanged) => (
-                  <Checkbox
-                    value="1"
-                    name="saveTemplate"
-                    onValueChange={handleOpenChange}
-                    color="default"
-                  >
-                    {t("save-transaction-template")}
-                  </Checkbox>
-                )}
-              >
-                <Input
-                  name="template_name"
-                  label={t("transaction-template-save")}
-                  placeholder={t("name")}
-                />
-              </CollapsibleTriggered>
-            )}
-            <SubmitButton
-              color="primary"
-              onClick={(e) => {
-                // e.preventDefault();
-                // setFinishedModalVisible(true);
-                // setFinishSuccess(false);
-                // setFinishMessage("Гүйлгээ амжилттай");
-                // return false;
-              }}
+            <CollapsibleTriggered
+              trigger={(handleOpenChange: OnOpenChanged) => (
+                <Checkbox
+                  value="1"
+                  name="saveTemplate"
+                  onValueChange={handleOpenChange}
+                  color="default"
+                >
+                  {t("save-transaction-template")}
+                </Checkbox>
+              )}
             >
-              {t("transfer")}
-            </SubmitButton>
+              <Input
+                name="template_name"
+                label={t("transaction-template-save")}
+                placeholder={t("name")}
+              />
+            </CollapsibleTriggered>
+            <div className="flex flex-row gap-sm">
+              <Button onPress={handleReset} className="self-start">
+                {t("reset")}
+              </Button>
+              <SubmitButton
+                className="flex-1"
+                color="primary"
+                onClick={(e) => {
+                  // e.preventDefault();
+                  // setFinishedModalVisible(true);
+                  // setFinishSuccess(false);
+                  // setFinishMessage("Гүйлгээ амжилттай");
+                  // return false;
+                }}
+              >
+                {t("transfer")}
+              </SubmitButton>
+            </div>
           </div>
         </form>
         <ConfirmForm
@@ -543,6 +562,10 @@ export default function TransactionForm({
         size={finishSuccess ? "5xl" : undefined}
         onClose={() => {
           setFinishedModalVisible(false);
+          handleReset();
+          if (finishSuccess) {
+            router.push(`/statement?account_no=${selectedAcct?.account_no}`);
+          }
         }}
       >
         <ModalContent
@@ -582,6 +605,12 @@ export default function TransactionForm({
               color={finishSuccess ? "primary" : "secondary"}
               onClick={() => {
                 setFinishedModalVisible(false);
+                handleReset();
+                if (finishSuccess) {
+                  router.push(
+                    `/statement?account_no=${selectedAcct?.account_no}`
+                  );
+                }
               }}
             >
               {finishSuccess ? t("close") : t("try-again")}
