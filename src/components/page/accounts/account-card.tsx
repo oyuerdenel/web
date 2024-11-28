@@ -6,16 +6,11 @@ import { useTranslations } from "next-intl";
 import {
   Button,
   ButtonProps,
-  Card,
-  CardBody,
-  CardHeader,
   cn,
   forwardRef,
-  Tooltip,
   useDisclosure,
 } from "@nextui-org/react";
 import {
-  LuBarChart3,
   LuCopy,
   LuFileText,
   LuPencil,
@@ -27,7 +22,7 @@ import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 export default function AccountCard({ account }: { account: Account }) {
   const format = useFormatter();
@@ -37,13 +32,12 @@ export default function AccountCard({ account }: { account: Account }) {
   const TooltipIconButton = withTooltip(IconButton);
   const { isOpen, onOpen, onClose } = useDisclosure();
   var router = useRouter();
-  const [Iban,setIban]= useState(false)
+  const [isIban,setIsIban]= useState(false)
   const handleToggleIban = () => {
-    setIban(!Iban)
+    setIsIban(!isIban)
   };
   const clickCopy = (value:any) =>{
-    if(!Iban){
-      console.log("f")
+    if(!isIban){
       navigator?.clipboard?.writeText(value);
       toast.info(`${value} ${t("copied")}`);
     }
@@ -59,12 +53,12 @@ export default function AccountCard({ account }: { account: Account }) {
         <>
           <div className="flex flex-col items-start gap-xxs">
             <div className="">{account.account_name}</div>
-            <div className="text-lg font-semibold">{ Iban ? account.account_no.length : account.account_no  }</div>
+            <div className="text-lg font-semibold">{ isIban ? account.account_no.length : account.account_no  }</div>
           </div>
           <div className="flex items-center invisible group-hover:visible">
             <TooltipButton
               variant="light"
-              content={Iban ? t("see-account-number") : t("see-iban-number")}
+              content={isIban ? t("see-account-number") : t("see-iban-number")}
               onPress={handleToggleIban}
             >
               <div className={cn(
@@ -72,14 +66,14 @@ export default function AccountCard({ account }: { account: Account }) {
                 "group-hover:text-primary-foreground",
                 "group-focus-within:text-primary-foreground"
               )}>
-                { Iban ? t('account') : t('iban') }
+                { isIban ? t('account') : t('iban') }
               </div>
             </TooltipButton>
             <TooltipButton
               isIconOnly
               variant="light"
               className="w-xl h-xl min-w-xl"
-              content={Iban?t("copy-iban-number"):t("copy-account-number")}
+              content={ isIban ? t("copy-iban-number") : t("copy-account-number")}
               onPress={()=>clickCopy((account.account_no))}
             >
               <LuCopy

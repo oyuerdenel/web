@@ -10,6 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";
+import { getComponentForName } from "@/components/svg";
 
 
 export function AccountTypeCheckin() {
@@ -69,16 +70,22 @@ export function AccountTypeSaving() {
       buttonName={t("open-saving")}
       title={t("open-saving-by-online")}
       description={t("open-saving-description")}
-      icon={<LuPiggyBank
+      icon={<Icon iconName="accounts"/>}
+    />
+  );
+}
+
+const Icon = ({ iconName }:{ iconName:string }) => {
+  const ItemIcon = getComponentForName(iconName);
+  return (!!ItemIcon &&
+    <ItemIcon
         size="3rem"
-        strokeWidth={1.5}
+        strokeWidth={1.5} 
         className={cn(
           "mr-sm",
           "group-hover:text-primary-foreground",
           "group-focus-within:text-primary-foreground"
         )}
-      />}
-    />
+      />
   );
 }
-

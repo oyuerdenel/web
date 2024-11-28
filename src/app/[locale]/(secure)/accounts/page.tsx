@@ -23,9 +23,9 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
-    const checkin = accounts?.types?.find((type) => type.id == 20 ) || {name:t('current')}
-    const loan = accounts?.types?.find((type) => type.id == 10 ) || {name:t('loan')}
-    const saving = accounts?.types?.find((type) => type.id == 30 )|| {name:t('saving')}
+    const checkin = accounts?.types?.find((type) => type.id == 20 )
+    const loan = accounts?.types?.find((type) => type.id == 10 )
+    const saving = accounts?.types?.find((type) => type.id == 30 )
     return (
       <div className="flex flex-col md:flex-row">
         <div className="mr-sm sm:mr-md w-full">
@@ -54,9 +54,9 @@ export default async function Page() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-x-xl">
-            {checkin&&(<AccountWrapperByType listByType={checkin} name={checkin.name}><TranslationWrapper accountByType={AccountTypeCheckin}/></AccountWrapperByType>)}
-            {loan&&(<AccountWrapperByType listByType={loan} name={loan.name}><TranslationWrapper accountByType={AccountTypeLoan}/></AccountWrapperByType>)}
-            {saving&&(<AccountWrapperByType listByType={saving} name={saving.name}><TranslationWrapper accountByType={AccountTypeSaving}/></AccountWrapperByType>)}
+            {<AccountListByType listByType={checkin} name={checkin?.name || t('current')}><TranslationWrapper componentCreateAccount={AccountTypeCheckin}/></AccountListByType>}
+            {<AccountListByType listByType={loan} name={loan?.name || t('loan')}><TranslationWrapper componentCreateAccount={AccountTypeLoan}/></AccountListByType>}
+            {<AccountListByType listByType={saving} name={saving?.name || t('saving')}><TranslationWrapper componentCreateAccount={AccountTypeSaving}/></AccountListByType>}
           </div>
         </div>
         {/* <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
@@ -73,7 +73,7 @@ export default async function Page() {
   }
 }
 
-const AccountWrapperByType = ({ listByType, name, children }: { listByType?: AccountTypeResponse, name?:String, children?:ReactNode }) => {
+const AccountListByType = ({ listByType, name, children }: { listByType?: AccountTypeResponse, name?:String, children?:ReactNode }) => {
   return (
     <div className="space-y-md">
       <h3 className="font-bold uppercase">
@@ -81,7 +81,7 @@ const AccountWrapperByType = ({ listByType, name, children }: { listByType?: Acc
       </h3>
       <ul className="space-y-md">
         {listByType?.accounts?.sort((a, b) => a.order - b.order).map((account) => (
-          <AccountWrapperByItem
+          <AccountListByItem
             key={account.account_no}
             account={account}
           />
@@ -92,7 +92,7 @@ const AccountWrapperByType = ({ listByType, name, children }: { listByType?: Acc
   );
 };
 
-const AccountWrapperByItem = ({ account }: { account: Account }) => {
+const AccountListByItem = ({ account }: { account: Account }) => {
   const AccountCardWithTranslations = withTranslationsProvider(AccountCard, [
     "accounts",
   ]);
@@ -102,8 +102,8 @@ const AccountWrapperByItem = ({ account }: { account: Account }) => {
     </li>
   );
 };
-const TranslationWrapper  = ({ accountByType } : { accountByType: any })  => {
-  const AccountByTypeTranslations = withTranslationsProvider(accountByType, [
+const TranslationWrapper  = ({ componentCreateAccount } : { componentCreateAccount: any })  => {
+  const AccountByTypeTranslations = withTranslationsProvider(componentCreateAccount, [
     "accounts",
   ]);
   return (
