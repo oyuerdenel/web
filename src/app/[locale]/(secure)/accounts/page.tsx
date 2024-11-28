@@ -12,6 +12,8 @@ import React, { Component, ReactElement, ReactNode, Suspense } from "react";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
 import { AccountTypeCheckin, AccountTypeLoan, AccountTypeSaving } from "@/components/page/accounts/account-types";
+import RecentTransactions from "@/components/page/accounts/recent-transactions";
+import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -27,7 +29,7 @@ export default async function Page() {
     const loan = accounts?.types?.find((type) => type.id == 10 )
     const saving = accounts?.types?.find((type) => type.id == 30 )
     return (
-      <div className="flex flex-col md:flex-row">
+      <div className="flex flex-col">
         <div className="mr-sm sm:mr-md w-full">
           <div className="flex flex-col gap-sm">
             <TotalBalanceCard
@@ -59,9 +61,9 @@ export default async function Page() {
             {<AccountListByType listByType={saving} name={saving?.name || t('saving')}><TranslationWrapper componentCreateAccount={AccountTypeSaving}/></AccountListByType>}
           </div>
         </div>
-        {/* <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
+        <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
           <RecentTransactions />
-        </Suspense> */}
+        </Suspense>
       </div>
     );
   } catch (e) {
