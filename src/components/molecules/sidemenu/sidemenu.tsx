@@ -93,12 +93,11 @@ export default function SidebarMenu({
                         </div>
                       ) : null
                     }
-                    textValue={item.name}
                     selectedIcon={({ isSelected }) =>
                       isSelected ? <TbChevronRight /> : undefined
                     }
                   >
-                    {item.name}
+                    {!isCollapsed&&item.name}
                   </ListboxItem>
                 )
               })}

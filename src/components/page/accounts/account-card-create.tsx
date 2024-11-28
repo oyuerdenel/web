@@ -40,11 +40,3 @@ export default function CreateAccountCard({ icon=null, title, description, butto
     </AccountCardBase>
   );
 }
-
-// export const SubmitButton = ({ onClick, children }: { onClick: () => void, children: React.ReactNode }) => {
-//     return (
-//       <button onClick={onClick} className="">
-//         {children}
-//       </button>
-//     );
-//   };
