@@ -3,16 +3,15 @@ import { authOptions } from "@/app/auth.config";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
-import { AccountListResponse, Account } from "@/lib/data/types";
+import { AccountListResponse, Account, AccountTypeResponse } from "@/lib/data/types";
 import { redirect } from "next/navigation";
 import AccountCard from "@/components/page/accounts/account-card";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { LuArrowDownUp, LuTrendingUp, LuTrendingDown } from "react-icons/lu";
-import RecentTransactions from "@/components/page/accounts/recent-transactions";
-import { Suspense } from "react";
-import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
+import React, { Component, ReactElement, ReactNode, Suspense } from "react";
 import TotalBalanceCard from "@/components/page/accounts/total-balance-card";
 import TransfersCard from "@/components/page/accounts/transfers-card";
+import { AccountTypeCheckin, AccountTypeLoan, AccountTypeSaving } from "@/components/page/accounts/account-types";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -24,9 +23,12 @@ export default async function Page() {
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
+    const checkin = accounts?.types?.find((type) => type.id == 20 )
+    const loan = accounts?.types?.find((type) => type.id == 10 )
+    const saving = accounts?.types?.find((type) => type.id == 30 )
     return (
       <div className="flex flex-col md:flex-row">
-        <div className="mr-sm sm:mr-md">
+        <div className="mr-sm sm:mr-md w-full">
           <div className="flex flex-col gap-sm">
             <TotalBalanceCard
               icon={
@@ -51,27 +53,15 @@ export default async function Page() {
               </TransfersCard>
             </div>
           </div>
-          <div className="w-[18.75rem]">
-            {accounts?.types?.map((type) => (
-              <div key={type.id} className="my-sm">
-                <h3 className="mb-sm font-bold uppercase">{type.name}</h3>
-                <ul className="space-y-3">
-                  {type.accounts
-                    .sort((a, b) => a.order - b.order)
-                    .map((account) => (
-                      <AccountCardWrapper
-                        key={account.account_no}
-                        account={account}
-                      />
-                    ))}
-                </ul>
-              </div>
-            ))}
+          <div className="grid grid-cols-3 gap-x-xl">
+            {<AccountListByType listByType={checkin} name={checkin?.name || t('current')}><TranslationWrapper componentCreateAccount={AccountTypeCheckin}/></AccountListByType>}
+            {<AccountListByType listByType={loan} name={loan?.name || t('loan')}><TranslationWrapper componentCreateAccount={AccountTypeLoan}/></AccountListByType>}
+            {<AccountListByType listByType={saving} name={saving?.name || t('saving')}><TranslationWrapper componentCreateAccount={AccountTypeSaving}/></AccountListByType>}
           </div>
         </div>
-        <Suspense fallback={<RecentTransactionsSkeleton showFrom />}>
+        {/* <Suspense fallback={<RecentTransactionsSkeleton showFrom/>}>
           <RecentTransactions />
-        </Suspense>
+        </Suspense> */}
       </div>
     );
   } catch (e) {
@@ -83,7 +73,26 @@ export default async function Page() {
   }
 }
 
-const AccountCardWrapper = ({ account }: { account: Account }) => {
+const AccountListByType = ({ listByType, name, children }: { listByType?: AccountTypeResponse, name?:String, children?:ReactNode }) => {
+  return (
+    <div className="space-y-md">
+      <h3 className="font-bold uppercase">
+        {name}
+      </h3>
+      <ul className="space-y-md">
+        {listByType?.accounts?.sort((a, b) => a.order - b.order).map((account) => (
+          <AccountListByItem
+            key={account.account_no}
+            account={account}
+          />
+        ))}
+      </ul>
+      {children}
+    </div>
+  );
+};
+
+const AccountListByItem = ({ account }: { account: Account }) => {
   const AccountCardWithTranslations = withTranslationsProvider(AccountCard, [
     "accounts",
   ]);
@@ -93,3 +102,12 @@ const AccountCardWrapper = ({ account }: { account: Account }) => {
     </li>
   );
 };
+const TranslationWrapper  = ({ componentCreateAccount } : { componentCreateAccount: any })  => {
+  const AccountByTypeTranslations = withTranslationsProvider(componentCreateAccount, [
+    "accounts",
+  ]);
+  return (
+    <AccountByTypeTranslations/>
+  );
+}
+
