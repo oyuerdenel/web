@@ -18,8 +18,9 @@ import {
   LuFileChartColumnIncreasing,
   LuCircleHelp,
 } from "react-icons/lu";
+import EMongolia from "./e-mongolia";
 
-export function getComponentForName(name: string | undefined): IconType | null {
+export function getComponentForName(name: string | undefined): IconType | any {
   switch (name) {
     default:
       return null;
@@ -59,5 +60,7 @@ export function getComponentForName(name: string | undefined): IconType | null {
       return LuContact;
     case "FAQ":
       return LuCircleHelp;
+    case "emongolia-invoice":
+      return EMongolia;
   }
 }

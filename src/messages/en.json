@@ -148,7 +148,8 @@
     "change-theme": "Change theme",
     "change-locale": "Switch language",
     "copied": "copied",
-    "greeting": "Hello, welcome"
+    "greeting": "Hello, welcome",
+    "emongolia-invoice": "E-Mongolia invoices"
   },
   "devices": {
     "my-devices": "My devices",

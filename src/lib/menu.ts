@@ -55,6 +55,11 @@ export default function Links(
         icon: "payment",
       },
       {
+        name: t("emongolia-invoice"),
+        link: "/invoice/emongolia",
+        icon: "emongolia-invoice",
+      },
+      {
         name: t("purchased-loan"),
         icon: "purchased-loan",
       },
