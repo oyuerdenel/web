@@ -68,7 +68,8 @@
     "open-saving": "Open saving",
     "current":"Current",
     "loan":"Loan",
-    "saving":"Savings"
+    "saving":"Savings",
+    "recent-transaction":"Recent transactions"
   },
   "global": {
     "hide-sensitive-info": "Hide sensitive information",
@@ -142,7 +143,8 @@
     "loan-calc": "Loan calculator",
     "change-theme": "Change theme",
     "change-locale": "Switch language",
-    "copied": "copied"
+    "copied": "copied",
+    "greeting":"Hello, welcome"
   },
   "devices": {
     "my-devices": "My devices",

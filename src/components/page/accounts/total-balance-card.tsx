@@ -4,7 +4,7 @@ import withSensitivity from "@/components/atom/with-sensitivity";
 import { Card, CardBody, CardHeader, cn } from "@nextui-org/react";
 import { ReactNode } from "react";
 
-export default function TotalBalanceCard({
+export default function BalanceCard({
   children,
   icon = null,
   title,
@@ -19,22 +19,22 @@ export default function TotalBalanceCard({
   return (
     <Card
       isHoverable
-      className="group w-[18.75rem] bg-content2 p-md"
+      className="group w-[18.75rem] bg-content2 px-lg py-md"
       shadow="none"
       classNames={{
         base: cn(
-          "border-b-1 border-b-content3",
+          "border-1 border-b-content3",
           "data-[hover=true]:!border-transparent",
-          "data-[hover=true]:!border-b-primary"
+          "data-[hover=true]:!border-primary"
         ),
       }}
     >
-      <CardHeader className="uppercase p-0 font-bold">
+      <CardHeader className="p-0">
         {title}
       </CardHeader>
       <CardBody className="flex flex-row items-center p-0 gap-sm">
         {icon}
-        <Span className="text-lg" currency={currency}>
+        <Span className="text-lg font-bold" currency={currency}>
           {children}
         </Span>
       </CardBody>

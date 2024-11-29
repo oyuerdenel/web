@@ -18,10 +18,11 @@ import {
   AccountTypeLoan,
   AccountTypeSaving,
 } from "./account-types";
+import BalanceCard from "./total-balance-card";
 
 export default async function AccountsList({}) {
   const t = await getTranslations("accounts");
-
+  const t_global = await getTranslations("global");
   const format = await getFormatter();
   let accounts: AccountListResponse;
   try {
@@ -37,45 +38,38 @@ export default async function AccountsList({}) {
   const loan = accounts?.types?.find((type) => type.id == 10);
   const saving = accounts?.types?.find((type) => type.id == 30);
   return (
-    <div className="mr-sm sm:mr-md w-full">
-      <div className="flex flex-col gap-sm">
-        <TotalBalanceCard
-          icon={
-            <LuArrowDownUp className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />
-          }
-          title={t("total-balance")}
-        >
-          {accounts.total_balance}
-        </TotalBalanceCard>
-        <div className="flex flex-row w-[18.75rem] gap-sm">
-          <TransfersCard
-            icon={<LuTrendingUp className="group-hover:stroke-success" />}
+    <div className=" my-sm w-full">
+      <div className="gap-xs px-md">
+        <div className="py-sm font-bold">{t_global('greeting')}</div>
+        <div className="flex flex-row gap-md py-sm">
+          <BalanceCard
+            icon={<LuArrowDownUp size="1.25rem" className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />}
+            title={t("total-balance")}
+          >
+            {accounts.total_balance}
+          </BalanceCard>
+          <BalanceCard
+            icon={<LuTrendingUp size="1.25rem" className="group-hover:stroke-success" />}
             title={t("total-payable")}
           >
             {accounts.total_payable}
-          </TransfersCard>
-          <TransfersCard
-            icon={<LuTrendingDown className="group-hover:stroke-danger" />}
+          </BalanceCard>
+          <BalanceCard
+            icon={<LuTrendingDown size="1.25rem" className="group-hover:stroke-danger" />}
             title={t("total-difference")}
           >
             {accounts.total_diff}
-          </TransfersCard>
+          </BalanceCard>
         </div>
       </div>
-      <div className="flex flex-row gap-md">
-        <AccountListByType
-          listByType={checkin}
-          name={checkin?.name || t("current")}
-        >
+      <div className="flex flex-row gap-xl mt-sm mx-md">
+        <AccountListByType listByType={checkin} name={checkin?.name || t("current")} >
           <TranslationWrapper componentCreateAccount={AccountTypeCheckin} />
         </AccountListByType>
         <AccountListByType listByType={loan} name={loan?.name || t("loan")}>
           <TranslationWrapper componentCreateAccount={AccountTypeLoan} />
         </AccountListByType>
-        <AccountListByType
-          listByType={saving}
-          name={saving?.name || t("saving")}
-        >
+        <AccountListByType listByType={saving} name={saving?.name || t("saving")} >
           <TranslationWrapper componentCreateAccount={AccountTypeSaving} />
         </AccountListByType>
       </div>
@@ -93,7 +87,7 @@ const AccountListByType = ({
   children?: ReactNode;
 }) => {
   return (
-    <div className="space-y-md flex-1">
+    <div className="space-y-md flex-1 py-sm">
       <h3 className="font-bold uppercase">{name}</h3>
       <ul className="space-y-md">
         {listByType?.accounts
