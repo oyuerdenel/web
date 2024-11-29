@@ -182,7 +182,7 @@ function FilteredFooter({
   return (
     <TableFooter>
       <TableRow>
-        <TableCell colSpan={showFrom ? 4 : 3}></TableCell>
+        <TableCell colSpan={showFrom ? 5 : 4}></TableCell>
         <TableCell className="text-end">
           <FooterAmount
             className={"text-success-600"}
@@ -216,7 +216,7 @@ function NonFilteredFooter({
   return (
     <TableFooter>
       <TableRow>
-        <TableCell colSpan={showFrom ? 3 : 2}></TableCell>
+        <TableCell colSpan={showFrom ? 4 : 3}></TableCell>
         <TableCell className="text-end">
           <FooterAmount label={t("opening-balance")}>
             {transactionsResponse.total_balance_before}
