@@ -10,8 +10,6 @@ import {
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";
-import { getComponentForName } from "@/components/svg";
-
 
 export function AccountTypeCheckin() {
   const t = useTranslations("accounts");
@@ -24,14 +22,8 @@ export function AccountTypeCheckin() {
       buttonName={t("create-account")}
       title={t("create-account-by-online")}
       description={t("create-account-description")}
-      icon={<LuCopy
-        size="3rem"
-        strokeWidth={1.5}
-        className={cn(
-          "mr-sm",
-          "group-hover:text-primary-foreground",
-          "group-focus-within:text-primary-foreground"
-        )}
+      icon={<Icon
+        iconItem={LuCopy}
       />}
     />
   );
@@ -47,14 +39,8 @@ export function AccountTypeLoan() {
       buttonName={t("get-loan")}
       title={t("get-loan-by-online")}
       description={t("get-loan-description")}
-      icon={<LuHand
-        size="3rem"
-        strokeWidth={1.5}
-        className={cn(
-          "mr-sm",
-          "group-hover:text-primary-foreground",
-          "group-focus-within:text-primary-foreground"
-        )}
+      icon={<Icon
+        iconItem={LuHand}
       />}
     />
   );
@@ -70,22 +56,24 @@ export function AccountTypeSaving() {
       buttonName={t("open-saving")}
       title={t("open-saving-by-online")}
       description={t("open-saving-description")}
-      icon={<Icon iconName="accounts"/>}
+      icon={<Icon
+        iconItem={LuPiggyBank}
+      />}
     />
   );
 }
 
-const Icon = ({ iconName }:{ iconName:string }) => {
-  const ItemIcon = getComponentForName(iconName);
-  return (!!ItemIcon &&
-    <ItemIcon
-        size="3rem"
-        strokeWidth={1.5} 
-        className={cn(
-          "mr-sm",
-          "group-hover:text-primary-foreground",
-          "group-focus-within:text-primary-foreground"
-        )}
-      />
+const Icon = ({ iconItem : IconComponent }:{ iconItem : any }) => {
+  return (
+    <IconComponent
+      size="3rem"
+      strokeWidth={1.5}
+      className={cn(
+        "mr-sm",
+        "group-hover:text-primary-foreground",
+        "group-focus-within:text-primary-foreground"
+      )}
+    />
   );
 }
+
