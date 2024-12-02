@@ -34,7 +34,7 @@ export default function AccountListSkeleton() {
       </div>
       <div className="flex flex-row gap-xl my-sm mx-md">
         {Array.from({ length: 3 }, (v, i) => (
-          <div className="space-y-md flex-1 py-sm">
+          <div className="space-y-md flex-1 py-sm" key={i}>
             <Skeleton className="h-mmd w-1/6 rounded-lg" />
             <ul className="space-y-md" key={i}>
                 {Array.from({ length: 3 }, (v: number, i: number) => (
