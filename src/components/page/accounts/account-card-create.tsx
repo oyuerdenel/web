@@ -21,7 +21,7 @@ export default function CreateAccountCard({ icon=null, title, description, butto
       header={
         <>
           {icon}
-          <div className="flex flex-col items-start">
+          <div className="flex flex-col items-start gap-1">
             <div className={cn(
                 "text-lg font-bold text-primary",
                 "group-hover:text-primary-foreground",
@@ -29,7 +29,7 @@ export default function CreateAccountCard({ icon=null, title, description, butto
             )}>
               {title}
             </div>
-            <div>{description}</div>
+            <div className="leading-4">{description}</div>
           </div>
         </>
       }

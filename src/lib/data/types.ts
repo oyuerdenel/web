@@ -262,6 +262,7 @@ export type Account = {
   order: number;
   account_no: string;
   account_name: string;
+  account_iban: string;
   account_type: string;
   prod_code: string;
   avail_balance: number;
