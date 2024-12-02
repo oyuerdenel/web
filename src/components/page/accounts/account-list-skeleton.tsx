@@ -1,11 +1,13 @@
 import { Card, CardBody, CardHeader, Skeleton } from "@nextui-org/react";
 import { cn } from "@/lib/tailwindUtils";
 import AccountCardBase from "./account-card-base";
+import { useTranslations } from "next-intl";
 export default function AccountListSkeleton() {
+  const t = useTranslations('global')
   return(
     <div className=" my-sm w-full ">
       <div className="gap-xs px-md">
-        <div className="py-sm font-bold">Тавтай морилно уу. Taнд энэ өдрийн мэнд хүргэе.</div>
+        <div className="py-sm font-bold">{t('greeting')}</div>
         <div className="flex flex-row gap-md py-sm">
           {Array.from({ length: 3 }, (v, i) => (
             <Card
