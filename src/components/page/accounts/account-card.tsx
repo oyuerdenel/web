@@ -37,14 +37,8 @@ export default function AccountCard({ account }: { account: Account }) {
     setIsIban(!isIban)
   };
   const clickCopy = (value:any) =>{
-    if(!isIban){
-      navigator?.clipboard?.writeText(value);
+    navigator?.clipboard?.writeText(value);
       toast.info(`${value} ${t("copied")}`);
-    }
-    else{
-      navigator?.clipboard?.writeText(value.length);
-      toast.info(`${value.length} ${t("copied")}`);
-    }
   }
   return (
     <AccountCardBase
@@ -53,7 +47,7 @@ export default function AccountCard({ account }: { account: Account }) {
         <>
           <div className="flex flex-col items-start gap-xxs">
             <div className="">{account.account_name}</div>
-            <div className="text-lg font-semibold">{ isIban ? account.account_no.length : account.account_no  }</div>
+            <div className="text-lg font-semibold">{ isIban ? account.account_iban : account.account_no  }</div>
           </div>
           <div className="flex items-center invisible group-hover:visible">
             <TooltipButton
@@ -74,7 +68,7 @@ export default function AccountCard({ account }: { account: Account }) {
               variant="light"
               className="w-xl h-xl min-w-xl"
               content={ isIban ? t("copy-iban-number") : t("copy-account-number")}
-              onPress={()=>clickCopy((account.account_no))}
+              onPress={()=>clickCopy(( isIban ? account.account_iban : account.account_no ))}
             >
               <LuCopy
                 size="1.25rem"
