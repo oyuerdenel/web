@@ -5,6 +5,7 @@ import React, { Suspense } from "react";
 import RecentTransactions from "@/components/page/accounts/recent-transactions";
 import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
 import AccountsList from "@/components/page/accounts/accounts-list";
+import AccountListSkeleton from "@/components/page/accounts/account-list-skeleton";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);
@@ -13,8 +14,8 @@ export default async function Page() {
 
   return (
     <div className="flex flex-col">
-      <Suspense fallback={"loading list"}>
-        <AccountsList />
+      <Suspense fallback={<AccountListSkeleton/>}>
+        <AccountsList/>
       </Suspense>
       <Suspense fallback={<RecentTransactionsSkeleton showFrom />}>
         <RecentTransactions />

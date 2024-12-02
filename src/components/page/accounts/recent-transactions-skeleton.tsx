@@ -3,7 +3,7 @@ import RecentTransactionsTableHeader, {
   TableWidth,
 } from "./recent-transactions-table-header";
 import { Skeleton } from "@nextui-org/react";
-export default function statementSkeleton({
+export default function RecentTransactionsSkeleton({
   showFrom = false,
 }: {
   showFrom?: boolean;
