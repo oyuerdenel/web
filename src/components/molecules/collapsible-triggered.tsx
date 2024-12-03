@@ -1,8 +1,9 @@
 import { ReactNode, useState } from "react";
 import { LazyMotion, domAnimation, m } from "framer-motion";
 import clsx from "clsx";
+import { any } from "zod";
 
-export type OnOpenChanged = (isOpen: boolean) => void;
+export type OnOpenChanged = (newState: boolean) => void
 
 export default function CollapsibleTriggered({
   trigger,
@@ -23,7 +24,7 @@ export default function CollapsibleTriggered({
     <div
       className={
         className ??
-        `border-1 border-content3 p-4 rounded-lg flex flex-col${
+        `rounded-lg flex flex-col${
           isOpen ? " gap-xs" : ""
         }`
       }

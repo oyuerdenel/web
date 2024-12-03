@@ -29,7 +29,7 @@ export default function CreateAccountCard({ icon=null, title, description, butto
             )}>
               {title}
             </div>
-            <div className="leading-4">{description}</div>
+            <div className="text-start leading-4">{description}</div>
           </div>
         </>
       }

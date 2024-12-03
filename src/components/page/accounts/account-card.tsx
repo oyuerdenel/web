@@ -6,6 +6,9 @@ import { useTranslations } from "next-intl";
 import {
   Button,
   ButtonProps,
+  Card,
+  CardBody,
+  Checkbox,
   cn,
   forwardRef,
   useDisclosure,
@@ -22,7 +25,8 @@ import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 
 export default function AccountCard({ account }: { account: Account }) {
   const format = useFormatter();
@@ -40,8 +44,16 @@ export default function AccountCard({ account }: { account: Account }) {
     navigator?.clipboard?.writeText(value);
       toast.info(`${value} ${t("copied")}`);
   }
+  const [isOpenTrigger, setIsOpenTrigger] = useState(false);
+  const ref = useRef<OnOpenChanged | null>(null);
+  const handleToggleCollapsible = () => {
+    const isOpen = !isOpenTrigger;
+    setIsOpenTrigger(isOpen);
+    ref.current?.(isOpen);
+  };
   return (
     <AccountCardBase
+      onPress={handleToggleCollapsible}
       bodyClassName="justify-between"
       header={
         <>
@@ -124,12 +136,31 @@ export default function AccountCard({ account }: { account: Account }) {
             >
               <LuPencil size="0.875rem" />
             </TooltipIconButton>
+            <TooltipIconButton
+              content={t("change-account-name")}
+              onClick={handleToggleCollapsible}
+            >
+              <LuPencil size="0.875rem" />
+            </TooltipIconButton>
           </div>
           <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
         </>
       }
-    >
-    </AccountCardBase>   
+      footer={
+        <CollapsibleTriggered
+          trigger={(handleOnOpenChanged) => {ref.current = handleOnOpenChanged; return null;}}
+        >
+          <div className="border-t-1 border-dashed pt-ssm">
+            <AccountDetailRow description="IBAN" value={account.account_iban}/>
+            <AccountDetailRow description="BBAN" value={account.color_code}/>
+            <AccountDetailRow description="Үлдэгдэл" value={account.balance}/>
+            <AccountDetailRow description="Боломжит үлдэгдэл" value={account.avail_balance}/>
+            <AccountDetailRow description="Хуримтлагдсан хүү" value={account.prod_code}/>
+            <AccountDetailRow description="Хуримтлагдсан хүү өдрөөр" value={account.product_type_name}/>
+          </div>
+        </CollapsibleTriggered>
+      }
+    /> 
   );
 }
 
@@ -150,3 +181,21 @@ const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
     </Button>
   );
 });
+
+const AccountDetailRow = ({ description, value } : { description:string, value:any }) => {
+  return (
+    <>
+      <div
+        className="flex flex-row justify-between"
+      >
+        <div className={cn(
+          "group-hover:text-primary",
+          "group-focus-within:text-primary"
+        )}>
+          {description}
+        </div>
+        <div className="text-content6">{value}</div>
+      </div>
+    </>
+  );
+}
