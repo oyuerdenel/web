@@ -24,7 +24,7 @@ export default function CollapsibleTriggered({
     <div
       className={
         className ??
-        `rounded-lg flex flex-col${
+        `border-1 border-content3 p-4 rounded-lg flex flex-col${
           isOpen ? " gap-xs" : ""
         }`
       }

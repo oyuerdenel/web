@@ -2,6 +2,7 @@
 import {
   Card,
   CardBody,
+  CardFooter,
   CardHeader,
   cn,
 } from "@nextui-org/react";
@@ -10,6 +11,7 @@ export default function AccountCardBase({ className, header, footer, headerClass
   return (
     <Card
       isPressable
+      disableRipple
       onPress={onPress}
       fullWidth
       shadow="none"
@@ -37,19 +39,24 @@ export default function AccountCardBase({ className, header, footer, headerClass
       </CardHeader>
       <CardBody
         className={cn(
+          bodyClassName,
+          "flex flex-row items-center gap-xs py-ssm px-md",
           "gap-xs py-ssm px-md",
           "group-hover:bg-background",
           "group-focus-within:bg-background"
         )}
       >
-        <div className={cn(
-          bodyClassName,
-          "flex flex-row items-center"
-        )}>
           {body}
-        </div>
-        {footer}
       </CardBody>
+      <CardFooter 
+        className={cn(
+          "p-0",
+          "group-hover:bg-background",
+          "group-focus-within:bg-background"
+        )}
+      >
+        {footer}
+      </CardFooter>
     </Card>
   );
 }

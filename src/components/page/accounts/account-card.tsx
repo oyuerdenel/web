@@ -6,18 +6,16 @@ import { useTranslations } from "next-intl";
 import {
   Button,
   ButtonProps,
-  Card,
-  CardBody,
-  Checkbox,
   cn,
   forwardRef,
   useDisclosure,
 } from "@nextui-org/react";
 import {
   LuCopy,
-  LuFileText,
   LuPencil,
   LuSend,
+  LuInfo,
+  LuNewspaper
 } from "react-icons/lu";
 import { useFormatter } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -29,7 +27,6 @@ import { useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 
 export default function AccountCard({ account }: { account: Account }) {
-  const format = useFormatter();
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   const TooltipButton = withTooltip(Button);
@@ -126,7 +123,7 @@ export default function AccountCard({ account }: { account: Account }) {
                 router.replace("/statement/?account_no=" + account.account_no);
               }}
             >
-              <LuFileText size="0.875rem" />
+              <LuNewspaper  size="0.875rem" />
             </TooltipIconButton>
             <TooltipIconButton
               content={t("change-account-name")}
@@ -140,7 +137,7 @@ export default function AccountCard({ account }: { account: Account }) {
               content={t("change-account-name")}
               onClick={handleToggleCollapsible}
             >
-              <LuPencil size="0.875rem" />
+              <LuInfo  size="0.875rem" />
             </TooltipIconButton>
           </div>
           <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
@@ -148,16 +145,10 @@ export default function AccountCard({ account }: { account: Account }) {
       }
       footer={
         <CollapsibleTriggered
+          className="border-0 p-0 w-full"
           trigger={(handleOnOpenChanged) => {ref.current = handleOnOpenChanged; return null;}}
         >
-          <div className="border-t-1 border-dashed pt-ssm">
-            <AccountDetailRow description="IBAN" value={account.account_iban}/>
-            <AccountDetailRow description="BBAN" value={account.color_code}/>
-            <AccountDetailRow description="Үлдэгдэл" value={account.balance}/>
-            <AccountDetailRow description="Боломжит үлдэгдэл" value={account.avail_balance}/>
-            <AccountDetailRow description="Хуримтлагдсан хүү" value={account.prod_code}/>
-            <AccountDetailRow description="Хуримтлагдсан хүү өдрөөр" value={account.product_type_name}/>
-          </div>
+          <AccountDetails account={account} />
         </CollapsibleTriggered>
       }
     /> 
@@ -182,20 +173,74 @@ const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
   );
 });
 
-const AccountDetailRow = ({ description, value } : { description:string, value:any }) => {
+const AccountDetailRow = ({ description, value, key } : { description:string, value:any, key:any }) => {
   return (
-    <>
       <div
+        key={key}
         className="flex flex-row justify-between"
       >
         <div className={cn(
+          "text-start",
           "group-hover:text-primary",
           "group-focus-within:text-primary"
         )}>
           {description}
         </div>
-        <div className="text-content6">{value}</div>
+        <div className="text-end text-content6">{value}</div>
       </div>
-    </>
+  );
+}
+const AccountDetails = ({ account } : { account:Account}) => {
+  const t = useTranslations("accounts")
+  const baseDetail=[
+    { description: t("account-display-name"), value: account.account_name },
+    { description: t("account-number"), value: account.account_no },
+    { description: t("iban"), value: account.account_iban },
+    { description: t("bban"), value: "BBAN" },
+  ]
+  const baseDetailFooter=[
+    { description: "Хуримтлагдсан хүү", value: "0.00"},
+    { description: "Хуримтлагдсан хүү өдрөөр", value: 12.000 },
+    { description: "Хүүний хувь", value: "16%" },
+  ]
+  const currentDetail = [
+    { description: t("balance"), value: account.balance },
+    { description: t("available"), value: account.avail_balance },
+  ];
+  const loanDetail = [
+    { description: t("balance"), value: account.account_name },
+    { description: "Зээлийн үлдэгдэл", value: account.account_no },
+    { description: t("start-date"), value: "2024-6-7" },
+    { description: t("end-date"), value: "2024-6-7" },
+  ];
+  const savingDetail = [
+    { description: t("balance"), value: account.balance },
+    { description: t("available"), value: account.avail_balance },
+    { description: t("start-date"), value: "2024-6-7" },
+    { description: t("end-date"), value: "2024-6-7" },
+    { description: "Боломжит ХБЗ дүн /online/", value: ""},
+    { description: "Боломжит ХБЗ дүн", value: "" },
+  ];
+  return (
+    <div className="border-t-1 border-dashed py-ssm px-md flex flex-col">
+      {
+        baseDetail.map((item,index)=>(
+          <AccountDetailRow description={item.description} value={item.value} key={index}/>
+        ))
+      }
+      {
+        account.order==1?
+          currentDetail.map((item,index)=>(<AccountDetailRow description={item.description} value={item.value} key={index}/>)):
+          account.order==3?
+          loanDetail.map((item,index)=>(<AccountDetailRow description={item.description} value={item.value} key={index}/>))
+          :
+          savingDetail.map((item,index)=>(<AccountDetailRow description={item.description} value={item.value} key={index}/>))
+      }
+      {
+        baseDetailFooter.map((item,index)=>(
+          <AccountDetailRow description={item.description} value={item.value} key={index}/>
+        ))
+      }
+    </div>
   );
 }
