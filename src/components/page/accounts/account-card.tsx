@@ -1,6 +1,6 @@
 "use client";
 import withSensitivity from "@/components/atom/with-sensitivity";
-import { Account } from "@/lib/data/types";
+import { Account, AccountDetailResponse } from "@/lib/data/types";
 import RenameModal from "@/components/modal/rename";
 import { useTranslations } from "next-intl";
 import {
@@ -18,13 +18,16 @@ import {
   LuNewspaper
 } from "react-icons/lu";
 import { useFormatter } from "next-intl";
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
+import { fetchStatements } from "@/actions/statement";
+import { AuthError, processResponse } from "@/lib/utils";
+import { fetchAccountDetail } from "@/actions/account";
 
 export default function AccountCard({ account }: { account: Account }) {
   const t = useTranslations("accounts");
@@ -175,70 +178,46 @@ const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
 
 const AccountDetailRow = ({ description, value, key } : { description:string, value:any, key:any }) => {
   return (
-      <div
-        key={key}
-        className="flex flex-row justify-between"
-      >
-        <div className={cn(
-          "text-start",
-          "group-hover:text-primary",
-          "group-focus-within:text-primary"
-        )}>
-          {description}
-        </div>
-        <div className="text-end text-content6">{value}</div>
+    <div
+      key={key}
+      className="flex flex-row justify-between"
+    >
+      <div className={cn(
+        "text-start",
+        "group-hover:text-primary",
+        "group-focus-within:text-primary"
+      )}>
+        {description}
       </div>
+      <div className="text-end text-content6">{value}</div>
+    </div>
   );
 }
 const AccountDetails = ({ account } : { account:Account}) => {
-  const t = useTranslations("accounts")
-  const baseDetail=[
-    { description: t("account-display-name"), value: account.account_name },
-    { description: t("account-number"), value: account.account_no },
-    { description: t("iban"), value: account.account_iban },
-    { description: t("bban"), value: "BBAN" },
-  ]
-  const baseDetailFooter=[
-    { description: "Хуримтлагдсан хүү", value: "0.00"},
-    { description: "Хуримтлагдсан хүү өдрөөр", value: 12.000 },
-    { description: "Хүүний хувь", value: "16%" },
-  ]
-  const currentDetail = [
-    { description: t("balance"), value: account.balance },
-    { description: t("available"), value: account.avail_balance },
-  ];
-  const loanDetail = [
-    { description: t("balance"), value: account.account_name },
-    { description: "Зээлийн үлдэгдэл", value: account.account_no },
-    { description: t("start-date"), value: "2024-6-7" },
-    { description: t("end-date"), value: "2024-6-7" },
-  ];
-  const savingDetail = [
-    { description: t("balance"), value: account.balance },
-    { description: t("available"), value: account.avail_balance },
-    { description: t("start-date"), value: "2024-6-7" },
-    { description: t("end-date"), value: "2024-6-7" },
-    { description: "Боломжит ХБЗ дүн /online/", value: ""},
-    { description: "Боломжит ХБЗ дүн", value: "" },
-  ];
+  const [detaillist,setDetaillist]=useState( undefined as AccountDetailResponse | undefined)
+  useEffect(() => {
+    fetchAccountDetail(account.account_no)
+      .then((rsp) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((resp: AccountDetailResponse) => {
+        setDetaillist(resp);
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          redirect("/login");
+        } else if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      });   
+  }, []);
   return (
     <div className="border-t-1 border-dashed py-ssm px-md flex flex-col">
       {
-        baseDetail.map((item,index)=>(
-          <AccountDetailRow description={item.description} value={item.value} key={index}/>
-        ))
-      }
-      {
-        account.order==1?
-          currentDetail.map((item,index)=>(<AccountDetailRow description={item.description} value={item.value} key={index}/>)):
-          account.order==3?
-          loanDetail.map((item,index)=>(<AccountDetailRow description={item.description} value={item.value} key={index}/>))
-          :
-          savingDetail.map((item,index)=>(<AccountDetailRow description={item.description} value={item.value} key={index}/>))
-      }
-      {
-        baseDetailFooter.map((item,index)=>(
-          <AccountDetailRow description={item.description} value={item.value} key={index}/>
+        detaillist?.details.map((item,index)=>(
+          <AccountDetailRow description={item.label} value={item.value} key={`${index} ${item.label} ${item.value}`}/>
         ))
       }
     </div>

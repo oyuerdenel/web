@@ -1,9 +1,9 @@
 "use server";
 
-import { APIS, callApi } from "@/lib/data/api.server";
+import Api, { APIS, callApi } from "@/lib/data/api.server";
 import { errorResponse, dataResponse, BogdError, ErrorCode } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
-import { AccountListResponse, ApiResponse } from "@/lib/data/types";
+import { AccountDetailResponse, AccountListResponse, ApiResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import { ApiObject } from "@/types";
 
@@ -71,4 +71,14 @@ async function request(
 export type changeDisplaynameResponse = {
   message?: string;
   success?: boolean;
+};
+export const fetchAccountDetail = async (account_no: string) => {
+  try {
+    const resp = (await Api.getAccountDetails(
+      account_no
+    )) as ApiResponse<AccountDetailResponse>;
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e);
+  }
 };
