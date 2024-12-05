@@ -3,7 +3,7 @@ import { LazyMotion, domAnimation, m } from "framer-motion";
 import clsx from "clsx";
 import { any } from "zod";
 
-export type OnOpenChanged = (newState: boolean) => void
+export type OnOpenChanged = (isOpen: boolean) => void;
 
 export default function CollapsibleTriggered({
   trigger,
