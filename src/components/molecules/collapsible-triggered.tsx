@@ -1,7 +1,6 @@
 import { ReactNode, useState } from "react";
 import { LazyMotion, domAnimation, m } from "framer-motion";
 import clsx from "clsx";
-import { any } from "zod";
 
 export type OnOpenChanged = (isOpen: boolean) => void;
 
