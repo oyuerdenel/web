@@ -1,6 +1,6 @@
 "use client";
 import withSensitivity from "@/components/atom/with-sensitivity";
-import { Account } from "@/lib/data/types";
+import { Account, AccountDetailResponse } from "@/lib/data/types";
 import RenameModal from "@/components/modal/rename";
 import { useTranslations } from "next-intl";
 import {
@@ -12,20 +12,24 @@ import {
 } from "@nextui-org/react";
 import {
   LuCopy,
-  LuFileText,
   LuPencil,
   LuSend,
+  LuInfo,
+  LuNewspaper
 } from "react-icons/lu";
 import { useFormatter } from "next-intl";
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
+import { fetchStatements } from "@/actions/statement";
+import { AuthError, processResponse } from "@/lib/utils";
+import { fetchAccountDetail } from "@/actions/account";
 
 export default function AccountCard({ account }: { account: Account }) {
-  const format = useFormatter();
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   const TooltipButton = withTooltip(Button);
@@ -40,8 +44,16 @@ export default function AccountCard({ account }: { account: Account }) {
     navigator?.clipboard?.writeText(value);
       toast.info(`${value} ${t("copied")}`);
   }
+  const [isOpenTrigger, setIsOpenTrigger] = useState(false);
+  const ref = useRef<OnOpenChanged | null>(null);
+  const handleToggleCollapsible = () => {
+    const isOpen = !isOpenTrigger;
+    setIsOpenTrigger(isOpen);
+    ref.current?.(isOpen);
+  };
   return (
     <AccountCardBase
+      onPress={handleToggleCollapsible}
       bodyClassName="justify-between"
       header={
         <>
@@ -114,7 +126,7 @@ export default function AccountCard({ account }: { account: Account }) {
                 router.replace("/statement/?account_no=" + account.account_no);
               }}
             >
-              <LuFileText size="0.875rem" />
+              <LuNewspaper  size="0.875rem" />
             </TooltipIconButton>
             <TooltipIconButton
               content={t("change-account-name")}
@@ -124,12 +136,25 @@ export default function AccountCard({ account }: { account: Account }) {
             >
               <LuPencil size="0.875rem" />
             </TooltipIconButton>
+            <TooltipIconButton
+              content={t("change-account-name")}
+              onClick={handleToggleCollapsible}
+            >
+              <LuInfo  size="0.875rem" />
+            </TooltipIconButton>
           </div>
           <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
         </>
       }
-    >
-    </AccountCardBase>   
+      footer={
+        <CollapsibleTriggered
+          className="border-0 p-0 w-full"
+          trigger={(handleOnOpenChanged) => {ref.current = handleOnOpenChanged; return null;}}
+        >
+          <AccountDetails account={account} />
+        </CollapsibleTriggered>
+      }
+    /> 
   );
 }
 
@@ -150,3 +175,51 @@ const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
     </Button>
   );
 });
+
+const AccountDetailRow = ({ description, value, key } : { description:string, value:any, key:any }) => {
+  return (
+    <div
+      key={key}
+      className="flex flex-row justify-between"
+    >
+      <div className={cn(
+        "text-start",
+        "group-hover:text-primary",
+        "group-focus-within:text-primary"
+      )}>
+        {description}
+      </div>
+      <div className="text-end text-content6">{value}</div>
+    </div>
+  );
+}
+const AccountDetails = ({ account } : { account:Account}) => {
+  const [detaillist,setDetaillist]=useState( undefined as AccountDetailResponse | undefined)
+  useEffect(() => {
+    fetchAccountDetail(account.account_no)
+      .then((rsp) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((resp: AccountDetailResponse) => {
+        setDetaillist(resp);
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          redirect("/login");
+        } else if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      });   
+  }, []);
+  return (
+    <div className="border-t-1 border-dashed py-ssm px-md flex flex-col">
+      {
+        detaillist?.details.map((item,index)=>(
+          <AccountDetailRow description={item.label} value={item.value} key={`${index} ${item.label} ${item.value}`}/>
+        ))
+      }
+    </div>
+  );
+}

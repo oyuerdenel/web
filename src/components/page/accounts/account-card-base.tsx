@@ -2,13 +2,18 @@
 import {
   Card,
   CardBody,
+  CardFooter,
   CardHeader,
   cn,
 } from "@nextui-org/react";
 import { ReactNode } from "react";
-export default function AccountCardBase({ className, header, headerClassName, body, bodyClassName }: { className?:String, header:ReactNode, headerClassName?:String, body:ReactNode, bodyClassName?:String }) {
+export default function AccountCardBase({ className, header, footer, headerClassName, body, bodyClassName, onPress }: { className?:String, header:ReactNode, footer?:ReactNode, headerClassName?:String, body:ReactNode, bodyClassName?:String, onPress?:()=>void }) {
   return (
     <Card
+      isPressable
+      disableRipple
+      onPress={onPress}
+      fullWidth
       shadow="none"
       isHoverable
       className="group"
@@ -36,12 +41,22 @@ export default function AccountCardBase({ className, header, headerClassName, bo
         className={cn(
           bodyClassName,
           "flex flex-row items-center gap-xs py-ssm px-md",
+          "gap-xs py-ssm px-md",
           "group-hover:bg-background",
           "group-focus-within:bg-background"
         )}
       >
-        {body}
+          {body}
       </CardBody>
+      <CardFooter 
+        className={cn(
+          "p-0",
+          "group-hover:bg-background",
+          "group-focus-within:bg-background"
+        )}
+      >
+        {footer}
+      </CardFooter>
     </Card>
   );
 }

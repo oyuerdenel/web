@@ -2,14 +2,14 @@
 import {
   LuCopy,
   LuPiggyBank,
-  LuHand,
 } from "react-icons/lu";
-import {
-  cn,
-} from "@nextui-org/react";
+import { PiHandCoins } from "react-icons/pi";
+import { LiaIdCard } from "react-icons/lia";
+import { cn } from "@nextui-org/react";
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";
+import { AiOutlineIdcard } from "react-icons/ai";
 
 export function AccountTypeCheckin() {
   const t = useTranslations("accounts");
@@ -23,7 +23,7 @@ export function AccountTypeCheckin() {
       title={t("create-account-by-online")}
       description={t("create-account-description")}
       icon={<Icon
-        iconItem={LuCopy}
+        iconItem={AiOutlineIdcard}
       />}
     />
   );
@@ -40,7 +40,7 @@ export function AccountTypeLoan() {
       title={t("get-loan-by-online")}
       description={t("get-loan-description")}
       icon={<Icon
-        iconItem={LuHand}
+        iconItem={PiHandCoins}
       />}
     />
   );
@@ -66,8 +66,8 @@ export function AccountTypeSaving() {
 const Icon = ({ iconItem : IconComponent }:{ iconItem : any }) => {
   return (
     <IconComponent
-      size="3rem"
-      strokeWidth={1.5}
+      size="4rem"
+      strokeWidth={1}
       className={cn(
         "mr-sm",
         "group-hover:text-primary-foreground",
