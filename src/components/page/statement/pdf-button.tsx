@@ -17,9 +17,10 @@ export default function PdfButton({
       as={Link}
       target="_blank"
       href={`/statement/pdf?start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`}
+      className="gap-sm px-md py-sm bg-content2"
     >
-      <FaFilePdf size={20} color="#f40f02" />
-      Pdf
+      <FaFilePdf size="1.5rem" color="#f40f02" />
+      Pdf татах
     </Button>
   );
 }

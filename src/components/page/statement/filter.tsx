@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
+import PrintButton from "./print-button";
 import * as React from "react";
 import {
   format,
@@ -18,9 +19,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { AccountSelect } from "../transfer";
-import { LuCalendarDays, LuMoveRight, LuCalendarClock } from "react-icons/lu";
+import { LuCalendarDays, LuMoveRight, LuCalendarClock, LuArrowUpDown, LuArrowDownToLine, LuArrowUpToLine } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
-import { CiFilter } from "react-icons/ci";
+import { CiFilter,  } from "react-icons/ci";
 import {
   Modal,
   ModalContent,
@@ -31,12 +32,14 @@ import {
   useDisclosure,
   Tabs,
   Tab,
+  Chip,
 } from "@nextui-org/react";
 import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
 import { urlSearchParamsToObject } from "@/lib/utils";
+import Separator from "@/components/atom/separator";
 
 export default function StatementFilter({
   searchParams,
@@ -237,10 +240,11 @@ export default function StatementFilter({
   };
 
   return (
-    <>
+    <div className="space-y-md">
+      <span className="font-bold ml -xxs">Дансны хуулга</span>
       <form
         onSubmit={handleSearch}
-        className="flex flex-col sm:flex-row gap-2 items-start sm:items-end my-4"
+        className="flex flex-col sm:flex-row items-start gap-lg sm:items-end"
         ref={formRef}
       >
         <AccountSelect
@@ -249,7 +253,7 @@ export default function StatementFilter({
           isRequired
           name="account_no"
           defaultAccount={searchParams?.account_no?.toString()}
-          className="w-[22rem] p-0 mr-lg"
+          className="w-[22rem]"
         />
         <div className="flex flex-row sm:items-end gap-lg">
           <Button onPress={onOpen} className="bg-content2 p-0">
@@ -318,31 +322,46 @@ export default function StatementFilter({
           <SubmitButton type="submit">{t("filter")}</SubmitButton>
         </div>
       </form>
-
+      <Separator/>
       <div className="flex flex-row justify-between items-center">
-        <div>
-          <Tabs
-            aria-label="Options"
-            selectedKey={editedSearchParams.type}
-            onSelectionChange={handleFilterByType}
-          >
-            <Tab key={"all"}> 
-              <div className="flex flex-row items-center justify-center">
-                <CiFilter className="text-content6" size={"1.5rem"}/>
+        <Tabs
+          aria-label="Options"
+          selectedKey={editedSearchParams.type}
+          onSelectionChange={handleFilterByType}
+          classNames={{
+            tabList:"p-sm",
+            cursor:"bg-content2"
+          }}
+        >
+          <Tab 
+            className="m-0"
+            key={"all"}
+            title={
+              <div className="flex flex-row items-center justify-center space-x-sm">
+                <LuArrowUpDown className="text-content6" size={"1.25rem"}/>
                 <span>{t("all")}</span>
               </div>
-            </Tab>
-            <Tab key={"income"}> 
+            }
+          /> 
+          <Tab key={"income"} 
+            title={
               <div className="flex flex-row items-center justify-center">
-                <CiFilter className="text-content6" size={"1.5rem"}/>
-                <span>{t("income")}</span>
+                <LuArrowDownToLine className="text-content6" size={"1.25rem"}/>
+                <span>{t("income")} - 9</span>
               </div>
-            </Tab>
-            
-            <Tab key={"expense"} title={t("expense")} />
-          </Tabs>
-        </div>
-        <div className="gap-sm">
+            }
+          />
+          <Tab 
+            key={"expense"}
+            title={
+              <div className="flex flex-row items-center justify-center space-x-sm">
+                <LuArrowUpToLine className="text-content6" size={"1.25rem"}/>
+                <span>{t("expense")}</span>
+              </div>
+            }
+          />
+        </Tabs>
+        <div className="space-x-sm">
           <ExcelButton
             products={"Bogdbank"}
             productExports={"sheet"}
@@ -353,9 +372,14 @@ export default function StatementFilter({
             productExports={"sheet"}
             searchParams={editedSearchParams}
           />
+          <PrintButton
+            products={"Bogdbank"}
+            productExports={"sheet"}
+            searchParams={editedSearchParams}
+          />
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

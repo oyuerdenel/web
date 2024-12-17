@@ -17,9 +17,10 @@ export default function ExcelButton({
       as={Link}
       target="_blank"
       href={`/statement/xlsx?start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`}
+      className="gap-sm px-md py-sm bg-content2"
     >
-      <FaFileExcel size={20} color="#1d6f42" />
-      Excel
+      <FaFileExcel size="1.5rem" color="#1d6f42"/>
+      Excel татах
     </Button>
   );
 }
