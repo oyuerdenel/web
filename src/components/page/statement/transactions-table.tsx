@@ -42,9 +42,9 @@ export default function TransactionsTable({
               ([date, transactions]: [string, Transaction[]]) => {
                 return (
                   <Fragment key={`group-${date}`}>
-                    <TableRow className="border-b-1 border-b-content2">
-                      <TableCell colSpan={9} className="px-md">
-                        <span className="leading-6">{date}</span>
+                    <TableRow className="border-b-1 border-b-content3">
+                      <TableCell colSpan={9}>
+                        <span className="font-semibold">{date}</span>
                       </TableCell>
                     </TableRow>
                     {transactions.map((transaction) => (
@@ -52,15 +52,13 @@ export default function TransactionsTable({
                         className="border-b-1 border-b-content2 group"
                         key={transaction.jrno}
                       >
-                        <TableCell
-                          className={`${TableWidth.time} pl-xl text-content6 text-sm group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
+                        <TableCell 
+                          className={`${TableWidth.time} text-content6 group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.time}
                         </TableCell>
                         {showFrom && (
-                          <TableCell
-                            className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
-                          >
+                          <TableCell className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}>
                             <AccountData
                               name={transaction.acc_name}
                               disableActions
@@ -70,7 +68,7 @@ export default function TransactionsTable({
                           </TableCell>
                         )}
                         <TableCell
-                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
+                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b font-semibold group-hover:border-b-primary w-20`}
                         >
                           <AccountData
                             name={transaction.tofrom_acc_name}
@@ -81,16 +79,14 @@ export default function TransactionsTable({
                           </AccountData>
                         </TableCell>
                         <TableCell
-                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
-                        >
-                          {transaction.currency}
-                        </TableCell>
-                        <TableCell
-                          className={`${TableWidth.description}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                          className={`${TableWidth.description} font-semibold group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           <ShortenedSpan maxLength={150}>
                             {transaction.description}
                           </ShortenedSpan>
+                        </TableCell>
+                        <TableCell className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`} >
+                          {transaction.currency}
                         </TableCell>
                         <TableCell
                           className={` ${TableWidth.debit} text-right group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
@@ -121,7 +117,7 @@ export default function TransactionsTable({
                           )}
                         </TableCell>
                         <TableCell
-                          className={`${TableWidth.credit} text-right group-hover:bg-content2 group-hover:rounded-br group-hover:border-b group-hover:border-b-primary`}
+                          className={`${TableWidth.credit} font-semibold text-right group-hover:bg-content2 group-hover:rounded-br group-hover:border-b group-hover:border-b-primary`}
                         >
                           <SensitivityMoneySpan decimal="display">
                             {transaction.balance_after}

@@ -241,7 +241,7 @@ export default function StatementFilter({
 
   return (
     <div className="space-y-md">
-      <span className="font-bold ml -xxs">Дансны хуулга</span>
+      <span className="font-bold ml-xxs">{t("statement")}</span>
       <form
         onSubmit={handleSearch}
         className="flex flex-col sm:flex-row items-start gap-lg sm:items-end"
@@ -328,9 +328,12 @@ export default function StatementFilter({
           aria-label="Options"
           selectedKey={editedSearchParams.type}
           onSelectionChange={handleFilterByType}
-          classNames={{
+          classNames={
+          { 
             tabList:"p-sm",
-            cursor:"bg-content2"
+            cursor:"bg-content6", //!!!couldnt find neutral200 color
+            tabContent:"group-data-[selected=true]:text-primary-foreground font-semibold text-foreground",
+            tab: "group-hover:bg-primary-foreground hover:bg-primary-foreground"
           }}
         >
           <Tab 
@@ -338,16 +341,16 @@ export default function StatementFilter({
             key={"all"}
             title={
               <div className="flex flex-row items-center justify-center space-x-sm">
-                <LuArrowUpDown className="text-content6" size={"1.25rem"}/>
+                <LuArrowUpDown size={"1.25rem"}/>
                 <span>{t("all")}</span>
               </div>
             }
           /> 
           <Tab key={"income"} 
             title={
-              <div className="flex flex-row items-center justify-center">
-                <LuArrowDownToLine className="text-content6" size={"1.25rem"}/>
-                <span>{t("income")} - 9</span>
+              <div className="flex flex-row items-center justify-center  space-x-sm">
+                <LuArrowDownToLine size={"1.25rem"}/>
+                <span>{t("income")}</span>
               </div>
             }
           />
@@ -355,7 +358,7 @@ export default function StatementFilter({
             key={"expense"}
             title={
               <div className="flex flex-row items-center justify-center space-x-sm">
-                <LuArrowUpToLine className="text-content6" size={"1.25rem"}/>
+                <LuArrowUpToLine size={"1.25rem"}/>
                 <span>{t("expense")}</span>
               </div>
             }

@@ -2,6 +2,7 @@
 
 import { StatementRequestBody } from "@/lib/data/types";
 import { Button, Link } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 import { FaFileExcel } from "react-icons/fa6";
 export default function ExcelButton({
   products,
@@ -12,6 +13,7 @@ export default function ExcelButton({
   productExports: String;
   searchParams: StatementRequestBody;
 }) {
+  const t = useTranslations("statement");
   return (
     <Button
       as={Link}
@@ -20,7 +22,7 @@ export default function ExcelButton({
       className="gap-sm px-md py-sm bg-content2"
     >
       <FaFileExcel size="1.5rem" color="#1d6f42"/>
-      Excel татах
+      {t('download-excel')}
     </Button>
   );
 }

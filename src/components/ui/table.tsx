@@ -79,7 +79,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      "py-xs px-sm text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "py-sm px-md text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}
@@ -93,7 +93,7 @@ const TableCell = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <td
     ref={ref}
-    className={cn("py-xs px-sm [&:has([role=checkbox])]:pr-0", className)}
+    className={cn("py-sm px-md  [&:has([role=checkbox])]:pr-0", className)}
     {...props}
   />
 ));
@@ -105,7 +105,7 @@ const TableCaption = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <caption
     ref={ref}
-    className={cn("mt-4 text-muted-foreground", className)}
+    className={cn("text-muted-foreground", className)}
     {...props}
   />
 ));

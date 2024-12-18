@@ -3,6 +3,7 @@ import { StatementRequestBody } from "@/lib/data/types";
 import { Button } from "@/components/atom";
 import { FaFilePdf } from "react-icons/fa6";
 import { Link } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 export default function PdfButton({
   products,
   productExports,
@@ -12,6 +13,7 @@ export default function PdfButton({
   productExports: String;
   searchParams: StatementRequestBody;
 }) {
+  const t = useTranslations("statement");
   return (
     <Button
       as={Link}
@@ -20,7 +22,7 @@ export default function PdfButton({
       className="gap-sm px-md py-sm bg-content2"
     >
       <FaFilePdf size="1.5rem" color="#f40f02" />
-      Pdf татах
+      {t('download-pdf')}
     </Button>
   );
 }

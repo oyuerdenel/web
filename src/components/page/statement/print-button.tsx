@@ -2,6 +2,7 @@
 
 import { StatementRequestBody } from "@/lib/data/types";
 import { Button, Link } from "@nextui-org/react";
+import { useTranslations } from "next-intl";
 import { FaFileExcel } from "react-icons/fa6";
 import { HiOutlinePrinter } from "react-icons/hi2";
 export default function PrintButton({
@@ -13,6 +14,7 @@ export default function PrintButton({
   productExports: String;
   searchParams: StatementRequestBody;
 }) {
+  const t = useTranslations("statement");
   return (
     <Button
       as={Link}
@@ -21,7 +23,7 @@ export default function PrintButton({
       className="gap-sm px-md py-sm bg-content2"
     >
       <HiOutlinePrinter size="1.5rem"/>
-      Хэвлэх
+      {t('print')}
     </Button>
   );
 }

@@ -261,6 +261,7 @@
     "clear": "Цэвэрлэх"
   },
   "statement": {
+    "statement":"Дансны хуулга",
     "empty": "Тохирох гүйлгээ олдсонгүй",
     "date": "Огноо",
     "amount": "Amount",
@@ -288,7 +289,7 @@
     "balance": "Үлдэгдэл",
     "account": "Данс",
     "name": "Нэр",
-    "description": "Утга",
+    "description": "Гүйлгээний утга",
     "reviewed-by-teller": "Хянасан теллер",
     "print-timestamp": "Хэвлэсэн огноо",
     "page": "Хуудас",
@@ -307,7 +308,10 @@
     "filter-min-amount": "Доод дүн",
     "filter-max-amount": "Дээд дүн",
     "filter-description": "Гүйлгээний утгаар шүүх",
-    "filter-clear": "Цэвэрлэх"
+    "filter-clear": "Цэвэрлэх",
+    "download-excel":"Excel татах",
+    "download-pdf":"PDF татах",
+    "print":"Хэвлэх"
   },
   "bpay": {
     "loading": "Ачааллаж байна",
