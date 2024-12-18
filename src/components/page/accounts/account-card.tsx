@@ -8,6 +8,7 @@ import {
   ButtonProps,
   cn,
   forwardRef,
+  Skeleton,
   useDisclosure,
 } from "@nextui-org/react";
 import {
@@ -15,19 +16,23 @@ import {
   LuPencil,
   LuSend,
   LuInfo,
-  LuNewspaper
+  LuNewspaper,
+  LuArrowDown,
+  LuArrowUp
 } from "react-icons/lu";
+import { RiArrowDownDoubleLine, RiArrowUpDoubleFill  } from "react-icons/ri";
 import { useFormatter } from "next-intl";
 import { redirect, useRouter } from "next/navigation";
 import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import { fetchStatements } from "@/actions/statement";
 import { AuthError, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
+import { IoCompassOutline } from "react-icons/io5";
 
 export default function AccountCard({ account }: { account: Account }) {
   const t = useTranslations("accounts");
@@ -53,6 +58,7 @@ export default function AccountCard({ account }: { account: Account }) {
   };
   return (
     <AccountCardBase
+      isPressable
       onPress={handleToggleCollapsible}
       bodyClassName="justify-between"
       header={
@@ -95,55 +101,62 @@ export default function AccountCard({ account }: { account: Account }) {
       }
       body={
         <>
-          <div
-            className={cn(
-              "flex flex-col items-start",
-              "group-hover:text-primary",
-              "group-focus-within:text-primary"
-            )}
-          >
-            <div className="">{t("balance")}</div>
-            <Span
-              currency={account.currency}
-              decimal="optional"
-              className=" text-lg font-bold"
+            <div
+              className={cn(
+                "flex flex-1 flex-col items-start",
+                "group-hover:text-primary",
+                "group-focus-within:text-primary"
+              )}
             >
-              {account.avail_balance}
-            </Span>
-          </div>
-          <div className="flex flex-row gap-xs invisible group-hover:visible">
-            <TooltipIconButton
-              content={t("transfer-from-this-account")}
-              onPress={() => {
-                router.replace("/transfer/?from_account=" + account.account_no);
-              }}
-            >
-              <LuSend size="0.875rem" />
-            </TooltipIconButton>
-            <TooltipIconButton
-              content={t("show-statement")}
-              onPress={() => {
-                router.replace("/statement/?account_no=" + account.account_no);
-              }}
-            >
-              <LuNewspaper  size="0.875rem" />
-            </TooltipIconButton>
-            <TooltipIconButton
-              content={t("change-account-name")}
-              onPress={() => {
-                onOpen();
-              }}
-            >
-              <LuPencil size="0.875rem" />
-            </TooltipIconButton>
-            <TooltipIconButton
-              content={t("change-account-name")}
-              onClick={handleToggleCollapsible}
-            >
-              <LuInfo  size="0.875rem" />
-            </TooltipIconButton>
-          </div>
-          <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
+              <div className="">{t("balance")}</div>
+              <Span currency={account.currency} decimal="optional" className=" text-lg font-bold" >
+                {account.avail_balance}
+              </Span>
+            </div>
+            <div className="flex flex-none justify-center self-end p-0 m-0 invisible group-hover:visible">
+              {
+                isOpenTrigger?
+                null:
+                <RiArrowDownDoubleLine size="1rem" className="text-content6 animate-pulse"/>
+              }
+            </div>
+            <div className="flex flex-1 justify-end flex-row gap-xs invisible group-hover:visible">
+              <TooltipIconButton
+                content={t("transfer-from-this-account")}
+                onPress={() => {
+                  router.replace("/transfer/?from_account=" + account.account_no);
+                }}
+              >
+                <LuSend size="0.875rem" />
+              </TooltipIconButton>
+              <TooltipIconButton
+                content={t("show-statement")}
+                onPress={() => {
+                  router.replace("/statement/?account_no=" + account.account_no);
+                }}
+              >
+                <LuNewspaper  size="0.875rem" />
+              </TooltipIconButton>
+              <TooltipIconButton
+                content={t("change-account-name")}
+                onPress={() => {
+                  onOpen();
+                }}
+              >
+                <LuPencil size="0.875rem" />
+              </TooltipIconButton>
+              <TooltipIconButton
+                content={t("see-account-details")}
+                onClick={handleToggleCollapsible}
+              >
+                {
+                  isOpenTrigger
+                  ?<LuArrowUp  size="0.875rem" />
+                  :<LuArrowDown  size="0.875rem" />
+                }
+              </TooltipIconButton>
+            </div>
+            <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
         </>
       }
       footer={
@@ -193,6 +206,32 @@ const AccountDetailRow = ({ description, value, key } : { description:string, va
     </div>
   );
 }
+const AccountDetailRowSkeleton = () => {
+  const footerRows = ["Дансны нэр","Дансны дугаар","IBAN","BBAN","Үлдэгдэл","Боломжит үлдэгдэл","Хуримтлагдсан хүү", "Хуримтлагдсан хүү өдрөөр", "Хүүний хувь"];
+  const skeletonWidths = ["w-1/6", "w-1/4", "w-1/5", "w-1/3"];
+  return (
+    <>
+      {footerRows.map((row, index) => {
+        const rnd = Math.floor(Math.random() * skeletonWidths.length);
+        return(
+          <div
+            key={index}
+            className="flex flex-row justify-between"
+          >
+            <div key={index} className={cn(
+              "text-start",
+              "group-hover:text-primary",
+              "group-focus-within:text-primary"
+            )}>
+              {row}
+            </div>
+            <Skeleton key={index} className={cn("h-3 rounded-lg", skeletonWidths[rnd])} />
+          </div>
+        )
+      })}
+    </>
+  );
+}
 const AccountDetails = ({ account } : { account:Account}) => {
   const [detaillist,setDetaillist]=useState( undefined as AccountDetailResponse | undefined)
   useEffect(() => {
@@ -214,12 +253,17 @@ const AccountDetails = ({ account } : { account:Account}) => {
       });   
   }, []);
   return (
-    <div className="border-t-1 border-dashed py-ssm px-md flex flex-col">
-      {
-        detaillist?.details.map((item,index)=>(
-          <AccountDetailRow description={item.label} value={item.value} key={`${index} ${item.label} ${item.value}`}/>
-        ))
-      }
+    <div className="border-t-1 border-dashed pb-xs pt-ssm px-md flex flex-col">
+      <Suspense fallback={<AccountDetailRowSkeleton/>}>
+        {
+          detaillist?.details?.map((item,index)=>(
+            <AccountDetailRow description={item.label} value={item.value} key={`${index} ${item.label} ${item.value}`}/>
+          ))
+        }
+      </Suspense>
+      <div className="flex justify-center mt-sm">
+        <RiArrowUpDoubleFill size="1rem" className="text-content6 animate-pulse"/>
+      </div>
     </div>
   );
 }

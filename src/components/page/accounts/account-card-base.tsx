@@ -7,14 +7,14 @@ import {
   cn,
 } from "@nextui-org/react";
 import { ReactNode } from "react";
-export default function AccountCardBase({ className, header, footer, headerClassName, body, bodyClassName, onPress }: { className?:String, header:ReactNode, footer?:ReactNode, headerClassName?:String, body:ReactNode, bodyClassName?:String, onPress?:()=>void }) {
+export default function AccountCardBase({ isPressable, className, header, footer, headerClassName, body, bodyClassName, onPress }: { isPressable?:boolean, className?:String, header:ReactNode, footer?:ReactNode, headerClassName?:String, body:ReactNode, bodyClassName?:String, onPress?:()=>void }) {
   return (
     <Card
-      isPressable
+      isPressable={isPressable}
       disableRipple
       onPress={onPress}
       fullWidth
-      shadow="none"
+      shadow="sm"
       isHoverable
       className="group"
       classNames={{
