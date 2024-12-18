@@ -15,7 +15,6 @@ export default function AccountCardBase({ isPressable, className, header, footer
       disableRipple
       onPress={onPress}
       fullWidth
-      shadow="sm"
       isHoverable
       className="group"
       classNames={{

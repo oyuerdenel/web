@@ -4,7 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
-import PrintButton from "./print-button";
 import * as React from "react";
 import {
   format,
@@ -310,7 +309,7 @@ export default function StatementFilter({
             value={value?.to ? formatDate(value.to, "yyyy-MM-dd") : ""}
             name="end_date"
           />
-          <Button onPress={onOpenFilter} isIconOnly className="bg-content2 w-xlm h-xlm border border-content3">
+          <Button onPress={onOpenFilter} isIconOnly className="bg-content2 w-xlm h-xlm">
             <CiFilter className="text-content6" size={"1.5rem"}/>
           </Button>
           <FilterModal
@@ -331,7 +330,7 @@ export default function StatementFilter({
           classNames={
           { 
             tabList:"p-sm",
-            cursor:"bg-content6", //!!!couldnt find neutral200 color
+            cursor:"bg-content6",
             tabContent:"group-data-[selected=true]:text-primary-foreground font-semibold text-foreground",
             tab: "group-hover:bg-primary-foreground hover:bg-primary-foreground"
           }}
@@ -371,11 +370,6 @@ export default function StatementFilter({
             searchParams={editedSearchParams}
           />
           <PdfButton
-            products={"Bogdbank"}
-            productExports={"sheet"}
-            searchParams={editedSearchParams}
-          />
-          <PrintButton
             products={"Bogdbank"}
             productExports={"sheet"}
             searchParams={editedSearchParams}
