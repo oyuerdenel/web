@@ -1,8 +1,10 @@
+
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
+import PrintButton from "./print-button";
 import * as React from "react";
 import {
   format,
@@ -17,9 +19,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { AccountSelect } from "../transfer";
-import { LuCalendarDays } from "react-icons/lu";
+import { LuCalendarDays, LuMoveRight, LuCalendarClock, LuArrowUpDown, LuArrowDownToLine, LuArrowUpToLine } from "react-icons/lu";
 import { TiArrowRight } from "react-icons/ti";
-import { CiFilter } from "react-icons/ci";
+import { CiFilter,  } from "react-icons/ci";
 import {
   Modal,
   ModalContent,
@@ -30,12 +32,14 @@ import {
   useDisclosure,
   Tabs,
   Tab,
+  Chip,
 } from "@nextui-org/react";
 import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
 import { urlSearchParamsToObject } from "@/lib/utils";
+import Separator from "@/components/atom/separator";
 
 export default function StatementFilter({
   searchParams,
@@ -236,10 +240,11 @@ export default function StatementFilter({
   };
 
   return (
-    <>
+    <div className="space-y-md">
+      <span className="font-bold ml-xxs">{t("statement")}</span>
       <form
         onSubmit={handleSearch}
-        className="flex flex-col sm:flex-row gap-2 items-start sm:items-end my-4"
+        className="flex flex-col sm:flex-row items-start gap-lg sm:items-end"
         ref={formRef}
       >
         <AccountSelect
@@ -248,18 +253,15 @@ export default function StatementFilter({
           isRequired
           name="account_no"
           defaultAccount={searchParams?.account_no?.toString()}
-          className="w-[16rem]"
+          className="w-[22rem]"
         />
-        <div className="flex flex-row gap-2 sm:items-end">
-          <div className="flex flex-col gap-1">
-            <div className="text-sm">{t("date")}</div>
-            <Button color="default" onPress={onOpen}>
-              <DisplayDate
-                fromDate={value?.from || undefined}
-                toDate={value?.to || undefined}
-              />
-            </Button>
-          </div>
+        <div className="flex flex-row sm:items-end gap-lg">
+          <Button onPress={onOpen} className="bg-content2 p-0">
+            <DisplayDate
+              fromDate={value?.from || undefined}
+              toDate={value?.to || undefined}
+            />
+          </Button>
           <Modal
             isOpen={isOpen}
             onClose={handleModalClose}
@@ -308,8 +310,8 @@ export default function StatementFilter({
             value={value?.to ? formatDate(value.to, "yyyy-MM-dd") : ""}
             name="end_date"
           />
-          <Button onPress={onOpenFilter} isIconOnly>
-            <CiFilter className="text-3xl" />
+          <Button onPress={onOpenFilter} isIconOnly className="bg-content2 w-xlm h-xlm border border-content3">
+            <CiFilter className="text-content6" size={"1.5rem"}/>
           </Button>
           <FilterModal
             isOpen={isOpenFilter}
@@ -320,29 +322,67 @@ export default function StatementFilter({
           <SubmitButton type="submit">{t("filter")}</SubmitButton>
         </div>
       </form>
-
-      <div className="flex flex-row gap-1">
+      <Separator/>
+      <div className="flex flex-row justify-between items-center">
         <Tabs
           aria-label="Options"
           selectedKey={editedSearchParams.type}
           onSelectionChange={handleFilterByType}
+          classNames={
+          { 
+            tabList:"p-sm",
+            cursor:"bg-content6", //!!!couldnt find neutral200 color
+            tabContent:"group-data-[selected=true]:text-primary-foreground font-semibold text-foreground",
+            tab: "group-hover:bg-primary-foreground hover:bg-primary-foreground"
+          }}
         >
-          <Tab key={"all"} title={t("all")} />
-          <Tab key={"income"} title={t("income")} />
-          <Tab key={"expense"} title={t("expense")} />
+          <Tab 
+            className="m-0"
+            key={"all"}
+            title={
+              <div className="flex flex-row items-center justify-center space-x-sm">
+                <LuArrowUpDown size={"1.25rem"}/>
+                <span>{t("all")}</span>
+              </div>
+            }
+          /> 
+          <Tab key={"income"} 
+            title={
+              <div className="flex flex-row items-center justify-center  space-x-sm">
+                <LuArrowDownToLine size={"1.25rem"}/>
+                <span>{t("income")}</span>
+              </div>
+            }
+          />
+          <Tab 
+            key={"expense"}
+            title={
+              <div className="flex flex-row items-center justify-center space-x-sm">
+                <LuArrowUpToLine size={"1.25rem"}/>
+                <span>{t("expense")}</span>
+              </div>
+            }
+          />
         </Tabs>
-        <ExcelButton
-          products={"Bogdbank"}
-          productExports={"sheet"}
-          searchParams={editedSearchParams}
-        />
-        <PdfButton
-          products={"Bogdbank"}
-          productExports={"sheet"}
-          searchParams={editedSearchParams}
-        />
+        <div className="space-x-sm">
+          <ExcelButton
+            products={"Bogdbank"}
+            productExports={"sheet"}
+            searchParams={editedSearchParams}
+          />
+          <PdfButton
+            products={"Bogdbank"}
+            productExports={"sheet"}
+            searchParams={editedSearchParams}
+          />
+          <PrintButton
+            products={"Bogdbank"}
+            productExports={"sheet"}
+            searchParams={editedSearchParams}
+          />
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -356,17 +396,18 @@ function DisplayDate({
   const t = useTranslations("statement");
 
   return (
-    <div className="flex flex-row gap-2 items-center">
-      <div className="flex flex-col">
-        <span>{formatDate(fromDate, "yyyy-MM-dd")}</span>
+    <div className="flex flex-row gap-sm items-center p-sm">
+      <div className="flex flex-col mx-xs">
+        <span className="font-semibold">{formatDate(fromDate, "yyyy-MM-dd")}</span>
         <span className="text-sm text-content6">{t("start-date")}</span>
       </div>
-      <TiArrowRight size={15} />
-      <div className="flex flex-col">
-        <span>{formatDate(toDate, "yyyy-MM-dd")}</span>
+      <LuMoveRight size="1rem" strokeWidth={1} className="text-content6"/>
+      <div className="flex flex-col mx-xs">
+        <span className="font-semibold">{formatDate(toDate, "yyyy-MM-dd")}</span>
         <span className="text-sm text-content6">{t("end-date")}</span>
       </div>
-      <LuCalendarDays size={15} />
+      <LuCalendarClock size="1.25rem" strokeWidth={1} className="ml-ssm text-content6"/>
     </div>
   );
 }
+

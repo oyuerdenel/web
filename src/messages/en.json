@@ -260,6 +260,7 @@
     "clear": "Clear"
   },
   "statement": {
+    "statement":"Statement",
     "empty": "No statement found",
     "date": "Date",
     "amount": "Amount",
@@ -306,7 +307,10 @@
     "filter-min-amount": "Min amount",
     "filter-max-amount": "Max amount",
     "filter-description": "Filter by desription",
-    "filter-clear": "Clear"
+    "filter-clear": "Clear",
+    "download-excel":"Excel",
+    "download-pdf":"PDF",
+    "print":"Print"
   },
   "bpay": {
     "loading": "Loading",

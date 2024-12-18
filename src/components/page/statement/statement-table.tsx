@@ -97,7 +97,7 @@ export default function StatementTable({
         searchParams={clientSearchParams}
         onFilter={handleFilter}
       />
-      <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto w-[97%]">
+      <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
         {!statementList && <StatementSkeleton className="w-full" />}
         {statementList && (
           <TransactionsTable

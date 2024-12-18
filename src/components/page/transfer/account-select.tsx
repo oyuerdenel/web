@@ -1,7 +1,8 @@
+
 "use client";
 import { Account } from "@/lib/data/types";
 import { SelectItem, SelectProps, SelectedItemProps } from "@nextui-org/react";
-import Select from "@/components/atom/select";
+import { Select } from "@nextui-org/react";
 import { useEffect, useState, ReactNode } from "react";
 
 import { AccountListResponse, AccountTypeResponse } from "@/lib/data/types";
@@ -10,7 +11,7 @@ import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
 import { type Selection } from "@nextui-org/react";
-
+import { LuArrowDown } from "react-icons/lu";
 export default function AccountSelect({
   defaultAccount,
   onSelectionChange = () => {},
@@ -91,8 +92,12 @@ export default function AccountSelect({
       items={accounts ?? ([] as Account[])}
       placeholder=" "
       selectedKeys={selectedKeys}
+      classNames={{
+        trigger: "bg-content2 w-352 min-w-[352px]",
+      }}
       onSelectionChange={handleSelectionChange}
       isLoading={!accounts}
+      selectorIcon={<LuArrowDown size={"1rem"}/>}
       renderValue={(items) =>
         items.map((item) => (
           <AccountDisplay
@@ -122,7 +127,7 @@ export default function AccountSelect({
 function AccountDisplay({ acct }: { acct?: Account | null }) {
   return (
     <div className="flex flex-col">
-      <span>
+      <span className="text-semibold">
         {acct?.account_no} {acct?.currency.toUpperCase()}
       </span>
       <span className="text-content6 text-sm">{acct?.account_name}</span>
