@@ -87,7 +87,7 @@ export default function FilterModal({
   ];
 
   return (
-    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="xs">
+    <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
       <ModalContent>
         {(onClose) => (
           <>
@@ -114,7 +114,7 @@ export default function FilterModal({
                   <FilterInput
                     change={filter.account !== initialFilterValue.account}
                     name="account"
-                    placeholder="ex. 8001008888"
+                    placeholder={t('filter-placeholder-account')}
                     value={filter.account}
                     onChange={(e) =>
                       setFilter({
@@ -133,7 +133,6 @@ export default function FilterModal({
                           filter.minAmount !== initialFilterValue.minAmount
                         }
                         name="min_amount"
-                        placeholder="10.00"
                         value={format.number(filter.minAmount, {
                           maximumFractionDigits: 2,
                         })}
@@ -154,7 +153,6 @@ export default function FilterModal({
                           filter.maxAmount !== initialFilterValue.maxAmount
                         }
                         name="max_amount"
-                        placeholder="000000000"
                         value={format.number(filter.maxAmount, {
                           maximumFractionDigits: 2,
                         })}
@@ -179,7 +177,7 @@ export default function FilterModal({
                       filter.description !== initialFilterValue.description
                     }
                     name="description"
-                    placeholder="test"
+                    placeholder={t('filter-placeholder-description')}
                     value={filter.description}
                     onChange={(e) =>
                       setFilter({

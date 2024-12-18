@@ -309,6 +309,8 @@
     "filter-min-amount": "Доод дүн",
     "filter-max-amount": "Дээд дүн",
     "filter-description": "Гүйлгээний утгаар шүүх",
+    "filter-placeholder-account": "Жш:8001008888",
+    "filter-placeholder-description": "Орлого",
     "filter-clear": "Цэвэрлэх",
     "download-excel":"Excel татах",
     "download-pdf":"PDF татах",
