@@ -8,7 +8,7 @@ const ExcelIcon = ({
     className?: string;
   }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g clip-path="url(#clip0_1448_8744)">
+        <g clipPath="url(#clip0_1448_8744)">
             <path d="M23.5 3.5H12V20.5H23.5V3.5Z" fill="white"/>
             <path d="M23.5 21H13.5C13.2236 21 13 20.7764 13 20.5C13 20.2236 13.2236 20 13.5 20H23V4H13.5C13.2236 4 13 3.77637 13 3.5C13 3.22363 13.2236 3 13.5 3H23.5C23.7764 3 24 3.22363 24 3.5V20.5C24 20.7764 23.7764 21 23.5 21Z" fill="#177848"/>
             <path d="M14 0L0 2.6087V21.3913L14 24V0Z" fill="#177848"/>
@@ -31,16 +31,16 @@ const ExcelIcon = ({
         </g>
         <defs>
             <linearGradient id="paint0_linear_1448_8744" x1="9.5" y1="7.5" x2="23.3536" y2="21.3536" gradientUnits="userSpaceOnUse">
-                <stop stop-opacity="0.1"/>
-                <stop offset="1" stop-opacity="0"/>
+                <stop stopOpacity="0.1"/>
+                <stop offset="1" stopOpacity="0"/>
             </linearGradient>
             <linearGradient id="paint1_linear_1448_8744" x1="-0.000815525" y1="11.9995" x2="14" y2="11.9995" gradientUnits="userSpaceOnUse">
-                <stop stop-color="white"/>
+                <stop stopColor="white"/>
                 <stop offset="1"/>
             </linearGradient>
             <linearGradient id="paint2_linear_1448_8744" x1="-1.56345" y1="5.96153" x2="25.0454" y2="18.3694" gradientUnits="userSpaceOnUse">
-                <stop stop-color="white" stop-opacity="0.2"/>
-                <stop offset="1" stop-color="white" stop-opacity="0"/>
+                <stop stopColor="white" stopOpacity="0.2"/>
+                <stop offset="1" stopColor="white" stopOpacity="0"/>
             </linearGradient>
             <clipPath id="clip0_1448_8744">
                 <rect width="24" height="24" fill="white"/>
