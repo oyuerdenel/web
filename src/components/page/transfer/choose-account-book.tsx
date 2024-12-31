@@ -14,12 +14,12 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Accordion,
-  AccordionItem,
-  Image
+  Image,
 } from "@nextui-org/react";
 import ModalBodySkeleton from "./transfer-template-skeleton";
 import { useTranslations } from "next-intl";
+import AccountData from "@/components/molecules/account-data";
+import SubtitledData from "@/components/atom/subtitle-data";
 
 export default function ChooseAccountBook({
   onChoosePayee = (acct: Payee) => {},
@@ -55,7 +55,7 @@ export default function ChooseAccountBook({
       .finally(() => {
         setLoading(false);
       });
-      //eslint-disable-next-line react-hooks/exhaustive-deps
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChoosePayee = useCallback((acct: Payee) => {
@@ -72,6 +72,7 @@ export default function ChooseAccountBook({
         onOpenChange={onOpenChange}
         scrollBehavior="inside"
         backdrop="blur"
+        size="xl"
       >
         <ModalContent>
           {(onClose) => (
@@ -80,24 +81,18 @@ export default function ChooseAccountBook({
               <ModalBody>
                 {loading && <ModalBodySkeleton length={15} />}
                 {!loading && payees.length > 0 && (
-                  <Accordion variant="splitted">
-                    {payees.map((payee, index) => (
-                      <AccordionItem
-                        key={payee.payee_id}
-                        startContent={
-                          <Image
-                            alt={payee.notes}
-                            className="w-6 h-6 object-contain"
-                            src={payee.notes}
-                          />
-                        }
-                        title={payee.payee_name}
-                        subtitle={payee.to_acc}
-                      >
-                        <TemplateDisplayContent payee={payee} onPress={handleChoosePayee}/>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
+                  <table>
+                    <tbody>
+                      {payees.map((payee) => (
+                        <PayeeRow
+                          payee={payee}
+                          onPress={() => {
+                            handleChoosePayee(payee);
+                          }}
+                        />
+                      ))}
+                    </tbody>
+                  </table>
                 )}
                 {!loading && payees.length == 0 && (
                   <span>{t("account-book-empty")}</span>
@@ -116,33 +111,40 @@ export default function ChooseAccountBook({
   );
 }
 
-function TemplateDisplayContent({
+function PayeeRow({
   payee,
   onPress = () => {},
 }: {
   payee: Payee;
-  onPress?: (payee: Payee) => void;
+  onPress?: () => void;
 }) {
   const t = useTranslations("transfer");
-
   return (
-    <div className="flex flex-col gap-1">
-      <div className="text-center">{t("receiving")}</div>
-      <div className="flex justify-between">
-        <span>{t("account-no")}</span>
-        <span>{payee.to_acc}</span>
-      </div>
-      <div className="flex justify-between">
-        <span>{t("account-name")}</span>
-        <span>{payee.to_cust_name}</span>
-      </div>
-      <Button
-        onPress={() => {
-          onPress(payee);
-        }}
-      >
-        {t("select")}
-      </Button>
-    </div>
+    <tr
+      className="border border-content4 cursor-pointer hover:bg-gray-100"
+      onClick={onPress}
+    >
+      <td className="p-md ">
+        <AccountData
+          name={payee.to_cust_name}
+          bankCode={payee.to_bank}
+          icon={
+            <Image
+              alt={payee.to_bank}
+              className="w-6 h-6 object-contain"
+              src={payee.notes}
+            />
+          }
+          disableActions
+        >
+          {payee.to_acc}
+        </AccountData>
+      </td>
+      <td className="p-md">
+        <SubtitledData subtitle={t("saved-name")} nowrap>
+          {payee.payee_name}
+        </SubtitledData>
+      </td>
+    </tr>
   );
 }

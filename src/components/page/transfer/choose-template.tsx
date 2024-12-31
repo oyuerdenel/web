@@ -14,12 +14,12 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Accordion,
-  AccordionItem,
   Image,
 } from "@nextui-org/react";
 import ModalBodySkeleton from "./transfer-template-skeleton";
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
+import AccountData from "@/components/molecules/account-data";
+import SubtitledData from "@/components/atom/subtitle-data";
 
 export default function ChooseTemplate({
   onChooseTemplate = () => {},
@@ -55,7 +55,7 @@ export default function ChooseTemplate({
       .finally(() => {
         setLoading(false);
       });
-      //eslint-disable-next-line react-hooks/exhaustive-deps
+    //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleChooseTemplate = useCallback((template: Template) => {
@@ -66,12 +66,15 @@ export default function ChooseTemplate({
 
   return (
     <>
-      <Button onPress={handleOpenModal}>{t("from-transaction-template")}</Button>
+      <Button onPress={handleOpenModal}>
+        {t("from-transaction-template")}
+      </Button>
       <Modal
         isOpen={visible}
         onOpenChange={onOpenChange}
         scrollBehavior="inside"
         backdrop="blur"
+        size="2xl"
       >
         <ModalContent>
           {(onClose) => (
@@ -80,27 +83,18 @@ export default function ChooseTemplate({
               <ModalBody>
                 {loading && <ModalBodySkeleton length={15} />}
                 {!loading && templates.length > 0 && (
-                  <Accordion variant="splitted">
-                    {templates.map((template) => (
-                      <AccordionItem
-                        key={template.template_id}
-                        startContent={
-                          <Image
-                            alt={template.to_bank}
-                            className="w-6 h-6 object-contain"
-                            src={template.logo_url}
-                          />
-                        }
-                        title={template.template_name}
-                        subtitle={template.description}
-                      >
-                        <TemplateDisplayContent
+                  <table>
+                    <tbody>
+                      {templates.map((template) => (
+                        <TemplateRow
                           template={template}
-                          onPress={handleChooseTemplate}
+                          onPress={() => {
+                            handleChooseTemplate(template);
+                          }}
                         />
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
+                      ))}
+                    </tbody>
+                  </table>
                 )}
                 {!loading && templates.length == 0 && (
                   <span>{t("no-transaction-templates")}</span>
@@ -119,41 +113,60 @@ export default function ChooseTemplate({
   );
 }
 
-function TemplateDisplayContent({
+function TemplateRow({
   template,
-  onPress = () => {},
+  onPress,
 }: {
   template: Template;
-  onPress?: Function;
+  onPress?: () => void;
 }) {
   const t = useTranslations("transfer");
+  const format = useFormatter();
+
+  const formattedNumber = format.number(
+    template.amount == -0 ? 0 : template.amount,
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
   return (
-    <div className="flex flex-col gap-1">
-      <div className="text-center">{t("from")}</div>
-      <div className="flex justify-between">
-        <span>{t("account")}</span>
-        <span>{template.from_acc}</span>
-      </div>
-      <div className="text-center">{t("receiving")}</div>
-      <div className="flex justify-between">
-        <span>{t("account-no")}</span>
-        <span>{template.to_acc}</span>
-      </div>
-      <div className="flex justify-between">
-        <span>{t("account-name")}</span>
-        <span>{template.to_cust_name}</span>
-      </div>
-      <div className="flex justify-between">
-        <span>{t("amount")}</span>
-        <span>{template.amount}</span>
-      </div>
-      <Button
-        onPress={() => {
-          onPress(template);
-        }}
-      >
-        {t("select")}
-      </Button>
-    </div>
+    <tr
+      className="border border-content4 cursor-pointer hover:bg-gray-100"
+      onClick={onPress}
+    >
+      <td className="p-md ">
+        <AccountData
+          name={template.to_cust_name}
+          currency={template.curr_code}
+          bankCode={template.to_bank}
+          icon={
+            <Image
+              alt={template.to_bank}
+              className="w-6 h-6 object-contain"
+              src={template.logo_url}
+            />
+          }
+          disableActions
+        >
+          {template.to_acc}
+        </AccountData>
+      </td>
+      <td className="p-md">
+        <SubtitledData subtitle={t("saved-name")} nowrap>
+          {template.template_name}
+        </SubtitledData>
+      </td>
+      <td className="p-md">
+        <SubtitledData
+          subtitle={t("amount")}
+          className="text-end"
+          classNames={{ subtitle: "text-end" }}
+          nowrap
+        >
+          {formattedNumber}
+        </SubtitledData>
+      </td>
+    </tr>
   );
 }

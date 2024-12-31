@@ -506,7 +506,7 @@ export default function TransactionForm({
             >
               <Input
                 name="template_name"
-                label={t("transaction-template-save")}
+                label={t("transaction-template-name")}
                 placeholder={t("name")}
               />
             </CollapsibleTriggered>

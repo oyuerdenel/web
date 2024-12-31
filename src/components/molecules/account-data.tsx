@@ -6,6 +6,7 @@ import { RiSendPlaneFill } from "react-icons/ri";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import React, { ReactNode } from "react";
 
 export default function AccountData({
   children,
@@ -18,7 +19,7 @@ export default function AccountData({
 }: {
   children: string;
   name?: string | null;
-  icon?: string;
+  icon?: string | ReactNode;
   bank?: string;
   bankCode?: string;
   currency?: string;
@@ -29,13 +30,14 @@ export default function AccountData({
 
   return (
     <div className="flex flex-row items-center gap-sm">
-      {icon && (
+      {icon && typeof icon == "string" && (
         <Image
           alt={bank}
           className="w-8 h-8 min-w-8 object-contain"
           src={icon}
         />
       )}
+      {!!icon && React.isValidElement(icon) && icon}
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
           <span className="whitespace-nowrap">{`${children}${
