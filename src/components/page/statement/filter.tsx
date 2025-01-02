@@ -39,6 +39,7 @@ import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
 import { urlSearchParamsToObject } from "@/lib/utils";
 import Separator from "@/components/atom/separator";
+import TabComponent from "@/components/atom/tabs";
 
 export default function StatementFilter({
   searchParams,
@@ -323,46 +324,27 @@ export default function StatementFilter({
       </form>
       <Separator/>
       <div className="flex flex-row justify-between items-center">
-        <Tabs
-          aria-label="Options"
-          selectedKey={editedSearchParams.type}
+        <TabComponent
           onSelectionChange={handleFilterByType}
-          classNames={
-          { 
-            tabList:"p-sm",
-            cursor:"bg-content6",
-            tabContent:"group-data-[selected=true]:text-primary-foreground font-semibold text-foreground",
-            tab: "group-hover:bg-primary-foreground hover:bg-primary-foreground"
-          }}
-        >
-          <Tab 
-            className="m-0"
-            key={"all"}
-            title={
-              <div className="flex flex-row items-center justify-center space-x-sm">
-                <LuArrowUpDown size={"1.25rem"}/>
-                <span>{t("all")}</span>
-              </div>
-            }
-          /> 
-          <Tab key={"income"} 
-            title={
-              <div className="flex flex-row items-center justify-center  space-x-sm">
-                <LuArrowDownToLine size={"1.25rem"}/>
-                <span>{t("income")}</span>
-              </div>
-            }
-          />
-          <Tab 
-            key={"expense"}
-            title={
-              <div className="flex flex-row items-center justify-center space-x-sm">
-                <LuArrowUpToLine size={"1.25rem"}/>
-                <span>{t("expense")}</span>
-              </div>
-            }
-          />
-        </Tabs>
+          selectedKey={editedSearchParams.type}
+          tabData={[
+            {
+            key: "all",
+            icon: LuArrowUpDown,
+            title: `${t("all")}`,
+          },
+          {
+            key: "income",
+            icon: LuArrowDownToLine,
+            title: `${t("income")}`,
+          },
+          {
+            key: "expense",
+            icon: LuArrowUpToLine,
+            title: `${t("expense")}`,
+          },
+          ]}
+        />
         <div className="space-x-sm">
           <ExcelButton
             products={"Bogdbank"}
