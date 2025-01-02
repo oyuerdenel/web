@@ -39,6 +39,7 @@ import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
 import { urlSearchParamsToObject } from "@/lib/utils";
 import Separator from "@/components/atom/separator";
+import TabComponent from "@/components/atom/tabs";
 
 export default function StatementFilter({
   searchParams,
