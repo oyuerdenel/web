@@ -10,6 +10,7 @@ export default function FilterInput({
     change?:boolean
 }) {
     return (
+        //@ts-ignore
         <Input
             {...props}
             size={size}

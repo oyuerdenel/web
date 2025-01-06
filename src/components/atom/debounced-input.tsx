@@ -22,6 +22,7 @@ export default function DebouncedInput({
   );
 
   return (
+    //@ts-ignore
     <Input
       onValueChange={debouncedOnValueChange}
       onChange={debouncedOnChange}
