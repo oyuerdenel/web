@@ -15,7 +15,6 @@ import {
   LuCopy,
   LuPencil,
   LuSend,
-  LuInfo,
   LuNewspaper,
   LuArrowDown,
   LuArrowUp
@@ -167,7 +166,7 @@ export default function AccountCard({ account }: { account: Account }) {
           <AccountDetails account={account} />
         </CollapsibleTriggered>
       }
-    /> 
+    />
   );
 }
 
@@ -250,7 +249,7 @@ const AccountDetails = ({ account } : { account:Account}) => {
         } else if (!!e) {
           toast.error(e as string);
         }
-      });   
+      });
   }, []);
   return (
     <div className="border-t-1 border-dashed pb-xs pt-ssm px-md flex flex-col">

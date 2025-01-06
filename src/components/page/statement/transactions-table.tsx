@@ -1,7 +1,7 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
-import { cn, Image } from "@nextui-org/react";
+import { cn } from "@nextui-org/react";
 import {
   TableBody,
   TableCell,
@@ -52,13 +52,15 @@ export default function TransactionsTable({
                         className="border-b-1 border-b-content2 group"
                         key={transaction.jrno}
                       >
-                        <TableCell 
+                        <TableCell
                           className={`${TableWidth.time} text-content6 group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.time}
                         </TableCell>
                         {showFrom && (
-                          <TableCell className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}>
+                          <TableCell
+                            className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
+                          >
                             <AccountData
                               name={transaction.acc_name}
                               disableActions
@@ -85,7 +87,9 @@ export default function TransactionsTable({
                             {transaction.description}
                           </ShortenedSpan>
                         </TableCell>
-                        <TableCell className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`} >
+                        <TableCell
+                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
+                        >
                           {transaction.currency}
                         </TableCell>
                         <TableCell

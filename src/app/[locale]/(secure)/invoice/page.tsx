@@ -1,5 +1,7 @@
 "use client";
+import { fetchInvoices } from "@/actions/smartpayment";
 import MoneySpan from "@/components/atom/money-span";
+import withCutString from "@/components/atom/with-cut-string";
 import {
   Table,
   TableBody,
@@ -9,8 +11,9 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { StateInvoice } from "@/lib/data/types";
+import { Invoice } from "@/lib/smartpayment/types";
 import { Button, Checkbox } from "@nextui-org/react";
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 
 const data = [
   {
@@ -111,10 +114,25 @@ const data = [
   },
 ];
 
+const ShortenedSpan = withCutString(forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>((props, ref) => {
+  return <span ref={ref} {...props} />;
+}));
+
 export default function Page({}) {
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
   const [selected, setSelected] = useState([] as string[]);
+  const [data, setData] = useState([] as any[]);
+
+  useEffect(() => {
+    fetchInvoices()
+      .then((rsp) => {
+        setData(rsp as Invoice[]);
+      })
+      .catch((e) => {
+        console.log("error: ", e);
+      });
+  }, []);
 
   const handleCheck = (r: StateInvoice, val: boolean) => {
     if (val) {
@@ -146,80 +164,84 @@ export default function Page({}) {
   }, [selected]);
 
   return (
-    <div>
+    <div className="">
       <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>
-              <Checkbox
-                isSelected={allSelected}
-                isIndeterminate={isIndeterminate}
-                onValueChange={handelAllCheck}
-              />
-            </TableHead>
-            <TableHead>Дугаар</TableHead>
-            <TableHead>Шилжих данс</TableHead>
-            <TableHead>Шилжих дансны нэр</TableHead>
-            <TableHead>Гүйлгээний агуулга</TableHead>
-            <TableHead>Нэхэмжлэгч регистр</TableHead>
-            <TableHead>Нэхэмжлэгч</TableHead>
-            <TableHead>Утга</TableHead>
-            <TableHead>Төлбөрийн код</TableHead>
-            <TableHead>Бараа/бүтээгдэхүүн</TableHead>
-            <TableHead>Төрөл</TableHead>
-            <TableHead>Дүн</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.map((r) => (
-            <TableRow key={`ref_${r.ref_num}`}>
-              <TableCell>
+      <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-scroll sticky left-0">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
                 <Checkbox
-                  isSelected={selected.includes(r.ref_num)}
-                  onValueChange={(val) => {
-                    handleCheck(r, val);
-                  }}
+                  isSelected={allSelected}
+                  isIndeterminate={isIndeterminate}
+                  onValueChange={handelAllCheck}
                 />
-              </TableCell>
-              <TableCell>{r.ref_num}</TableCell>
-              <TableCell>{r.craccount}</TableCell>
-              <TableCell>{r.craccountname}</TableCell>
-              <TableCell className="text-end">
-                <MoneySpan>{r.tamount}</MoneySpan>
-              </TableCell>
-              <TableCell>{r.tmean}</TableCell>
-              <TableCell>{r.payer_reg}</TableCell>
-              <TableCell>{r.payee_name}</TableCell>
-              <TableCell>{r.payment_desc}</TableCell>
-              <TableCell>{r.payment_ref}</TableCell>
-              <TableCell>{r.payment_rel_name}</TableCell>
-              <TableCell>{r.payment_type}</TableCell>
+              </TableHead>
+              <TableHead>Дугаар</TableHead>
+              <TableHead>Шилжих данс</TableHead>
+              <TableHead>Шилжих дансны нэр</TableHead>
+              <TableHead>Дүн</TableHead>
+              <TableHead>Гүйлгээний агуулга</TableHead>
+              <TableHead>Нэхэмжлэгч регистр</TableHead>
+              <TableHead>Нэхэмжлэгч</TableHead>
+              <TableHead>Утга</TableHead>
+              <TableHead>Төлбөрийн код</TableHead>
+              <TableHead>Бараа/бүтээгдэхүүн</TableHead>
+              <TableHead>Төрөл</TableHead>
             </TableRow>
-          ))}
-          <TableRow>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell className="text-end" colSpan={2}>Нийт төлөх: </TableCell>
-            <TableCell className="text-end">
-              <MoneySpan>
-                {data.reduce(
-                  (total, r) =>
-                    total + (selected.includes(r.ref_num) ? r.tamount : 0),
-                  0
-                )}
-              </MoneySpan>
-            </TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {data.map((r) => (
+              <TableRow key={`ref_${r.ref_num}`}>
+                <TableCell>
+                  <Checkbox
+                    isSelected={selected.includes(r.ref_num)}
+                    onValueChange={(val) => {
+                      handleCheck(r, val);
+                    }}
+                  />
+                </TableCell>
+                <TableCell><ShortenedSpan maxLength={15}>{r.ref_num}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={15}>{r.craccount}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={30}>{r.craccountname}</ShortenedSpan></TableCell>
+                <TableCell className="text-end">
+                  <MoneySpan>{r.tamount}</MoneySpan>
+                </TableCell>
+                <TableCell><ShortenedSpan maxLength={10}>{r.tmean}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={10}>{r.payer_reg}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={25}>{r.payee_name}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={50}>{r.payment_desc}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={12}>{r.payment_ref}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={25}>{r.payment_rel_name}</ShortenedSpan></TableCell>
+                <TableCell><ShortenedSpan maxLength={15}>{r.payment_type}</ShortenedSpan></TableCell>
+              </TableRow>
+            ))}
+            <TableRow>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+              <TableCell className="text-end" colSpan={2}>
+                Нийт төлөх:{" "}
+              </TableCell>
+              <TableCell className="text-end">
+                <MoneySpan>
+                  {data.reduce(
+                    (total, r) =>
+                      total + (selected.includes(r.ref_num) ? r.tamount : 0),
+                    0
+                  )}
+                </MoneySpan>
+              </TableCell>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+              <TableCell></TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
       <Button>Төлбөр төлөх</Button>
     </div>
   );
