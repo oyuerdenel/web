@@ -139,7 +139,10 @@ export const uploadBulkXlsx = async (
 
     rawData.splice(0, 1);
     rawData.splice(
-      rawData.findIndex((row) => (row.recieverBank as string) === SAMPLE_DESCRIPTION_SEARCH_STRING)
+      rawData.findIndex(
+        (row) =>
+          (row.recieverBank as string) === SAMPLE_DESCRIPTION_SEARCH_STRING
+      )
     );
     var issueCount = 0;
     rawData.forEach((row) => {
@@ -154,7 +157,7 @@ export const uploadBulkXlsx = async (
       row.importantAmount = +row.importantAmount as 1 | 2;
     });
 
-    if(issueCount > 0) {
+    if (issueCount > 0) {
       return {
         message: "error",
         error: "Алдаатай дата",

@@ -1,4 +1,5 @@
 "use server";
+import { Invoice } from "@/lib/smartpayment/types";
 import { AuthError, BogdError, ErrorCode } from "@/lib/utils";
 
 const HOST = process.env.PAYMENT_API_HOST as string;
@@ -72,5 +73,5 @@ export async function fetchInvoices() {
     );
   }
 
-  return (await response.json())?.detail;
+  return (await response.json())?.detail as Invoice[];
 }

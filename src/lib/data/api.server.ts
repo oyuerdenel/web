@@ -36,6 +36,7 @@ import {
 } from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
+import { Row } from "@/types/excel";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -54,7 +55,7 @@ const Api = {
     >;
   },
 
-  insertBulkTransfer: (list: any, name: string, password: string) => {
+  insertBulkTransfer: (list: string, name: string, password: string) => {
     return callApi(
       { path: "/corporate/insert_bulk" },
       { excel_data: list, name, password }

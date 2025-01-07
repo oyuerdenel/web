@@ -90,6 +90,7 @@ export default function AccountSelect({
     <Select
       // @ts-ignore
       items={accounts ?? ([] as Account[])}
+      aria-label={`select account`}
       placeholder=" "
       selectedKeys={selectedKeys}
       classNames={{

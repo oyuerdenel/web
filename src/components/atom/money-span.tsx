@@ -26,7 +26,7 @@ export default function MoneySpan({
     });
     const [integerPart, decimalPart] = formattedNumber.split(".");
     value = (
-      <>
+      <span className={`whitespace-nowrap ${className}`}>
         {`${showPositiveSign && children > 0 ? "+" : ""}${integerPart}`}
         {(decimal == "display" ||
           (decimal == "optional" && Number(decimalPart) > 0)) && (
@@ -34,7 +34,7 @@ export default function MoneySpan({
             .{decimalPart ? decimalPart : "00"}
           </span>
         )}
-      </>
+      </span>
     );
   }
   return (
