@@ -87,6 +87,7 @@ export default function ChooseTemplate({
                     <tbody>
                       {templates.map((template) => (
                         <TemplateRow
+                          key={template.template_id}
                           template={template}
                           onPress={() => {
                             handleChooseTemplate(template);

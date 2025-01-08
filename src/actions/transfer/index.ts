@@ -193,7 +193,6 @@ export async function approveTransaction(
   prevState: BogdResponse<any>,
   formData: FormData
 ) {
-  var transactionResp: ApiResponse<TransactionResponse>;
   const session = await getServerSession(authOptions);
   if (!session)
     return errorResponse(
@@ -220,29 +219,6 @@ export async function approveTransaction(
   const { transactionFormData } = confirmFormData;
 
   // console.log("confirmFormData", confirmFormData);
-
-  var body: TransactionRequestBody;
-  body = {
-    from_acc: transactionFormData.account,
-    to_acc: transactionFormData.accountNo,
-    description: transactionFormData.description || "",
-    amount: transactionFormData.amount,
-    password: confirmFormData.password,
-    curr_code: transactionFormData.currency,
-    save_payee: 0,
-    otp: confirmFormData.otp || undefined,
-  };
-  if (transactionFormData.bank === BOGD_BANK_BIC) {
-    transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
-  } else {
-    var interbankBody: TransactionDifferentBankRequestBody = {
-      ...body,
-      to_bank: transactionFormData.bankId,
-      to_cust_name: transactionFormData.acctUnmaskedName,
-    };
-
-    transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, interbankBody);
-  }
 
   if (transactionFormData.savePayee) {
     const editPayeeBody = {
@@ -291,6 +267,41 @@ export async function approveTransaction(
        * гэхдээ энэ алдааг мэдэгдэх хэрэгтэй болно
        */
     }
+  }
+
+  var body: TransactionRequestBody | TransactionDifferentBankRequestBody;
+
+  body = {
+    from_acc: transactionFormData.account,
+    to_acc: transactionFormData.accountNo,
+    description: transactionFormData.description || "",
+    amount: transactionFormData.amount,
+    password: confirmFormData.password,
+    curr_code: transactionFormData.currency,
+    save_payee: 0,
+    otp: confirmFormData.otp || undefined,
+  };
+
+  if (transactionFormData.bank !== BOGD_BANK_BIC) {
+    (body as TransactionDifferentBankRequestBody).to_bank =
+      transactionFormData.bankId;
+    (body as TransactionDifferentBankRequestBody).to_cust_name =
+      transactionFormData.acctUnmaskedName;
+  }
+
+  return transfer(body, transactionFormData.bank == BOGD_BANK_BIC);
+}
+
+export async function transfer(
+  body: TransactionRequestBody | TransactionDifferentBankRequestBody,
+  internal = false
+) {
+  var transactionResp: ApiResponse<TransactionResponse>;
+
+  if (internal) {
+    transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
+  } else {
+    transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, body);
   }
 
   return dataResponse({

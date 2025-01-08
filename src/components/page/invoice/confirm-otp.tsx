@@ -24,7 +24,7 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 export default function ConfirmOtp({
   visible = false,
   onClose = () => {},
-  onSubmit = (otp: string) => {},
+  onSubmit = (password: string, otp?: string) => {},
   otpMessage,
   isCorporate = true,
   onSuccess = (message, transId) => {},
@@ -41,20 +41,21 @@ export default function ConfirmOtp({
   onSuccess?: (message: string, transId?: number) => void;
   data?: any;
   loading?: boolean;
-  onSubmit?: (otp: string) => void;
+  onSubmit?: (password: string, otp?: string) => void;
 }) {
   const t = useTranslations("transfer");
 
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [otp, setOtp] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleModalClose = () => {
     onClose();
   };
 
   const handleSubmit = useCallback(() => {
-    onSubmit(otp);
-  }, [otp]);
+    onSubmit(password, otp);
+  }, [otp, password]);
 
   return (
     <Modal
@@ -80,11 +81,15 @@ export default function ConfirmOtp({
                 label={t("otp")}
                 labelPlacement="outside"
                 placeholder="000000"
+                value={otp}
+                onValueChange={(value) => {
+                  setOtp(value);
+                }}
               />
             )}
             <Input
               isRequired
-              aria-label="OTP"
+              aria-label="password"
               variant="bordered"
               color="primary"
               type="password"
@@ -92,9 +97,13 @@ export default function ConfirmOtp({
               label={
                 otpMessage && isCorporate ? t("otp") : t("transfer-password")
               }
-              value={otp}
+              value={otpMessage && isCorporate ? otp : password}
               onValueChange={(value) => {
-                setOtp(value);
+                if (otpMessage && isCorporate) {
+                  setOtp(value);
+                } else {
+                  setPassword(value);
+                }
               }}
             />
           </Section>
@@ -112,7 +121,7 @@ export default function ConfirmOtp({
             {t("change")}
           </Button>
           <SubmitButton
-            isDisabled={loading || !otp}
+            isDisabled={loading || (!password && !otp)}
             onPress={handleSubmit}
             color="primary"
             endContent={<HiOutlineArrowRight className="text-[1.5em]" />}

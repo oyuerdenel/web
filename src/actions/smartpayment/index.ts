@@ -1,7 +1,7 @@
 "use server";
 import { Invoice } from "@/lib/smartpayment/types";
 import Api, { APIS, callApi } from "@/lib/data/api.server";
-import { BogdResponse } from "@/types";
+import { BogdResponse, Transfer } from "@/types";
 import {
   AuthError,
   BogdError,
@@ -10,10 +10,12 @@ import {
   errorResponse,
 } from "@/lib/utils";
 import { Row } from "@/types/excel";
-import { Account } from "@/lib/data/types";
+import { Account, TransactionDifferentBankRequestBody } from "@/lib/data/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
 import { isCorporateSession } from "@/lib/utils/server";
+import { transfer } from "../transfer";
+import { DEFAULT_STATE_FUND_BANK } from "@/global";
 
 const HOST = process.env.PAYMENT_API_HOST as string;
 
@@ -122,6 +124,49 @@ export async function requestTransferOtp(amount?: number) {
   }
 }
 
+export async function transferPaymentClient(
+  transferData: Transfer,
+  password: string,
+  otp?: string
+) {
+  if (!transferData.amount || transferData.amount <= 0) {
+    return errorResponse(new Error("Дүн дутуу эсвэл буруу"));
+  }
+  if (!transferData.senderAccountNumber) {
+    return errorResponse(new Error("Явах данс дутуу"));
+  }
+  if (!transferData.recipientAccountNumber) {
+    return errorResponse(new Error("Хүлээн авах данс дутуу"));
+  }
+  if (!transferData.recipientCurrency) {
+    return errorResponse(new Error("Валют сонгогдоогүй байна"));
+  }
+  if (!transferData.recipientBankObj?.bank_code) {
+    return errorResponse(new Error("Хүлээн авах банкны код дутуу"));
+  }
+  if (!transferData.recipientAccountName) {
+    return errorResponse(new Error("Хүлээн авах дансны нэр дутуу"));
+  }
+  if (!transferData.description) {
+    return errorResponse(new Error("Гүйлгээний утга дутуу"));
+  }
+
+  const body: TransactionDifferentBankRequestBody = {
+    from_acc: transferData.senderAccountNumber.toString(),
+    to_acc: transferData.recipientAccountNumber.toString(),
+    description: transferData.description,
+    amount: transferData.amount,
+    password,
+    curr_code: transferData.recipientCurrency,
+    save_payee: 0,
+    otp,
+    to_bank: transferData.recipientBankObj?.bank_code,
+    to_cust_name: transferData.recipientAccountName,
+  };
+
+  return transfer(body, false);
+}
+
 export async function requestPaymentTransfers(
   password: string,
   senderAcct: Account,
@@ -140,11 +185,11 @@ export async function requestPaymentTransfers(
             type: 2,
             senderAccount: senderAcct.account_no,
             senderCurrency: senderAcct.currency,
-            recieverBank: "900000",
+            recieverBank: DEFAULT_STATE_FUND_BANK.bank_code,
             recieverAccount: i.craccount,
             recieverName: i.craccountname,
             recieverCurrency: senderAcct.currency,
-            description: i.payment_desc,
+            description: i.tmean,
             importantAmount: 1, // 1 - шилжүүлэгчийн валют, 2 - хүлээн авагчийн валют
             amount: i.tamount,
           } as Row)
@@ -160,7 +205,7 @@ export async function requestPaymentTransfers(
       return errorResponse(new Error(rsp.message));
     }
 
-    return dataResponse({ message: rsp.message as string });
+    return dataResponse({ success: true, message: rsp.message as string });
   } catch (e) {
     return errorResponse(e);
   }

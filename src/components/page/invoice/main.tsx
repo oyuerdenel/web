@@ -3,9 +3,9 @@ import {
   fetchInvoices,
   requestPaymentTransfers,
   requestTransferOtp,
+  transferPaymentClient,
 } from "@/actions/smartpayment";
 import MoneySpan from "@/components/atom/money-span";
-import withCutString from "@/components/atom/with-cut-string";
 import { useAuth } from "@/components/context/auth";
 import ConfirmOtp from "@/components/page/invoice/confirm-otp";
 import {
@@ -21,12 +21,15 @@ import { Invoice } from "@/lib/smartpayment/types";
 import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { Button, Checkbox } from "@nextui-org/react";
-import { redirect, useRouter } from "next/navigation";
-import { forwardRef, useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { AccountSelect } from "../transfer";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { useCookies } from "react-cookie";
+import TransactionDetails from "../transfer/transaction-details";
+import { BogdResponse, Transfer } from "@/types";
+import { DEFAULT_STATE_FUND_BANK } from "@/global";
+import ShortenedSpan from "@/components/atom/shortened-span";
 
 const data = [
   {
@@ -127,14 +130,6 @@ const data = [
   },
 ];
 
-const ShortenedSpan = withCutString(
-  forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(
-    (props, ref) => {
-      return <span ref={ref} {...props} />;
-    }
-  )
-);
-
 export default function Main({}) {
   const t = useTranslations("transfer");
   const [isIndeterminate, setIndeterminate] = useState(false);
@@ -149,6 +144,10 @@ export default function Main({}) {
     undefined as Account | undefined
   );
 
+  const [nonCorporateTransfer, setTransfer] = useState(
+    undefined as Transfer | undefined
+  );
+
   const [cookies] = useCookies(["isCorporate", "roles"]);
   const { onOpenAuthRequiredModal } = useAuth();
 
@@ -156,6 +155,9 @@ export default function Main({}) {
     fetchInvoices()
       .then((rsp) => {
         setData(rsp as Invoice[]);
+        if (!cookies.isCorporate) {
+          setTotal(rsp.reduce((total, r) => total + r.tamount, 0));
+        }
       })
       .catch((e) => {
         // console.log("error: ", e);
@@ -199,9 +201,33 @@ export default function Main({}) {
   }, [selected]);
 
   const handlePayment = () => {
+    requestOtp(total);
+  };
+
+  const handlePressRow = (invoice: Invoice) => {
+    setTransfer({
+      amount: invoice.tamount,
+      recipientBank: DEFAULT_STATE_FUND_BANK.bank_name,
+      recipientBankObj: DEFAULT_STATE_FUND_BANK,
+      recipientAccountNumber: invoice.craccount,
+      recipientAccountName: invoice.craccountname,
+      recipientCurrency: selectedAcct?.currency,
+
+      senderBank: "Богд банк",
+      senderAccountNumber: selectedAcct?.account_no,
+      senderAccountName: selectedAcct?.account_name,
+      senderCurrency: selectedAcct?.currency,
+
+      description: invoice.tmean,
+    });
+    requestOtp(invoice.tamount);
+  };
+
+  const requestOtp = (value: number) => {
     setOtpMessage("");
     setRequestingOtp(true);
-    requestTransferOtp(total)
+
+    requestTransferOtp(value)
       .then((rsp) => Promise.resolve(processResponse(rsp)))
       .then((message: string) => {
         setOtpMessage(message);
@@ -223,46 +249,91 @@ export default function Main({}) {
       });
   };
 
-  const handleOtpSubmit = (otp: string) => {
+  const handleOtpSubmit = (password: string, otp?: string) => {
     if (selectedAcct) {
-      setRequestingOtp(true);
-      requestPaymentTransfers(otp, selectedAcct, selected)
-        .then((rsp) => Promise.resolve(processResponse(rsp)))
-        .then(({ message }: { message: string }) => {
-          setVisible(false);
-          toast.success(message);
-        })
-        .catch((e) => {
-          setVisible(false);
-          // console.log("requestPaymentTransfers error: ", e);
-          if (e instanceof AuthError) {
-            onOpenAuthRequiredModal("/invoice");
-          } else if (e instanceof Error) {
-            toast.error(e.message);
-          } else if (!!e) {
-            toast.error(e as string);
-          }
-        })
-        .finally(() => {
-          setRequestingOtp(false);
-        });
+      var executeFunc: Promise<BogdResponse<any>> | null = null;
+      if (cookies.isCorporate && otp) {
+        executeFunc = requestPaymentTransfers(otp, selectedAcct, selected);
+      } else if (!!nonCorporateTransfer) {
+        executeFunc = transferPaymentClient(
+          nonCorporateTransfer,
+          password,
+          otp
+        );
+      } else {
+        executeFunc = null;
+      }
+
+      if (!!executeFunc) {
+        setRequestingOtp(true);
+        executeFunc
+          .then((rsp) => Promise.resolve(processResponse(rsp)))
+          .then(({ success, message }: { success: boolean, message: string }) => {
+            setVisible(false);
+            if(success)
+              toast.success(message);
+            else
+              toast.error(message);
+          })
+          .catch((e) => {
+            setVisible(false);
+            // console.log("requestPaymentTransfers error: ", e);
+            if (e instanceof AuthError) {
+              onOpenAuthRequiredModal("/invoice");
+            } else if (e instanceof Error) {
+              toast.error(e.message);
+            } else if (!!e) {
+              toast.error(e as string);
+            }
+          })
+          .finally(() => {
+            setRequestingOtp(false);
+          });
+      }
     }
   };
+
+  var detail: ReactNode;
+
+  if (cookies.isCorporate) {
+    detail = (
+      <span>
+        Нийт төлөх:
+        <MoneySpan className="text-lg font-semibold">{total}</MoneySpan>
+      </span>
+    );
+  } else if (nonCorporateTransfer) {
+    detail = <TransactionDetails transfer={nonCorporateTransfer} />;
+  }
 
   return (
     <div className="">
       <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
+      <h2 className="uppercase">{t("outgoing-account")}</h2>
+      <div className="flex flex-row gap-sm max-w-80">
+        <AccountSelect
+          onSelectionChange={(acct: Account[]) => {
+            if (acct.length > 0) {
+              setSelectedAcct(acct[0]);
+            } else {
+              setSelectedAcct(undefined);
+            }
+          }}
+        />
+      </div>
       <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-scroll sticky left-0">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>
-                <Checkbox
-                  isSelected={allSelected}
-                  isIndeterminate={isIndeterminate}
-                  onValueChange={handelAllCheck}
-                />
-              </TableHead>
+              {cookies.isCorporate && (
+                <TableHead>
+                  <Checkbox
+                    isSelected={allSelected}
+                    isIndeterminate={isIndeterminate}
+                    onValueChange={handelAllCheck}
+                  />
+                </TableHead>
+              )}
               <TableHead>Дугаар</TableHead>
               <TableHead>Шилжих данс</TableHead>
               <TableHead>Шилжих дансны нэр</TableHead>
@@ -278,16 +349,30 @@ export default function Main({}) {
           </TableHeader>
           <TableBody>
             {data.map((r) => (
-              <TableRow key={`ref_${r.ref_num}`}>
-                <TableCell>
-                  <Checkbox
-                    aria-label={`${r.ref_num} select`}
-                    isSelected={selected.includes(r.ref_num)}
-                    onValueChange={(val) => {
-                      handleCheck(r, val);
-                    }}
-                  />
-                </TableCell>
+              <TableRow
+                key={`ref_${r.ref_num}`}
+                className={
+                  !cookies.isCorporate ? "cursor-pointer hover:bg-gray-100" : ""
+                }
+                onClick={
+                  !cookies.isCorporate
+                    ? () => {
+                        handlePressRow(r);
+                      }
+                    : () => {}
+                }
+              >
+                {cookies.isCorporate && (
+                  <TableCell>
+                    <Checkbox
+                      aria-label={`${r.ref_num} select`}
+                      isSelected={selected.includes(r.ref_num)}
+                      onValueChange={(val) => {
+                        handleCheck(r, val);
+                      }}
+                    />
+                  </TableCell>
+                )}
                 <TableCell>
                   <ShortenedSpan maxLength={15}>{r.ref_num}</ShortenedSpan>
                 </TableCell>
@@ -347,18 +432,6 @@ export default function Main({}) {
           </TableBody>
         </Table>
       </div>
-      <h2 className="uppercase">{t("outgoing-account")}</h2>
-      <div className="flex flex-row gap-sm max-w-80">
-        <AccountSelect
-          onSelectionChange={(acct: Account[]) => {
-            if (acct.length > 0) {
-              setSelectedAcct(acct[0]);
-            } else {
-              setSelectedAcct(undefined);
-            }
-          }}
-        />
-      </div>
       <ConfirmOtp
         visible={confirmVisible}
         onClose={() => {
@@ -369,16 +442,17 @@ export default function Main({}) {
         loading={isRequestingOtp}
         isCorporate={cookies.isCorporate}
       >
-        Нийт төлөх:{" "}
-        <MoneySpan className="text-lg font-semibold">{total}</MoneySpan>
+        {detail}
       </ConfirmOtp>
-      <Button
-        onPress={handlePayment}
-        isDisabled={!selectedAcct}
-        isLoading={isRequestingOtp}
-      >
-        Төлбөр төлөх
-      </Button>
+      {cookies.isCorporate && (
+        <Button
+          onPress={handlePayment}
+          isDisabled={!selectedAcct}
+          isLoading={isRequestingOtp}
+        >
+          Төлбөр төлөх
+        </Button>
+      )}
     </div>
   );
 }

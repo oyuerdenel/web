@@ -1,6 +1,14 @@
 export const BOGD_BANK_BIC = "BOGDMNUB";
 export const UUID_COOKIE_NAME ="bogd_uuid";
-
+export const DEFAULT_STATE_FUND_BANK = {
+  bank_code: "900000",
+  logo_url:
+    "https://ebogdbank.com/Content/Images/v2/bank_logos/OTHER.png",
+  bank_name: "Төрийн Сан",
+  bic_code: "MOFUMNUB",
+  is_bogd: false,
+  accnum_patterns: [],
+};
 export const BANKS = [
   "380000",
   "010000",
