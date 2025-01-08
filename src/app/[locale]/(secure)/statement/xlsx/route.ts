@@ -12,7 +12,7 @@ import * as XLSX from "xlsx-js-style";
 import { formatDate } from "date-fns";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
-import { isCorporate } from "@/lib/utils/server";
+import { isCorporateSession } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { prepExportData } from "@/lib/utils/export";
@@ -92,7 +92,7 @@ export async function GET(req: NextRequest) {
   const workbook = XLSX.utils.book_new();
   const header = [];
 
-  if (isCorporate(session)) {
+  if (isCorporateSession(session)) {
     header.push([right(t("company")), "", session.user.companyName]);
   }
 
@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
     ]
   );
   const merges = [];
-  for (var i = 0; i < 4 + (isCorporate(session) ? 1 : 0); i++) {
+  for (var i = 0; i < 4 + (isCorporateSession(session) ? 1 : 0); i++) {
     merges.push({
       s: {
         r: i,

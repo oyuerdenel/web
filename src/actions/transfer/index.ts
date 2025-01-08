@@ -8,7 +8,7 @@ import {
   processResponse,
   BogdError,
 } from "@/lib/utils";
-import { isCorporate as isCorporateSession } from "@/lib/utils/server";
+import { isCorporateSession } from "@/lib/utils/server";
 import { BogdResponse } from "@/types";
 import { authOptions } from "@/app/auth.config";
 import { getServerSession } from "next-auth";
@@ -49,7 +49,6 @@ export async function cancelTransaction(transId: string) {
 export async function getCorpTransactionsList(
   list_type: string | "read" | "verify" | "transfer" | "pending"
 ) {
-
   try {
     const resp = await Api.getCorpTransactionsList(list_type);
     return dataResponse(resp.data);

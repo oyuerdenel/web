@@ -2,7 +2,7 @@ import { authOptions } from "@/app/auth.config";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import TransfersTab from "@/components/page/transfer/transfers-tab";
 import transMenuLinks from "@/lib/trans-menu-links";
-import { isCorporate } from "@/lib/utils/server";
+import { isCorporateSession } from "@/lib/utils/server";
 import { getServerSession } from "next-auth";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -24,7 +24,7 @@ export default async function TransferLayout({
     <div>
       <h1 className="font-bold mb-md">{t("transfer")}</h1>
       <TransfersTabWithTranslations
-        links={transMenuLinks({ session, isCorporate: isCorporate(session) })}
+        links={transMenuLinks({ session, isCorporate: isCorporateSession(session) })}
       />
       {children}
     </div>

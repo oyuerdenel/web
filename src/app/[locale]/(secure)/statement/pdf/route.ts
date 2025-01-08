@@ -12,7 +12,7 @@ import autoTable, { HAlignType, applyPlugin } from "jspdf-autotable";
 import { formatDate } from "date-fns";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
-import { isCorporate } from "@/lib/utils/server";
+import { isCorporateSession } from "@/lib/utils/server";
 import { BRAND_COLOR } from "@/global";
 import { redirect } from "next/navigation";
 import { AuthError, arrayBufferToBase64, formatNumber } from "@/lib/utils";
@@ -122,7 +122,7 @@ export async function GET(req: NextRequest) {
   doc.setTextColor("#000000");
   doc.setFontSize(8);
 
-  if (isCorporate(session)) {
+  if (isCorporateSession(session)) {
     doc.text(
       `${t("company")}: ${session?.user?.companyName}`,
       MARGIN_X,

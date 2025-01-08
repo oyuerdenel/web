@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { getServerSession } from "next-auth";
-import { isCorporate } from "@/lib/utils/server";
+import { isCorporateSession } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/app/auth.config";
 
@@ -34,14 +34,14 @@ export default async function Layout({
   const { version } = require("../../../../package.json");
   if (!session) redirect("/login");
 
-  const links = Links(isCorporate(session), session.roles, t);
+  const links = Links(isCorporateSession(session), session.roles, t);
 
   return (
     <div className="h-full">
       <NavWithTranslations
         navBarHeight={NAV_BAR_HEIGHT}
         user={session.user}
-        isCorporate={isCorporate(session)}
+        isCorporate={isCorporateSession(session)}
         roles={session.roles}
       />
       <Drawer
