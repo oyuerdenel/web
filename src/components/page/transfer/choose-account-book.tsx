@@ -85,6 +85,7 @@ export default function ChooseAccountBook({
                     <tbody>
                       {payees.map((payee) => (
                         <PayeeRow
+                          key={payee.payee_id}
                           payee={payee}
                           onPress={() => {
                             handleChoosePayee(payee);
