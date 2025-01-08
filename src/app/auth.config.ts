@@ -116,6 +116,7 @@ export const authOptions: NextAuthOptions = {
         token.remoteRefreshToken = user.remoteRefreshToken;
         token.mobile = user.mobile;
         token.companyName = user.companyName;
+        token.regNo = user.regNo;
         if (user.otp) {
           token.otp = user.otp;
         }
@@ -127,6 +128,7 @@ export const authOptions: NextAuthOptions = {
       session.user.id = token.id as string;
       session.user.mobile = token.mobile as string;
       session.user.companyName = token.companyName as string;
+      session.user.regNo = token.regNo as string;
       session.roles = token.roles as string[];
       session.accountRoles = token.accountRoles as { [key: string]: string[] };
       session.remoteAccessToken = token.remoteAccessToken as string;
@@ -178,7 +180,7 @@ async function processAuthResponse(
   // if (data.is_new_device) {
   //   throw BogdError.ErrorJson(ErrorCode.UnknownDevice, authResponse.message, { user: data.user });
   // }
-  const { firstname, lastname, email, mobile } = data.user;
+  const { firstname, lastname, email, mobile, regno } = data.user;
   var payload = getJwtPayload(data.access_token);
   // console.log("payload: ", payload);
   const user: User = {
@@ -188,6 +190,7 @@ async function processAuthResponse(
     mobile,
     roles: payload.scopes,
     companyName: data.company_name,
+    regNo: regno,
     accountRoles: {
       "8000021900": [
         "ROLE_ADMIN",

@@ -20,6 +20,7 @@ declare module "next-auth" {
     remoteAccessToken: string;
     remoteRefreshToken: string;
     companyName: string;
+    regNo: string;
     accountRoles: {
       [key: string]: string[];
     };
