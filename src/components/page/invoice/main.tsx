@@ -1,6 +1,9 @@
 "use client";
-import { requestPaymentTransfers, requestTransferOtp } from "@/actions/invoice";
-import { fetchInvoices } from "@/actions/smartpayment";
+import {
+  fetchInvoices,
+  requestPaymentTransfers,
+  requestTransferOtp,
+} from "@/actions/smartpayment";
 import MoneySpan from "@/components/atom/money-span";
 import withCutString from "@/components/atom/with-cut-string";
 import { useAuth } from "@/components/context/auth";
@@ -177,7 +180,7 @@ export default function Main({}) {
   };
 
   useEffect(() => {
-    if (selected.length == data.length) {
+    if (selected.length > 0 && selected.length == data.length) {
       setAllSelected(true);
       setIndeterminate(false);
     } else if (selected.length == 0) {
