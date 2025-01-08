@@ -11,6 +11,7 @@ export default function AccountCardBase({ isPressable, className, header, footer
   return (
     <Card
       isPressable={isPressable}
+      as="div"
       disableRipple
       onPress={onPress}
       fullWidth
@@ -48,7 +49,7 @@ export default function AccountCardBase({ isPressable, className, header, footer
       >
           {body}
       </CardBody>
-      <CardFooter 
+      <CardFooter
         className={cn(
           "p-0",
           "group-hover:bg-background",

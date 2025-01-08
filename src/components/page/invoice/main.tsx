@@ -365,7 +365,7 @@ export default function Main({}) {
         Нийт төлөх:{" "}
         <MoneySpan className="text-lg font-semibold">{total}</MoneySpan>
       </ConfirmOtp>
-      <Button onPress={handlePayment}>Төлбөр төлөх</Button>
+      <Button onPress={handlePayment} isDisabled={!selectedAcct}>Төлбөр төлөх</Button>
     </div>
   );
 }

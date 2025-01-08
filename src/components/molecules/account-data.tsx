@@ -1,6 +1,5 @@
 "use client";
-import { cn, Image } from "@nextui-org/react";
-import Button from "../atom/button";
+import { cn, Image, Button } from "@nextui-org/react";
 import { LuCopy } from "react-icons/lu";
 import { RiSendPlaneFill } from "react-icons/ri";
 import { toast } from "sonner";

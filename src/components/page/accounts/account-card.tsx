@@ -188,10 +188,9 @@ const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
   );
 });
 
-const AccountDetailRow = ({ description, value, key } : { description:string, value:any, key:any }) => {
+const AccountDetailRow = ({ description, value } : { description:string, value:any }) => {
   return (
     <div
-      key={key}
       className="flex flex-row justify-between"
     >
       <div className={cn(
