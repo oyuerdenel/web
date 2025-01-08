@@ -1,17 +1,43 @@
 "use server";
 
 import { Invoice } from "@/lib/smartpayment/types";
-import Api from "@/lib/data/api.server";
+import Api, { APIS, callApi } from "@/lib/data/api.server";
 import { BogdResponse } from "@/types";
-import { AuthError, BogdError, dataResponse, errorResponse } from "@/lib/utils";
+import {
+  AuthError,
+  BogdError,
+  dataResponse,
+  ErrorCode,
+  errorResponse,
+} from "@/lib/utils";
 import { Row } from "@/types/excel";
 import { fetchInvoices } from "../smartpayment";
 import { Account } from "@/lib/data/types";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/app/auth.config";
+import { isCorporateSession } from "@/lib/utils/server";
 
-export async function requestTransferOtp() {
+export async function requestTransferOtp(amount?: number) {
+  const session = await getServerSession(authOptions);
+
+  if (!session)
+    return errorResponse(
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+    );
+
+  var rsp;
+  const isCorporate = isCorporateSession(session);
+
   try {
-    const rsp = await Api.getCorporateOtp();
-    if (!rsp.success) {
+    var rsp;
+    if (isCorporate) {
+      rsp = await Api.getCorporateOtp();
+    } else {
+      rsp = await callApi(APIS.GET_OTP_PERSON, {
+        amount,
+      });
+    }
+    if (isCorporate && !rsp.success) {
       return errorResponse(new Error(rsp.message));
     }
     return dataResponse(rsp.message) as BogdResponse<string>;

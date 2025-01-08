@@ -23,6 +23,7 @@ import { forwardRef, useEffect, useState } from "react";
 import { AccountSelect } from "../transfer";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { useCookies } from "react-cookie";
 
 const data = [
   {
@@ -144,6 +145,8 @@ export default function Main({}) {
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
+
+  const [cookies] = useCookies(["isCorporate", "roles"]);
   const { onOpenAuthRequiredModal } = useAuth();
 
   useEffect(() => {
@@ -152,7 +155,7 @@ export default function Main({}) {
         setData(rsp as Invoice[]);
       })
       .catch((e) => {
-        console.log("error: ", e);
+        // console.log("error: ", e);
       });
   }, []);
 
@@ -193,17 +196,17 @@ export default function Main({}) {
   }, [selected]);
 
   const handlePayment = () => {
-    setVisible(true);
-    setRequestingOtp(true);
     setOtpMessage("");
-    requestTransferOtp()
+    setRequestingOtp(true);
+    requestTransferOtp(total)
       .then((rsp) => Promise.resolve(processResponse(rsp)))
       .then((message: string) => {
         setOtpMessage(message);
+        setVisible(true);
       })
       .catch((e) => {
         setVisible(false);
-        console.log(e);
+        // console.log(e);
         if (e instanceof AuthError) {
           onOpenAuthRequiredModal("/invoice");
         } else if (e instanceof Error) {
@@ -228,7 +231,7 @@ export default function Main({}) {
         })
         .catch((e) => {
           setVisible(false);
-          console.log("requestPaymentTransfers error: ", e);
+          // console.log("requestPaymentTransfers error: ", e);
           if (e instanceof AuthError) {
             onOpenAuthRequiredModal("/invoice");
           } else if (e instanceof Error) {
@@ -361,11 +364,18 @@ export default function Main({}) {
         onSubmit={handleOtpSubmit}
         otpMessage={otpMessage}
         loading={isRequestingOtp}
+        isCorporate={cookies.isCorporate}
       >
         Нийт төлөх:{" "}
         <MoneySpan className="text-lg font-semibold">{total}</MoneySpan>
       </ConfirmOtp>
-      <Button onPress={handlePayment} isDisabled={!selectedAcct}>Төлбөр төлөх</Button>
+      <Button
+        onPress={handlePayment}
+        isDisabled={!selectedAcct}
+        isLoading={isRequestingOtp}
+      >
+        Төлбөр төлөх
+      </Button>
     </div>
   );
 }
