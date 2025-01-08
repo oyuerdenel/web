@@ -10,7 +10,7 @@ import { SensitivityMoneySpan } from "@/components/atom/money-span";
 
 import NonTranslatedAccountData from "@/components/molecules/account-data";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import withCutString from "@/components/atom/with-cut-string";
+import ShortenedSpan from "@/components/atom/shortened-span";
 const lodash = require("lodash");
 
 export default async function RecentTransactionsTable({
@@ -23,7 +23,6 @@ export default async function RecentTransactionsTable({
   transactionsResponse: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");
-  const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   const AccountData = WithTranslationsProvider(NonTranslatedAccountData, [
     "global",

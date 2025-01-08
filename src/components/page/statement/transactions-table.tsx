@@ -12,7 +12,7 @@ import StatementHeader, { TableWidth } from "./statement-header";
 import { useTranslations } from "next-intl";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
-import withCutString from "@/components/atom/with-cut-string";
+import ShortenedSpan from "@/components/atom/shortened-span";
 const lodash = require("lodash");
 
 export default function TransactionsTable({
@@ -31,7 +31,6 @@ export default function TransactionsTable({
   const t = useTranslations("statement");
 
   const groupedData: [] = lodash.groupBy(transactions, "date");
-  const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   return (
     <StatementHeader className={className} showFrom={showFrom}>

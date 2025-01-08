@@ -241,7 +241,7 @@ export const postApi = async (
     body: data,
   };
 
-  console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
+  // console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
   /**
    * encrypt data for server External
    */
@@ -250,7 +250,7 @@ export const postApi = async (
   let resp = await doFetch("POST", api, postdata, options, decryptData);
 
   resp = await decryptData(resp);
-  console.debug("post.response(", api.path, "): ", resp);
+  // console.debug("post.response(", api.path, "): ", resp);
   return resp;
 };
 

@@ -35,6 +35,7 @@ import {
 } from "@/actions/transfer";
 import { CancelButton } from "@/components/atom";
 import PromptModal from "@/components/molecules/prompt-modal";
+import ShortenedSpan from "@/components/atom/shortened-span";
 
 export default function TransactionRow({
   children,
@@ -142,8 +143,6 @@ export default function TransactionRow({
     txn.approved_date_2 ||
     txn.approved_date_1 ||
     txn.created_date;
-
-  const ShortenedSpan = withCutString((props: any) => <span {...props} />);
 
   return (
     <TableRow key={txn.trans_id} className=" group">
