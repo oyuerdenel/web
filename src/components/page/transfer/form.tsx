@@ -517,7 +517,7 @@ export default function TransactionForm({
               <SubmitButton
                 className="flex-1"
                 color="primary"
-                onClick={(e) => {
+                onPress={(e) => {
                   // e.preventDefault();
                   // setFinishedModalVisible(true);
                   // setFinishSuccess(false);
@@ -603,7 +603,7 @@ export default function TransactionForm({
           <ModalFooter className="justify-center items-center">
             <Button
               color={finishSuccess ? "primary" : "secondary"}
-              onClick={() => {
+              onPress={() => {
                 setFinishedModalVisible(false);
                 handleReset();
                 if (finishSuccess) {

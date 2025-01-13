@@ -22,7 +22,7 @@ export default function Error({
     <div>
       <h2>{t("error.unknown-error")}</h2>
       <Button
-        onClick={
+        onPress={
           // Attempt to recover by trying to re-render the segment
           () => reset()
         }

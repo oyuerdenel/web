@@ -8,7 +8,7 @@ export default function BackLink({ children, ...props }: LinkProps) {
   const router = useRouter();
 
   return (
-    <Link onClick={() => router.back()} href="#" {...props}>
+    <Link onPress={() => router.back()} href="#" {...props}>
       <LuChevronLeft />
       {children}
     </Link>

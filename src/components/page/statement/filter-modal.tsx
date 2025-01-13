@@ -190,7 +190,7 @@ export default function FilterModal({
                   />
                 </Container>
                 <div className="flex justify-between py-md">
-                  <Button onClick={handleClear}>{t("filter-clear")}</Button>
+                  <Button onPress={handleClear}>{t("filter-clear")}</Button>
                   <Button
                     onPress={() => {
                       onFilterChange(filter);
