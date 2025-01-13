@@ -131,6 +131,10 @@ const data = [
 ];
 
 export default function Main({}) {
+  let cookies: { isCorporate?: boolean; roles?: string[] } = {
+    isCorporate: false,
+    roles: [],
+  };
   const t = useTranslations("transfer");
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
@@ -148,21 +152,34 @@ export default function Main({}) {
     undefined as Transfer | undefined
   );
 
-  const [cookies] = useCookies(["isCorporate", "roles"]);
+  [cookies] = useCookies(["isCorporate", "roles"]);
+  const [isCorporate, setIsCorporate] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
+
+  /**
+   * use state to track isCorporate
+   * fixes server/client hydration error, because cookies
+   * are not present on serverside
+   */
+  useEffect(() => {
+    setIsCorporate(!!cookies?.isCorporate);
+  }, [cookies]);
 
   useEffect(() => {
     fetchInvoices()
       .then((rsp) => {
         setData(rsp as Invoice[]);
-        if (!cookies.isCorporate) {
-          setTotal(rsp.reduce((total, r) => total + r.tamount, 0));
-        }
       })
       .catch((e) => {
         // console.log("error: ", e);
       });
   }, []);
+
+  useEffect(() => {
+    if (!isCorporate) {
+      setTotal(data.reduce((total, r) => total + r.tamount, 0));
+    }
+  }, [data, isCorporate]);
 
   const handleCheck = (r: StateInvoice, val: boolean) => {
     if (val) {
@@ -252,7 +269,7 @@ export default function Main({}) {
   const handleOtpSubmit = (password: string, otp?: string) => {
     if (selectedAcct) {
       var executeFunc: Promise<BogdResponse<any>> | null = null;
-      if (cookies.isCorporate && otp) {
+      if (isCorporate && otp) {
         executeFunc = requestPaymentTransfers(otp, selectedAcct, selected);
       } else if (!!nonCorporateTransfer) {
         executeFunc = transferPaymentClient(
@@ -268,13 +285,13 @@ export default function Main({}) {
         setRequestingOtp(true);
         executeFunc
           .then((rsp) => Promise.resolve(processResponse(rsp)))
-          .then(({ success, message }: { success: boolean, message: string }) => {
-            setVisible(false);
-            if(success)
-              toast.success(message);
-            else
-              toast.error(message);
-          })
+          .then(
+            ({ success, message }: { success: boolean; message: string }) => {
+              setVisible(false);
+              if (success) toast.success(message);
+              else toast.error(message);
+            }
+          )
           .catch((e) => {
             setVisible(false);
             // console.log("requestPaymentTransfers error: ", e);
@@ -295,7 +312,7 @@ export default function Main({}) {
 
   var detail: ReactNode;
 
-  if (cookies.isCorporate) {
+  if (isCorporate) {
     detail = (
       <span>
         Нийт төлөх:
@@ -325,7 +342,7 @@ export default function Main({}) {
         <Table>
           <TableHeader>
             <TableRow>
-              {cookies.isCorporate && (
+              {isCorporate && (
                 <TableHead>
                   <Checkbox
                     isSelected={allSelected}
@@ -352,17 +369,17 @@ export default function Main({}) {
               <TableRow
                 key={`ref_${r.ref_num}`}
                 className={
-                  !cookies.isCorporate ? "cursor-pointer hover:bg-gray-100" : ""
+                  !isCorporate ? "cursor-pointer hover:bg-gray-100" : ""
                 }
                 onClick={
-                  !cookies.isCorporate
+                  !isCorporate
                     ? () => {
                         handlePressRow(r);
                       }
                     : () => {}
                 }
               >
-                {cookies.isCorporate && (
+                {isCorporate && (
                   <TableCell>
                     <Checkbox
                       aria-label={`${r.ref_num} select`}
@@ -440,14 +457,20 @@ export default function Main({}) {
         onSubmit={handleOtpSubmit}
         otpMessage={otpMessage}
         loading={isRequestingOtp}
-        isCorporate={cookies.isCorporate}
+        isCorporate={isCorporate}
       >
         {detail}
       </ConfirmOtp>
-      {cookies.isCorporate && (
+      {isCorporate && (
         <Button
           onPress={handlePayment}
-          isDisabled={!selectedAcct}
+          isDisabled={
+            !selectedAcct ||
+            (isCorporate && total > 0) ||
+            (!isCorporate &&
+              !!nonCorporateTransfer?.amount &&
+              nonCorporateTransfer.amount > 0)
+          }
           isLoading={isRequestingOtp}
         >
           Төлбөр төлөх
