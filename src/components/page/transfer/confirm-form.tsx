@@ -49,6 +49,17 @@ export default function ConfirmForm({
   const [response, formAction] = useFormState(approveTransaction, initialState);
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [loading, setLoading] = useState(false);
+
+  const resetForm = () => {
+    setErrorMessage("");
+    setLoading(false);
+  };
+
+  const handleClose = () => {
+    resetForm();
+    onClose();
+  };
+
   useEffect(() => {
     const formResponse: ApproveTransactionResponse | undefined =
       processResponse(response) as ApproveTransactionResponse | undefined;
@@ -56,7 +67,7 @@ export default function ConfirmForm({
     setLoading(false);
     if (formResponse?.success) {
       // console.log("formResponse", formResponse);
-      onClose();
+      handleClose();
       onSuccess(formResponse.message, formResponse.transactionId);
     } else if (formResponse?.success === false) {
       setErrorMessage(formResponse?.message);
@@ -64,19 +75,16 @@ export default function ConfirmForm({
     }
   }, [response, onClose, onSuccess]);
 
-  const handleModalClose = () => {
-    onClose();
-  };
   if (!transactionFormData) return null;
   return (
-    <Modal
-      isOpen={visible}
-      onClose={handleModalClose}
-      backdrop="blur"
-      size="xl"
-    >
+    <Modal isOpen={visible} onClose={handleClose} backdrop="blur" size="xl">
       <ModalContent className="bg-background">
-        <form action={formAction}>
+        <form
+          action={formAction}
+          onSubmit={() => {
+            setLoading(true);
+          }}
+        >
           <ModalHeader></ModalHeader>
           <ModalBody>
             <TransactionDetails transfer={transfer} />
@@ -116,7 +124,7 @@ export default function ConfirmForm({
           </ModalBody>
           <ModalFooter>
             <Button
-              onPress={handleModalClose}
+              onPress={handleClose}
               startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
               className="flex-1"
             >
@@ -124,9 +132,6 @@ export default function ConfirmForm({
             </Button>
             <SubmitButton
               isDisabled={loading}
-              onPress={(e) => {
-                setLoading(true);
-              }}
               color="primary"
               endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
               className="flex-1"
