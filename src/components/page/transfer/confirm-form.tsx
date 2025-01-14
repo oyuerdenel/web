@@ -123,7 +123,8 @@ export default function ConfirmForm({
               {t("change")}
             </Button>
             <SubmitButton
-              onSubmit={(e) => {
+              isDisabled={loading}
+              onPress={(e) => {
                 setLoading(true);
               }}
               color="primary"
