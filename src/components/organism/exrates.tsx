@@ -55,6 +55,7 @@ export default function ExchangesRates({
             <tr
               key={rate.curr_code}
               onClick={() => setSelectedCurrency(rate)}
+              className="group"
               style={{
                 backgroundColor:
                   selectedCurrency?.curr_code === rate.curr_code
@@ -67,7 +68,7 @@ export default function ExchangesRates({
                 cursor: "pointer",
               }}
             >
-              <td className="p-2">{rate.curr_code}</td>
+              <td className="p-2 group-hover:bg-content3">{rate.curr_code}</td>
               <NumTd>{rate.mongolbank}</NumTd>
               <NumTd>{tab === "cash" ? rate.cash_buy : rate.trans_buy}</NumTd>
               <NumTd>{tab === "cash" ? rate.cash_sell : rate.trans_sell}</NumTd>
@@ -272,8 +273,11 @@ function NumTd({
   children: number;
   curr?: string;
 }) {
-  if (children === 0) return <td className="text-right">-</td>;
+  if (children === 0)
+    return <td className="text-right group-hover:bg-content3">-</td>;
   return (
-    <td className="text-right p-2"><MoneySpan currency="₮">{children}</MoneySpan></td>
+    <td className="text-right p-2 group-hover:bg-content3">
+      <MoneySpan currency="₮">{children}</MoneySpan>
+    </td>
   );
 }
