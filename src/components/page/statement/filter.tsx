@@ -29,17 +29,16 @@ import {
   ModalFooter,
   Button,
   useDisclosure,
-  Tabs,
-  Tab,
   Chip,
+  Tab,
 } from "@nextui-org/react";
+import { Tabs } from "@/components/ui/tabs";
 import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
 import { urlSearchParamsToObject } from "@/lib/utils";
 import Separator from "@/components/atom/separator";
-import TabComponent from "@/components/atom/tabs";
 
 export default function StatementFilter({
   searchParams,
@@ -324,27 +323,38 @@ export default function StatementFilter({
       </form>
       <Separator/>
       <div className="flex flex-row justify-between items-center">
-        <TabComponent
+        <Tabs
           onSelectionChange={handleFilterByType}
           selectedKey={editedSearchParams.type}
-          tabData={[
-            {
-            key: "all",
-            icon: LuArrowUpDown,
-            title: `${t("all")}`,
-          },
-          {
-            key: "income",
-            icon: LuArrowDownToLine,
-            title: `${t("income")}`,
-          },
-          {
-            key: "expense",
-            icon: LuArrowUpToLine,
-            title: `${t("expense")}`,
-          },
-          ]}
-        />
+          
+        >
+          <Tab 
+            key={"all"}
+            title={
+              <div className="flex flex-row">
+                <LuArrowUpDown size={"1.25rem"}/>
+                <span>{t("all")}</span>
+              </div>
+            }
+          />
+          <Tab key={"income"} 
+            title={
+              <div className="flex flex-row">
+                <LuArrowDownToLine size={"1.25rem"}/>
+                <span>{t("income")}</span>
+              </div>
+            }
+          />
+          <Tab 
+            key={"expense"}
+            title={
+              <div className="flex flex-row">
+                <LuArrowUpToLine size={"1.25rem"}/>
+                <span>{t("expense")}</span>
+              </div>
+            }
+          />    
+        </Tabs>
         <div className="space-x-sm">
           <ExcelButton
             products={"Bogdbank"}
