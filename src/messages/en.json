@@ -308,6 +308,8 @@
     "filter-min-amount": "Min amount",
     "filter-max-amount": "Max amount",
     "filter-description": "Filter by desription",
+    "filter-placeholder-account": "ex:8001008888",
+    "filter-placeholder-description": "Income",
     "filter-clear": "Clear",
     "download-excel":"Excel",
     "download-pdf":"PDF",

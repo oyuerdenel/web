@@ -17,7 +17,6 @@ export default async function RecentTransactions() {
       <RecentTransactionsTable
         showFrom
         transactionsResponse={recent}
-        className="w-[77.5rem] min-w-[77.5rem]"
       />
     </div>
   );

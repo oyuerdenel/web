@@ -39,7 +39,7 @@ export default async function RecentTransactionsTable({
       {/* <div className="my-sm ml-sm">
         Button
       </div> */}
-      <RecentTransactionsTableHeader  className="min-h-32 max-w-[77.625rem] mt-sm overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content3 self-start" showFrom={showFrom}>
+      <RecentTransactionsTableHeader  className="min-h-32 mt-sm overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content3 self-start" showFrom={showFrom}>
         <TableBody>
           {transactionsResponse?.transactions?.length > 0 ? (
             <>
@@ -49,12 +49,12 @@ export default async function RecentTransactionsTable({
                     <Fragment key={`group-${date}`}>
                       <TableRow>
                         <TableCell colSpan={9}>
-                          <span className="leading-6">{date}</span>
+                          <span className="font-semibold">{date}</span>
                         </TableCell>
                       </TableRow>
                       {transactions.map((transaction) => (
                         <TableRow key={transaction.jrno}>
-                          <TableCell className={`${TableWidth.time}`}>
+                          <TableCell className={`${TableWidth.time} text-content6`}>
                             {transaction.time}
                           </TableCell>
                           {showFrom && (

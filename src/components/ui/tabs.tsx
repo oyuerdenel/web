@@ -10,16 +10,16 @@ const Tabs = extendVariants(PrimitiveTabs, {
     color: {
       primary: { // <- add a new color variant
         tabList: [ // <- tab wrapper slot
-          "p-sm bg-content2",
+          "p-sm",
         ],
         tab: [  // <- tab element slot
           "data-[hover-unselected=true]:bg-content1 data-[hover-unselected=true]:opacity-1 rounded-lg text-base",
         ],
         tabContent: [
-          "text-foreground"
+          "group-data-[selected=true]:text-primary-foreground font-semibold text-foreground"
         ],
         cursor: [
-          "rounded-lg"
+          "rounded-lg bg-content6"
         ]
       },
       secondary: { // <- add a new color variant

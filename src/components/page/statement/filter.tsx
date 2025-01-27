@@ -4,7 +4,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { Input, SubmitButton } from "@/components/atom";
 import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
-import PrintButton from "./print-button";
 import * as React from "react";
 import {
   format,
@@ -30,10 +29,10 @@ import {
   ModalFooter,
   Button,
   useDisclosure,
-  Tabs,
-  Tab,
   Chip,
+  Tab,
 } from "@nextui-org/react";
+import { Tabs } from "@/components/ui/tabs";
 import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
@@ -310,7 +309,7 @@ export default function StatementFilter({
             value={value?.to ? formatDate(value.to, "yyyy-MM-dd") : ""}
             name="end_date"
           />
-          <Button onPress={onOpenFilter} isIconOnly className="bg-content2 w-xlm h-xlm border border-content3">
+          <Button onPress={onOpenFilter} isIconOnly className="bg-content2 w-xlm h-xlm">
             <CiFilter className="text-content6" size={"1.5rem"}/>
           </Button>
           <FilterModal
@@ -325,30 +324,22 @@ export default function StatementFilter({
       <Separator/>
       <div className="flex flex-row justify-between items-center">
         <Tabs
-          aria-label="Options"
-          selectedKey={editedSearchParams.type}
           onSelectionChange={handleFilterByType}
-          classNames={
-          { 
-            tabList:"p-sm",
-            cursor:"bg-content6", //!!!couldnt find neutral200 color
-            tabContent:"group-data-[selected=true]:text-primary-foreground font-semibold text-foreground",
-            tab: "group-hover:bg-primary-foreground hover:bg-primary-foreground"
-          }}
+          selectedKey={editedSearchParams.type}
+          
         >
           <Tab 
-            className="m-0"
             key={"all"}
             title={
-              <div className="flex flex-row items-center justify-center space-x-sm">
+              <div className="flex flex-row">
                 <LuArrowUpDown size={"1.25rem"}/>
                 <span>{t("all")}</span>
               </div>
             }
-          /> 
+          />
           <Tab key={"income"} 
             title={
-              <div className="flex flex-row items-center justify-center  space-x-sm">
+              <div className="flex flex-row">
                 <LuArrowDownToLine size={"1.25rem"}/>
                 <span>{t("income")}</span>
               </div>
@@ -357,12 +348,12 @@ export default function StatementFilter({
           <Tab 
             key={"expense"}
             title={
-              <div className="flex flex-row items-center justify-center space-x-sm">
+              <div className="flex flex-row">
                 <LuArrowUpToLine size={"1.25rem"}/>
                 <span>{t("expense")}</span>
               </div>
             }
-          />
+          />    
         </Tabs>
         <div className="space-x-sm">
           <ExcelButton
@@ -371,11 +362,6 @@ export default function StatementFilter({
             searchParams={editedSearchParams}
           />
           <PdfButton
-            products={"Bogdbank"}
-            productExports={"sheet"}
-            searchParams={editedSearchParams}
-          />
-          <PrintButton
             products={"Bogdbank"}
             productExports={"sheet"}
             searchParams={editedSearchParams}

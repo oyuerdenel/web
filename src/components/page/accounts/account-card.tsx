@@ -26,7 +26,7 @@ import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Key, Suspense, useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import { fetchStatements } from "@/actions/statement";
 import { AuthError, processResponse } from "@/lib/utils";
@@ -188,7 +188,7 @@ const IconButton = forwardRef(({ children, ...props }: ButtonProps, ref) => {
   );
 });
 
-const AccountDetailRow = ({ description, value } : { description:string, value:any }) => {
+const AccountDetailRow = ({ description, value, key } : { description:string, value:any, key: Key }) => {
   return (
     <div
       className="flex flex-row justify-between"
