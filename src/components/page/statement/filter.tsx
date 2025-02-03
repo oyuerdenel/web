@@ -326,34 +326,32 @@ export default function StatementFilter({
       <div className="flex flex-row justify-between items-center">
         <Tabs
           onSelectionChange={handleFilterByType}
-          selectedKey={editedSearchParams.type}
-          
+          selectedKey={editedSearchParams.type} 
         >
-           
           <Tab 
             key={"all"}
             title={
-              <div className="flex flex-row">
-                <LuArrowUpDown size={"1.25rem"}/>
+              <>
+                <LuArrowUpDown size={"1.25rem"} />
                 <span>{t("all")}</span>
-              </div>
+              </>
             }
           />
           <Tab key={"income"} 
             title={
-              <div className="flex flex-row">
+              <>
                 <LuArrowDownToLine size={"1.25rem"}/>
                 <span>{t("income")}</span>
-              </div>
+              </>
             }
           />
           <Tab 
             key={"expense"}
             title={
-              <div className="flex flex-row">
+              <>
                 <LuArrowUpToLine size={"1.25rem"}/>
                 <span>{t("expense")}</span>
-              </div>
+              </>
             }
           />    
         </Tabs>
