@@ -158,6 +158,7 @@ export default function Nav({
         {links.map((links) =>
           links.map((link) => {
             const ItemIcon = getComponentForName(link.icon);
+            if (!link.link) return null;
             return (
               <NavbarMenuItem key={link.link} className={"px-0 -my-1"}>
                 <Link

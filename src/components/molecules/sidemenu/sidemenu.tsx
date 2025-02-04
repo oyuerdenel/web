@@ -63,15 +63,15 @@ export default function SidebarMenu({
           onSelectionChange={(keys) => {
             items.map((item) => (
               item.map((obj) => {
-                if (obj.link == Array.from(keys)[0]) {
+                if (!!obj.link && obj.link == Array.from(keys)[0]) {
                   router.push(obj.link);
                 }
               }
-            )))
+              )))
           }}
         >
           {items.map((section, index) => (
-            <ListboxSection key={index} className="m-0" aria-label={`Section for ${index}`} showDivider dividerProps={{as: ()=> <Separator className="mx-sm"/>}}
+            <ListboxSection key={index} className="m-0" aria-label={`Section for ${index}`} showDivider dividerProps={{ as: () => <Separator className="mx-sm" /> }}
               classNames={{
                 group: "gap-sm flex flex-col"
               }}
@@ -80,14 +80,16 @@ export default function SidebarMenu({
                 const ItemIcon = getComponentForName(item.icon);
                 return (
                   <ListboxItem
-                    key={item.link}
+                    isReadOnly={!item.link}
+                    isDisabled={!item.link}
+                    key={item.name}
                     startContent={!!ItemIcon &&
                       <div className="p-xxs">
                         <ItemIcon strokeWidth={1.5} size="1.25rem" />
                       </div>
                     }
                     endContent={
-                      item.hasNumber==true?(
+                      item.hasNumber == true ? (
                         <div className="flex items-center justify-center text-default-400 h-5 w-5 rounded-full border-1 border-content4 bg-content3">
                           <span className="text-xs text-primary-400">{"16"}</span>
                         </div>
@@ -97,7 +99,7 @@ export default function SidebarMenu({
                       isSelected ? <TbChevronRight /> : undefined
                     }
                   >
-                    {!isCollapsed&&item.name}
+                    {!isCollapsed && item.name}
                   </ListboxItem>
                 )
               })}

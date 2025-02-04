@@ -27,7 +27,7 @@ export default function Links(
         link: "/verify/transfer",
         icon: "pencil",
         hasNumber: true,
-      }] : []), 
+      }] : []),
       {
         name: t("statement"),
         link: "/statement",
@@ -35,24 +35,20 @@ export default function Links(
       },
       {
         name: t("account-book"),
-        link: "/accountBook",
         icon: "bookmark",
       },
     ],
     [
       {
         name: t("payment"),
-        link: "/payment",
         icon: "payment",
       },
       {
         name: t("purchased-loan"),
-        link: "/purchased-loan",
         icon: "purchased-loan",
       },
       {
         name: t("settings"),
-        link: "/settings",
         icon: "settings",
       }
     ],
@@ -79,8 +75,7 @@ export default function Links(
       },
       {
         name: t("FAQ"),
-        link: "/FAQ",
-        icon: "FAQ",
+        icon: "faq",
       },
     ]
   ];
