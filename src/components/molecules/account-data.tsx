@@ -1,5 +1,5 @@
 "use client";
-import { cn, Image, Button } from "@nextui-org/react";
+import { cn, Image, Button } from "@heroui/react";
 import { LuCopy } from "react-icons/lu";
 import { RiSendPlaneFill } from "react-icons/ri";
 import { toast } from "sonner";

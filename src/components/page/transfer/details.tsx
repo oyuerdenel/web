@@ -12,7 +12,7 @@ import { formatNumber } from "@/lib/utils";
 import { Transfer } from "@/types";
 import { useTheme } from "next-themes";
 import { ReactNode } from "react";
-import { commonColors, semanticColors } from "@nextui-org/theme";
+import { commonColors, semanticColors } from "@heroui/theme";
 import { BRAND_COLOR } from "@/global";
 
 export default function Details({

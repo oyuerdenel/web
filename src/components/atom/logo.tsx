@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import LogoIcon from "./logo-icon";
-import { semanticColors } from "@nextui-org/theme";
+import { semanticColors } from "@heroui/theme";
 import { useTheme } from "next-themes";
 import BanknameEN from "./logo-bankname-en";
 import BanknameMN from "./logo-bankname-mn";

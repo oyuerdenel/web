@@ -19,7 +19,7 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import TransactionProgress from "./transaction-progress";
 import { useTranslations } from "next-intl";
 import { useState } from "react";

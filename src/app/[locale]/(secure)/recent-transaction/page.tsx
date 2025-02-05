@@ -15,7 +15,7 @@ import {
   TableRow,
   TableCell,
   getKeyValue,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);

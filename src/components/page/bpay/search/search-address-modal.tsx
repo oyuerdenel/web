@@ -21,7 +21,7 @@ import {
   Select,
   SelectItem,
   type Selection,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useFormState } from "react-dom";

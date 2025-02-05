@@ -15,7 +15,7 @@ import {
   ModalBody,
   ModalFooter,
   Image,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import ModalBodySkeleton from "./transfer-template-skeleton";
 import { useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";

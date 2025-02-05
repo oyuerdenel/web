@@ -30,7 +30,7 @@ import {
   ModalFooter,
   Spinner,
   type Selection,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useDebouncedCallback } from "use-debounce";
 import { AccountSelect, BankSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";

@@ -11,7 +11,7 @@ import {
   ModalHeader,
   ModalProps,
   Tooltip,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { CiCircleAlert, CiCircleCheck, CiClock1 } from "react-icons/ci";
 import { TbSum } from "react-icons/tb";

@@ -1,7 +1,7 @@
 "use client";
 import MoneySpan from "@/components/atom/money-span";
 import withSensitivity from "@/components/atom/with-sensitivity";
-import { Card, CardBody, CardHeader, cn } from "@nextui-org/react";
+import { Card, CardBody, CardHeader, cn } from "@heroui/react";
 import { ReactNode } from "react";
 
 export default function BalanceCard({

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import AuthRequiredModal from "@/components/modal/auth-required";
-import { useDisclosure } from "@nextui-org/react";
+import { useDisclosure } from "@heroui/react";
 import { getSessionExpiresAt, refreshToken } from "@/actions/security";
 import { useRouter } from "next/navigation";
 

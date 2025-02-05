@@ -9,7 +9,7 @@ import {
   TableRow,
   TableCell,
   TableColumn,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { AuthError, processResponse } from "@/lib/utils";
 import { LocationResponse } from "@/lib/data/types";
 import { redirect } from "next/navigation";

@@ -1,6 +1,6 @@
 "use client";
 import { SidebarWithSection } from "@/types";
-import { Listbox, ListboxItem, ListboxSection } from "@nextui-org/react";
+import { Listbox, ListboxItem, ListboxSection } from "@heroui/react";
 import { useRouter, usePathname } from "next/navigation";
 import { TbChevronRight } from "react-icons/tb";
 

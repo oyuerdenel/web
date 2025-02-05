@@ -5,7 +5,7 @@ import {
   ModalBody,
   ModalContent,
   ModalHeader,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useCallback, useState } from "react";
 import { TbSearch } from "react-icons/tb";
 import SelectCategoryModal from "./search/select-category-modal";

@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
-const { nextui } = require("@nextui-org/react");
+const { heroui } = require("@heroui/react");
 import { BRAND_COLOR } from "./src/global";
 
 // HTML дээрх хэлбэржүүлэлт хийх - https://tailwindcomponents.com/cheatsheet/
@@ -98,7 +98,7 @@ const config: Config = {
   content: [
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/@nextui-org/theme/dist/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}",
   ],
   darkMode: "class",
   theme: {
@@ -163,7 +163,7 @@ const config: Config = {
       // addVariant("corp-light", ":is(.corp-light &)");
       // addVariant("corp-dark", ":is(.corp-dark &)");
     }),
-    nextui({
+    heroui({
       prefix: "bogd",
       addCommonColors: true, // override common colors (e.g. "blue", "green", "pink").
       defaultTheme: "light", // default theme from the themes object

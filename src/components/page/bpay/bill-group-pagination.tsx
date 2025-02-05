@@ -1,7 +1,7 @@
 "use client";
 
 import { GroupBillPagination } from "@/lib/bpay/types";
-import { Pagination } from "@nextui-org/react";
+import { Pagination } from "@heroui/react";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode } from "react";
 

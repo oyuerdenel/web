@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Checkbox } from "@nextui-org/react";
+import { Checkbox } from "@heroui/react";
 import { confirmCode } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";

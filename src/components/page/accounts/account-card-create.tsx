@@ -1,7 +1,7 @@
 "use client";
 import {
   cn,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import {
   LuBarChart3,
   LuCopy,

@@ -1,4 +1,4 @@
-import {useRadio, VisuallyHidden} from "@nextui-org/react";
+import {useRadio, VisuallyHidden} from "@heroui/react";
 import { cn } from "@/lib/tailwindUtils";
 export const RangeRadio = ({className,...props}:any) => {
     const {

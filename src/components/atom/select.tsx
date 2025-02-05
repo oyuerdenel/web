@@ -1,4 +1,4 @@
-import { extendVariants, Select as NextUISelect } from "@nextui-org/react";
+import { extendVariants, Select as NextUISelect } from "@heroui/react";
 import { useTheme } from "next-themes";
 
 const Select = extendVariants(NextUISelect, {

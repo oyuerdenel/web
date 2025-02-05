@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
-import { Input, Tab, Tabs } from "@nextui-org/react";
+import { Input, Tab, Tabs } from "@heroui/react";
 import { toNumber } from "@/lib/utils";
 import MoneySpan from "../atom/money-span";
 

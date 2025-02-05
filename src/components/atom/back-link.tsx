@@ -1,6 +1,6 @@
 "use client";
 
-import { Link, LinkProps } from "@nextui-org/react";
+import { Link, LinkProps } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import { LuChevronLeft } from "react-icons/lu";
 

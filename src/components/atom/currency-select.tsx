@@ -4,11 +4,11 @@ import {
   SelectItem,
   SelectProps,
   SelectedItemProps,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useState, useEffect } from "react";
 import { fetchCurrencies } from "@/actions/public";
 import { processResponse } from "@/lib/utils/client";
-import { type Selection } from "@nextui-org/react";
+import { type Selection } from "@heroui/react";
 import Select from "@/components/atom/select";
 
 type TempCurrency = {

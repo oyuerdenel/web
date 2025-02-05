@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 const semver = require("semver");
-import { Checkbox } from "@nextui-org/react";
+import { Checkbox } from "@heroui/react";
 import { RemoveButton } from "@/components/atom";
 import { removeDevice } from "@/actions/device";
 import { Device } from "@/lib/data/types";

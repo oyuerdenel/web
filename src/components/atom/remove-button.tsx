@@ -1,5 +1,5 @@
 'use client';
-import { ButtonProps } from "@nextui-org/react";
+import { ButtonProps } from "@heroui/react";
 import { CiCircleRemove } from "react-icons/ci";
 import Button from "@/components/atom/button";
 

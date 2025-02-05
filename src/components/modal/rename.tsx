@@ -7,7 +7,7 @@ import {
   Input,
   useDisclosure,
   ModalProps,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { Account } from "@/lib/data/types";
 import { SubmitButton } from "@/components/atom";
 import { FiEdit } from "react-icons/fi";

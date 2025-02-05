@@ -8,7 +8,7 @@ import {
   ModalContent,
   ModalHeader,
   RadioGroup,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode, useEffect, useState } from "react";
 import { toNumber } from "@/lib/utils";

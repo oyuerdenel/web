@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-import { RadioGroup, Radio } from '@nextui-org/react';
+import { RadioGroup, Radio } from "@heroui/react";
 import { sendConfirmation } from '@/actions/security';
 import { processResponse } from '@/lib/utils';
 import { useTranslations } from 'next-intl';

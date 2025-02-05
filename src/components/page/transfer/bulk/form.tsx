@@ -5,7 +5,7 @@ import {
   uploadBulkXlsx,
 } from "@/actions/transfer/bulk";
 import { SubmitButton } from "@/components/atom";
-import { Input, Link } from "@nextui-org/react";
+import { Input, Link } from "@heroui/react";
 import { useFormState } from "react-dom";
 import ReviewBulkTransfer, { getIssueCount } from "./review";
 import { redirect } from "next/navigation";

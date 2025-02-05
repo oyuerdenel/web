@@ -5,9 +5,9 @@ import {
   DropdownMenu,
   DropdownItem,
   Button,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
-import { type Selection } from "@nextui-org/react";
+import { type Selection } from "@heroui/react";
 import { GoVerified } from "react-icons/go";
 
 export default function Company({

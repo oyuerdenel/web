@@ -1,6 +1,6 @@
 import { useDebouncedCallback } from "use-debounce";
 import { Input } from ".";
-import { InputProps } from "@nextui-org/react";
+import { InputProps } from "@heroui/react";
 import { ChangeEventHandler } from "react";
 
 export type DebouncedInputProps = InputProps & {
@@ -21,9 +21,8 @@ export default function DebouncedInput({
     delay
   );
 
-  return (
-    //@ts-ignore
-    <Input
+  //@ts-ignore
+  return (<Input
       onValueChange={debouncedOnValueChange}
       onChange={debouncedOnChange}
       {...props}

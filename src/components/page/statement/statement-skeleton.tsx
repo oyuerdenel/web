@@ -1,6 +1,6 @@
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { TableWidth } from "./statement-header";
-import { Skeleton } from "@nextui-org/react";
+import { Skeleton } from "@heroui/react";
 import StatementHeader from "./statement-header";
 import clsx from "clsx";
 export default function StatementSkeleton({

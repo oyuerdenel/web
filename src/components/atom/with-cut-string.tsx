@@ -1,4 +1,4 @@
-import { Tooltip } from "@nextui-org/react";
+import { Tooltip } from "@heroui/react";
 const withCutString = (Component: any) =>
   (({
     showArrow = false,

@@ -2,7 +2,7 @@ import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import RecentTransactionsTableHeader, {
   TableWidth,
 } from "./recent-transactions-table-header";
-import { Skeleton } from "@nextui-org/react";
+import { Skeleton } from "@heroui/react";
 import { useTranslations } from "next-intl";
 export default function RecentTransactionsSkeleton({
   showFrom = false,

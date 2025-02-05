@@ -1,5 +1,5 @@
 import BackLink from "@/components/atom/back-link";
-import { Link } from "@nextui-org/react";
+import { Link } from "@heroui/react";
 
 export default function NotFoundPage() {
   return (

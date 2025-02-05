@@ -1,8 +1,8 @@
 
 "use client";
 import { Account } from "@/lib/data/types";
-import { SelectItem, SelectProps, SelectedItemProps } from "@nextui-org/react";
-import { Select } from "@nextui-org/react";
+import { SelectItem, SelectProps, SelectedItemProps } from "@heroui/react";
+import { Select } from "@heroui/react";
 import { useEffect, useState, ReactNode } from "react";
 
 import { AccountListResponse, AccountTypeResponse } from "@/lib/data/types";
@@ -10,7 +10,7 @@ import { fetchAccounts } from "@/actions/account";
 import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
-import { type Selection } from "@nextui-org/react";
+import { type Selection } from "@heroui/react";
 import { LuArrowDown } from "react-icons/lu";
 export default function AccountSelect({
   defaultAccount,

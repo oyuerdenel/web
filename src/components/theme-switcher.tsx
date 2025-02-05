@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { ButtonProps } from "@nextui-org/react";
+import { ButtonProps } from "@heroui/react";
 import { CiLight, CiDark, CiTimer } from "react-icons/ci";
 import HeaderButton from "./molecules/header-button";
 

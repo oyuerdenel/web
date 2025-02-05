@@ -5,7 +5,7 @@ import {
 } from "react-icons/lu";
 import { PiHandCoins } from "react-icons/pi";
 import { LiaIdCard } from "react-icons/lia";
-import { cn } from "@nextui-org/react";
+import { cn } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";

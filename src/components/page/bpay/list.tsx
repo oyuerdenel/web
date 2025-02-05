@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import BillGroupPagination from "./bill-group-pagination";
 import { useRouter } from "next/navigation";
-import { Card, CardBody, Skeleton } from "@nextui-org/react";
+import { Card, CardBody, Skeleton } from "@heroui/react";
 import AddBillGroupButton from "./add-bill-group-button";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 

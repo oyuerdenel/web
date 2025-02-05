@@ -11,7 +11,7 @@ import {
   NavbarMenuItem,
   NavbarMenuToggle,
   cn,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import TransferButton from "../molecules/transfer-button";
@@ -30,7 +30,7 @@ import { FiEyeOff, FiEye } from "react-icons/fi";
 import Links from "@/lib/menu";
 import { MdCurrencyExchange } from "react-icons/md";
 
-import { semanticColors } from "@nextui-org/theme";
+import { semanticColors } from "@heroui/theme";
 import { TbLocation } from "react-icons/tb";
 import { getComponentForName } from "../svg";
 

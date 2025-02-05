@@ -5,7 +5,7 @@ import {
   CardFooter,
   CardHeader,
   cn,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { ReactNode } from "react";
 export default function AccountCardBase({ isPressable, className, header, footer, headerClassName, body, bodyClassName, onPress }: { isPressable?:boolean, className?:String, header:ReactNode, footer?:ReactNode, headerClassName?:String, body:ReactNode, bodyClassName?:String, onPress?:()=>void }) {
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button as NextButton, ButtonProps } from "@nextui-org/react";
+import { Button as NextButton, ButtonProps } from "@heroui/react";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import clsx from "clsx";

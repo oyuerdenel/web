@@ -7,7 +7,7 @@ import {
   DropdownMenu,
   DropdownItem,
   User as Profile,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Key } from "react";

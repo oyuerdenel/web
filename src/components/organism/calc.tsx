@@ -5,7 +5,7 @@ import {
   Modal,
   ModalBody,
   ModalContent,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useEffect, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import {

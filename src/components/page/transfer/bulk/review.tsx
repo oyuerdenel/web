@@ -2,7 +2,7 @@
 
 import { CiWarning } from "react-icons/ci";
 import { Row, RowSchema } from "@/types/excel";
-import { cn, Tooltip } from "@nextui-org/react";
+import { cn, Tooltip } from "@heroui/react";
 import clsx from "clsx";
 import { useFormatter, useTranslations } from "next-intl";
 import { ReactNode } from "react";

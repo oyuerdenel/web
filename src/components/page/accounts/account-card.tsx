@@ -10,7 +10,7 @@ import {
   forwardRef,
   Skeleton,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import {
   LuCopy,
   LuPencil,

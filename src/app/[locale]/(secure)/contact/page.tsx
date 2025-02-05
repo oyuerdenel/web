@@ -1,5 +1,5 @@
 import PageTitle from "@/components/atom/page-title";
-import { Link } from "@nextui-org/react";
+import { Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import {

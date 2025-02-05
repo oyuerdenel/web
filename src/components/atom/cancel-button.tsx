@@ -1,4 +1,4 @@
-import { ButtonProps } from "@nextui-org/react";
+import { ButtonProps } from "@heroui/react";
 import { useTranslations } from 'next-intl';
 import  Button  from "@/components/atom/button"
 

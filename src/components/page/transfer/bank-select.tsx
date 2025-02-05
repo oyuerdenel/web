@@ -6,7 +6,7 @@ import {
   Image,
   SelectProps,
   SelectedItemProps,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import Select from "@/components/atom/select";
 
@@ -14,7 +14,7 @@ import { AuthError, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
 import { fetchBanks } from "@/actions/public";
-import { type Selection } from "@nextui-org/react";
+import { type Selection } from "@heroui/react";
 
 export default function BankSelect({
   defaultBankCode,

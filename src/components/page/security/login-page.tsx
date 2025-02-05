@@ -17,7 +17,7 @@ import {
   Link,
   Tab,
   Tabs,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import {
   BiUserCheck,
   BiHomeSmile,

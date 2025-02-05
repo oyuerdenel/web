@@ -9,10 +9,10 @@ import {
   AccordionItem,
   Button,
   ButtonProps,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
-import { type Selection } from "@nextui-org/react";
+import { type Selection } from "@heroui/react";
 import Calc from "../organism/calc";
 
 export default function Drawer({

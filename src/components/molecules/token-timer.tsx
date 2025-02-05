@@ -6,7 +6,7 @@ import { LuRefreshCw } from "react-icons/lu";
 import { ReactNode, useCallback } from "react";
 
 //import { Button } from "../atom";
-import { Tooltip } from "@nextui-org/react";
+import { Tooltip } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/tailwindUtils";
 import HeaderButton from "./header-button";

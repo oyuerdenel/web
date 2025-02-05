@@ -1,4 +1,4 @@
-import { Radio, RadioGroup } from "@nextui-org/react";
+import { Radio, RadioGroup } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 export default function Filter({

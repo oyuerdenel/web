@@ -1,5 +1,5 @@
 import { Bill, Payment } from "@/lib/bpay/types";
-import { Button, Checkbox } from "@nextui-org/react";
+import { Button, Checkbox } from "@heroui/react";
 import {
   Table,
   TableBody,

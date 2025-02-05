@@ -20,7 +20,7 @@ import { Account, StateInvoice } from "@/lib/data/types";
 import { Invoice } from "@/lib/smartpayment/types";
 import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { Button, Checkbox } from "@nextui-org/react";
+import { Button, Checkbox } from "@heroui/react";
 import { ReactNode, useEffect, useState } from "react";
 import { AccountSelect } from "../transfer";
 import { useTranslations } from "next-intl";

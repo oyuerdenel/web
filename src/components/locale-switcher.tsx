@@ -6,7 +6,7 @@ import { useLocale } from "next-intl";
 const imgMng = require("@public/images/flag-mongolia-48.png");
 const imgUsa = require("@public/images/flag-usa-48.png");
 import HeaderButton from "./molecules/header-button";
-import { ButtonProps } from "@nextui-org/react";
+import { ButtonProps } from "@heroui/react";
 
 export default function LocaleSwitcher(props: ButtonProps) {
   const router = useRouter();

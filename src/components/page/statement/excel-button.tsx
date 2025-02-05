@@ -1,7 +1,7 @@
 "use client";
 
 import { StatementRequestBody } from "@/lib/data/types";
-import { Button, Link } from "@nextui-org/react";
+import { Button, Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { FaFileExcel } from "react-icons/fa6";
 import ExcelIcon from "@/components/svg/excel";

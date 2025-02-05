@@ -1,7 +1,7 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
 import { Fragment } from "react";
-import { cn } from "@nextui-org/react";
+import { cn } from "@heroui/react";
 import {
   TableBody,
   TableCell,

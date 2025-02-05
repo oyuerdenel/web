@@ -1,7 +1,7 @@
 "use client";
 
 import { BillGroup } from "@/lib/bpay/types";
-import { Card, CardBody } from "@nextui-org/react";
+import { Card, CardBody } from "@heroui/react";
 import { useRouter } from "next/navigation";
 
 const BillGroupCard = ({ group }: { group: BillGroup }) => {

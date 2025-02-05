@@ -1,6 +1,6 @@
 "use client";
 
-import { extendVariants, Input as NextUIInput } from "@nextui-org/react";
+import { extendVariants, Input as NextUIInput } from "@heroui/react";
 import { useTheme } from "next-themes";
 
 const Input = extendVariants(NextUIInput, {

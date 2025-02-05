@@ -1,7 +1,7 @@
 import { fetchLocations } from "@/actions/location";
 import { Location, LocationResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
-import { Card, CardBody, Image } from "@nextui-org/react";
+import { Card, CardBody, Image } from "@heroui/react";
 import { useEffect, useState } from "react";
 
 const BranchLocations = () => {

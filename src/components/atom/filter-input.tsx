@@ -1,5 +1,5 @@
 import { Input } from "@/components/atom";
-import { InputProps } from "@nextui-org/react";
+import { InputProps } from "@heroui/react";
 
 export default function FilterInput({
     size = "sm",
@@ -11,13 +11,13 @@ export default function FilterInput({
 }) {
     return (
         //@ts-ignore
-        <Input
+        (<Input
             {...props}
             size={size}
             radius={radius}
             className={`border border-content3 rounded-lg ${change&&"border-0 border-b-1 border-b-primary-300"}`}
             classNames={{ input: "!text-content6 text-center text-md font-medium" }}
 
-        />
+        />)
     );
 }

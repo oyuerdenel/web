@@ -1,5 +1,5 @@
 import { TransactionStatus, TransferTransaction } from "@/lib/data/types";
-import { Tooltip } from "@nextui-org/react";
+import { Tooltip } from "@heroui/react";
 import { ReactNode } from "react";
 import { CiCircleAlert, CiCircleCheck } from "react-icons/ci";
 

@@ -1,4 +1,4 @@
-import { Card, CardBody, CardHeader, Skeleton } from "@nextui-org/react";
+import { Card, CardBody, CardHeader, Skeleton } from "@heroui/react";
 import { cn } from "@/lib/tailwindUtils";
 import AccountCardBase from "./account-card-base";
 import { useTranslations } from "next-intl";

@@ -12,7 +12,7 @@ import {
   ModalFooter,
   ModalHeader,
   Spinner,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import Alert from "@/components/molecules/alert";
 

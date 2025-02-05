@@ -31,7 +31,7 @@ import {
   useDisclosure,
   Chip,
   Tab,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { Tabs } from "@/components/ui/tabs";
 import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";

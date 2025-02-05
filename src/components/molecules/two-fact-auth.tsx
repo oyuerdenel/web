@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 
-import { useInput } from "@nextui-org/react";
+import { useInput } from "@heroui/react";
 import useDigitInput, { InputAttributes } from "react-digit-input";
 
 export default function TwoFactAuth({

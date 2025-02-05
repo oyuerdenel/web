@@ -12,7 +12,7 @@ import {
   ModalFooter,
   ModalHeader,
   ModalProps,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { ReactNode, useEffect, useState } from "react";
 import { fetchBillsForCid } from "@/actions/bpay";
 import { processResponse } from "@/lib/utils/client";

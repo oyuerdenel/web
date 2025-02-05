@@ -14,7 +14,7 @@ import {
   Tabs,
   Tab,
   Select,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useTheme } from "next-themes";
 
 export default function ThemePage() {

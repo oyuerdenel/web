@@ -1,7 +1,7 @@
 "use client";
 import { getComponentForName } from "@/components/svg";
 import { Tabs } from "@/components/ui/tabs";
-import { Tab } from "@nextui-org/react";
+import { Tab } from "@heroui/react";
 import { Session } from "next-auth";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";

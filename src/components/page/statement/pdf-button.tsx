@@ -2,7 +2,7 @@
 import { StatementRequestBody } from "@/lib/data/types";
 import { Button } from "@/components/atom";
 import { FaFilePdf } from "react-icons/fa6";
-import { Link } from "@nextui-org/react";
+import { Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import PdfIcon from "@/components/svg/pdf";
 export default function PdfButton({

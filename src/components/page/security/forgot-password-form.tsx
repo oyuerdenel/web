@@ -1,5 +1,5 @@
 "use client";
-import { Input } from "@nextui-org/react";
+import { Input } from "@heroui/react";
 import { CancelButton, SendButton } from "@/components/atom";
 import { useRouter } from "next/navigation";
 
@@ -13,7 +13,7 @@ import {
   ModalFooter,
   Button,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
 import { BogdResponse } from "@/types";
 import { requestResetPassword } from "@/actions/security";
