@@ -16,7 +16,8 @@ const Tabs = extendVariants(PrimitiveTabs, {
           "data-[hover-unselected=true]:bg-content1 data-[hover-unselected=true]:opacity-1 rounded-lg text-base",
         ],
         tabContent: [
-          "group-data-[selected=true]:text-primary-foreground font-semibold text-foreground"
+          "flex flex-row items-center text-md space-x-xs",
+          "group-data-[selected=true]:text-primary-foreground text-foreground"
         ],
         cursor: [
           "rounded-lg bg-content6"
@@ -30,6 +31,7 @@ const Tabs = extendVariants(PrimitiveTabs, {
           "data-[hover-unselected=true]:bg-background data-[hover-unselected=true]:opacity-1 rounded-lg text-base",
         ],
         tabContent: [
+          "flex flex-row items-center text-md space-x-xs",
           "text-foreground group-data-[selected=true]:text-background"
         ],
         cursor: [

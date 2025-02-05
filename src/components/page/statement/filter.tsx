@@ -19,7 +19,6 @@ import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays, LuMoveRight, LuCalendarClock, LuArrowUpDown, LuArrowDownToLine, LuArrowUpToLine } from "react-icons/lu";
-import { TiArrowRight } from "react-icons/ti";
 import { CiFilter,  } from "react-icons/ci";
 import {
   Modal,
@@ -325,33 +324,32 @@ export default function StatementFilter({
       <div className="flex flex-row justify-between items-center">
         <Tabs
           onSelectionChange={handleFilterByType}
-          selectedKey={editedSearchParams.type}
-          
+          selectedKey={editedSearchParams.type} 
         >
           <Tab 
             key={"all"}
             title={
-              <div className="flex flex-row">
-                <LuArrowUpDown size={"1.25rem"}/>
+              <>
+                <LuArrowUpDown size={"1.25rem"} />
                 <span>{t("all")}</span>
-              </div>
+              </>
             }
           />
           <Tab key={"income"} 
             title={
-              <div className="flex flex-row">
+              <>
                 <LuArrowDownToLine size={"1.25rem"}/>
                 <span>{t("income")}</span>
-              </div>
+              </>
             }
           />
           <Tab 
             key={"expense"}
             title={
-              <div className="flex flex-row">
+              <>
                 <LuArrowUpToLine size={"1.25rem"}/>
                 <span>{t("expense")}</span>
-              </div>
+              </>
             }
           />    
         </Tabs>
