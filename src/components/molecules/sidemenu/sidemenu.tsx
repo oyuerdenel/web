@@ -63,7 +63,7 @@ export default function SidebarMenu({
           onSelectionChange={(keys) => {
             items.map((item) => (
               item.map((obj) => {
-                if (!!obj.link && obj.link == Array.from(keys)[0]) {
+                if (!!obj.link && obj.name == Array.from(keys)[0]) {
                   router.push(obj.link);
                 }
               }
