@@ -19,7 +19,6 @@ import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays, LuMoveRight, LuCalendarClock, LuArrowUpDown, LuArrowDownToLine, LuArrowUpToLine } from "react-icons/lu";
-import { TiArrowRight } from "react-icons/ti";
 import { CiFilter,  } from "react-icons/ci";
 import {
   Modal,
@@ -39,7 +38,6 @@ import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
 import { urlSearchParamsToObject } from "@/lib/utils";
 import Separator from "@/components/atom/separator";
-import TabComponent from "@/components/atom/tabs";
 
 export default function StatementFilter({
   searchParams,
