@@ -1,12 +1,28 @@
+"use client";
+import React, { ReactNode } from "react";
 import { fetchLocations } from "@/actions/location";
 import { Location, LocationResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
-import { Card, CardBody, Image } from "@heroui/react";
+import { Card, CardBody, Image, Listbox, ListboxItem, Divider } from "@heroui/react";
 import { useEffect, useState } from "react";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
+import { LiaPhoneSolid } from "react-icons/lia";
+import { Icon } from "next/dist/lib/metadata/types/metadata-types";
+import { getComponentForName } from "../svg";
+
+export const ListboxWrapper = ({children}) => (
+  <div className="max-w-[550px] w-full border-small px-1 py-2 rounded-small border-default-200 dark:border-default-100">
+    {children}
+  </div>
+);
+
 const BranchLocations = () => {
   const [locations, setLocations] = useState([] as Location[]);
+
+  const [selectedKeys, setSelectedKeys] = React.useState(new Set(["text"]));
+
+  const selectedValue = React.useMemo(() => Array.from(selectedKeys).join(", "), [selectedKeys]);
 
   useEffect(() => {
     fetchLocations().then((rsp) => {
@@ -17,12 +33,30 @@ const BranchLocations = () => {
   }, []);
 
   return (
-    <div className="grid gap-2">
-      {locations.map((loc) => (
-        <Loc key={loc.loc_code} location={loc} />
+    <div className="flex flex-row">
+      <ListboxWrapper>
+        <p className="text-small text-default-500">Selected value: {selectedValue}</p>
+        <Listbox
+          disallowEmptySelection
+          aria-label="Single selection example"
+          selectedKeys={selectedKeys}
+          selectionMode="single"
+          variant="flat"
+          onSelectionChange={setSelectedKeys}
+        >
+          {locations.map((loc,index) => (
+            <ListboxItem key={index}>
+              <Loc key={loc.loc_code} location={loc} />
+            </ListboxItem>
+          ))}
+        </Listbox>
+      </ListboxWrapper>
+      <div>
 
-      ))}
+      </div>
     </div>
+
+
   );
 };
 const now = new Date();
@@ -60,19 +94,19 @@ function Loc({ location }: { location: Location }) {
 
   return (
     <Card shadow="sm" className="cursor-pointer">
-      <CardBody className="p-0 flex flex-row w-full">
-        {/* <div className="flex-1 w-1/2">
+      <CardBody className="p-0 flex lg:flex-row h-full">
+        <div className="h-full basis-1/3 flex">
           <Image
             isZoomed
             src={location.img_url}
             alt={location.loc_name}
-            className="flex-1 h-full rounded-r-none"
-            classNames={{wrapper: "rounded-r-none", zoomedWrapper: "rounded-r-none" }}
+            className="w-full h-full object-cover rounded-r-none"
+            classNames={{ wrapper: "rounded-r-none h-full", zoomedWrapper: "rounded-r-none h-full" }}
           />
         </div>
         <div className="flex-1 flex w-1/2 p-1 overflow-hidden">
           <h6 className="text-bogdPrimary">{location.loc_name}</h6>
-        </div> */}
+        </div>
 
 
         <div className="flex-[2] flex flex-col p-1 overflow-hidden gap-1">
@@ -94,6 +128,17 @@ function Loc({ location }: { location: Location }) {
           <p></p>
           <p></p>
         </div>
+        <div className="basis-2/3 p-sm flex flex-col">
+          <div className="flex flex-row mb-sm items-center">
+            <div className="border-l-2 border-bogdPrimary h-6 mr-sm"></div>
+            <div className="font-semibold text-lg">{location.loc_name}</div>
+            <div className="flex-1 border-b-1 border-gray-300 ml-sm"></div>
+          </div>
+          <Row icon={"LuMapPin"} text={location.address} />
+          <Row icon={"LuClock9"} text={location.bus_hours} />
+          <Row icon={"LuPhone"} text={location.phone} />
+          <Row icon={"LuMail"} text={location.email} />
+        </div>
         <div className="flex justify-end w-1/2 flex-[1]">
           <Image
             isZoomed
@@ -113,5 +158,18 @@ function Loc({ location }: { location: Location }) {
     </Card>
   );
 }
+export const Row = ({ icon , text, className }: { text:String, icon : string, className?:String }) => {
+  const ItemIcon = getComponentForName(icon);
+  return(
+    <div className={"flex flex-row gap-sm items-center pb-xs"}>
+      {ItemIcon && (
+        <div className="text-bogdPrimary">
+          <ItemIcon size={18} strokeWidth={1.5} />
+        </div>
+      )}
+      {text}
+    </div>
+  )
+};
 
 export default BranchLocations;
