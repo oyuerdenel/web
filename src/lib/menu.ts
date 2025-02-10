@@ -35,6 +35,7 @@ export default function Links(
       },
       {
         name: t("account-book"),
+        link: "/account-book",
         icon: "bookmark",
       },
     ],

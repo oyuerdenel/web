@@ -2,6 +2,9 @@
   "Index": {
     "title": "Bogd bank"
   },
+  "account-book": {
+    "account-book": "Дансны дэвтэр"
+  },
   "security": {
     "remember-this-device": "Remember this device",
     "verify": "Verify",
@@ -193,6 +196,7 @@
     "please-enter-account-name": "Please enter account name",
     "choose-currency": "Select currency",
     "choose-account": "Please select account",
+    "transaction-template": "Transaction template",
     "from-transaction-template": "From transaction template",
     "choose-transaction-template": "Select transaction template",
     "account-no": "Account number",
