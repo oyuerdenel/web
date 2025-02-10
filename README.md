@@ -292,7 +292,7 @@ TypeError: type.getCollectionNode is not a function
 Childrenдээ Custom component array авдаг үед өөрийн component хангах үед, жишээлбэл
 
 ```ts
-import { Select } from "@nextui-org/react";
+import { Select } from "@heroui/react";
 //...
 <Select>
   {(items) => items.map((item) => <NotSelectItem>{item.name}</NotSelectItem>)}
@@ -302,7 +302,7 @@ import { Select } from "@nextui-org/react";
 шийдэл нь Тухайн `Select` component-ын өөрийн хэрэглэгддэг SelectItem ашиглах ёстой
 
 ```ts
-import { Select, SelectItem } from "@nextui-org/react";
+import { Select, SelectItem } from "@heroui/react";
 //...
 <Select>
   {(items) => items.map((item) => <SelectItem>{item.name}</SelectItem>)}

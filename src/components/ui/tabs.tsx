@@ -1,4 +1,5 @@
-import { extendVariants, Tabs as PrimitiveTabs, Tab as PrimitiveTab} from "@heroui/react";
+"use client"
+import { Tabs as PrimitiveTabs, Tab as PrimitiveTab, extendVariants } from "@heroui/react";
 
 /**
  * @see https://nextui.org/docs/customization/custom-variants
