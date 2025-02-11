@@ -20,7 +20,7 @@ export default function Book({ data }: { data: Payee[] | undefined }) {
         </TableRow>
       </TableHeader>
       {data.map(row => (<TableRow>
-        <td className="p-md ">
+        <td className="p-md" key={row.payee_id}>
           <AccountData
             name={row.to_cust_name}
             bankCode={row.to_bank}

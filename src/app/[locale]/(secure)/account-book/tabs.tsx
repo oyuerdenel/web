@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import Book from "./book";
 import TxnTemplates from "./txn-templates";
 import { useAuth } from "@/components/context/auth";
+import { useCookies } from "react-cookie";
 
 export default function AccountBookTabs({ }) {
   const t = useTranslations("transfer");
@@ -19,6 +20,7 @@ export default function AccountBookTabs({ }) {
   const [loading, setLoading] = useState(true);
   const [accountBook, setAccountBook] = useState(undefined as Payee[] | undefined);
   const [txnTemplates, setTxnTemplates] = useState(undefined as Template[] | undefined);
+  const [cookies] = useCookies(["isCorporate", "roles"]);
 
   const { onOpenAuthRequiredModal } = useAuth();
 
@@ -42,32 +44,43 @@ export default function AccountBookTabs({ }) {
 
   }
 
+  const fetchTxnTemplates = () => {
+    setLoading(true);
+    (fetchTransactionTemplates() as Promise<BogdResponse<Template[]>>)
+      .then((rsp) => {
+        var templates = processResponse(rsp) as Template[];
+        setTxnTemplates(templates);
+      })
+      .catch((e) => {
+        if (e instanceof AuthError) {
+          onOpenAuthRequiredModal("/transfer");
+        } else {
+          throw e;
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }
+
   useEffect(() => {
-    fetchAccountBook();
+    if (cookies.isCorporate)
+      fetchTxnTemplates();
+    else
+      fetchAccountBook();
   }, []);
 
   useEffect(() => {
-    if (selected == "template" && txnTemplates === undefined) {
-      setLoading(true);
-      (fetchTransactionTemplates() as Promise<BogdResponse<Template[]>>)
-        .then((rsp) => {
-          var templates = processResponse(rsp) as Template[];
-          setTxnTemplates(templates);
-        })
-        .catch((e) => {
-          if (e instanceof AuthError) {
-            onOpenAuthRequiredModal("/transfer");
-          } else {
-            throw e;
-          }
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    } else if (selected == "account" && accountBook === undefined) {
+    if (!cookies.isCorporate && selected == "template" && txnTemplates === undefined) {
+      fetchTxnTemplates();
+    } else if (!cookies.isCorporate && selected == "account" && accountBook === undefined) {
       fetchAccountBook();
     }
   }, [selected])
+
+
+  if (cookies.isCorporate)
+    return <TxnTemplates data={txnTemplates} />;
 
   return <Tabs
     onSelectionChange={(key) => {
