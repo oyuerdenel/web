@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react";
 import Book from "./book";
 import TxnTemplates from "./txn-templates";
+import { useAuth } from "@/components/context/auth";
 
 export default function AccountBookTabs({ }) {
   const t = useTranslations("transfer");
@@ -18,6 +19,8 @@ export default function AccountBookTabs({ }) {
   const [loading, setLoading] = useState(true);
   const [accountBook, setAccountBook] = useState(undefined as Payee[] | undefined);
   const [txnTemplates, setTxnTemplates] = useState(undefined as Template[] | undefined);
+
+  const { onOpenAuthRequiredModal } = useAuth();
 
   const fetchAccountBook = () => {
     setLoading(true);
