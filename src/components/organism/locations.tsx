@@ -1,62 +1,77 @@
 "use client";
-import React, { ReactNode } from "react";
+import React, { Key } from "react";
 import { fetchLocations } from "@/actions/location";
 import { Location, LocationResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
-import { Card, CardBody, Image, Listbox, ListboxItem, Divider } from "@heroui/react";
+import {
+  Card,
+  CardBody,
+  Image,
+  Listbox,
+  ListboxItem,
+  Tab,
+} from "@heroui/react";
 import { useEffect, useState } from "react";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
 import { LiaPhoneSolid } from "react-icons/lia";
 import { Icon } from "next/dist/lib/metadata/types/metadata-types";
 import { getComponentForName } from "../svg";
-
-export const ListboxWrapper = ({children}) => (
-  <div className="max-w-[550px] w-full border-small px-1 py-2 rounded-small border-default-200 dark:border-default-100">
-    {children}
-  </div>
-);
-
+import { Tabs } from "../ui/tabs";
+import GoogleMapReact from "google-map-react";
+import { BsMarkerTip } from "react-icons/bs";
+import Map from "./map";
+const defaultProps = {
+  center: { lat: 47.9221, lng: 106.9155 },
+  changedCenter: { lat: 47.9221, lng: 106.9156 },
+  zoom: 13,
+};
 const BranchLocations = () => {
-  const [locations, setLocations] = useState([] as Location[]);
-
-  const [selectedKeys, setSelectedKeys] = React.useState(new Set(["text"]));
-
-  const selectedValue = React.useMemo(() => Array.from(selectedKeys).join(", "), [selectedKeys]);
-
+  const [branches, setBranches] = useState(undefined as Location[] | undefined);
+  const [atm, setAtms] = useState(undefined as Location[] | undefined);
+  const [tab, setTab] = useState("branch");
+  const [load, setLoad] = useState(false);
+  const [mapCenter, setMapCenter] = useState(defaultProps.center);
+  const [zoomLevel, setZoomLevel] = useState(defaultProps.zoom);
+  const [count, setCount] = useState(0);
   useEffect(() => {
     fetchLocations().then((rsp) => {
       var response = processResponse(rsp) as LocationResponse;
-      setLocations(response.loc_list.filter(loc => loc.loc_type == "BR"));
+      const branchData = response.loc_list.filter(
+        (loc) => loc.loc_type === "BR"
+      );
+      setBranches(branchData);
+      setAtms(response.loc_list.filter((loc) => loc.loc_type == "ATM"));
+      setLoad(true);
     });
     // eslint-disable-next-line
   }, []);
+  useEffect(() => {
+    setCount((count) => count + 1);
+    // eslint-disable-next-line
+  }, []);
 
+  console.log("branches: ", branches);
   return (
-    <div className="flex flex-row">
-      <ListboxWrapper>
-        <p className="text-small text-default-500">Selected value: {selectedValue}</p>
-        <Listbox
-          disallowEmptySelection
-          aria-label="Single selection example"
-          selectedKeys={selectedKeys}
-          selectionMode="single"
-          variant="flat"
-          onSelectionChange={setSelectedKeys}
+    <div className="flex flex-row space-x-lg">
+      <div className="min-w-[550px] h-screen w-1/3">
+        <Tabs
+          fullWidth
+          onSelectionChange={(key: Key) => setTab(key as string)}
+          selectedKey={tab}
         >
-          {locations.map((loc,index) => (
-            <ListboxItem key={index}>
-              <Loc key={loc.loc_code} location={loc} />
-            </ListboxItem>
-          ))}
-        </Listbox>
-      </ListboxWrapper>
-      <div>
-
+          <Tab key="branch" title="Branch">
+            {Array.isArray(branches) && <LocationList locations={branches} />}
+          </Tab>
+          <Tab key="atm" title="ATM">
+            {Array.isArray(atm) && <LocationList locations={atm} />}
+          </Tab>
+        </Tabs>
+      </div>
+      <div className="w-2/3 h-screen">
+        <Map locations={branches} />
       </div>
     </div>
-
-
   );
 };
 const now = new Date();
@@ -92,6 +107,29 @@ function Loc({ location }: { location: Location }) {
     status = 'Нээлттэй';
   }
 
+export const LocationList = ({ locations }: { locations: Location[] }) => {
+  return (
+    <div className="w-full h-screen overflow-y-auto custom-scrollbar">
+      <Listbox
+        disallowEmptySelection
+        aria-label="Single selection example"
+        selectionMode="single"
+        variant="flat"
+      >
+        {locations.map((loc, index) => (
+          <ListboxItem
+            className="py-sm pr-sm "
+            key={index}
+            textValue={loc.loc_name}
+          >
+            <LocItem key={loc.loc_code} location={loc} />
+          </ListboxItem>
+        ))}
+      </Listbox>
+    </div>
+  );
+};
+function LocItem({ location }: { location: Location }) {
   return (
     <Card shadow="sm" className="cursor-pointer">
       <CardBody className="p-0 flex lg:flex-row h-full">
@@ -101,7 +139,10 @@ function Loc({ location }: { location: Location }) {
             src={location.img_url}
             alt={location.loc_name}
             className="w-full h-full object-cover rounded-r-none"
-            classNames={{ wrapper: "rounded-r-none h-full", zoomedWrapper: "rounded-r-none h-full" }}
+            classNames={{
+              wrapper: "rounded-r-none h-full",
+              zoomedWrapper: "rounded-r-none h-full",
+            }}
           />
         </div>
         <div className="flex-1 flex w-1/2 p-1 overflow-hidden">
@@ -158,7 +199,14 @@ function Loc({ location }: { location: Location }) {
     </Card>
   );
 }
-export const Row = ({ icon , text, className }: { text:String, icon : string, className?:String }) => {
+export const Row = ({
+  icon,
+  text,
+}: {
+  text: String;
+  icon: string;
+  className?: String;
+}) => {
   const ItemIcon = getComponentForName(icon);
   return(
     <div className={"flex flex-row gap-sm items-center pb-xs"}>
@@ -169,7 +217,7 @@ export const Row = ({ icon , text, className }: { text:String, icon : string, cl
       )}
       {text}
     </div>
-  )
+  );
 };
 
 export default BranchLocations;
