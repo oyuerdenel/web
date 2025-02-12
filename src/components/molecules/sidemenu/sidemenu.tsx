@@ -82,6 +82,7 @@ export default function SidebarMenu({
                   <ListboxItem
                     isReadOnly={!item.link}
                     isDisabled={!item.link}
+                    isSelected={pathname.includes(item.link)}
                     key={item.name}
                     startContent={!!ItemIcon &&
                       <div className="p-xxs">
