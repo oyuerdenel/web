@@ -58,7 +58,10 @@ export default function SidebarMenu({
             ),
             title: "text-base"
           }}
-          defaultSelectedKeys={new Set([pathname])}
+          defaultSelectedKeys={new Set(
+            items
+              .reduce((strings, section) => ([...strings, ...section.filter(item => !!item.link && pathname.indexOf(item.link) == 0)
+                .map(item => (item.name))]), [] as string[]))}
           disallowEmptySelection
           onSelectionChange={(keys) => {
             items.map((item) => (
@@ -82,7 +85,7 @@ export default function SidebarMenu({
                   <ListboxItem
                     isReadOnly={!item.link}
                     isDisabled={!item.link}
-                    isSelected={pathname.includes(item.link)}
+                    isSelected={!!item.link && pathname.indexOf(item.link) == 0}
                     key={item.name}
                     startContent={!!ItemIcon &&
                       <div className="p-xxs">
