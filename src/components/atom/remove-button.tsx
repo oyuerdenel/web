@@ -1,8 +1,11 @@
 'use client';
 import { ButtonProps } from "@heroui/react";
 import { CiCircleRemove } from "react-icons/ci";
-import Button from "@/components/atom/button";
+import IconButton from "./icon-button";
 
 export default function RemoveButton({ children, ...restProps }: ButtonProps) {
-  return (<Button {...restProps} size="sm" color="danger" startContent={<CiCircleRemove size="1.5em" />}>{children}</Button>)
+  return (
+    <IconButton className="hover:bg-danger hover:text-danger-foreground group" {...restProps}>
+      <CiCircleRemove size="1.5em" className="text-danger group-hover:text-background" />
+    </IconButton>)
 }
