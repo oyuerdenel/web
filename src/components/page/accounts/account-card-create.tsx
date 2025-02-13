@@ -2,13 +2,6 @@
 import {
   cn,
 } from "@heroui/react";
-import {
-  LuBarChart3,
-  LuCopy,
-  LuFileText,
-  LuPencil,
-  LuSend,
-} from "react-icons/lu";
 import AccountCardBase from "./account-card-base";
 import { SubmitButton } from "@/components/atom";
 import { ReactNode } from "react";
