@@ -1,7 +1,7 @@
 "use server";
 import { APIS, callApi } from "@/lib/data/api.server";
 import { ApiResponse, EditPayeeRequestBody, Payee } from "@/lib/data/types";
-import { dataResponse, errorResponse } from "@/lib/utils";
+import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils";
 
 export async function addPayee(data: EditPayeeRequestBody) {}
 
@@ -13,6 +13,11 @@ export async function removePayee(id: number) {
   let payeersp: ApiResponse<any>;
   try {
     payeersp = await callApi(APIS.EDIT_PAYEE, editPayeeBody);
+    if (!payeersp.success) {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, payeersp.message)
+      );
+    }
   } catch (e) {
     return errorResponse(e);
   }

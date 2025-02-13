@@ -6,13 +6,59 @@ import { Template } from "@/lib/data/types";
 import { useFormatter, useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { Image } from "@heroui/react";
+import { Image, ModalBody, ModalHeader } from "@heroui/react";
 import RemoveButton from "@/components/atom/remove-button";
-import { CiCircleRemove } from "react-icons/ci";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { removeTemplate } from "@/actions/txn-template";
+import { BogdResponse } from "@/types";
+import { processResponse } from "@/lib/utils/client";
+import { AuthError } from "@/lib/utils";
+import { toast } from "sonner";
+import ConfirmModal from "@/components/molecules/confirm-modal";
 
-export default function TxnTemplates({ data }: { data: Template[] | undefined }) {
-  const t = useTranslations("transfer");
+export default function TxnTemplates({ data, onDataChange = () => { } }: { data: Template[] | undefined, onDataChange?: () => void }) {
   const format = useFormatter();
+  const [txnTemplate, setTxnTemplate] = useState(undefined as Template | undefined);
+  const [loading, setLoading] = useState(false);
+  const t = useTranslations("transfer");
+  var router = useRouter();
+  const handlePressRemoveTemplate = (t: Template) => {
+    setTxnTemplate(t);
+  }
+
+  const handleConfirmRemoveTemplate = () => {
+    if (!txnTemplate) return;
+    setLoading(true);
+
+    removeTemplate(txnTemplate.template_id)
+      .then((rsp: BogdResponse<Template[]>) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((rsp: string) => {
+        toast.success(rsp);
+        onDataChange();
+      })
+      .catch(e => {
+        if (e instanceof AuthError) {
+          router.push("/login");
+        } else if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      })
+      .finally(() => {
+        setTxnTemplate(undefined);
+        setLoading(false);
+      })
+  }
+
+
+  const handleCancelRemoveTemplate = () => {
+    setTxnTemplate(undefined);
+    setLoading(false);
+  }
 
   return Array.isArray(data) &&
     <Table>
@@ -68,11 +114,19 @@ export default function TxnTemplates({ data }: { data: Template[] | undefined })
               </SubtitledData>
             </td>
             <td>
-              <RemoveButton />
+              <RemoveButton onPress={() => {
+                handlePressRemoveTemplate(template)
+              }} />
             </td>
           </TableRow>)
         })}
       </TableBody>
+      <ConfirmModal loading={loading} isOpen={!!txnTemplate} onCancel={handleCancelRemoveTemplate} onConfirm={handleConfirmRemoveTemplate} >
+        <ModalHeader>Дансны дэвтрээс устгах</ModalHeader>
+        <ModalBody>
+          Устгах?
+        </ModalBody>
+      </ConfirmModal>
     </Table>
 
 }

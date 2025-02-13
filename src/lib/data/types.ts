@@ -76,15 +76,16 @@ export type Template = {
 };
 
 export type EditTemplateBody = {
-  is_del: 0 | 1;
-  template_name: string;
-  curr_code: string;
-  amount: number;
-  to_bank: string;
-  to_cust_name: string;
-  to_acc: string;
-  from_acc: string;
-  description: string;
+  is_del?: 0 | 1;
+  template_name?: string;
+  curr_code?: string;
+  amount?: number;
+  to_bank?: string;
+  to_cust_name?: string;
+  to_acc?: string;
+  from_acc?: string;
+  description?: string;
+  template_id?: number
 };
 
 export type PendingTransactionUpdateRequest = {
