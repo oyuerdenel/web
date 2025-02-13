@@ -63,6 +63,13 @@ export default function AccountBookTabs({ }) {
       });
   }
 
+  const handleBookDataChange = (data: Payee[]) => {
+    setAccountBook(data);
+  }
+  const handleTxnTemplateDataChange = (data: Template[]) => {
+    setTxnTemplates(data);
+  }
+
   useEffect(() => {
     if (cookies.isCorporate)
       fetchTxnTemplates();
@@ -88,9 +95,9 @@ export default function AccountBookTabs({ }) {
     }}
   >
     <Tab key="account" title={t("account-book")}>
-      <Book data={accountBook} />
+      <Book data={accountBook} onDataChange={handleBookDataChange} />
     </Tab>
-    <Tab key="template" title={t("transaction-template")}>
+    <Tab key="template" title={t("transaction-template")} onDataChange={handleTxnTemplateDataChange}>
       <TxnTemplates data={txnTemplates} />
     </Tab>
   </Tabs>

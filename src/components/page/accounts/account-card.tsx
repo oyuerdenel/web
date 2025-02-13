@@ -18,7 +18,7 @@ import {
   LuArrowUp
 } from "react-icons/lu";
 import { RiArrowDownDoubleLine, RiArrowUpDoubleFill } from "react-icons/ri";
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
@@ -215,6 +215,7 @@ const AccountDetailRowSkeleton = () => {
 }
 const AccountDetails = ({ account }: { account: Account }) => {
   const [detaillist, setDetaillist] = useState(undefined as AccountDetailResponse | undefined)
+  const router = useRouter();
   useEffect(() => {
     fetchAccountDetail(account.account_no)
       .then((rsp) => {
@@ -225,7 +226,7 @@ const AccountDetails = ({ account }: { account: Account }) => {
       })
       .catch((e) => {
         if (e instanceof AuthError) {
-          redirect("/login");
+          router.push("/login");
         } else if (e instanceof Error) {
           toast.error(e.message);
         } else if (!!e) {

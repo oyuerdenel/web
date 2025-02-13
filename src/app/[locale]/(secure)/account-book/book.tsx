@@ -6,13 +6,58 @@ import { Payee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { Image } from "@heroui/react";
+import { Image, Modal, ModalBody, ModalHeader } from "@heroui/react";
 import { RemoveButton } from "@/components/atom";
-import IconButton from "@/components/atom/icon-button";
-import { LuCircleX } from "react-icons/lu";
+import ConfirmModal from "@/components/molecules/confirm-modal";
+import { useState } from "react";
+import { removePayee } from "@/actions/payee";
+import { BogdResponse } from "@/types";
+import { processResponse } from "@/lib/utils/client";
+import { AuthError } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
-export default function Book({ data }: { data: Payee[] | undefined }) {
+export default function Book({ data, onDataChange = (data: Payee[]) => { } }: { data: Payee[] | undefined, onDataChange?: (data: Payee[]) => void }) {
+  const [payee, setPayee] = useState(undefined as Payee | undefined);
+  const [loading, setLoading] = useState(false);
   const t = useTranslations("transfer");
+  var router = useRouter();
+  const handlePressRemovePayee = (p: Payee) => {
+    setPayee(p);
+  }
+
+  const handleConfirmRemovePayee = () => {
+    if (!payee) return;
+    setLoading(true);
+
+    removePayee(payee.payee_id)
+      .then((rsp: BogdResponse<Payee[]>) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((rsp: Payee[]) => {
+        onDataChange(rsp);
+      })
+      .catch(e => {
+        if (e instanceof AuthError) {
+          router.push("/login");
+        } else if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      })
+      .finally(() => {
+        setPayee(undefined);
+        setLoading(false);
+      })
+  }
+
+
+  const handleCancelRemovePayee = () => {
+    setPayee(undefined);
+    setLoading(false);
+  }
+
   return Array.isArray(data) &&
     <Table>
       <TableHeader>
@@ -46,10 +91,18 @@ export default function Book({ data }: { data: Payee[] | undefined }) {
             </SubtitledData>
           </td>
           <td>
-            <RemoveButton />
+            <RemoveButton onPress={() => {
+              handlePressRemovePayee(row);
+            }} />
           </td>
         </TableRow>))}
       </TableBody>
+      <ConfirmModal loading={loading} isOpen={!!payee} onCancel={handleCancelRemovePayee} onConfirm={handleConfirmRemovePayee} >
+        <ModalHeader>Дансны дэвтрээс устгах</ModalHeader>
+        <ModalBody>
+          Устгах?
+        </ModalBody>
+      </ConfirmModal>
     </Table>
 
 }

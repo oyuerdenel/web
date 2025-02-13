@@ -47,13 +47,14 @@ export type Payee = {
 };
 
 export type EditPayeeRequestBody = {
-  is_del: 1 | 0;
-  payee_name: string;
+  is_del?: 1 | 0;
+  payee_name?: string;
 
-  to_cust_name: string;
-  to_acc: string;
-  to_bank: string;
-  is_bankin: 1 | 0;
+  to_cust_name?: string;
+  to_acc?: string;
+  to_bank?: string;
+  is_bankin?: 1 | 0;
+  payee_id?: number;
 };
 
 export type TemplateList = {
