@@ -1,5 +1,5 @@
 "use client";
-import React, { Key } from "react";
+import React, { Key, ReactNode } from "react";
 import { fetchLocations } from "@/actions/location";
 import { Location, LocationResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
@@ -18,8 +18,9 @@ import { LiaPhoneSolid } from "react-icons/lia";
 import { Icon } from "next/dist/lib/metadata/types/metadata-types";
 import { getComponentForName } from "../svg";
 import { Tabs } from "../ui/tabs";
-import GoogleMapReact from "google-map-react";
-import { BsMarkerTip } from "react-icons/bs";
+import { LuClock9, LuMail, LuMapPin, LuPhone } from "react-icons/lu";
+import { cn } from "@/lib/tailwindUtils";
+import { keys } from "lodash";
 import Map from "./map";
 const defaultProps = {
   center: { lat: 47.9221, lng: 106.9155 },
@@ -34,6 +35,10 @@ const BranchLocations = () => {
   const [mapCenter, setMapCenter] = useState(defaultProps.center);
   const [zoomLevel, setZoomLevel] = useState(defaultProps.zoom);
   const [count, setCount] = useState(0);
+  const [selected, setSelected] = useState("")
+  const onSelectionChange = (value:string) =>{
+    setSelected(value)
+  }
   useEffect(() => {
     fetchLocations().then((rsp) => {
       var response = processResponse(rsp) as LocationResponse;
@@ -53,18 +58,19 @@ const BranchLocations = () => {
 
   console.log("branches: ", branches);
   return (
-    <div className="flex flex-row space-x-lg">
-      <div className="min-w-[550px] h-screen w-1/3">
+    <div className="flex flex-row">
+      <div className="min-w-[550px] h-screen w-1/3 px-md">
         <Tabs
           fullWidth
           onSelectionChange={(key: Key) => setTab(key as string)}
           selectedKey={tab}
+          className="border-1 border-content4 rounded-md"
         >
           <Tab key="branch" title="Branch">
-            {Array.isArray(branches) && <LocationList locations={branches} />}
+            {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange}/>}
           </Tab>
           <Tab key="atm" title="ATM">
-            {Array.isArray(atm) && <LocationList locations={atm} />}
+            {Array.isArray(atm) && <LocationList locations={atm} onChange={onSelectionChange}/>}
           </Tab>
         </Tabs>
       </div>
@@ -111,37 +117,55 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
   return (
     <div className="w-full h-screen overflow-y-auto custom-scrollbar">
       <Listbox
-        disallowEmptySelection
-        aria-label="Single selection example"
+        className="mr-sm"
+        itemClasses={{
+          selectedIcon: cn(
+            "w-[0px]"
+          ),
+        }}
+        hideSelectedIcon={false}
         selectionMode="single"
-        variant="flat"
+        aria-label="Multiple selection example"
+        selectedKeys={selected}
+        onSelectionChange={onHandleChange}
       >
         {locations.map((loc, index) => (
           <ListboxItem
-            className="py-sm pr-sm "
-            key={index}
+            classNames={{
+              base: cn(
+                "-px-md",
+                "p-0 my-sm gap-0 rounded-md  transition-all duration-200",
+                "hover:scale-105 hover:shadow-lg hover:border-1 hover:border-primary",
+                "focus:border-1 focus:border-primary",
+              ),
+            }}
+            key={loc.loc_code}
             textValue={loc.loc_name}
           >
             <LocItem key={loc.loc_code} location={loc} />
-          </ListboxItem>
+          </ListboxItem >
         ))}
       </Listbox>
     </div>
   );
 };
+
 function LocItem({ location }: { location: Location }) {
   return (
-    <Card shadow="sm" className="cursor-pointer">
-      <CardBody className="p-0 flex lg:flex-row h-full">
+    <Card
+      shadow="sm"
+      className="group bg-white !rounded-md md:flex-row"
+    >
+      <CardBody className="flex lg:flex-row h-full p-0 group rounded-none">
         <div className="h-full basis-1/3 flex">
           <Image
             isZoomed
             src={location.img_url}
             alt={location.loc_name}
-            className="w-full h-full object-cover rounded-r-none"
+            className="w-full h-full object-cover rounded-sm"
             classNames={{
-              wrapper: "rounded-r-none h-full",
-              zoomedWrapper: "rounded-r-none h-full",
+              wrapper: "rounded-none h-full",
+              zoomedWrapper: "rounded-none h-full",
             }}
           />
         </div>
@@ -173,7 +197,7 @@ function LocItem({ location }: { location: Location }) {
           <div className="flex flex-row mb-sm items-center">
             <div className="border-l-2 border-bogdPrimary h-6 mr-sm"></div>
             <div className="font-semibold text-lg">{location.loc_name}</div>
-            <div className="flex-1 border-b-1 border-gray-300 ml-sm"></div>
+            <div className="flex-1 border-b border-gray-300 ml-sm"></div>
           </div>
           <Row icon={"LuMapPin"} text={location.address} />
           <Row icon={"LuClock9"} text={location.bus_hours} />
@@ -197,25 +221,22 @@ function LocItem({ location }: { location: Location }) {
 
       </CardBody>
     </Card>
+
   );
 }
 export const Row = ({
-  icon,
+  icon = undefined,
   text,
 }: {
-  text: String;
-  icon: string;
+  text?: String;
+  icon?: ReactNode;
   className?: String;
 }) => {
   const ItemIcon = getComponentForName(icon);
   return(
     <div className={"flex flex-row gap-sm items-center pb-xs"}>
-      {ItemIcon && (
-        <div className="text-bogdPrimary">
-          <ItemIcon size={18} strokeWidth={1.5} />
-        </div>
-      )}
-      {text}
+      {icon && <div className="text-bogdPrimary">{icon}</div>}
+      <div>{text}</div>
     </div>
   );
 };

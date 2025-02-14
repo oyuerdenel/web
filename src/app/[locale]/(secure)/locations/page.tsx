@@ -5,9 +5,11 @@ import { useTranslations } from "next-intl";
 export default function Page() {
   const t = useTranslations("global");
   return( 
-    <>  
-      <PageTitle>{t("branches")}</PageTitle>
+    <div className="-m-sm sm:-m-md bg-content2">  
+      <div className="pt-md px-md justify-center">
+        <PageTitle>{t("branches")}</PageTitle>
+      </div>
       <BranchLocations/>
-    </>
+    </div>
   )
 }
