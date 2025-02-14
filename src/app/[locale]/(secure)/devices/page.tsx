@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import Devices from "@/components/page/devices/devices";
 import { fetchDevices } from "@/actions/device";
+import PageTitle from "@/components/atom/page-title";
 
 export default async function DevicesPage() {
   const t = await getTranslations("devices");
@@ -23,7 +24,7 @@ export default async function DevicesPage() {
 
   return (
     <main className="container ">
-      <h3>{t("my-devices")}</h3>
+      <PageTitle>{t("my-devices")}</PageTitle>
       <Suspense>
         <Devices devices={devices} removeLabel={t("remove")} />
       </Suspense>

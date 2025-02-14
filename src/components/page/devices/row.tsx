@@ -9,6 +9,7 @@ import { Device } from "@/lib/data/types";
 import { useAuth } from "@/components/context/auth";
 import { AuthError, processResponse } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { TableCell, TableRow } from "@/components/ui/table";
 
 const appImages: {
   [key: string]: any;
@@ -39,16 +40,16 @@ export function DeviceRow({ device }: { device: Device }) {
   const t = useTranslations("global");
 
   return (
-    <tr key={device.uuid}>
-      <td>
+    <TableRow key={device.uuid}>
+      <TableCell>
         <Checkbox
           name="uuid"
           value={device.uuid}
           readOnly={device.is_current}
           disabled={device.is_current}
         />
-      </td>
-      <td>
+      </TableCell>
+      <TableCell>
         <div className="w-9 h-9 relative">
           <Os
             className="absolute bottom-0 right-0"
@@ -59,13 +60,13 @@ export function DeviceRow({ device }: { device: Device }) {
             type={getBrowserType(device.device_name, device.app_version)}
           />
         </div>
-      </td>
-      <td>{device.device_name.substring(0, 25)}</td>
-      <td>{device.os_version}</td>
-      <td>{device.ip_address}</td>
-      <td>{device.last_used}</td>
+      </TableCell>
+      <TableCell>{device.device_name.substring(0, 25)}</TableCell>
+      <TableCell>{device.os_version}</TableCell>
+      <TableCell>{device.ip_address}</TableCell>
+      <TableCell>{device.last_used}</TableCell>
       {!device.is_current && (
-        <td>
+        <TableCell>
           <RemoveButton
             onPress={async () => {
               try {
@@ -83,9 +84,9 @@ export function DeviceRow({ device }: { device: Device }) {
           >
             {t("remove")}
           </RemoveButton>
-        </td>
+        </TableCell>
       )}
-    </tr>
+    </TableRow>
   );
 }
 
