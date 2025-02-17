@@ -55,8 +55,6 @@ const BranchLocations = () => {
     setCount((count) => count + 1);
     // eslint-disable-next-line
   }, []);
-
-  console.log("branches: ", branches);
   return (
     <div className="flex flex-row">
       <div className="min-w-[550px] h-screen w-1/3 px-md">
@@ -75,7 +73,7 @@ const BranchLocations = () => {
         </Tabs>
       </div>
       <div className="w-2/3 h-screen">
-        <Map locations={branches} />
+        {/* <Map locations={branches} /> */}
       </div>
     </div>
   );
@@ -147,6 +145,8 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
         ))}
       </Listbox>
     </div>
+
+
   );
 };
 

@@ -1,7 +1,7 @@
 "use client";
 import { Location } from "@/lib/data/types";
 import GoogleMapReact from "google-map-react";
-import { Component, ErrorInfo } from "react";
+import { Component } from "react";
 
 function CustomMarker({ lat, lng }: { lat: number; lng: number }) {
   return (
@@ -14,17 +14,21 @@ const defaultProps = {
   zoom: 13,
 };
 
-export default class Map extends Component {
+interface MapProps {
+  locations?: Location[];
+}
+
+export default class Map extends Component<MapProps> {
   static defaultProps = defaultProps;
 
-  constructor(props: any) {
+  constructor(props: MapProps) {
     super(props);
 
     this.renderMarkers = this.renderMarkers.bind(this);
   }
 
   renderMarkers = ({ map, maps }: { map: any; maps: any }) => {
-    (this.props.locations as Location[] | undefined)?.forEach((branch) => {
+    this.props.locations?.forEach((branch) => {
       new maps.Marker({
         position: { lat: branch.latitude, lng: branch.longitude },
         map,
@@ -45,7 +49,7 @@ export default class Map extends Component {
           yesIWantToUseGoogleMapApiInternals
           onGoogleApiLoaded={this.renderMarkers}
         >
-          {(this.props.locations as Location[] | undefined)?.map((branch) => (
+          {this.props.locations?.map((branch) => (
             <CustomMarker key={branch.loc_code} lat={branch.latitude} lng={branch.longitude} />
           ))}
         </GoogleMapReact>
