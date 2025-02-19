@@ -32,9 +32,6 @@ const BranchLocations = () => {
   const [atm, setAtms] = useState(undefined as Location[] | undefined);
   const [tab, setTab] = useState("branch");
   const [load, setLoad] = useState(false);
-  const [mapCenter, setMapCenter] = useState(defaultProps.center);
-  const [zoomLevel, setZoomLevel] = useState(defaultProps.zoom);
-  const [count, setCount] = useState(0);
   const [selected, setSelected] = useState("")
   const onSelectionChange = (value:string) =>{
     setSelected(value)
@@ -51,20 +48,16 @@ const BranchLocations = () => {
     });
     // eslint-disable-next-line
   }, []);
-  useEffect(() => {
-    setCount((count) => count + 1);
-    // eslint-disable-next-line
-  }, []);
   return (
     <div className="flex flex-row">
-      <div className="min-w-[550px] h-screen w-1/3 px-md">
+      <div className="min-w-[550px] h-screen w-1/3">
         <Tabs
           fullWidth
           onSelectionChange={(key: Key) => setTab(key as string)}
           selectedKey={tab}
-          className="border-1 border-content4 rounded-md"
+          className="px-md"
         >
-          <Tab key="branch" title="Branch">
+          <Tab key="branch" title="Branch" >
             {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange}/>}
           </Tab>
           <Tab key="atm" title="ATM">
@@ -115,26 +108,32 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
   return (
     <div className="w-full h-screen overflow-y-auto custom-scrollbar">
       <Listbox
-        className="mr-sm"
-        itemClasses={{
-          selectedIcon: cn(
-            "w-[0px]"
-          ),
-        }}
         hideSelectedIcon={false}
         selectionMode="single"
         aria-label="Multiple selection example"
         selectedKeys={selected}
         onSelectionChange={onHandleChange}
+        className="space-y-md"
+        classNames={{
+          list:cn(
+            "px-md pb-md gap-md"
+          )
+        }}
+        itemClasses={{
+          selectedIcon: cn(
+            "w-[0px]"
+          ),
+        }}
+        
       >
         {locations.map((loc, index) => (
           <ListboxItem
             classNames={{
               base: cn(
-                "-px-md",
-                "p-0 my-sm gap-0 rounded-md  transition-all duration-200",
-                "hover:scale-105 hover:shadow-lg hover:border-1 hover:border-primary",
-                "focus:border-1 focus:border-primary",
+                "bg-transparent",
+                "rounded-md p-0 gap-0",
+                "data-[focus=true]:bg-transparent data-[focus=true]:border-1 data-[focus=true]:border-primary data-[focus=true]:scale-100",
+                "data-[hover=true]:bg-transparent data-[hover=true]:scale-105 data-[hover=true]:shadow-lg data-[hover=true]:border-1 data-[hover=true]:border-primary"
               ),
             }}
             key={loc.loc_code}
@@ -156,15 +155,15 @@ function LocItem({ location }: { location: Location }) {
       shadow="sm"
       className="group bg-white !rounded-md md:flex-row"
     >
-      <CardBody className="flex lg:flex-row h-full p-0 group rounded-none">
-        <div className="h-full basis-1/3 flex">
+      <CardBody className="flex lg:flex-row items-center h-full p-0 group rounded-none">
+        <div className="lg:h-full h-[16rem] basis-1/3 flex-1 grow ">
           <Image
             isZoomed
             src={location.img_url}
             alt={location.loc_name}
-            className="w-full h-full object-cover rounded-sm"
             classNames={{
-              wrapper: "rounded-none h-full",
+              img:"w-full h-full object-cover rounded-sm overflow-visible flex-1 grow",
+              wrapper: "rounded-none h-full object-cover flex-1 grow",
               zoomedWrapper: "rounded-none h-full",
             }}
           />

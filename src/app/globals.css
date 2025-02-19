@@ -7,11 +7,11 @@
   src: url(../../public/fonts/bogd.ttf) format('ttf');
 }
 .custom-scrollbar::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: hsl(219, 8%, 36%);
+  background-color: #8c8c8c;
   border-radius: 6px;
 }
 
