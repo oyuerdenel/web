@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef } from "react";
 
 import "./map.css";
 
-const GOOGLE_MAP_ID = "YOUR_GOOGLE_MAP_ID";
+const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string;
+const GOOGLE_MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAP_ID;
 
 function CustomMarker({ lat, lng }: { lat: number; lng: number }) {
   return (
@@ -86,7 +87,7 @@ const Map = ({ branches, atms }: MapProps) => {
     <div style={{ height: "100vh", width: "100%" }}>
       <GoogleMapReact
         bootstrapURLKeys={{
-          key: "AIzaSyDeFR64a3hruFuNDl3_vZcjNfYVVJYVd10",
+          key: GOOGLE_MAPS_API_KEY,
           libraries: ["core", "marker"]
         }}
         options={{ mapId: GOOGLE_MAP_ID }}
