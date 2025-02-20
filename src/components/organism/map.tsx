@@ -1,7 +1,11 @@
 "use client";
 import { Location } from "@/lib/data/types";
 import GoogleMapReact from "google-map-react";
-import { Component } from "react";
+import { useCallback, useEffect, useRef } from "react";
+
+import "./map.css";
+
+const GOOGLE_MAP_ID = "YOUR_GOOGLE_MAP_ID";
 
 function CustomMarker({ lat, lng }: { lat: number; lng: number }) {
   return (
@@ -15,45 +19,92 @@ const defaultProps = {
 };
 
 interface MapProps {
-  locations?: Location[];
+  branches?: Location[];
+  atms?: Location[];
 }
 
-export default class Map extends Component<MapProps> {
-  static defaultProps = defaultProps;
+const Map = ({ branches, atms }: MapProps) => {
 
-  constructor(props: MapProps) {
-    super(props);
+  const mapRef = useRef(null);
+  const markersRef = useRef([] as any[]); // Store multiple markers
 
-    this.renderMarkers = this.renderMarkers.bind(this);
+  const handleApiLoaded = async ({ map, maps }: { map: any; maps: any }) => {
+    console.log("handleApiLoaded");
+    mapRef.current = map;
+
+    const { AdvancedMarkerElement } = await window.google.maps.importLibrary("marker");
+
+    updateMarkers(mapRef.current, AdvancedMarkerElement, branches, atms);
   }
 
-  renderMarkers = ({ map, maps }: { map: any; maps: any }) => {
-    this.props.locations?.forEach((branch) => {
-      new maps.Marker({
+  const updateMarkers = (map: any, AdvancedMarkerElement: any, branches?: Location[], atms?: Location[]) => {
+
+    markersRef.current.forEach(marker => marker.setMap(null));
+    markersRef.current = [];
+
+
+    branches?.forEach((branch) => {
+      const beachFlagImg = document.createElement('img');
+      beachFlagImg.src = '/images/logo-48.png';
+
+      const marker = new AdvancedMarkerElement({
         position: { lat: branch.latitude, lng: branch.longitude },
         map,
         title: branch.loc_name,
+        content: beachFlagImg
       });
+
+      markersRef.current.push(marker);
     });
 
-    this.forceUpdate();
+
+    atms?.forEach((atm) => {
+
+      const marker = new AdvancedMarkerElement({
+        position: { lat: atm.latitude, lng: atm.longitude },
+        map,
+        title: atm.loc_name,
+        content: buildAtmContent()
+      });
+
+      markersRef.current.push(marker);
+    });
   };
 
-  render() {
-    return (
-      <div style={{ height: "100vh", width: "100%" }}>
-        <GoogleMapReact
-          bootstrapURLKeys={{ key: "AIzaSyDeFR64a3hruFuNDl3_vZcjNfYVVJYVd10" }}
-          defaultCenter={defaultProps.center}
-          defaultZoom={defaultProps.zoom}
-          yesIWantToUseGoogleMapApiInternals
-          onGoogleApiLoaded={this.renderMarkers}
-        >
-          {this.props.locations?.map((branch) => (
-            <CustomMarker key={branch.loc_code} lat={branch.latitude} lng={branch.longitude} />
-          ))}
-        </GoogleMapReact>
-      </div>
-    );
-  }
+
+  useEffect(() => {
+    // @ts-ignore
+    if (mapRef.current && window.google?.maps) {
+      // @ts-ignore
+      window.google.maps.importLibrary("marker").then(({ AdvancedMarkerElement }: { AdvancedMarkerElement: any }) => {
+        updateMarkers(mapRef.current, AdvancedMarkerElement, branches, atms);
+      });
+    }
+  }, [branches, atms]);
+
+  return (
+    <div style={{ height: "100vh", width: "100%" }}>
+      <GoogleMapReact
+        bootstrapURLKeys={{
+          key: "AIzaSyDeFR64a3hruFuNDl3_vZcjNfYVVJYVd10",
+          libraries: ["core", "marker"]
+        }}
+        options={{ mapId: GOOGLE_MAP_ID }}
+        defaultCenter={defaultProps.center}
+        defaultZoom={defaultProps.zoom}
+        yesIWantToUseGoogleMapApiInternals
+        onGoogleApiLoaded={handleApiLoaded} />
+    </div>
+  );
 }
+
+
+const buildAtmContent = () => {
+  const content = document.createElement("div");
+  content.classList.add("atm");
+  content.innerHTML = `ATM`
+
+  return content;
+}
+
+export default Map;

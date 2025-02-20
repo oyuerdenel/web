@@ -33,7 +33,7 @@ const BranchLocations = () => {
   const [tab, setTab] = useState("branch");
   const [load, setLoad] = useState(false);
   const [selected, setSelected] = useState("")
-  const onSelectionChange = (value:string) =>{
+  const onSelectionChange = (value: string) => {
     setSelected(value)
   }
   useEffect(() => {
@@ -58,15 +58,15 @@ const BranchLocations = () => {
           className="px-md"
         >
           <Tab key="branch" title="Branch" >
-            {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange}/>}
+            {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange} />}
           </Tab>
           <Tab key="atm" title="ATM">
-            {Array.isArray(atm) && <LocationList locations={atm} onChange={onSelectionChange}/>}
+            {Array.isArray(atm) && <LocationList locations={atm} onChange={onSelectionChange} />}
           </Tab>
         </Tabs>
       </div>
       <div className="w-2/3 h-screen">
-        {/* <Map locations={branches} /> */}
+        <Map branches={branches} atms={atm} />
       </div>
     </div>
   );
@@ -115,7 +115,7 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
         onSelectionChange={onHandleChange}
         className="space-y-md"
         classNames={{
-          list:cn(
+          list: cn(
             "px-md pb-md gap-md"
           )
         }}
@@ -124,7 +124,7 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
             "w-[0px]"
           ),
         }}
-        
+
       >
         {locations.map((loc, index) => (
           <ListboxItem
@@ -153,7 +153,7 @@ function LocItem({ location }: { location: Location }) {
   return (
     <Card
       shadow="sm"
-      className="group bg-white !rounded-md md:flex-row"
+      className="group bg-default-50 !rounded-md md:flex-row"
     >
       <CardBody className="flex lg:flex-row items-center h-full p-0 group rounded-none">
         <div className="lg:h-full h-[16rem] basis-1/3 flex-1 grow ">
@@ -162,7 +162,7 @@ function LocItem({ location }: { location: Location }) {
             src={location.img_url}
             alt={location.loc_name}
             classNames={{
-              img:"w-full h-full object-cover rounded-sm overflow-visible flex-1 grow",
+              img: "w-full h-full object-cover rounded-sm overflow-visible flex-1 grow",
               wrapper: "rounded-none h-full object-cover flex-1 grow",
               zoomedWrapper: "rounded-none h-full",
             }}
