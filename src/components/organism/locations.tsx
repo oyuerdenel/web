@@ -32,9 +32,17 @@ const BranchLocations = () => {
   const [atm, setAtms] = useState(undefined as Location[] | undefined);
   const [tab, setTab] = useState("branch");
   const [load, setLoad] = useState(false);
-  const [selected, setSelected] = useState("")
+  const [selected, setSelected] = useState(null as Location | null)
+  const [hovered, setHovered] = useState(null as Location | null)
   const onSelectionChange = (value: string) => {
-    setSelected(value)
+    const [type, code] = value.split('_');
+    let loc = null;
+    if(type.toLocaleLowerCase() == 'br') {
+      loc = branches?.find(loc => loc.loc_code == code) || null;
+    } else {
+      loc = atm?.find(loc => loc.loc_code == code) || null;
+    }
+    setSelected(loc)
   }
   useEffect(() => {
     fetchLocations().then((rsp) => {
@@ -48,6 +56,16 @@ const BranchLocations = () => {
     });
     // eslint-disable-next-line
   }, []);
+
+  const handleItemClicked = (item: Location) => {
+    console.log("loc type: ", item.loc_type);
+    setSelected(item);
+  }
+
+  const handleItemHover = (item?: Location) => {
+    setHovered(item || null);
+  }
+
   return (
     <div className="flex flex-row">
       <div className="min-w-[550px] h-screen w-1/3">
@@ -58,15 +76,15 @@ const BranchLocations = () => {
           className="px-md"
         >
           <Tab key="branch" title="Branch" >
-            {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange} />}
+            {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
           <Tab key="atm" title="ATM">
-            {Array.isArray(atm) && <LocationList locations={atm} onChange={onSelectionChange} />}
+            {Array.isArray(atm) && <LocationList locations={atm} onChange={onSelectionChange} onHover={handleItemHover}  selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
         </Tabs>
       </div>
       <div className="w-2/3 h-screen">
-        <Map branches={branches} atms={atm} />
+        <Map branches={branches} atms={atm} onItemClicked={handleItemClicked} selected={selected} hovered={hovered} />
       </div>
     </div>
   );
@@ -83,6 +101,10 @@ function Loc({ location }: { location: Location }) {
   let endTime = '';
   if (lastHours) {
     endTime = lastHours[0].split('-')[1];
+export const LocationList = ({ locations, onChange, onHover = () => { }, selected = "" }: { locations: Location[], onChange: (value: string) => void, onHover?: (value?: Location) => void, selected?: string }) => {
+  const onHandleChange = (keys: any) => {
+    const value = Array.from(keys)[0] as string;
+    onChange(value);
   }
 
   const [endHour, endMinute] = endTime.split(':').map(Number);
@@ -108,10 +130,10 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
   return (
     <div className="w-full h-screen overflow-y-auto custom-scrollbar">
       <Listbox
-        hideSelectedIcon={false}
-        selectionMode="single"
+        hideSelectedIcon={true}
         aria-label="Multiple selection example"
-        selectedKeys={selected}
+        selectedKeys={[selected]}
+        selectionMode="single"
         onSelectionChange={onHandleChange}
         className="space-y-md"
         classNames={{
@@ -126,18 +148,20 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
         }}
 
       >
-        {locations.map((loc, index) => (
+        {locations.map((loc) => (
           <ListboxItem
             classNames={{
               base: cn(
                 "bg-transparent",
                 "rounded-md p-0 gap-0",
-                "data-[focus=true]:bg-transparent data-[focus=true]:border-1 data-[focus=true]:border-primary data-[focus=true]:scale-100",
-                "data-[hover=true]:bg-transparent data-[hover=true]:scale-105 data-[hover=true]:shadow-lg data-[hover=true]:border-1 data-[hover=true]:border-primary"
+                " data-[selected=true]:scale-105 data-[selected=true]:shadow-lg data-[selected=true]:border-1 data-[selected=true]:border-primary",
+                "data-[hover=true]:scale-105 data-[hover=true]:shadow-lg data-[hover=true]:border-1 data-[hover=true]:border-primary"
               ),
             }}
-            key={loc.loc_code}
+            key={`${loc.loc_type}_${loc.loc_code}`}
             textValue={loc.loc_name}
+            onMouseEnter={() => onHover(loc)}
+            onMouseLeave={() => onHover()}
           >
             <LocItem key={loc.loc_code} location={loc} />
           </ListboxItem >

@@ -1,7 +1,7 @@
 "use client";
 import { Location } from "@/lib/data/types";
 import GoogleMapReact from "google-map-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import "./map.css";
 
@@ -22,12 +22,24 @@ const defaultProps = {
 interface MapProps {
   branches?: Location[];
   atms?: Location[];
+  selected?: Location | undefined;
+  hovered?: Location | undefined;
+  onItemClicked?: (item: Location) => void
 }
 
-const Map = ({ branches, atms }: MapProps) => {
-
+const Map = ({ branches, atms, selected, hovered, onItemClicked = (item: Location) => { } }: MapProps) => {
+  const [center, setCenter] = useState(defaultProps.center);
   const mapRef = useRef(null);
   const markersRef = useRef([] as any[]); // Store multiple markers
+
+  useEffect(() => {
+    changeSelectedMarkerCss(selected);
+  }, [selected]);
+
+
+  useEffect(() => {
+    changeHoveredMarkerCss(hovered);
+  }, [hovered]);
 
   const handleApiLoaded = async ({ map, maps }: { map: any; maps: any }) => {
     console.log("handleApiLoaded");
@@ -47,6 +59,8 @@ const Map = ({ branches, atms }: MapProps) => {
     branches?.forEach((branch) => {
       const beachFlagImg = document.createElement('img');
       beachFlagImg.src = '/images/logo-48.png';
+      beachFlagImg.classList.add("marker");
+      beachFlagImg.id = `marker_br_${branch.loc_code}`;
 
       const marker = new AdvancedMarkerElement({
         position: { lat: branch.latitude, lng: branch.longitude },
@@ -54,23 +68,50 @@ const Map = ({ branches, atms }: MapProps) => {
         title: branch.loc_name,
         content: beachFlagImg
       });
+      marker.addListener('click', handleMarkerClicked(branch));
 
       markersRef.current.push(marker);
     });
 
 
     atms?.forEach((atm) => {
-
       const marker = new AdvancedMarkerElement({
         position: { lat: atm.latitude, lng: atm.longitude },
         map,
         title: atm.loc_name,
-        content: buildAtmContent()
+        content: buildAtmContent(atm.loc_code)
       });
 
+      marker.addListener('click', handleMarkerClicked(atm));
       markersRef.current.push(marker);
     });
   };
+
+  const handleMarkerClicked = (item: Location) => () => {
+    changeSelectedMarkerCss(item);
+    onItemClicked(item);
+  }
+
+  const changeSelectedMarkerCss = (loc: Location | undefined) => {
+
+    window.document.querySelectorAll(".marker").forEach(el => {
+      el.classList.remove("selected");
+    });
+
+    if (loc) {
+      setCenter({ lat: loc.latitude, lng: loc.longitude });
+      window.document.getElementById(`marker_${loc.loc_type.toLowerCase()}_${loc.loc_code}`)?.classList.add("selected");
+    }
+  }
+
+  const changeHoveredMarkerCss = (loc: Location | undefined) => {
+    window.document.querySelectorAll(".marker").forEach(el => {
+      el.classList.remove("hovered");
+    });
+
+    if (loc) window.document.getElementById(`marker_${loc.loc_type.toLowerCase()}_${loc.loc_code}`)?.classList.add("hovered");
+  }
+
 
 
   useEffect(() => {
@@ -93,6 +134,7 @@ const Map = ({ branches, atms }: MapProps) => {
         options={{ mapId: GOOGLE_MAP_ID }}
         defaultCenter={defaultProps.center}
         defaultZoom={defaultProps.zoom}
+        center={center}
         yesIWantToUseGoogleMapApiInternals
         onGoogleApiLoaded={handleApiLoaded} />
     </div>
@@ -100,9 +142,11 @@ const Map = ({ branches, atms }: MapProps) => {
 }
 
 
-const buildAtmContent = () => {
+const buildAtmContent = (id: string = "") => {
   const content = document.createElement("div");
   content.classList.add("atm");
+  content.classList.add("marker");
+  content.id = `marker_atm_${id}`;
   content.innerHTML = `ATM`
 
   return content;

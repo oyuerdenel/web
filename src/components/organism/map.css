@@ -5,3 +5,11 @@
   background-color:  hsl(var(--bogd-background));
   padding: 3px;
 }
+
+.hovered, .marker:hover {
+  transform: scale(1.2);
+}
+
+.selected {
+  transform: scale(1.2);
+}
