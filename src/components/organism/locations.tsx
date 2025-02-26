@@ -35,6 +35,7 @@ const BranchLocations = () => {
   const [selected, setSelected] = useState(null as Location | null)
   const [hovered, setHovered] = useState(null as Location | null)
   const onSelectionChange = (value: string) => {
+    if(!value) return;
     const [type, code] = value.split('_');
     let loc = null;
     if(type.toLocaleLowerCase() == 'br') {
