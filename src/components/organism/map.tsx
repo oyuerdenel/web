@@ -44,6 +44,10 @@ const Map = ({ branches, atms, selected, hovered, onItemClicked = (item: Locatio
   const handleApiLoaded = async ({ map, maps }: { map: any; maps: any }) => {
     mapRef.current = map;
 
+    //@ts-ignore
+    if (!window.google) return;
+
+    //@ts-ignore
     const { AdvancedMarkerElement } = await window.google.maps.importLibrary("marker");
 
     updateMarkers(mapRef.current, AdvancedMarkerElement, branches, atms);
