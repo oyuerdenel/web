@@ -1,7 +1,7 @@
 "use client";
-import React, { Key, ReactNode } from "react";
+import React, { forwardRef, Key, MutableRefObject, ReactNode, useCallback, useRef } from "react";
 import { fetchLocations } from "@/actions/location";
-import { Location, LocationResponse } from "@/lib/data/types";
+import { Location, LocationResponse, LocationTypes } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import {
   Card,
@@ -20,7 +20,6 @@ import { getComponentForName } from "../svg";
 import { Tabs } from "../ui/tabs";
 import { LuClock9, LuMail, LuMapPin, LuPhone } from "react-icons/lu";
 import { cn } from "@/lib/tailwindUtils";
-import { keys } from "lodash";
 import Map from "./map";
 const defaultProps = {
   center: { lat: 47.9221, lng: 106.9155 },
@@ -34,11 +33,20 @@ const BranchLocations = () => {
   const [load, setLoad] = useState(false);
   const [selected, setSelected] = useState(null as Location | null)
   const [hovered, setHovered] = useState(null as Location | null)
-  const onSelectionChange = (value: string) => {
-    if(!value) return;
+
+  const tabRef = useRef(tab);
+  const branchRef = useRef(null); // Store refs for each item
+  const atmRef = useRef(null); // Store refs for each item
+
+  useEffect(() => {
+    tabRef.current = tab;
+  }, [tab]);
+
+  const handleSelectionChange = (value: string) => {
+    if (!value) return;
     const [type, code] = value.split('_');
     let loc = null;
-    if(type.toLocaleLowerCase() == 'br') {
+    if (type.toUpperCase() == LocationTypes.BRANCH) {
       loc = branches?.find(loc => loc.loc_code == code) || null;
     } else {
       loc = atm?.find(loc => loc.loc_code == code) || null;
@@ -49,18 +57,49 @@ const BranchLocations = () => {
     fetchLocations().then((rsp) => {
       var response = processResponse(rsp) as LocationResponse;
       const branchData = response.loc_list.filter(
-        (loc) => loc.loc_type === "BR"
+        (loc) => loc.loc_type === LocationTypes.BRANCH
       );
       setBranches(branchData);
-      setAtms(response.loc_list.filter((loc) => loc.loc_type == "ATM"));
+      setAtms(response.loc_list.filter((loc) => loc.loc_type == LocationTypes.ATM));
       setLoad(true);
     });
     // eslint-disable-next-line
   }, []);
 
+  const scrollToItem = (ref: MutableRefObject<any>, index: number) => {
+    if (ref?.current) {
+      const items = ref.current.querySelectorAll("[role='option']");
+      if (items[index]) {
+        items[index].scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }
+    }
+  };
+
   const handleItemClicked = (item: Location) => {
+    if (item?.loc_type == LocationTypes.BRANCH && branches) {
+      if (tabRef.current !== "branch") {
+        setTab("branch");
+      }
+      scrollToItem(branchRef, branches.indexOf(item));
+    } else if (item?.loc_type == LocationTypes.ATM && atm) {
+      if (tabRef.current !== "atm") {
+        setTab("atm");
+      }
+      scrollToItem(atmRef, atm.indexOf(item));
+    }
     setSelected(item);
-  }
+  };
+
+  useEffect(() => {
+    if (tab === "branch" && selected && branches) {
+      scrollToItem(branchRef, branches.indexOf(selected));
+    } else if (tab === "atm" && selected && atm) {
+      scrollToItem(atmRef, atm.indexOf(selected));
+    }
+  }, [tab, selected]); // Runs after `tab` changes
 
   const handleItemHover = (item?: Location) => {
     setHovered(item || null);
@@ -76,15 +115,15 @@ const BranchLocations = () => {
           className="px-md"
         >
           <Tab key="branch" title="Branch" >
-            {Array.isArray(branches) && <LocationList locations={branches} onChange={onSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
+            {Array.isArray(branches) && <LocationList ref={branchRef} locations={branches} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
           <Tab key="atm" title="ATM">
-            {Array.isArray(atm) && <LocationList locations={atm} onChange={onSelectionChange} onHover={handleItemHover}  selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
+            {Array.isArray(atm) && <LocationList ref={atmRef} locations={atm} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
         </Tabs>
       </div>
       <div className="w-2/3 h-screen">
-        <Map branches={branches} atms={atm} onItemClicked={handleItemClicked} selected={selected} hovered={hovered} />
+        <Map branches={branches} atms={atm} onItemClicked={handleItemClicked} selected={selected || undefined} hovered={hovered || undefined} />
       </div>
     </div>
   );
@@ -101,7 +140,7 @@ function Loc({ location }: { location: Location }) {
   let endTime = '';
   if (lastHours) {
     endTime = lastHours[0].split('-')[1];
-export const LocationList = ({ locations, onChange, onHover = () => { }, selected = "" }: { locations: Location[], onChange: (value: string) => void, onHover?: (value?: Location) => void, selected?: string }) => {
+export const LocationList = forwardRef(({ locations, onChange, onHover = () => { }, selected = "" }: { locations: Location[], onChange: (value: string) => void, onHover?: (value?: Location) => void, selected?: string }, ref) => {
   const onHandleChange = (keys: any) => {
     const value = Array.from(keys)[0] as string;
     onChange(value);
@@ -128,7 +167,8 @@ export const LocationList = ({ locations, onChange, onHover = () => { }, selecte
 
 export const LocationList = ({ locations }: { locations: Location[] }) => {
   return (
-    <div className="w-full h-screen overflow-y-auto custom-scrollbar">
+    //@ts-ignore
+    <div ref={ref} className="w-full h-screen overflow-y-auto custom-scrollbar">
       <Listbox
         hideSelectedIcon={true}
         aria-label="Multiple selection example"
@@ -171,7 +211,7 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
 
 
   );
-};
+});
 
 function LocItem({ location }: { location: Location }) {
   return (

@@ -1,5 +1,5 @@
 "use client";
-import { Location } from "@/lib/data/types";
+import { Location, LocationTypes } from "@/lib/data/types";
 import GoogleMapReact from "google-map-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -59,7 +59,7 @@ const Map = ({ branches, atms, selected, hovered, onItemClicked = (item: Locatio
       const beachFlagImg = document.createElement('img');
       beachFlagImg.src = '/images/logo-48.png';
       beachFlagImg.classList.add("marker");
-      beachFlagImg.id = `marker_br_${branch.loc_code}`;
+      beachFlagImg.id = `marker_${LocationTypes.BRANCH.toLowerCase()}_${branch.loc_code}`;
 
       const marker = new AdvancedMarkerElement({
         position: { lat: branch.latitude, lng: branch.longitude },
@@ -145,7 +145,7 @@ const buildAtmContent = (id: string = "") => {
   const content = document.createElement("div");
   content.classList.add("atm");
   content.classList.add("marker");
-  content.id = `marker_atm_${id}`;
+  content.id = `marker_${LocationTypes.ATM.toLowerCase()}_${id}`;
   content.innerHTML = `ATM`
 
   return content;
