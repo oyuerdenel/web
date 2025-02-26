@@ -59,7 +59,6 @@ const BranchLocations = () => {
   }, []);
 
   const handleItemClicked = (item: Location) => {
-    console.log("loc type: ", item.loc_type);
     setSelected(item);
   }
 

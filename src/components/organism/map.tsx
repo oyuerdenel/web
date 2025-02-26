@@ -42,7 +42,6 @@ const Map = ({ branches, atms, selected, hovered, onItemClicked = (item: Locatio
   }, [hovered]);
 
   const handleApiLoaded = async ({ map, maps }: { map: any; maps: any }) => {
-    console.log("handleApiLoaded");
     mapRef.current = map;
 
     const { AdvancedMarkerElement } = await window.google.maps.importLibrary("marker");
