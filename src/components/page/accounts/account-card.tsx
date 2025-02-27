@@ -171,7 +171,7 @@ export default function AccountCard({ account }: { account: Account }) {
 }
 
 
-const AccountDetailRow = ({ description, value, key }: { description: string, value: any, key: Key }) => {
+const AccountDetailRow = ({ description, value }: { description: string, value: any }) => {
   return (
     <div
       className="flex flex-row justify-between"
