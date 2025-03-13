@@ -287,11 +287,12 @@ export default function TransactionForm({
   };
 
   const handleIbanChange = (value: string) => {
+    const _iban = "MN" + value;
     setIban(value.toUpperCase());
-    if (confirmIban(value)) {
+    if (confirmIban(_iban)) {
       setIsIbanLoading(true);
       setIsLoading(true);
-      camIban(value)
+      camIban(_iban)
         .then(rsp => {
           if (rsp) {
             setAccountNo(rsp.acnt_code);
@@ -316,6 +317,13 @@ export default function TransactionForm({
       setSelectedBank(undefined);
     }
   }
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text");
+    const cleanIban = pasted.replace(/\s+/g, '').slice(2); // Remove first 2 chars
+    handleIbanChange(cleanIban);
+  };
 
   return (
     <div className="flex flex-row gap-md justify-center">
@@ -368,9 +376,11 @@ export default function TransactionForm({
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver")}</h2>
             <Input
-              placeholder="MN000000000000000000"
+              startContent={<div className="mt-lg">MN</div>}
+              placeholder="000000000000000000"
               label="IBAN"
-              isInvalid={!!iban && !confirmIban(iban)}
+              onPaste={handlePaste}
+              isInvalid={!!iban && !confirmIban("MN" + iban)}
               value={iban}
               onValueChange={handleIbanChange}
               isRequired={false}
