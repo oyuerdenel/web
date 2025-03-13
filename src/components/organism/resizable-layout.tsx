@@ -7,7 +7,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { cn } from "@heroui/react";
-import { SidebarObject, SidebarWithSection } from "@/types";
+import { SidebarWithSection } from "@/types";
 import SidebarMenu from "../molecules/sidemenu/sidemenu";
 import { usePathname } from "next/navigation";
 

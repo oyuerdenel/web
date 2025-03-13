@@ -74,10 +74,10 @@ export default function Links(
         link: "/contact",
         icon: "contact",
       },
-      {
-        name: t("FAQ"),
-        icon: "faq",
-      },
+      // {
+      //   name: t("FAQ"),
+      //   icon: "faq",
+      // },
     ]
   ];
   return links;
