@@ -24,6 +24,7 @@ import {
   EditPayeeRequestBody,
   EditTemplateBody,
   PendingTransactionUpdateRequest,
+  CamIbanResponse,
 } from "@/lib/data/types";
 import { fetchCurrencies } from "../public";
 import {
@@ -290,6 +291,14 @@ export async function approveTransaction(
   }
 
   return transfer(body, transactionFormData.bank == BOGD_BANK_BIC);
+}
+
+export async function camIban(iban: string) {
+  const camResponse = await Api.getCamIban(iban);
+  if (camResponse.success) {
+    return camResponse.data as CamIbanResponse;
+  }
+  return null;
 }
 
 export async function transfer(

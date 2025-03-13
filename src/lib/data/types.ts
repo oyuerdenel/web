@@ -85,7 +85,7 @@ export type EditTemplateBody = {
   to_acc?: string;
   from_acc?: string;
   description?: string;
-  template_id?: number
+  template_id?: number;
 };
 
 export type PendingTransactionUpdateRequest = {
@@ -145,6 +145,13 @@ export type CurrencyResponse = {
 
 export type TransactionResponse = {
   trans_id: number;
+};
+
+export type CamIbanResponse = {
+  acnt_name: string;
+  masked_name: string;
+  bic_code: string;
+  acnt_code: string;
 };
 
 export type TransactionRequestBody = {

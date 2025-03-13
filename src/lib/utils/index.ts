@@ -117,6 +117,19 @@ export var isCustomNumber = function isCustomNumber(n: any) {
 
 export class AuthError extends BogdError {}
 
+const ibanRegex = /^[A-Z]{2}[0-9]{18}$/;
+export function confirmIban(value: string) {
+  if (!ibanRegex.test(value)) return false;
+
+
+  const rearranged = value.slice(4) + value.slice(0, 4);
+  const numericIBAN = rearranged.replace(/[A-Z]/g, (char: string) => (char.charCodeAt(0) - 55).toString());
+  const remainder = BigInt(numericIBAN) % 97n;
+  return remainder === 1n;
+}
+
+export { ibanRegex };
+
 export enum ErrorCode {
   IncorrectUsernamePassword = "incorrect-username-password",
   UserNotFound = "user-not-found",

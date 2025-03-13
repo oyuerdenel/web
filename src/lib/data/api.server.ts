@@ -74,6 +74,18 @@ const Api = {
     }
   },
 
+  getCamIban: (iban: string) => {
+    try {
+      return callApi(APIS.CAM_IBAN, { iban });
+    } catch (e) {
+      if (e instanceof AuthError) {
+        redirect("/login");
+      } else {
+        throw e;
+      }
+    }
+  },
+
   getStatementByRange: (
     account_no: string,
     start_date: string,

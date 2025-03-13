@@ -52,13 +52,13 @@
     "month-expense": "Withdrawals this month",
     "copied": "copied",
     "change-account-name": "Change account name",
-    "see-account-details":"See account details",
+    "see-account-details": "See account details",
     "show-statement": "Go to statement",
     "transfer-from-this-account": "Transfer from account",
-    "iban":"IBAN",
-    "account":"account",
-    "see-account-number":"See account number",
-    "see-iban-number":"See IBAN number",
+    "iban": "IBAN",
+    "account": "account",
+    "see-account-number": "See account number",
+    "see-iban-number": "See IBAN number",
     "copy-account-number": "Copy account number",
     "copy-iban-number": "Copy IBAN number",
     "create-account-by-online": "Create account by online",
@@ -70,10 +70,10 @@
     "open-saving-by-online": "Open saving by online",
     "open-saving-description": "Bank services can be accessed quickly using Bogd Bank's Mobile Banking.",
     "open-saving": "Open saving",
-    "current":"Current",
-    "loan":"Loan",
-    "saving":"Savings",
-    "recent-transaction":"Recent transactions"
+    "current": "Current",
+    "loan": "Loan",
+    "saving": "Savings",
+    "recent-transaction": "Recent transactions"
   },
   "global": {
     "hide-sensitive-info": "Hide sensitive information",
@@ -148,7 +148,7 @@
     "change-theme": "Change theme",
     "change-locale": "Switch language",
     "copied": "copied",
-    "greeting":"Hello, welcome"
+    "greeting": "Hello, welcome"
   },
   "devices": {
     "my-devices": "My devices",
@@ -262,10 +262,11 @@
     "alert-bulk-transfer-issue-count-text": "You must fix the above errors on the excel to proceed with bulk transfer",
     "alert-bulk-transfer-otp-email-text": "Your OTP has been sent to <email></email>. Please enter this OTP in order to continue transaction.",
     "warning": "Warning",
-    "clear": "Clear"
+    "clear": "Clear",
+    "invalid-iban": "Invalid IBAN"
   },
   "statement": {
-    "statement":"Statement",
+    "statement": "Statement",
     "empty": "No statement found",
     "date": "Date",
     "amount": "Amount",
@@ -315,9 +316,9 @@
     "filter-placeholder-account": "ex:8001008888",
     "filter-placeholder-description": "Income",
     "filter-clear": "Clear",
-    "download-excel":"Excel",
-    "download-pdf":"PDF",
-    "print":"Print"
+    "download-excel": "Excel",
+    "download-pdf": "PDF",
+    "print": "Print"
   },
   "bpay": {
     "loading": "Loading",

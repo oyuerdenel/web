@@ -16,6 +16,7 @@ import { useFormState } from "react-dom";
 import {
   ApproveTransactionResponse,
   TransactionFormResponse,
+  camIban,
   doTransaction,
 } from "@/actions/transfer";
 import { fetchAccountName, fetchAccounts } from "@/actions/account";
@@ -36,7 +37,7 @@ import { AccountSelect, BankSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import ConfirmForm from "./confirm-form";
-import { AuthError, BogdError, ErrorCode, formatNumber } from "@/lib/utils";
+import { AuthError, BogdError, confirmIban, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC } from "@/global";
@@ -70,7 +71,7 @@ export default function TransactionForm({
   defaultAccount,
   defaultToAccountNo,
   defaultToBank,
-  onDataChange = (data: Transfer) => {},
+  onDataChange = (data: Transfer) => { },
 }: {
   defaultAccount?: string;
   defaultToAccountNo?: string;
@@ -98,12 +99,15 @@ export default function TransactionForm({
 
   const [fee, setFee] = useState(blankFee);
   const [isLoading, setIsLoading] = useState(false);
+  const [isIbanLoading, setIsIbanLoading] = useState(false);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [approveVisible, setApproveVisible] = useState(false);
   const [finishedModalVisible, setFinishedModalVisible] = useState(false);
   const [finishSuccess, setFinishSuccess] = useState(false);
   const [finishMessage, setFinishMessage] = useState("");
   const { onOpenAuthRequiredModal } = useAuth();
+
+  const [iban, setIban] = useState("");
 
   var router = useRouter();
   var formResponse: TransactionFormResponse;
@@ -282,6 +286,37 @@ export default function TransactionForm({
     setFinishMessage("");
   };
 
+  const handleIbanChange = (value: string) => {
+    setIban(value.toUpperCase());
+    if (confirmIban(value)) {
+      setIsIbanLoading(true);
+      setIsLoading(true);
+      camIban(value)
+        .then(rsp => {
+          if (rsp) {
+            setAccountNo(rsp.acnt_code);
+            setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
+            (fetchBanks() as Promise<BogdResponse<Bank[]>>).then((bank_rsp) => {
+              const banks = processResponse(bank_rsp) as Bank[];
+              setSelectedBank(banks.find((bank) => bank.bic_code == rsp.bic_code));
+            });
+          } else {
+            setAccountNo("");
+            setAccountName({ unmasked: "", masked: "" });
+            setSelectedBank(undefined);
+          }
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsIbanLoading(false);
+        });
+    } else {
+      setAccountNo("");
+      setAccountName({ unmasked: "", masked: "" });
+      setSelectedBank(undefined);
+    }
+  }
+
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -332,6 +367,15 @@ export default function TransactionForm({
             </div>
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver")}</h2>
+            <Input
+              placeholder="MN000000000000000000"
+              label="IBAN"
+              isInvalid={!!iban && !confirmIban(iban)}
+              value={iban}
+              onValueChange={handleIbanChange}
+              isRequired={false}
+              errorMessage={t("invalid-iban")}
+            />
             <BankSelect
               isRequired
               name="bank"
@@ -350,6 +394,7 @@ export default function TransactionForm({
               selectedKeys={
                 selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
               }
+              isLoading={isIbanLoading}
             />
             <input
               type="hidden"
@@ -385,6 +430,11 @@ export default function TransactionForm({
                 classNames={{
                   base: "grow",
                 }}
+                startContent={
+                  isIbanLoading ? (
+                    <Spinner aria-label="Loading..." color="default" size="sm" />
+                  ) : undefined
+                }
               />
               <CurrencySelect
                 isRequired
