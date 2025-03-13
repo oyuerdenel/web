@@ -1,13 +1,16 @@
-import { SidebarObject, SidebarWithSection } from "@/types";
 import { ROLES } from "@/global";
-import { link } from "fs";
+
+export type MenuLink = {
+  name: string;
+  link?: string | undefined | null;
+  icon: string;
+};
 
 export default function Links(
   isCorporate: boolean,
   roles: string[],
   t: (key: string) => string
 ) {
-
   var links = [
     [
       {
@@ -15,19 +18,26 @@ export default function Links(
         link: "/accounts",
         icon: "accounts",
       },
-      ...((!isCorporate || roles.includes(ROLES.TRANSFER)) ? [{
-        name: t("transaction"),
-        link: "/transfer",
-        icon: "transfer",
-      }] : []),
+      ...(!isCorporate || roles.includes(ROLES.TRANSFER)
+        ? [
+            {
+              name: t("transaction"),
+              link: "/transfer",
+              icon: "transfer",
+            },
+          ]
+        : []),
       ...(isCorporate &&
-        (roles.includes(ROLES.VERIFY_TRANSFER) ||
-         roles.includes(ROLES.TRANSFER)) ? [{
-        name: t("verify-transfer"),
-        link: "/verify/transfer",
-        icon: "pencil",
-        hasNumber: true,
-      }] : []),
+      (roles.includes(ROLES.VERIFY_TRANSFER) || roles.includes(ROLES.TRANSFER))
+        ? [
+            {
+              name: t("verify-transfer"),
+              link: "/verify/transfer",
+              icon: "pencil",
+              hasNumber: true,
+            },
+          ]
+        : []),
       {
         name: t("statement"),
         link: "/statement",
@@ -51,7 +61,7 @@ export default function Links(
       {
         name: t("settings"),
         icon: "settings",
-      }
+      },
     ],
     [
       {
@@ -78,7 +88,7 @@ export default function Links(
       //   name: t("FAQ"),
       //   icon: "faq",
       // },
-    ]
+    ],
   ];
-  return links;
+  return links as MenuLink[][];
 }

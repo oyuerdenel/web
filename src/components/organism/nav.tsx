@@ -27,7 +27,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { useSensitivity } from "../context/sensitivity";
 import { FiEyeOff, FiEye } from "react-icons/fi";
-import Links from "@/lib/menu";
+import Links, { MenuLink } from "@/lib/menu";
 import { MdCurrencyExchange } from "react-icons/md";
 
 import { semanticColors } from "@heroui/theme";
@@ -155,8 +155,8 @@ export default function Nav({
         </NavbarItem>
       </NavbarContent>
       <NavbarMenu className="bg-background gap-2 pt-6">
-        {links.map((links) =>
-          links.map((link) => {
+        {links.map((sections) =>
+          sections.map((link) => {
             const ItemIcon = getComponentForName(link.icon);
             if (!link.link) return null;
             return (
