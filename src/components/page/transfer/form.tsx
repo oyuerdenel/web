@@ -376,7 +376,9 @@ export default function TransactionForm({
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver")}</h2>
             <Input
-              startContent={<div className="mt-lg">MN</div>}
+              startContent={<div className="pointer-events-none flex items-center">
+                <span className="text-default-400 text-small">MN</span>
+              </div>}
               placeholder="000000000000000000"
               label="IBAN"
               onPaste={handlePaste}
