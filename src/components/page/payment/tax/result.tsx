@@ -67,36 +67,38 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
       </div>}
     <Table className="mt-ssm">
       <TableHeader>
-        <TableHead>
-          <Checkbox
-            isIndeterminate={selected.length > 0 && selected.length < children.length}
-            isSelected={selected.length == children.length}
-            onValueChange={handleSelectAllChange} />
-        </TableHead>
-        <TableHead>
-          {t("_number")}
-        </TableHead>
-        <TableHead>
-          {t("year")}
-        </TableHead>
-        <TableHead>
-          {t("branch")}
-        </TableHead>
-        <TableHead>
-          {t("sub_branch")}
-        </TableHead>
-        <TableHead>
-          {t("type")}
-        </TableHead>
-        <TableHead>
-          {t("amount")}
-        </TableHead>
-        <TableHead>
-          {t("fee")}
-        </TableHead>
+        <TableRow>
+          <TableHead>
+            <Checkbox
+              isIndeterminate={selected.length > 0 && selected.length < children.length}
+              isSelected={selected.length == children.length}
+              onValueChange={handleSelectAllChange} />
+          </TableHead>
+          <TableHead>
+            {t("_number")}
+          </TableHead>
+          <TableHead>
+            {t("year")}
+          </TableHead>
+          <TableHead>
+            {t("branch")}
+          </TableHead>
+          <TableHead>
+            {t("sub_branch")}
+          </TableHead>
+          <TableHead>
+            {t("type")}
+          </TableHead>
+          <TableHead>
+            {t("amount")}
+          </TableHead>
+          <TableHead>
+            {t("fee")}
+          </TableHead>
+        </TableRow>
       </TableHeader>
       <TableBody>
-        {children.map(inv => <TableRow>
+        {children.map(inv => <TableRow key={inv.invoice_no}>
           <TableCell>
             <Checkbox
               isSelected={selected.includes(inv.invoice_no)}
