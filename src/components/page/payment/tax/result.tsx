@@ -4,9 +4,10 @@ import MoneySpan from "@/components/atom/money-span";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EtaxDetail, EtaxInvoice } from "@/lib/data/types";
-import { Checkbox } from "@heroui/react";
+import { Button, Checkbox } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { AccountSelect } from "../../transfer";
 export default function Result({ details, children }: { details?: EtaxDetail[], children: EtaxInvoice[] }) {
   const t = useTranslations("payment");
   const [selected, setSelected] = useState([] as string[]);
@@ -44,10 +45,13 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
     }
   }
 
+  const handlePayment = () => {
+
+  };
 
   return <div>
     {details && Array.isArray(details) && details.length > 0 &&
-      <div className="flex flex-row flex-flex-wrap gap-sm max-w-sm">
+      <div className="flex flex-row flex-flex-wrap gap-sm max-w-sm p-md">
         {details.map(d => <SubtitledData reversed nowrap subtitle={d.label}>{d.value}</SubtitledData>)}
       </div>}
     <Table className="mt-ssm">
@@ -124,6 +128,19 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
           </TableCell>
           <TableCell className="text-end">
             <MoneySpan>{fee}</MoneySpan>
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell colSpan={8} className="text-end">
+            <div className="flex gap-sm justify-end items-center">
+              <label htmlFor="fromAccount">{t("outgoing-account")}:</label>
+              <AccountSelect
+                id="fromAccount"
+                className="w-[22rem]"
+                classNames={{ trigger: "bg-background" }}
+              />
+              <Button color="primary" isDisabled={!amount && !fee} onPress={handlePayment}>{t("pay")}</Button>
+            </div>
           </TableCell>
         </TableRow>
       </TableFooter>
