@@ -1,6 +1,5 @@
 "use client";
 import MoneySpan from "@/components/atom/money-span";
-import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import PaymentModal from "@/components/page/invoice/payment-modal";
 import { AccountSelect } from "@/components/page/transfer";
 import EMongolia from "@/components/svg/e-mongolia";
@@ -13,7 +12,7 @@ import {
   TableCell,
 } from "@/components/ui/table";
 import { Account, StateInvoice } from "@/lib/data/types";
-import { Button, Checkbox, useDisclosure } from "@nextui-org/react";
+import { Button, Checkbox, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
@@ -116,7 +115,7 @@ const data = [
   },
 ];
 
-export default function PageClient({}) {
+export default function PageClient({ }) {
   const t = useTranslations("transfer");
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
