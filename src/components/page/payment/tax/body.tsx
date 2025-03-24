@@ -31,7 +31,6 @@ export default function TaxBody() {
               return Promise.resolve(processResponse(rsp));
             })
             .then((rsp: EtaxAssetResponse) => {
-              console.log("rsp", rsp);
               setDetails(rsp.details);
               setInvoices(rsp.invoices);
               setInvoiceId(rsp.invoice_id);

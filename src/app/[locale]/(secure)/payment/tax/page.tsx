@@ -7,7 +7,7 @@ import { getTranslations } from "next-intl/server";
 export default async function Payment() {
 
   const t = await getTranslations("payment");
-  const TranslatedTaxBody = WithTranslationsProvider(TaxBody, ["payment"]);
+  const TranslatedTaxBody = WithTranslationsProvider(TaxBody, ["payment", "transfer"]);
 
   return <div>
     <PageTitle>{t("tax.title")}</PageTitle>

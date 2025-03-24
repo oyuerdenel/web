@@ -3,16 +3,23 @@
 import MoneySpan from "@/components/atom/money-span";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { EtaxDetail, EtaxInvoice } from "@/lib/data/types";
-import { Button, Checkbox } from "@heroui/react";
+import { Account, EtaxDetail, EtaxInvoice } from "@/lib/data/types";
+import { Button, Checkbox, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AccountSelect } from "../../transfer";
+import PaymentModal from "../../invoice/payment-modal";
+
 export default function Result({ details, children }: { details?: EtaxDetail[], children: EtaxInvoice[] }) {
   const t = useTranslations("payment");
   const [selected, setSelected] = useState([] as string[]);
   const [amount, setAmount] = useState(0);
   const [fee, setFee] = useState(0);
+  const { isOpen, onOpen, onClose } = useDisclosure();
+
+  const [fromAccount, setSelectedAcct] = useState(
+    undefined as Account | undefined
+  );
 
   const handleSelectAllChange = (value: boolean) => {
     if (value) {
@@ -46,7 +53,11 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
   }
 
   const handlePayment = () => {
+    const invoiceData = children.filter(inv => selected.includes(inv.invoice_no))
+      .map(inv => ({ invoice_no: inv.invoice_no, amount: inv.amount }));
 
+    console.log(invoiceData);
+    onOpen();
   };
 
   return <div>
@@ -138,12 +149,40 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
                 id="fromAccount"
                 className="w-[22rem]"
                 classNames={{ trigger: "bg-background" }}
+                onSelectionChange={(accts) => {
+                  if (accts.length > 0) setSelectedAcct(accts[0]);
+                  else setSelectedAcct(undefined);
+                }}
               />
-              <Button color="primary" isDisabled={!amount && !fee} onPress={handlePayment}>{t("pay")}</Button>
+              <Button color="primary" isDisabled={!amount || !fee || !fromAccount}
+                onPress={handlePayment}>{t("pay")}</Button>
             </div>
           </TableCell>
         </TableRow>
       </TableFooter>
     </Table>
+    <PaymentModal
+      isOpen={isOpen}
+      onClose={onClose}
+      fromAccount={fromAccount}
+      title={
+        <div className="flex flex-row items-center gap-sm">
+          E-Tax Төлбөр
+        </div>
+      }>
+      <table>
+        <tbody>
+          <tr>
+            <td className="text-end">Нийт төлбөр:</td><td className="text-end"><MoneySpan>{amount}</MoneySpan></td>
+          </tr>
+          <tr>
+            <td className="text-end">Нийт шимтгэл:</td><td className="text-end"><MoneySpan>{fee}</MoneySpan></td>
+          </tr>
+          <tr className="border-t-1  font-semibold text-lg">
+            <td className="text-end">Нийт:</td><td className="text-end"><MoneySpan>{amount + fee}</MoneySpan></td>
+          </tr>
+        </tbody>
+      </table>
+    </PaymentModal>
   </div>
 }
