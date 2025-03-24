@@ -321,6 +321,18 @@
     "download-pdf": "PDF",
     "print": "Print"
   },
+  "payment": {
+    "payment": "Төлбөр",
+    "tax": {
+      "title": "Tax",
+      "search-types": "Search types",
+      "invoice-number": "Invoice number",
+      "asset-car-number": "Asset, or car license number",
+      "search-value": "Search value",
+      "search": "Search"
+    },
+    "tax-details-message": "Та “Татварын нэхэмжлэхийн дугаар” болон “Хөрөнгийн дугаар” -аар хайлт хийн татварын мэдээллээ авч төлбөрөө гүйцэтгэх боломжтой. Тээврийн хэрэгслийн татварыг төлөхдөө “Хөрөнгийн дугаараар” хайх цэсийг сонгон Хайх утга хэсэгт Тээврийн хэрэгслийн улсын дугаарыг крилл үсгээр бичиж оруулна."
+  },
   "bpay": {
     "loading": "Loading",
     "organization-reg-num": "Organization tax id",

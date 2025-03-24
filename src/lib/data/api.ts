@@ -7,7 +7,6 @@ import { ApiObject } from "@/types";
 import { RequestInit } from "next/dist/server/web/spec-extension/request";
 import { ApiResponse } from "./types";
 import { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
-import { GET } from "@/app/api/auth/[...nextauth]/route";
 
 export const HOST = process.env.API_HOST as string;
 export const REFRESH_TOKEN_API_PATH = "/authentication/token";

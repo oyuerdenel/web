@@ -52,6 +52,7 @@ export default function Links(
     [
       {
         name: t("payment"),
+        link: "/payment",
         icon: "payment",
       },
       // {

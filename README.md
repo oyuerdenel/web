@@ -49,52 +49,6 @@ This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-opti
 
 [commit convention](https://github.com/angular/angular/blob/22b96b9/CONTRIBUTING.md#-commit-message-guidelines)-г уншина уу
 
-[Local Git](https://git.bogdbank.com) дээр merge үүсгэхгүй коммандын тайлбар болон дараалал
-
-_Git дээрээс кодын өөрчлөлт татах буюу `pull` хийж авах коммандын дараалал:_
-
-```
-git pull origin master
-```
-
-```
-git fetch --all
-```
-
-```
-git rebase origin/master
-```
-
-```
-git stash
-```
-
-```
-git rebase origin/master
-```
-
-```
-git stash pop
-```
-
-_Git рүү кодын өөрчлөлт илгээх буюу `push` хийх коммандын дараалал:_
-
-```
-git add .
-```
-
-```
-git commit -m “Кодын өөрчлөлтийн тайлбар байршина“
-```
-
-```
-git push origin master
-```
-
-```
-git pull origin master
-```
-
 ## Directory бүтэц
 
 бүх file томровол folder болгож агуулгын задлана,
@@ -122,12 +76,23 @@ git pull origin master
 │   │   ├── organism - molecules-ээс бүтцэн том хэмжээний component-ууд, тухайн business logic-ыг агуулсан хэсгүүд
 │   │   └── page - яливаа зөвхөн нэг page-тэй хамааралтай component-ууд, ер нь бол app дотор байх component-уудыг задлаад ийшээ нүүлгэсэн
 │   ├── lib - component биш function болон бусад code
-│   │   ├── data - server талтай хамаарлтай код
+│   │   ├── data - server талтай хамааралтай код
 │   │   └── middleware - nextjs үндсэн middleware томорсон тул ийшээ задлаад хийсэн
 │   ├── messages - i18n орчуулга
 │   └── type - api дуудахтай хамааралтайгаас бусад бүх төрлүүд (type)
 └── .gitignore - ба бусад project тохиргооны file-ууд
 ```
+
+нийтдээ frontend/backend nextjs болон үндсэн api backend гэсэн 3 талтай. Api backend-тэй харьцаж байгаа код нь `src/lib/data` дотор агуулагдана, api backend-руу хэзээ ч шууд client талаас дуудахгүй тул, nextjs-ын backend буюу `src/action` дотор api-г дуудна, nextjs client талаас зөвхөн `src/action`-аар дамжуулан өгөгдөлөө татна.
+
+ApiResponse бүтэц нь api backend-ын үндсэн type, энэ хариултыг `action` дотроо боловсруулж `dataResponse` болон `errorResponse` function-уудаар `BogdResponse` төрөлрүү хөрвүүлнэ. Client талдаа BogdResponse-ыг дахин боловсруулж `processResponse` function-аар data гаргаж авна.
+
+Нарийн том бүтэцтэй ApiResponse-уудыг `src/lib/data/types.ts` дотор
+
+```
+api ---ApiResponse---> nextjs/backend (src/actions) ---BogdResponse---> nextjs/frontend
+```
+
 
 ## nextjs
 

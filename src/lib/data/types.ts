@@ -1,4 +1,4 @@
-import { LoDashExplicitNumberArrayWrapper } from "lodash";
+import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
 
 export interface ExchangeRate {
   rate_order: number;
@@ -370,3 +370,21 @@ export type StateInvoice = {
   payment_type: string;
   payment_rel_name: string;
 };
+
+export type EtaxAssetResponse = {
+  invoices: EtaxInvoice[];
+  invoice_id: string;
+  details: EtaxDetail[];
+};
+
+export type EtaxInvoice = {
+  amount: number;
+  year: string;
+  tax_type: string;
+  invoice_no: string;
+  sub_branch: string;
+  fee: number;
+  branch: string;
+};
+
+export type EtaxDetail = { label: string; value: string };

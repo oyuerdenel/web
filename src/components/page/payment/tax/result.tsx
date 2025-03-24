@@ -1,0 +1,132 @@
+"use client";
+
+import MoneySpan from "@/components/atom/money-span";
+import SubtitledData from "@/components/atom/subtitle-data";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EtaxDetail, EtaxInvoice } from "@/lib/data/types";
+import { Checkbox } from "@heroui/react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+export default function Result({ details, children }: { details?: EtaxDetail[], children: EtaxInvoice[] }) {
+  const t = useTranslations("payment");
+  const [selected, setSelected] = useState([] as string[]);
+  const [amount, setAmount] = useState(0);
+  const [fee, setFee] = useState(0);
+
+  const handleSelectAllChange = (value: boolean) => {
+    if (value) {
+      setAmount(children.reduce((total, inv) => (total + inv.amount), 0));
+      setFee(children.reduce((total, inv) => (total + inv.fee), 0));
+      setSelected(children.map(i => i.invoice_no));
+    }
+    else {
+      setAmount(0);
+      setFee(0)
+      setSelected([]);
+    }
+  }
+
+  const handleInvSelect = (inv_no: string, value: boolean) => {
+    const inv = children.find(inv => inv.invoice_no == inv_no);
+
+    if (value) {
+      const newSelected = [...selected];
+      newSelected.push(inv_no);
+      setSelected(newSelected);
+      setAmount(prev => prev + (inv?.amount || 0));
+      setFee(prev => prev + (inv?.fee || 0));
+    } else {
+      const newSelected = [...selected];
+      newSelected.splice(newSelected.indexOf(inv_no), 1);
+      setSelected(newSelected);
+      setAmount(prev => prev - (inv?.amount || 0));
+      setFee(prev => prev - (inv?.fee || 0));
+    }
+  }
+
+
+  return <div>
+    {details && Array.isArray(details) && details.length > 0 &&
+      <div className="flex flex-row flex-flex-wrap gap-sm max-w-sm">
+        {details.map(d => <SubtitledData reversed nowrap subtitle={d.label}>{d.value}</SubtitledData>)}
+      </div>}
+    <Table className="mt-ssm">
+      <TableHeader>
+        <TableHead>
+          <Checkbox
+            isIndeterminate={selected.length > 0 && selected.length < children.length}
+            isSelected={selected.length == children.length}
+            onValueChange={handleSelectAllChange} />
+        </TableHead>
+        <TableHead>
+          {t("_number")}
+        </TableHead>
+        <TableHead>
+          {t("year")}
+        </TableHead>
+        <TableHead>
+          {t("branch")}
+        </TableHead>
+        <TableHead>
+          {t("sub_branch")}
+        </TableHead>
+        <TableHead>
+          {t("type")}
+        </TableHead>
+        <TableHead>
+          {t("amount")}
+        </TableHead>
+        <TableHead>
+          {t("fee")}
+        </TableHead>
+      </TableHeader>
+      <TableBody>
+        {children.map(inv => <TableRow>
+          <TableCell>
+            <Checkbox
+              isSelected={selected.includes(inv.invoice_no)}
+              onValueChange={(value) => {
+                handleInvSelect(inv.invoice_no, value);
+              }} />
+          </TableCell>
+          <TableCell>
+            {inv.invoice_no}
+          </TableCell>
+          <TableCell>
+            {inv.year}
+          </TableCell>
+          <TableCell className="whitespace-nowrap">
+            {inv.branch}
+          </TableCell>
+          <TableCell className="whitespace-nowrap">
+            {inv.sub_branch}
+          </TableCell>
+          <TableCell className="whitespace-nowrap">
+            {inv.tax_type}
+          </TableCell>
+          <TableCell className="text-end">
+            <MoneySpan>
+              {inv.amount}
+            </MoneySpan>
+          </TableCell>
+          <TableCell className="text-end">
+            <MoneySpan>
+              {inv.fee}
+            </MoneySpan>
+          </TableCell>
+        </TableRow>)}
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={6}></TableCell>
+          <TableCell className="text-end">
+            <MoneySpan>{amount}</MoneySpan>
+          </TableCell>
+          <TableCell className="text-end">
+            <MoneySpan>{fee}</MoneySpan>
+          </TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+  </div>
+}
