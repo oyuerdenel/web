@@ -3,6 +3,9 @@ import TransferConfirmModal from "@/components/organism/transfer-confirm-modal";
 import { Account } from "@/lib/data/types";
 import { ReactNode } from "react";
 
+/**
+ * @todo incomplete do not use
+ */
 export default function PaymentModal({
   isOpen,
   onClose = () => {},

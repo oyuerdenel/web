@@ -8,7 +8,7 @@ import { Button, Checkbox, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AccountSelect } from "../../transfer";
-import PaymentModal from "../../invoice/payment-modal";
+import ConfirmModal from "./confirm-modal";
 
 export default function Result({ details, children }: { details?: EtaxDetail[], children: EtaxInvoice[] }) {
   const t = useTranslations("payment");
@@ -63,7 +63,7 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
   return <div>
     {details && Array.isArray(details) && details.length > 0 &&
       <div className="flex flex-row flex-flex-wrap gap-sm max-w-sm p-md">
-        {details.map(d => <SubtitledData reversed nowrap subtitle={d.label}>{d.value}</SubtitledData>)}
+        {details.map(d => <SubtitledData key={d.label} reversed nowrap subtitle={d.label}>{d.value}</SubtitledData>)}
       </div>}
     <Table className="mt-ssm">
       <TableHeader>
@@ -163,10 +163,11 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
         </TableRow>
       </TableFooter>
     </Table>
-    <PaymentModal
+    <ConfirmModal
       isOpen={isOpen}
       onClose={onClose}
       fromAccount={fromAccount}
+      amount={amount + fee}
       title={
         <div className="flex flex-row items-center gap-sm">
           E-Tax Төлбөр
@@ -185,6 +186,6 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
           </tr>
         </tbody>
       </table>
-    </PaymentModal>
+    </ConfirmModal>
   </div>
 }

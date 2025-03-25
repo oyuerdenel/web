@@ -15,39 +15,67 @@ import {
 } from "@heroui/react";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import Alert from "@/components/molecules/alert";
+import { requestOtp } from "@/actions/security";
+import { processResponse } from "@/lib/utils/client";
+import { toast } from "sonner";
+import { useCookies } from "react-cookie";
 
-const initialState: BogdResponse<ApproveTransactionResponse> = {
-  error: null,
-  data: null,
-};
-
-export default function ConfirmOtp({
-  visible = false,
-  onClose = () => {},
-  onSubmit = (password: string, otp?: string) => {},
-  otpMessage,
-  isCorporate = true,
-  onSuccess = (message, transId) => {},
-  data = null,
+export default function ConfirmOtpModal({
+  onClose = () => { },
+  onSubmit = (password: string, otp?: string) => { },
+  onSuccess = (message, transId) => { },
   children = null,
-  loading = true,
+  sending = false,
+  isOpen = false,
+  header,
+  amount = 0,
   ...props
 }: {
   children?: ReactNode;
-  visible: boolean;
+  isOpen: boolean;
   onClose: Function;
-  otpMessage?: string;
-  isCorporate?: boolean;
+  amount?: number;
+  header?: ReactNode;
   onSuccess?: (message: string, transId?: number) => void;
-  data?: any;
-  loading?: boolean;
+  sending?: boolean;
   onSubmit?: (password: string, otp?: string) => void;
 }) {
   const t = useTranslations("transfer");
+  const [cookies] = useCookies(["isCorporate", "roles"]);
 
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [otp, setOtp] = useState("");
   const [password, setPassword] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setLoading(true);
+      requestOtp(amount)
+        .then((rsp) => {
+          return Promise.resolve(processResponse(rsp));
+        })
+        .then((resp: { message: string }) => {
+          setOtpMessage(resp.message);
+        })
+        .catch((e) => {
+          setOtpMessage("");
+          if (e instanceof Error) {
+            setErrorMessage(e.message);
+            toast.error(e.message);
+          } else if (!!e) {
+            setErrorMessage(e as string);
+            toast.error(e as string);
+          }
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+
+    }
+
+  }, [isOpen])
 
   const handleModalClose = () => {
     onClose();
@@ -59,22 +87,23 @@ export default function ConfirmOtp({
 
   return (
     <Modal
-      isOpen={visible}
+      isOpen={isOpen}
       onClose={handleModalClose}
       backdrop="blur"
       size="xl"
+      {...props}
     >
       <ModalContent className="bg-background">
-        <ModalHeader></ModalHeader>
+        <ModalHeader>{header}</ModalHeader>
         <ModalBody>
           {children}
           <Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
             {loading && <Spinner />}
-            {!!otpMessage && (
+            {!loading && !!otpMessage && (
               <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
             )}
-            {!!otpMessage && !isCorporate && (
+            {!loading && !!otpMessage && !cookies?.isCorporate && (
               <Input
                 isRequired
                 name="otp"
@@ -88,6 +117,7 @@ export default function ConfirmOtp({
               />
             )}
             <Input
+              isDisabled={loading}
               isRequired
               aria-label="password"
               variant="bordered"
@@ -95,11 +125,11 @@ export default function ConfirmOtp({
               type="password"
               name="password"
               label={
-                otpMessage && isCorporate ? t("otp") : t("transfer-password")
+                otpMessage && cookies?.isCorporate ? t("otp") : t("transfer-password")
               }
-              value={otpMessage && isCorporate ? otp : password}
+              value={otpMessage && cookies?.isCorporate ? otp : password}
               onValueChange={(value) => {
-                if (otpMessage && isCorporate) {
+                if (otpMessage && cookies?.isCorporate) {
                   setOtp(value);
                 } else {
                   setPassword(value);
@@ -136,10 +166,10 @@ export default function ConfirmOtp({
   );
 }
 
-function SectionHeader({ children }: { children: ReactNode }) {
+export function SectionHeader({ children }: { children: ReactNode }) {
   return <span className="font-semibold uppercase">{children}</span>;
 }
 
-function Section({ children }: { children: ReactNode }) {
+export function Section({ children }: { children: ReactNode }) {
   return <div className="flex flex-col gap-sm">{children}</div>;
 }

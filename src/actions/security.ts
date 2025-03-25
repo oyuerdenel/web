@@ -1,6 +1,7 @@
 "use server";
 
 import { getServerSession } from "next-auth/next";
+import { isCorporateSession } from "@/lib/utils/server";
 
 import { authOptions } from "@/app/auth.config";
 import {
@@ -205,5 +206,34 @@ function getMethod(m: VerificationMethod) {
       return "PHONE";
     case "email":
       return "EMAIL";
+  }
+}
+
+export async function requestOtp(amount?: number) {
+  const session = await getServerSession(authOptions);
+
+  if (!session)
+    return errorResponse(
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+    );
+
+  const isCorporate = isCorporateSession(session);
+
+  var rsp;
+  try {
+    if (isCorporate) {
+      rsp = await callApi(APIS.GET_OTP_CORPORATE);
+    } else {
+      rsp = await callApi(APIS.GET_OTP_PERSON, {
+        amount: amount,
+      });
+    }
+
+    return dataResponse({
+      message: rsp.message,
+    }) as BogdResponse<{ message: string }>;
+  } catch (e) {
+    // console.log("transaction.rsp: ", rsp);
+    return errorResponse(e);
   }
 }
