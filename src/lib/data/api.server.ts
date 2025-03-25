@@ -37,6 +37,7 @@ import {
 } from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
+import { InvoicePaymentBody } from "./etax.types";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -101,6 +102,15 @@ const Api = {
     },
     searchByAsset: (value: string) => {
       return callApi({ path: "/etax/search/asset" }, { value });
+    },
+    pay: (body: InvoicePaymentBody) => {
+      return callApi({ path: "/etax/pay2" }, { body: JSON.stringify(body) });
+    },
+    corpPay: (body: InvoicePaymentBody) => {
+      return callApi(
+        { path: "/etax/corppay2" },
+        { body: JSON.stringify(body) }
+      );
     },
   },
 };

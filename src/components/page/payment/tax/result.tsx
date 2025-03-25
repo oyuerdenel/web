@@ -9,12 +9,14 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AccountSelect } from "../../transfer";
 import ConfirmModal from "./confirm-modal";
+import { InvoicePaymentBody } from "@/lib/data/etax.types";
 
-export default function Result({ details, children }: { details?: EtaxDetail[], children: EtaxInvoice[] }) {
+export default function Result({ details, children, invoiceId }: { details?: EtaxDetail[], children: EtaxInvoice[], invoiceId?: string | undefined }) {
   const t = useTranslations("payment");
   const [selected, setSelected] = useState([] as string[]);
   const [amount, setAmount] = useState(0);
   const [fee, setFee] = useState(0);
+  const [invoiceBody, setInvoiceBody] = useState(undefined as InvoicePaymentBody | undefined);
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const [fromAccount, setSelectedAcct] = useState(
@@ -32,6 +34,7 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
       setFee(0)
       setSelected([]);
     }
+    setInvoiceBody(undefined);
   }
 
   const handleInvSelect = (inv_no: string, value: boolean) => {
@@ -50,11 +53,19 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
       setAmount(prev => prev - (inv?.amount || 0));
       setFee(prev => prev - (inv?.fee || 0));
     }
+    setInvoiceBody(undefined);
   }
 
   const handlePayment = () => {
+    if (!fromAccount || !selected || selected.length <= 0 || !invoiceId) return;
     const invoiceData = children.filter(inv => selected.includes(inv.invoice_no))
       .map(inv => ({ invoice_no: inv.invoice_no, amount: inv.amount }));
+
+    setInvoiceBody({
+      account_no: fromAccount.account_no,
+      invoice_id: invoiceId,
+      invoice_no: JSON.stringify(invoiceData)
+    });
 
     console.log(invoiceData);
     onOpen();
@@ -168,6 +179,7 @@ export default function Result({ details, children }: { details?: EtaxDetail[], 
       onClose={onClose}
       fromAccount={fromAccount}
       amount={amount + fee}
+      body={invoiceBody}
       title={
         <div className="flex flex-row items-center gap-sm">
           E-Tax Төлбөр

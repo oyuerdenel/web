@@ -75,6 +75,6 @@ export default function TaxBody() {
     <Input label={t("search-value")} onValueChange={value => { setValue(value) }} />
     <Button color="primary" isLoading={loading} isDisabled={!value || !type || loading} className="self-start" onPress={handleSearch}>{t("search")}</Button>
     {(details.length > 0 || invoices.length > 0) &&
-      <Result details={details}>{invoices}</Result>}
+      <Result details={details} invoiceId={invoiceId}>{invoices}</Result>}
   </div >;
 }

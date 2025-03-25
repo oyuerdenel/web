@@ -73,11 +73,22 @@ export default function ConfirmOtpModal({
           setLoading(false);
         });
 
+    } else {
+      reset();
     }
 
   }, [isOpen])
 
+  const reset = () => {
+    setOtpMessage("");
+    setOtp("");
+    setPassword("");
+    setLoading(false);
+    setErrorMessage("");
+  }
+
   const handleModalClose = () => {
+    reset();
     onClose();
   };
 
@@ -151,12 +162,12 @@ export default function ConfirmOtpModal({
             {t("change")}
           </Button>
           <SubmitButton
-            isDisabled={loading || (!password && !otp)}
+            isDisabled={loading || sending || (!password && !otp)}
             onPress={handleSubmit}
             color="primary"
             endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
             className="flex-1"
-            isLoading={loading}
+            isLoading={loading || sending}
           >
             {t("confirm")}
           </SubmitButton>

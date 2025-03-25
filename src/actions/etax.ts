@@ -1,7 +1,17 @@
 "use server";
+import { authOptions } from "@/app/auth.config";
 import Api from "@/lib/data/api.server";
+import { InvoicePaymentBody, PayInvoiceFunction } from "@/lib/data/etax.types";
 import { ApiResponse, EtaxAssetResponse } from "@/lib/data/types";
-import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils";
+import {
+  AuthError,
+  BogdError,
+  dataResponse,
+  ErrorCode,
+  errorResponse,
+} from "@/lib/utils";
+import { isCorporateSession } from "@/lib/utils/server";
+import { getServerSession } from "next-auth";
 
 export const byAsset = async (value: string) => {
   let rsp: ApiResponse<EtaxAssetResponse>;
@@ -33,4 +43,37 @@ export const byInvoice = async (value: string) => {
   }
 
   return dataResponse(rsp.data);
+};
+
+export const payInvoice = async (body: InvoicePaymentBody) => {
+  const session = await getServerSession(authOptions);
+
+  if (!session)
+    return errorResponse(
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+    );
+
+  const isCorporate = isCorporateSession(session);
+
+  let payInvoiceFunction: PayInvoiceFunction;
+  if(isCorporate) {
+    payInvoiceFunction = Api.etax.corpPay;
+  } else {
+    payInvoiceFunction = Api.etax.pay;
+  }
+
+  let rsp: ApiResponse<any>;
+  try {
+    rsp = await payInvoiceFunction(body);
+    if (!rsp.success) {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, rsp.message)
+      );
+    }
+
+    return dataResponse(null);
+  } catch (e) {
+    return errorResponse(e);
+  }
+
 };
