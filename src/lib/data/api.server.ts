@@ -104,13 +104,10 @@ const Api = {
       return callApi({ path: "/etax/search/asset" }, { value });
     },
     pay: (body: InvoicePaymentBody) => {
-      return callApi({ path: "/etax/pay2" }, { body: JSON.stringify(body) });
+      return callApi({ path: "/etax/pay2" }, body);
     },
     corpPay: (body: InvoicePaymentBody) => {
-      return callApi(
-        { path: "/etax/corppay2" },
-        { body: JSON.stringify(body) }
-      );
+      return callApi({ path: "/etax/corppay2" }, body);
     },
   },
 };

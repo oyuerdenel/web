@@ -1,7 +1,7 @@
 "use server";
 import { authOptions } from "@/app/auth.config";
 import Api from "@/lib/data/api.server";
-import { InvoicePaymentBody, PayInvoiceFunction } from "@/lib/data/etax.types";
+import { InvoicePaymentBody, PayInvoiceFunction, PaymentResponseBody } from "@/lib/data/etax.types";
 import { ApiResponse, EtaxAssetResponse } from "@/lib/data/types";
 import {
   AuthError,
@@ -11,6 +11,7 @@ import {
   errorResponse,
 } from "@/lib/utils";
 import { isCorporateSession } from "@/lib/utils/server";
+import { BogdResponse } from "@/types";
 import { getServerSession } from "next-auth";
 
 export const byAsset = async (value: string) => {
@@ -62,7 +63,7 @@ export const payInvoice = async (body: InvoicePaymentBody) => {
     payInvoiceFunction = Api.etax.pay;
   }
 
-  let rsp: ApiResponse<any>;
+  let rsp: ApiResponse<PaymentResponseBody>;
   try {
     rsp = await payInvoiceFunction(body);
     if (!rsp.success) {
@@ -71,7 +72,7 @@ export const payInvoice = async (body: InvoicePaymentBody) => {
       );
     }
 
-    return dataResponse(null);
+    return dataResponse(rsp.data) as BogdResponse<PaymentResponseBody>;
   } catch (e) {
     return errorResponse(e);
   }

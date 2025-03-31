@@ -4,19 +4,24 @@ import MoneySpan from "@/components/atom/money-span";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Account, EtaxDetail, EtaxInvoice } from "@/lib/data/types";
-import { Button, Checkbox, useDisclosure } from "@heroui/react";
+import { Button, Checkbox, Modal, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { AccountSelect } from "../../transfer";
 import ConfirmModal from "./confirm-modal";
-import { InvoicePaymentBody } from "@/lib/data/etax.types";
+import { InvoicePaymentBody, Payment } from "@/lib/data/etax.types";
+import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 
-export default function Result({ details, children, invoiceId }: { details?: EtaxDetail[], children: EtaxInvoice[], invoiceId?: string | undefined }) {
+export default function Result({ details, children, invoiceId, onNeedsRefresh = () => { } }: { onNeedsRefresh?: () => void, details?: EtaxDetail[], children: EtaxInvoice[], invoiceId?: string | undefined }) {
   const t = useTranslations("payment");
   const [selected, setSelected] = useState([] as string[]);
   const [amount, setAmount] = useState(0);
   const [fee, setFee] = useState(0);
   const [invoiceBody, setInvoiceBody] = useState(undefined as InvoicePaymentBody | undefined);
+  const [finishedModalVisible, setFinishedModalVisible] = useState(false);
+  const [paymentSuccessful, setPaymentSuccessful] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [payments, setPayments] = useState(undefined as Payment[] | undefined)
   const { isOpen, onOpen, onClose } = useDisclosure();
 
   const [fromAccount, setSelectedAcct] = useState(
@@ -67,8 +72,16 @@ export default function Result({ details, children, invoiceId }: { details?: Eta
       invoice_no: JSON.stringify(invoiceData)
     });
 
-    console.log(invoiceData);
+    // console.log(invoiceData);
     onOpen();
+  };
+
+  const handlePaymentFinished = (success: boolean = false, payments?: Payment[], errorMessage?: string) => {
+    setFinishedModalVisible(true);
+    setPaymentSuccessful(success);
+    if (!success) setErrorMessage(errorMessage as string);
+    else setPayments(payments as Payment[]);
+    onNeedsRefresh();
   };
 
   return <div>
@@ -180,6 +193,7 @@ export default function Result({ details, children, invoiceId }: { details?: Eta
       fromAccount={fromAccount}
       amount={amount + fee}
       body={invoiceBody}
+      onFinished={handlePaymentFinished}
       title={
         <div className="flex flex-row items-center gap-sm">
           E-Tax Төлбөр
@@ -199,5 +213,45 @@ export default function Result({ details, children, invoiceId }: { details?: Eta
         </tbody>
       </table>
     </ConfirmModal>
-  </div>
+    <ResponseModal
+      isOpen={finishedModalVisible}
+      success={paymentSuccessful}
+      onClose={() => {
+        setFinishedModalVisible(false);
+      }}
+    >
+      {paymentSuccessful && (
+        <ResponseSuccess
+          title={t("success")}
+        >
+          {/**
+            * @todo  өнгө үзэмж сайжруулах
+            */}
+          <Table>
+            <TableHeader>
+              <TableHead>№</TableHead>
+              <TableHead></TableHead>
+              <TableHead></TableHead>
+              <TableHead className="text-end">{t("amount")}</TableHead>
+              <TableHead></TableHead>
+            </TableHeader>
+            <TableBody>
+              {Array.isArray(payments) && payments.map(p =>
+                <TableRow key={p.txn_jrno} className={!p.txn_success ? "bg-danger-300" : ""}>
+                  <TableCell>{p.txn_jrno}</TableCell>
+                  <TableCell>{p.cust_acc}</TableCell>
+                  <TableCell>{p.tax_type_name}</TableCell>
+                  <TableCell className="text-end"><MoneySpan>{+p.amount}</MoneySpan></TableCell>
+                  <TableCell className={p.txn_success?"text-success":"text-danger"}>{p.txn_message}</TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </ResponseSuccess>
+      )}
+      {!paymentSuccessful && (
+        <ResponseFailed title={t("failed")}>{errorMessage}</ResponseFailed>
+      )}
+    </ResponseModal>
+  </div >
 }

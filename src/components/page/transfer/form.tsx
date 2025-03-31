@@ -53,6 +53,7 @@ import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
 import Separator from "@/components/atom/separator";
 import SubtitledData from "@/components/atom/subtitle-data";
+import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -558,7 +559,9 @@ export default function TransactionForm({
           {finishSuccess && (
             <ResponseSuccess
               title={t("success")}
-              transfer={{
+            >
+              {finishMessage}
+              <Details transfer={{
                 recipientBank: selectedBank?.bank_name,
                 recipientAccountNumber: accountNo,
                 recipientAccountName: accountName.masked,
@@ -574,9 +577,7 @@ export default function TransactionForm({
 
                 description,
                 amount,
-              }}
-            >
-              {finishMessage}
+              }} />
             </ResponseSuccess>
           )}
           {!finishSuccess && (
@@ -601,45 +602,6 @@ export default function TransactionForm({
         </ModalContent>
       </Modal>
     </div>
-  );
-}
-
-function ResponseSuccess({
-  children,
-  title,
-  transfer,
-}: {
-  children: ReactNode;
-  title?: string;
-  transfer: Transfer;
-}) {
-  return (
-    <ModalBody className="flex flex-col items-center mt-lg">
-      <CiCircleCheck className="text-[6rem] text-success" />
-      {title && (
-        <span className="text-success uppercase font-bold">{title}</span>
-      )}
-      {children}
-      <Details transfer={transfer} />
-    </ModalBody>
-  );
-}
-
-function ResponseFailed({
-  children,
-  title,
-}: {
-  children: ReactNode;
-  title?: string;
-}) {
-  return (
-    <ModalBody className="flex flex-col items-center mt-lg">
-      <CiCircleRemove className="text-[6rem] text-warning" />
-      {title && (
-        <span className="text-warning uppercase font-bold">{title}</span>
-      )}
-      {children}
-    </ModalBody>
   );
 }
 
