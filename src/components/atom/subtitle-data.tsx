@@ -7,34 +7,40 @@ export default function SubtitledData({
   className,
   classNames,
   nowrap = false,
+  reversed = false
 }: {
   icon?: ReactNode;
   children: string;
   subtitle?: ReactNode;
   className?: string;
-  classNames?: { subtitle: string };
+  classNames?: { subtitle?: string, container?: string };
   nowrap?: boolean;
+  reversed?: boolean;
 }) {
+
+  if (!children) children = "\u00A0"
+
+  const _subtitle = <span
+    className={`text-sm w-full text-content6 ${classNames?.subtitle ? classNames.subtitle : ""
+      }
+  ${nowrap ? "whitespace-nowrap" : ""}
+  `}
+  >
+    {subtitle}
+  </span>
+
   return (
-    <div className="flex flex-row items-center gap-sm">
+    <div className={`flex flex-row items-center gap-sm  ${classNames?.container ? classNames?.container : ""}`}>
       {icon}
       <div className="flex flex-col items-start w-full">
+        {reversed && _subtitle}
         <span
-          className={`text-base w-full ${className ? className : ""} ${
-            nowrap ? "whitespace-nowrap" : ""
-          }`}
+          className={`text-base w-full ${className ? className : ""} ${nowrap ? "whitespace-nowrap" : ""
+            }`}
         >
           {children}
         </span>
-        <span
-          className={`text-sm w-full text-content6 ${
-            classNames?.subtitle ? classNames.subtitle : ""
-          }
-          ${nowrap ? "whitespace-nowrap" : ""}
-          `}
-        >
-          {subtitle}
-        </span>
+        {!reversed && _subtitle}
       </div>
     </div>
   );
