@@ -307,10 +307,27 @@ export async function transfer(
 ) {
   var transactionResp: ApiResponse<TransactionResponse>;
 
-  if (internal) {
-    transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
+  const session = await getServerSession(authOptions);
+
+  if (!session)
+    return errorResponse(
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+    );
+
+  const isCorporate = isCorporateSession(session);
+
+  if(!isCorporate) {
+    if (internal) {
+      transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
+    } else {
+      transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, body);
+    }
   } else {
-    transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, body);
+    if (internal) {
+      transactionResp = await callApi(APIS.TRANSFER_INTERNAL_CORPORATE, body);
+    } else {
+      transactionResp = await callApi(APIS.TRANSFER_EXTERNAL_CORPORATE, body);
+    }
   }
 
   return dataResponse({

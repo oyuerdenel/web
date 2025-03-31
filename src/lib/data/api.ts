@@ -78,6 +78,9 @@ export const APIS = {
   TRANSFER_INTERNAL: { path: "/transaction/bankinweb" },
   TRANSFER_EXTERNAL: { path: "/transaction/bankoutweb" },
 
+  TRANSFER_INTERNAL_CORPORATE: { path: "/corporate/transaction/bankinweb" },
+  TRANSFER_EXTERNAL_CORPORATE: { path: "/corporate/transaction/bankoutweb" },
+
   INFO_CATEGORY: {
     path: "/info/rtpconstlist/category",
     isSecure: false,
