@@ -86,7 +86,7 @@ export default function Details({
                 {transfer.recipientBank}
               </TableCell>
               <TableCell className="border-r-1 px-md py-md font-medium">
-                {transfer.recipientAccountNumber}
+                {transfer.recipientIban}
               </TableCell>
               <TableCell className="px-md py-md font-medium">
                 {transfer.recipientAccountName}

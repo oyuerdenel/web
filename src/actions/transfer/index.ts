@@ -145,7 +145,7 @@ export async function doTransaction(
     bankLogoUrl: formData.get("bankLogoUrl"),
     bankName: formData.get("bankName"),
     fee: formData.get("fee"),
-    accountNo: formData.get("accountNo"),
+    accountNo: formData.get("iban"),
     accountName: formData.get("accountName"),
     acctUnmaskedName: formData.get("acctUnmaskedName"),
     amount: +(formData.get("amount") || 0) as number,

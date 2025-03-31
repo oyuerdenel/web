@@ -29,6 +29,7 @@ export type Transfer = {
   recipientAccountNumber?: number | string;
   recipientAccountName?: string;
   recipientCurrency?: string;
+  recipientIban?: string;
 
   senderBank?: string;
   senderAccountNumber?: number | string;

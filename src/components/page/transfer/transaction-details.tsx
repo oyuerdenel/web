@@ -40,7 +40,7 @@ export default function TransactionDetails({
         </Panel>
         <Panel>
           <Subtitle>{t("receivers-account")}</Subtitle>
-          <Title>{transfer.recipientAccountNumber}</Title>
+          <Title>{transfer.recipientIban}</Title>
         </Panel>
         <Panel>
           <Subtitle>{t("receivers-account-name")}</Subtitle>
