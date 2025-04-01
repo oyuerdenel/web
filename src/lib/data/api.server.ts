@@ -63,15 +63,7 @@ const Api = {
   },
 
   getCorporateOtp: () => {
-    try {
-      return callApi(APIS.GET_OTP_CORPORATE);
-    } catch (e) {
-      if (e instanceof AuthError) {
-        redirect("/login");
-      } else {
-        throw e;
-      }
-    }
+    return callApi(APIS.GET_OTP_CORPORATE);
   },
 
   getCamIban: (iban: string) => {

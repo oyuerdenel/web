@@ -4,10 +4,11 @@ import { CiWarning } from "react-icons/ci";
 import { Row, RowSchema } from "@/types/excel";
 import { cn, Tooltip } from "@heroui/react";
 import clsx from "clsx";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
 import { ZodIssue } from "zod";
 import React from "react";
+import MoneySpan from "@/components/atom/money-span";
 
 export function getIssueCount(data?: Row[] | null) {
   if (!data) return 0;
@@ -28,7 +29,6 @@ export default function ReviewBulkTransfer({
   var totalAmount = 0;
   var totalErronousAmount = 0;
 
-  const formatter = useFormatter();
   const t = useTranslations("transfer");
   return (
     <table
@@ -37,16 +37,12 @@ export default function ReviewBulkTransfer({
       <thead>
         <tr>
           <Thead>{t("_no")}</Thead>
-          <Thead>{t("transfer-type")}</Thead>
           <Thead>{t("outgoing-account")}</Thead>
-          <Thead>{t("outgoing-currency")}</Thead>
-          <Thead>{t("receiving-bank")}</Thead>
           <Thead>{t("receivers-account")}</Thead>
           <Thead>{t("receivers-account-name")}</Thead>
-          <Thead>{t("receivers-currency")}</Thead>
-          <Thead>{t("transaction-description")}</Thead>
-          <Thead>{t("currency-selection")}</Thead>
+          <Thead>{t("currency")}</Thead>
           <Thead>{t("amount")}</Thead>
+          <Thead>{t("transaction-description")}</Thead>
         </tr>
       </thead>
       <tbody>
@@ -69,70 +65,60 @@ export default function ReviewBulkTransfer({
               })}
             >
               <td className="border-r text-right">{index + 1}</td>
-              <Cell issues={issues} propKey="type">
-                {row.type}
-              </Cell>
               <Cell issues={issues} propKey="senderAccount">
-                {row.senderAccount}
-              </Cell>
-              <Cell issues={issues} propKey="senderCurrency">
-                {row.senderCurrency}
-              </Cell>
-              <Cell issues={issues} propKey="recieverBank">
-                {row.recieverBank}
+                {row.sender_iban}
               </Cell>
               <Cell issues={issues} propKey="recieverAccount">
-                {row.recieverAccount}
+                {row.reciever_iban}
               </Cell>
               <Cell issues={issues} propKey="recieverName">
-                {row.recieverName}
+                {row.reciever_name}
               </Cell>
               <Cell issues={issues} propKey="recieverCurrency">
-                {row.recieverCurrency}
+                {row.currency}
+              </Cell>
+              <Cell issues={issues} className="text-right" propKey="amount">
+                <MoneySpan>{row.amount}</MoneySpan>
               </Cell>
               <Cell issues={issues} propKey="description">
                 {row.description}
-              </Cell>
-              <Cell issues={issues} propKey="importantAmount">
-                {row.importantAmount}
-              </Cell>
-              <Cell issues={issues} className="text-right" propKey="amount">
-                {formatter.number(row.amount)}
               </Cell>
             </tr>
           );
         })}
       </tbody>
       <tfoot>
-        <tr>
-          <SmCell colSpan={10} className="text-right">
+        {totalErronousAmount > 0 && <tr>
+          <SmCell colSpan={5} className="text-right">
             {t("total-faulty-amount")}:
           </SmCell>
           <SmCell className="text-right text-danger">
-            {formatter.number(totalErronousAmount)}
+            <MoneySpan>{totalErronousAmount}</MoneySpan>
           </SmCell>
-        </tr>
+          <SmCell colSpan={2} className="text-right"></SmCell>
+        </tr>}
         <tr>
-          <SmCell colSpan={10} className="text-right">
+          <SmCell colSpan={5} className="text-right">
             {t("total-non-faulty-amount")}:
           </SmCell>
-          <SmCell className="text-right">
-            {formatter.number(totalAmount)}
+          <SmCell className="text-end">
+            <MoneySpan>{totalAmount}</MoneySpan>
           </SmCell>
+          <SmCell colSpan={2} className="text-right"></SmCell>
         </tr>
-        <tr>
-          <SmCell colSpan={9} className="text-right">
+        {issueCount > 0 && <tr>
+          <SmCell colSpan={4} className="text-right">
             {t("total-faulty-rows")}:
           </SmCell>
-          <SmCell colSpan={2} className="text-danger">
+          <SmCell colSpan={4} className="text-danger">
             {issueCount}
           </SmCell>
-        </tr>
+        </tr>}
         <tr>
-          <SmCell colSpan={9} className="text-right">
+          <SmCell colSpan={4} className="text-right">
             {t("total-rows")}:
           </SmCell>
-          <SmCell colSpan={2}>{data.length}</SmCell>
+          <SmCell colSpan={4}>{data.length}</SmCell>
         </tr>
       </tfoot>
     </table>

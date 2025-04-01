@@ -61,7 +61,7 @@ export default function TransferBulkForm() {
           {t.rich("bulk-transfer-description", {
             clickHere: (chunks) => (
               <Link
-                href="/BulkTranTemplate.xlsx"
+                href="/BulkTranTemplateIban.xls"
                 target="_blank"
                 rel="noopener noreferrer"
               >

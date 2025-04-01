@@ -111,16 +111,12 @@ const validateTransferBulkData = (
 };
 
 const headerArray = [
-  "type",
-  "senderAccount",
-  "senderCurrency",
-  "recieverBank",
-  "recieverAccount",
-  "recieverName",
-  "recieverCurrency",
-  "description",
-  "importantAmount",
+  "sender_iban",
+  "reciever_iban",
+  "reciever_name",
   "amount",
+  "currency",
+  "description",
 ];
 
 export const uploadBulkXlsx = async (
@@ -138,23 +134,21 @@ export const uploadBulkXlsx = async (
     }) as Row[];
 
     rawData.splice(0, 1);
-    rawData.splice(
-      rawData.findIndex(
-        (row) =>
-          (row.recieverBank as string) === SAMPLE_DESCRIPTION_SEARCH_STRING
-      )
+    var end = rawData.findIndex(
+      (row) => (row.sender_iban as string) === SAMPLE_DESCRIPTION_SEARCH_STRING
     );
+    if (end > 0) {
+      rawData.splice(end);
+    }
     var issueCount = 0;
     rawData.forEach((row) => {
+      row.amount = +row.amount;
       const zodparse = RowSchema.safeParse(row);
       var issues: ZodIssue[] | undefined = undefined;
       if (!zodparse.success) {
         issueCount++;
       }
 
-      row.amount = +row.amount;
-      row.type = +row.type as 1 | 2;
-      row.importantAmount = +row.importantAmount as 1 | 2;
     });
 
     if (issueCount > 0) {
@@ -165,11 +159,20 @@ export const uploadBulkXlsx = async (
       };
     }
 
-    const rsp = await Api.getCorporateOtp();
-    if (!rsp.success) {
+    var rsp;
+    try {
+      rsp = await Api.getCorporateOtp();
+    } catch (e) {
       return {
         message: "error",
-        error: rsp.message,
+        error: e instanceof Error ? e.message : (e as string),
+      };
+    }
+
+    if (!rsp?.success) {
+      return {
+        message: "error",
+        error: rsp?.message,
       };
     }
     return {
@@ -188,7 +191,7 @@ export const uploadBulkXlsx = async (
 };
 
 export type TransferBulkUploadFormState = {
-  error?: string | undefined;
+  error?: any;
   message?: string | null;
   data?: any;
 };

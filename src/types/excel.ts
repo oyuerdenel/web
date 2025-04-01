@@ -1,16 +1,13 @@
-import { BANKS } from "@/global";
 import z from "zod";
 
+const ibanRegex = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
+
 export const RowSchema = z.object({
-  type: z.union([z.literal(1), z.literal(2)]), //1 - банк дотроо, 2 - банк хооронд
-  senderAccount: z.union([z.string(), z.number()]),
-  senderCurrency: z.string().length(3),
-  recieverBank: z.enum(BANKS as [string, string, ...string[]]),
-  recieverAccount: z.string(),
-  recieverName: z.string(),
-  recieverCurrency: z.string().length(3),
+  sender_iban: z.string().regex(ibanRegex, "Invalid IBAN format"),
+  reciever_iban: z.string().regex(ibanRegex, "Invalid IBAN format"),
+  reciever_name: z.string(),
+  currency: z.string().length(3),
   description: z.optional(z.string().nullable()),
-  importantAmount: z.union([z.literal(1), z.literal(2)]), // 1 - шилжүүлэгчийн валют, 2 - хүлээн авагчийн валют
   amount: z.number(),
 });
 
