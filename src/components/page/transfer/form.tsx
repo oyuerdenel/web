@@ -114,7 +114,7 @@ export default function TransactionForm({
 
   const { onOpenAuthRequiredModal } = useAuth();
 
-  const [iban, setIban] = useState("");
+  const [iban, setIban] = useState(defaultToAccountNo || ("" as string));
 
   var router = useRouter();
   var formResponse: TransactionFormResponse;
@@ -237,6 +237,7 @@ export default function TransactionForm({
         });
         setAmount(template.amount);
         setAccountNo(template.to_acc);
+        setIban(template.to_acc);
         setCurrency(template.curr_code);
         setDescription(template.description);
         setSelectedAcct(selectedAccount);
@@ -260,6 +261,7 @@ export default function TransactionForm({
       // console.log( "bank: ",banks.find((bank) => bank.bank_code === payee.to_bank));
       setSelectedBank(banks.find((bank) => bank.bank_code === payee.to_bank));
       setAccountNo(payee.to_acc);
+      setIban(payee.to_acc);
       setAccountName({
         unmasked: payee.to_cust_name,
         masked: payee.to_cust_name,
@@ -271,6 +273,7 @@ export default function TransactionForm({
     setSelectedBank(undefined);
     setSelectedAcct(undefined);
     setAccountNo("");
+    setIban("");
     setAccountName({ unmasked: "", masked: "" });
     setAmount(0);
     setDescription("");
