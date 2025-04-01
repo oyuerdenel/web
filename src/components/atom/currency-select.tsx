@@ -56,7 +56,7 @@ export default function CurrencySelect({
       {
         // @ts-ignore
         (curr: TempCurrency) => (
-          <SelectItem key={curr.code} value={curr.code} textValue={curr.code}>
+          <SelectItem key={curr.code} textValue={curr.code}>
             {curr.code}
           </SelectItem>
         )

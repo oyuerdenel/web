@@ -110,7 +110,6 @@ export default function BankSelect({
         (bank: Bank) => (
           <SelectItem
             key={bank.bic_code}
-            value={bank.bic_code}
             textValue={bank.bic_code}
             startContent={
               <Image

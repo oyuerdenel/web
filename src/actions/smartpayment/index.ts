@@ -182,15 +182,11 @@ export async function requestPaymentTransfers(
       .map(
         (i) =>
           ({
-            type: 2,
-            senderAccount: senderAcct.account_no,
-            senderCurrency: senderAcct.currency,
-            recieverBank: DEFAULT_STATE_FUND_BANK.bank_code,
-            recieverAccount: i.craccount,
-            recieverName: i.craccountname,
-            recieverCurrency: senderAcct.currency,
+            sender_iban: senderAcct.account_no,
+            reciever_iban: i.craccount,
+            reciever_name: i.craccountname,
+            currency: senderAcct.currency,
             description: i.tmean,
-            importantAmount: 1, // 1 - шилжүүлэгчийн валют, 2 - хүлээн авагчийн валют
             amount: i.tamount,
           } as Row)
       );

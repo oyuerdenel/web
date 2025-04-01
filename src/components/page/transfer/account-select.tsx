@@ -114,7 +114,6 @@ export default function AccountSelect({
         (acct: Account) => (
           <SelectItem
             key={acct.account_no}
-            value={acct.account_no}
             textValue={acct.account_no}
           >
             <AccountDisplay acct={acct} />
