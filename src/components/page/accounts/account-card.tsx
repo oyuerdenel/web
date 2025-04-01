@@ -36,10 +36,6 @@ export default function AccountCard({ account }: { account: Account }) {
   const TooltipIconButton = withTooltip(IconButton);
   const { isOpen, onOpen, onClose } = useDisclosure();
   var router = useRouter();
-  const [isIban, setIsIban] = useState(false)
-  const handleToggleIban = () => {
-    setIsIban(!isIban)
-  };
   const clickCopy = (value: any) => {
     navigator?.clipboard?.writeText(value);
     toast.info(`${value} ${t("copied")}`);
@@ -60,28 +56,15 @@ export default function AccountCard({ account }: { account: Account }) {
         <>
           <div className="flex flex-col items-start gap-xxs">
             <div className="">{account.account_name}</div>
-            <div className="text-lg font-semibold">{isIban ? account.account_iban : account.account_no}</div>
+            <div className="text-lg font-semibold">{account.account_no}</div>
           </div>
           <div className="flex items-center invisible group-hover:visible">
-            <TooltipButton
-              variant="light"
-              content={isIban ? t("see-account-number") : t("see-iban-number")}
-              onPress={handleToggleIban}
-            >
-              <div className={cn(
-                "text-semibold",
-                "group-hover:text-primary-foreground",
-                "group-focus-within:text-primary-foreground"
-              )}>
-                {isIban ? t('account') : t('iban')}
-              </div>
-            </TooltipButton>
             <TooltipButton
               isIconOnly
               variant="light"
               className="w-xl h-xl min-w-xl"
-              content={isIban ? t("copy-iban-number") : t("copy-account-number")}
-              onPress={() => clickCopy((isIban ? account.account_iban : account.account_no))}
+              content={t("copy-account-number")}
+              onPress={() => clickCopy(account.account_no)}
             >
               <LuCopy
                 size="1.25rem"
@@ -188,7 +171,7 @@ const AccountDetailRow = ({ description, value }: { description: string, value: 
   );
 }
 const AccountDetailRowSkeleton = () => {
-  const footerRows = ["Дансны нэр", "Дансны дугаар", "IBAN", "BBAN", "Үлдэгдэл", "Боломжит үлдэгдэл", "Хуримтлагдсан хүү", "Хуримтлагдсан хүү өдрөөр", "Хүүний хувь"];
+  const footerRows = ["Дансны нэр", "Дансны дугаар", "Үлдэгдэл", "Боломжит үлдэгдэл", "Хуримтлагдсан хүү", "Хуримтлагдсан хүү өдрөөр", "Хүүний хувь"];
   const skeletonWidths = ["w-1/6", "w-1/4", "w-1/5", "w-1/3"];
   return (
     <>
