@@ -53,6 +53,7 @@ import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
 import Separator from "@/components/atom/separator";
 import SubtitledData from "@/components/atom/subtitle-data";
+import IbanInput from "@/components/molecules/iban-input";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -287,7 +288,7 @@ export default function TransactionForm({
   };
 
   const handleIbanChange = (value: string) => {
-    const _iban = "MN" + value;
+    const _iban = value;
     setIban(_iban.toUpperCase());
     if (confirmIban(_iban)) {
       setIsIbanLoading(true);
@@ -314,13 +315,6 @@ export default function TransactionForm({
       setSelectedBank(undefined);
     }
   }
-
-  const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    const pasted = e.clipboardData.getData("text");
-    const cleanIban = pasted.replace(/\s+/g, '').replace(/^[a-zA-Z]{2}/g, ''); // Remove first 2 chars
-    handleIbanChange(cleanIban);
-  };
 
   return (
     <div className="flex flex-row gap-md justify-center">
@@ -372,16 +366,10 @@ export default function TransactionForm({
             </div>
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver")}</h2>
-            <Input
-              startContent={<div className="pointer-events-none flex items-center">
-                <span className="text-default-400 text-small">MN</span>
-              </div>}
-              placeholder="000000000000000000"
+            <IbanInput
               name="iban"
               label="IBAN"
-              onPaste={handlePaste}
-              isInvalid={!!iban && !confirmIban(iban)}
-              value={iban.replace(/^[a-zA-Z]{2}/g, '')}
+              value={iban}
               onValueChange={handleIbanChange}
               isRequired={false}
               errorMessage={t("invalid-iban")}
