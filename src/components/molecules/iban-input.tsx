@@ -28,12 +28,9 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   };
 
   const handleIbanChange = (value: string) => {
-    console.log("value: ", value);
     const _iban = "MN" + value.replace(/\s+/g, '');
     onValueChange(_iban.toUpperCase());
     setIban(_iban.toUpperCase());
-
-
   }
 
   const formatIban = (value: string | undefined) => {
