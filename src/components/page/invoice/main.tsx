@@ -31,106 +31,7 @@ import { BogdResponse, Transfer } from "@/types";
 import { DEFAULT_STATE_FUND_BANK } from "@/global";
 import ShortenedSpan from "@/components/atom/shortened-span";
 
-const data = [
-  {
-    ref_num: "000008",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:484;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "202406260008215909a",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:497;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "000004",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:477;GOV:000004",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "000007",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:478;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "ТШ11321321321",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "20240626000821590",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:495;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "0000071",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:520;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-];
-
-export default function Main({}) {
+export default function Main({ }) {
   let cookies: { isCorporate?: boolean; roles?: string[] } = {
     isCorporate: false,
     roles: [],
@@ -315,7 +216,7 @@ export default function Main({}) {
   if (isCorporate) {
     detail = (
       <span>
-        Нийт төлөх:
+        {t("total-amount")}:
         <MoneySpan className="text-lg font-semibold">{total}</MoneySpan>
       </span>
     );
@@ -325,7 +226,7 @@ export default function Main({}) {
 
   return (
     <div className="">
-      <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
+      <h1 className="font-bold mb-md">{t("invoice")}</h1>
       <h2 className="uppercase">{t("outgoing-account")}</h2>
       <div className="flex flex-row gap-sm max-w-80">
         <AccountSelect
@@ -351,17 +252,17 @@ export default function Main({}) {
                   />
                 </TableHead>
               )}
-              <TableHead>Дугаар</TableHead>
-              <TableHead>Шилжих данс</TableHead>
-              <TableHead>Шилжих дансны нэр</TableHead>
-              <TableHead>Дүн</TableHead>
-              <TableHead>Гүйлгээний агуулга</TableHead>
-              <TableHead>Нэхэмжлэгч регистр</TableHead>
-              <TableHead>Нэхэмжлэгч</TableHead>
-              <TableHead>Утга</TableHead>
-              <TableHead>Төлбөрийн код</TableHead>
-              <TableHead>Бараа/бүтээгдэхүүн</TableHead>
-              <TableHead>Төрөл</TableHead>
+              <TableHead>{t("_no")}</TableHead>
+              <TableHead>{t("receivers-account")}</TableHead>
+              <TableHead>{t("receivers-account-name")}</TableHead>
+              <TableHead>{t("amount")}</TableHead>
+              <TableHead>{t("transaction-purpose")}</TableHead>
+              <TableHead>{t("vendor-identication")}</TableHead>
+              <TableHead>{t("vendor")}</TableHead>
+              <TableHead>{t("note")}</TableHead>
+              <TableHead>{t("payment-code")}</TableHead>
+              <TableHead>{t("product")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -374,9 +275,9 @@ export default function Main({}) {
                 onClick={
                   !isCorporate
                     ? () => {
-                        handlePressRow(r);
-                      }
-                    : () => {}
+                      handlePressRow(r);
+                    }
+                    : () => { }
                 }
               >
                 {isCorporate && (
@@ -433,7 +334,7 @@ export default function Main({}) {
               <TableCell></TableCell>
               <TableCell></TableCell>
               <TableCell className="text-end" colSpan={2}>
-                Нийт төлөх:{" "}
+                {t("total-amount")}:{" "}
               </TableCell>
               <TableCell className="text-end">
                 <MoneySpan>{total}</MoneySpan>
@@ -473,7 +374,7 @@ export default function Main({}) {
           }
           isLoading={isRequestingOtp}
         >
-          Төлбөр төлөх
+          {t("pay")}
         </Button>
       )}
     </div>

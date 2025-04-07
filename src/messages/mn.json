@@ -150,6 +150,7 @@
     "remove": "Remove"
   },
   "transfer": {
+    "invoice": "Нэхэмжлэх",
     "domestic": "Дотоод",
     "international": "Гадаад",
     "verify-transfer": "Гүйлгээ Хянах",
@@ -259,7 +260,14 @@
     "alert-bulk-transfer-issue-count-text": "Та дээрх алдааны мэдээллүүдийг засаад дахин оруулсны дараа багц гүйлгээг илгээх боломжтой болно.",
     "warning": "Анхааруулга",
     "clear": "Цэвэрлэх",
-    "invalid-iban": "IBAN буруу байна"
+    "invalid-iban": "IBAN буруу байна",
+    "transaction-purpose": "Гүйлгээний агуулга",
+    "vendor-identication": "Нэхэмжлэгчийн регистр",
+    "vendor": "Нэхэмжлэгч",
+    "payment-code": "Төлбөрийн код",
+    "product": "Бараа/бүтээгдэхүүн",
+    "type": "Төрөл",
+    "pay": "Төлөх"
   },
   "statement": {
     "statement": "Дансны хуулга",

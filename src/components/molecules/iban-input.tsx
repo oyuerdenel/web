@@ -2,6 +2,9 @@ import { confirmIban } from "@/lib/utils";
 import { Input, InputProps } from "@heroui/react";
 import { useState } from "react";
 
+/**
+ * @todo i18n
+ */
 const statusNames = [
   'Хяналтын дугаар оруулах',
   'Банкны код оруулах',
