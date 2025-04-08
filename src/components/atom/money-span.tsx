@@ -10,12 +10,14 @@ export default function MoneySpan({
   className,
   decimal = "display",
   showPositiveSign = false,
+  decimalSameStyle = false,
 }: {
   children?: number;
   currency?: string;
   className?: string;
   decimal?: "display" | "optional" | "hide" | string;
   showPositiveSign?: boolean;
+  decimalSameStyle?: boolean;
 }) {
   var value = "-" as string | ReactNode;
   const format = useFormatter();
@@ -30,7 +32,7 @@ export default function MoneySpan({
         {`${showPositiveSign && children > 0 ? "+" : ""}${integerPart}`}
         {(decimal == "display" ||
           (decimal == "optional" && Number(decimalPart) > 0)) && (
-          <span className="text-[0.875em] opacity-60">
+          <span className={decimalSameStyle?"":"text-[0.875em] opacity-60"}>
             .{decimalPart ? decimalPart : "00"}
           </span>
         )}

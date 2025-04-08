@@ -10,7 +10,7 @@ export default function SubtitledData({
   reversed = false
 }: {
   icon?: ReactNode;
-  children: string;
+  children: ReactNode;
   subtitle?: ReactNode;
   className?: string;
   classNames?: { subtitle?: string, container?: string };
