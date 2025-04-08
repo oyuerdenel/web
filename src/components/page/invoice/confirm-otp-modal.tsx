@@ -1,11 +1,8 @@
 "use client";
 import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
-import { ApproveTransactionResponse } from "@/actions/transfer";
 import { Input, Button, SubmitButton } from "@/components/atom";
-import { BogdResponse } from "@/types";
 import { useTranslations } from "next-intl";
 import {
-  Image,
   Modal,
   ModalBody,
   ModalContent,
@@ -72,7 +69,6 @@ export default function ConfirmOtpModal({
         .finally(() => {
           setLoading(false);
         });
-
     } else {
       reset();
     }

@@ -2,11 +2,10 @@
 import { Account } from "@/lib/data/types";
 import { ReactNode, useState } from "react";
 import ConfirmOtpModal from "../../invoice/confirm-otp-modal";
-import { InvoiceData, InvoicePaymentBody, Payment, PaymentResponseBody } from "@/lib/data/etax.types";
+import { InvoicePaymentBody, Payment, PaymentResponseBody } from "@/lib/data/etax.types";
 import { payInvoice } from "@/actions/etax";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
-import { BogdResponse } from "@/types";
 
 /**
  * @todo incomplete do not use

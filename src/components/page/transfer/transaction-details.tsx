@@ -1,12 +1,6 @@
 import { Transfer } from "@/types";
-import { TransactionFormData } from "@/types/transfer";
 import {
   Image,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import Section from "../transfer-section";
