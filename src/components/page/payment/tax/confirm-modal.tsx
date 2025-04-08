@@ -1,7 +1,7 @@
 "use client";
 import { Account } from "@/lib/data/types";
 import { ReactNode, useState } from "react";
-import ConfirmOtpModal from "../../invoice/confirm-otp-modal";
+import ConfirmOtpModal from "../../../organism/confirm-otp-modal";
 import { InvoicePaymentBody, Payment, PaymentResponseBody } from "@/lib/data/etax.types";
 import { payInvoice } from "@/actions/etax";
 import { processResponse } from "@/lib/utils/client";
