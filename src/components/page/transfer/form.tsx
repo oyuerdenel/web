@@ -425,7 +425,7 @@ export default function TransactionForm({
                   placeholder={t("name")}
                 />
               </CollapsibleTriggered>
-            )}
+            ) || <div className="sr-only" ><button /></div>}
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("transfer-info")}</h2>
             <Input
