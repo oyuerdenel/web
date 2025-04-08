@@ -218,7 +218,7 @@ export default function TransactionForm({
   );
 
   const handleChooseTemplate = useCallback((template: Template) => {
-    // console.log("template", template);
+
     Promise.all([
       fetchAccounts() as Promise<BogdResponse<AccountListResponse>>,
       fetchBanks() as Promise<BogdResponse<Bank[]>>,
@@ -255,11 +255,9 @@ export default function TransactionForm({
   }, []);
 
   const handleChoosePayee = useCallback((payee: Payee) => {
-    // console.log("payee", payee);
     (fetchBanks() as Promise<BogdResponse<Bank[]>>).then((bank_rsp) => {
       const banks = processResponse(bank_rsp) as Bank[];
-      // console.log("banks", banks);
-      // console.log( "bank: ",banks.find((bank) => bank.bank_code === payee.to_bank));
+
       setSelectedBank(banks.find((bank) => bank.bank_code === payee.to_bank));
       setAccountNo(payee.to_acc);
       setIban(payee.to_acc);
