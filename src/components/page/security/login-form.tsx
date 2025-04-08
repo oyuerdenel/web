@@ -8,9 +8,6 @@ import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 import Link from "next/link";
 import Input from "@/components/atom/input";
 import Button from "@/components/atom/button";
-import { Tabs, Tab } from "@heroui/react";
-
-import { Switch } from "@heroui/react";
 
 import { getSessionExpiresAt, getClientSession } from "@/actions/security";
 import ConfirmationChannelChoiceForm from "./choice-form";

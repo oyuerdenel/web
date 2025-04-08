@@ -153,6 +153,7 @@
     "remove": "Remove"
   },
   "transfer": {
+    "invoice": "Invoice",
     "domestic": "Domestic",
     "international": "International",
     "verify-transfer": "Verify Transfer",
@@ -261,7 +262,14 @@
     "alert-bulk-transfer-otp-email-text": "Your OTP has been sent to <email></email>. Please enter this OTP in order to continue transaction.",
     "warning": "Warning",
     "clear": "Clear",
-    "invalid-iban": "Invalid IBAN"
+    "invalid-iban": "Invalid IBAN",
+    "transaction-purpose": "Transaction purpose",
+    "vendor-identication": "Claimant id",
+    "vendor": "Claimant",
+    "payment-code": "Payment code",
+    "product": "Product",
+    "type": "Type",
+    "pay": "Pay"
   },
   "statement": {
     "statement": "Statement",

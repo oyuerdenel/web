@@ -23,7 +23,7 @@ import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
-import { Key, Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import { AuthError, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
@@ -171,6 +171,9 @@ const AccountDetailRow = ({ description, value }: { description: string, value: 
   );
 }
 const AccountDetailRowSkeleton = () => {
+  /**
+   * @todo i18n
+   */
   const footerRows = ["Дансны нэр", "Дансны дугаар", "Үлдэгдэл", "Боломжит үлдэгдэл", "Хуримтлагдсан хүү", "Хуримтлагдсан хүү өдрөөр", "Хүүний хувь"];
   const skeletonWidths = ["w-1/6", "w-1/4", "w-1/5", "w-1/3"];
   return (

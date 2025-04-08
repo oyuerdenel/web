@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table";
 import React, { useState } from "react";
 import PaymentsHeader from "./payments-header";
+import { useTranslations } from "next-intl";
 
 export default function Payments({
   payments = [],
@@ -26,6 +27,7 @@ export default function Payments({
 
   const [selected, setSelected] = useState([] as string[]);
   const [selectedBills, setSelectedBills] = useState([] as Bill[]);
+  const t = useTranslations("bpay");
 
   const handleSelectToggleAll = (isSelected: boolean) => {
     var temp = [...selected];
@@ -240,7 +242,7 @@ export default function Payments({
       <TableFooter>
         <TableRow>
           <TableCell colSpan={8} className="text-right">
-            Төлөх:
+            {t("pay")}:
           </TableCell>
           <TableCell className="text-right">{formatter.format(sum)}</TableCell>
         </TableRow>
@@ -252,7 +254,7 @@ export default function Payments({
               onPress={handlePay}
               isDisabled={sum == 0 || !sum}
             >
-              Төлөх
+              {t("pay")}
             </Button>
           </TableCell>
         </TableRow>
