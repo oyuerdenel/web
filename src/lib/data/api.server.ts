@@ -30,13 +30,14 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import {
   ApiResponse,
+  EtaxAssetResponse,
   StatementRequestBody,
   StatementResponse,
   TransactionListResponse,
 } from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
-import { Row } from "@/types/excel";
+import { InvoicePaymentBody } from "./etax.types";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -91,6 +92,23 @@ const Api = {
 
   getAccountDetails: (account_no: string) => {
     return callApi({ path: "/account/details" }, { account_no });
+  },
+
+  etax: {
+    searchByInvoice: (value: string) => {
+      return callApi({ path: "/etax/search/invoice" }, { value }) as Promise<
+        ApiResponse<EtaxAssetResponse>
+      >;
+    },
+    searchByAsset: (value: string) => {
+      return callApi({ path: "/etax/search/asset" }, { value });
+    },
+    pay: (body: InvoicePaymentBody) => {
+      return callApi({ path: "/etax/pay2" }, body);
+    },
+    corpPay: (body: InvoicePaymentBody) => {
+      return callApi({ path: "/etax/corppay2" }, body);
+    },
   },
 };
 

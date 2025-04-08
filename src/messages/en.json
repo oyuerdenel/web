@@ -134,6 +134,7 @@
     "approve": "Approve",
     "are-you-sure": "Are you sure?",
     "try-again": "Try again",
+    "close": "Close",
     "error": {
       "something-went-wrong": "Something went wrong",
       "token-expired": "Token expired, please relogin",
@@ -146,7 +147,8 @@
     "change-theme": "Change theme",
     "change-locale": "Switch language",
     "copied": "copied",
-    "greeting": "Hello, welcome"
+    "greeting": "Hello, welcome",
+    "emongolia-invoice": "E-Mongolia invoices"
   },
   "devices": {
     "my-devices": "My devices",
@@ -325,6 +327,22 @@
     "download-excel": "Excel",
     "download-pdf": "PDF",
     "print": "Print"
+  },
+  "payment": {
+    "payment": "Төлбөр",
+    "tax": {
+      "title": "Tax",
+      "search-types": "Search types",
+      "invoice-number": "Invoice number",
+      "asset-car-number": "Asset, or car license number",
+      "search-value": "Search value",
+      "search": "Search"
+    },
+    "tax-details-message": "Та “Татварын нэхэмжлэхийн дугаар” болон “Хөрөнгийн дугаар” -аар хайлт хийн татварын мэдээллээ авч төлбөрөө гүйцэтгэх боломжтой. Тээврийн хэрэгслийн татварыг төлөхдөө “Хөрөнгийн дугаараар” хайх цэсийг сонгон Хайх утга хэсэгт Тээврийн хэрэгслийн улсын дугаарыг крилл үсгээр бичиж оруулна.",
+    "pay": "Pay",
+    "outgoing-account": "Outgoing account",
+    "success": "Payment successful",
+    "failed": "Payment failed"
   },
   "bpay": {
     "loading": "Loading",
