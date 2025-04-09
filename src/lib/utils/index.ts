@@ -130,7 +130,24 @@ export function confirmIban(value: string | undefined) {
   return remainder === 1n;
 }
 
-export { ibanRegex };
+const formatIban = (value: string | undefined) => {
+  if (!value) return value;
+
+  const subs = /^[A-Za-z]{2}/.test(value) ? [2, 2, 4] : [2, 4];
+
+  let pos = 0;
+  const parts = subs.map((len) => {
+    const part = value.slice(pos, pos + len);
+    pos += len;
+    return part;
+  });
+  if (pos < value.length) {
+    parts.push(value.slice(pos));
+  }
+  return parts.join(" ");
+};
+
+export { ibanRegex, formatIban };
 
 export enum ErrorCode {
   IncorrectUsernamePassword = "incorrect-username-password",

@@ -1,4 +1,4 @@
-import { confirmIban } from "@/lib/utils";
+import { confirmIban, formatIban } from "@/lib/utils";
 import { Input, InputProps } from "@heroui/react";
 import { useRef, useState, KeyboardEvent, ChangeEvent } from "react";
 
@@ -48,24 +48,6 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
         inputRef.current.setSelectionRange(newCursorPosition, newCursorPosition);
       }
     });
-  }
-
-  const formatIban = (value: string | undefined) => {
-    if (!value) return value;
-
-
-    if (value.length > 0) {
-      var formattedValue = value.substring(0, 2) as string;
-      if (value.length > 2) {
-        formattedValue += ' ' + value.substring(2, 6);
-      }
-      if (value.length > 6) {
-        formattedValue += ' ' + value.substring(6);
-      }
-      return formattedValue;
-    }
-
-    return value;
   }
 
   const handleKeyUp = (e: KeyboardEvent<HTMLInputElement>) => {

@@ -7,14 +7,14 @@ import { useEffect, useState, ReactNode } from "react";
 
 import { AccountListResponse, AccountTypeResponse } from "@/lib/data/types";
 import { fetchAccounts } from "@/actions/account";
-import { AuthError, processResponse } from "@/lib/utils";
+import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
 import { type Selection } from "@heroui/react";
 import { LuArrowDown } from "react-icons/lu";
 export default function AccountSelect({
   defaultAccount,
-  onSelectionChange = () => {},
+  onSelectionChange = () => { },
   useFilter = true,
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
@@ -98,7 +98,7 @@ export default function AccountSelect({
       }}
       onSelectionChange={handleSelectionChange}
       isLoading={!accounts}
-      selectorIcon={<LuArrowDown size={"1rem"}/>}
+      selectorIcon={<LuArrowDown size={"1rem"} />}
       renderValue={(items) =>
         items.map((item) => (
           <AccountDisplay
@@ -125,10 +125,15 @@ export default function AccountSelect({
 }
 
 function AccountDisplay({ acct }: { acct?: Account | null }) {
+  var acctDisplay = acct?.account_no + " " + acct?.currency.toUpperCase();
+  if (confirmIban(acct?.account_no)) {
+    acctDisplay = formatIban(acct?.account_no) as string;
+  }
+
   return (
     <div className="flex flex-col">
       <span className="text-semibold">
-        {acct?.account_no} {acct?.currency.toUpperCase()}
+        {acctDisplay}
       </span>
       <span className="text-content6 text-sm">{acct?.account_name}</span>
     </div>
