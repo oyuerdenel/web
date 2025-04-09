@@ -39,7 +39,6 @@ export default function ConfirmModal({
         return Promise.resolve(processResponse(rsp));
       })
       .then((resp: PaymentResponseBody) => {
-        console.log('resp', resp);
         onFinished(true, resp.payments);
       })
       .catch((e) => {
