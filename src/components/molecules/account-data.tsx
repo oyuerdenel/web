@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import React, { ReactNode } from "react";
+import { confirmIban, formatIban } from "@/lib/utils";
 
 export default function AccountData({
   children,
@@ -27,6 +28,9 @@ export default function AccountData({
   const t = useTranslations("global");
   const { push } = useRouter();
 
+  var accountNo = children;
+  if (confirmIban(accountNo)) accountNo = formatIban(accountNo) as string;
+
   return (
     <div className="flex flex-row items-center gap-sm">
       {icon && typeof icon == "string" && (
@@ -39,9 +43,8 @@ export default function AccountData({
       {!!icon && React.isValidElement(icon) && icon}
       <div className="flex flex-col">
         <div className="group flex flex-row items-center gap-1">
-          <span className="whitespace-nowrap">{`${children}${
-            currency ? " " + currency.toUpperCase() : ""
-          }`}</span>
+          <span className="whitespace-nowrap">{`${accountNo}${currency ? " " + currency.toUpperCase() : ""
+            }`}</span>
           {!disableActions && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button
@@ -68,7 +71,7 @@ export default function AccountData({
                 onPress={() => {
                   push(
                     `/transfer?to_account=${children}` +
-                      (bankCode ? `&to_bank=${bankCode}` : "")
+                    (bankCode ? `&to_bank=${bankCode}` : "")
                   );
                 }}
               >
