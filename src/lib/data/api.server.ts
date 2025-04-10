@@ -79,6 +79,18 @@ const Api = {
     }
   },
 
+  getCustomerName: (account_no: string) => {
+    try {
+      return callApi(APIS.CUSTOMER_NAME, { account_no });
+    } catch (e) {
+      if (e instanceof AuthError) {
+        redirect("/login");
+      } else {
+        throw e;
+      }
+    }
+  },
+
   getStatementByRange: (
     account_no: string,
     start_date: string,

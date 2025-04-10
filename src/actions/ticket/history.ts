@@ -2,7 +2,7 @@
 
 import { authOptions } from "@/app/auth.config"
 import Api, { APIS, callApi } from "@/lib/data/api.server"
-import { ApiResponse, TicketHistoryResponse, TicketRequestBody } from "@/lib/data/types"
+import { ApiResponse, TicketHistoryResponse } from "@/lib/data/types"
 import { AuthError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
 import { getServerSession } from "next-auth"

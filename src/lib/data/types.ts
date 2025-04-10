@@ -155,6 +155,11 @@ export type CamIbanResponse = {
   acnt_code: string;
 };
 
+export type CustomerNameResponse = {
+  bank_code: string;
+  curr_code: string;
+  customer_name: string;
+};
 export type TransactionRequestBody = {
   password: string;
   otp?: string;
