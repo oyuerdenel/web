@@ -1,4 +1,5 @@
 import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
+import { TicketHistoryStatusType } from "./consts";
 
 export interface ExchangeRate {
   rate_order: number;
