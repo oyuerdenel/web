@@ -227,6 +227,26 @@ export type Location = {
   email: string;
   longitude: number;
 };
+export type TicketHistoryResponse = {
+  history : TicketHistory[];
+}
+export type TicketHistory ={
+  deal_date : string;
+  deal_code : string;
+  status_name : string;
+  description : string;
+  buy_curr_code : string;
+  buy_amount : number;
+  buy_rate : number;
+  expire_date : string;
+  sell_curr_code : string;
+  buy_acnt_code : string;
+  sell_amount : number;
+  sell_acnt_code : string;
+  buy_sell : string;
+  sell_rate : number;
+  status : TicketHistoryStatusType;
+}
 
 export type AccountListResponse = {
   total_balance: number;
