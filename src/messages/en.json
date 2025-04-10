@@ -91,6 +91,7 @@
     "transaction": "Transaction",
     "transfer": "Transfer",
     "account-book": "Account book",
+    "ticket":"ticket",
     "payment": "Payment",
     "purchased-loan": "Purchased Loan",
     "settings": "Settings",

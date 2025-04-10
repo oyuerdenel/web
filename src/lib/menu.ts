@@ -48,6 +48,11 @@ export default function Links(
         link: "/account-book",
         icon: "bookmark",
       },
+      {
+        name: t("ticket"),
+        link: "/ticket",
+        icon: "ticket",
+      },
     ],
     [
       {

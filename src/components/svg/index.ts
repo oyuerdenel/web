@@ -19,8 +19,8 @@ import {
   LuCircleHelp,
 } from "react-icons/lu";
 import EMongolia from "./e-mongolia";
-
-export function getComponentForName(name: string | undefined): IconType | any {
+import { GrLineChart } from "react-icons/gr";
+export function getComponentForName(name: string | undefined): IconType | null {
   switch (name) {
     default:
       return null;
@@ -44,6 +44,8 @@ export function getComponentForName(name: string | undefined): IconType | any {
       return LuCalendarClock;
     case "bookmark":
       return LuBookmark;
+    case "ticket":
+      return GrLineChart;
     case "payment":
       return LuRecycle;
     case "purchased-loan":
