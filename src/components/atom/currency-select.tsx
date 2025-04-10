@@ -17,8 +17,9 @@ type TempCurrency = {
 
 export default function CurrencySelect({
   onSelectionChange,
+  value,
   ...props
-}: Omit<SelectProps, "children">) {
+}: Omit<SelectProps, "children"> & { value?: string }) {
   const [currencies, setCurrencies] = useState(
     undefined as TempCurrency[] | undefined
   );
@@ -38,7 +39,8 @@ export default function CurrencySelect({
       }));
       var selection = new Set<string>();
       var mnt = resp.find((curr) => curr.code == "MNT");
-      if (mnt) selection.add(mnt.code);
+      if (value) selection.add(value);
+      else if (mnt) selection.add(mnt.code);
       handleSelectionChange(selection);
       setCurrencies(resp);
     });
