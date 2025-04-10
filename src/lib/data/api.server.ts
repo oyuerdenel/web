@@ -33,11 +33,13 @@ import {
   EtaxAssetResponse,
   StatementRequestBody,
   StatementResponse,
+  TicketRequestBody,
   TransactionListResponse,
 } from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
 import { InvoicePaymentBody } from "./etax.types";
+import { TicketFormResponse } from "@/actions/ticket/history";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
