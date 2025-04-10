@@ -11,6 +11,7 @@ import { AccountSelect } from "../../transfer";
 import ConfirmModal from "./confirm-modal";
 import { InvoicePaymentBody, Payment } from "@/lib/data/etax.types";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import ListEmpty from "@/components/atom/list-empty";
 
 export default function Result({ details, children, invoiceId, onNeedsRefresh = () => { } }: { onNeedsRefresh?: () => void, details?: EtaxDetail[], children: EtaxInvoice[], invoiceId?: string | undefined }) {
   const t = useTranslations("payment");
@@ -156,6 +157,9 @@ export default function Result({ details, children, invoiceId, onNeedsRefresh = 
             </MoneySpan>
           </TableCell>
         </TableRow>)}
+        {(!Array.isArray(children) || children.length == 0) &&
+          <ListEmpty />
+        }
       </TableBody>
       <TableFooter>
         <TableRow>
@@ -236,15 +240,18 @@ export default function Result({ details, children, invoiceId, onNeedsRefresh = 
               <TableHead></TableHead>
             </TableHeader>
             <TableBody>
-              {Array.isArray(payments) && payments.map(p =>
+              {Array.isArray(payments) && payments.length > 0 && payments.map(p =>
                 <TableRow key={p.txn_jrno} className={!p.txn_success ? "bg-danger-300" : ""}>
                   <TableCell>{p.txn_jrno}</TableCell>
                   <TableCell>{p.cust_acc}</TableCell>
                   <TableCell>{p.tax_type_name}</TableCell>
                   <TableCell className="text-end"><MoneySpan>{+p.amount}</MoneySpan></TableCell>
-                  <TableCell className={p.txn_success?"text-success":"text-danger"}>{p.txn_message}</TableCell>
+                  <TableCell className={p.txn_success ? "text-success" : "text-danger"}>{p.txn_message}</TableCell>
                 </TableRow>
-              )}
+              )}{
+                (!Array.isArray(payments) || payments.length == 0) &&
+                <ListEmpty />
+              }
             </TableBody>
           </Table>
         </ResponseSuccess>

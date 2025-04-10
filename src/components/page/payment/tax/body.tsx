@@ -10,52 +10,57 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Result from "./result";
+import { BogdResponse } from "@/types";
 
 export default function TaxBody() {
   const t = useTranslations("payment.tax");
   const [type, setType] = useState(undefined as string | undefined);
   const [value, setValue] = useState(undefined as string | undefined);
   const [loading, setLoading] = useState(false);
-  const [details, setDetails] = useState([] as EtaxDetail[]);
-  const [invoices, setInvoices] = useState([] as EtaxInvoice[]);
-  const [invoiceId, setInvoiceId] = useState(undefined as string | undefined);
+  const [result, setResult] = useState(null as { details: EtaxDetail[], invoices: EtaxInvoice[], invoiceId: string } | null);
   var router = useRouter();
 
   const handleSearch = () => {
+    setResult(null);
     if (!!value) {
+      var searchFunc: null | ((val: string) => Promise<BogdResponse<any>>) = null;
       switch (type) {
         case "asset":
-          setLoading(true);
-          byAsset(value)
-            .then(rsp => {
-              return Promise.resolve(processResponse(rsp));
-            })
-            .then((rsp: EtaxAssetResponse) => {
-              setDetails(rsp.details);
-              setInvoices(rsp.invoices);
-              setInvoiceId(rsp.invoice_id);
-            })
-            .catch(e => {
-              if (e instanceof AuthError) {
-                router.push("/login");
-              } else if (e instanceof Error) {
-                toast.error(e.message);
-              } else if (!!e) {
-                toast.error(e as string);
-              }
-              setDetails([]);
-              setInvoices([]);
-              setInvoiceId(undefined);
-            })
-            .finally(() => {
-              setLoading(false);
-            });
+          searchFunc = byAsset;
           break;
 
         case "invoice":
-          byInvoice(value).then();
+          searchFunc = byInvoice;
           break;
       }
+
+      if (!searchFunc) return;
+
+      setLoading(true);
+      searchFunc(value)
+        .then(rsp => {
+          return Promise.resolve(processResponse(rsp));
+        })
+        .then((rsp: EtaxAssetResponse) => {
+          setResult({
+            details: rsp.details,
+            invoices: rsp.invoices,
+            invoiceId: rsp.invoice_id
+          })
+        })
+        .catch(e => {
+          if (e instanceof AuthError) {
+            router.push("/login");
+          } else if (e instanceof Error) {
+            toast.error(e.message);
+          } else if (!!e) {
+            toast.error(e as string);
+          }
+          setResult(null);
+        })
+        .finally(() => {
+          setLoading(false);
+        });
     }
   };
 
@@ -74,7 +79,7 @@ export default function TaxBody() {
     </Select>
     <Input label={t("search-value")} onValueChange={value => { setValue(value) }} />
     <Button color="primary" isLoading={loading} isDisabled={!value || !type || loading} className="self-start" onPress={handleSearch}>{t("search")}</Button>
-    {(details.length > 0 || invoices.length > 0) &&
-      <Result details={details} invoiceId={invoiceId} onNeedsRefresh={handleSearch}>{invoices}</Result>}
+    {!!result &&
+      <Result details={result.details} invoiceId={result.invoiceId} onNeedsRefresh={handleSearch}>{result.invoices}</Result>}
   </div >;
 }
