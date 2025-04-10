@@ -79,6 +79,7 @@ export const APIS = {
 
   TRANSFER_INTERNAL_CORPORATE: { path: "/transaction/bankinweb" },
   TRANSFER_EXTERNAL_CORPORATE: { path: "/transaction/bankoutweb" },
+  TICKET_HISTORY: { path: "/ticket/history" },
 
   INFO_CATEGORY: {
     path: "/info/rtpconstlist/category",
