@@ -124,6 +124,9 @@ const Api = {
       return callApi({ path: "/etax/corppay2" }, body);
     },
   },
+  requestTicket: (body: TicketRequestBody) => {
+    return callApi(APIS.TICKET_REQUEST, body) as Promise<ApiResponse<TicketFormResponse>>;
+  }
 };
 
 export default Api;
@@ -159,7 +162,7 @@ export async function callApi(
   if (api.method?.toLowerCase() != "get") {
     resp = await consumeResponse(resp, api);
   }
-  // console.log("callApi.resp: ", resp);
+    // console.log("callApi.resp: ", resp);
   return resp;
 }
 
