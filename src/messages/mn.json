@@ -99,6 +99,11 @@
     "verify-transfer": "Гүйлгээ Хянах",
     "transfer-history": "Гүйлгээний Түүх",
     "pending-transfers": "Хүлээгдэж буй",
+    "iban": {
+      "calculator": "IBAN тооцоолуур",
+      "choose-bank": "Банк сонгоно уу",
+      "account": "Данс"
+    },
     "calc": {
       "loan-amount": "Үндсэн зээл",
       "monthly-interest": "Сарын хүү",

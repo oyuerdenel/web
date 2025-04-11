@@ -396,9 +396,12 @@ export default function TransactionForm({
                     }} isIconOnly>{ibanInfoOpen ? <LuArrowUp /> : "?"}</Button>Шинэчлэгдсэн олон улсын стандарт IBAN дансны гүйлгээ
                 </div>
               )}>
-              <IbanCalculator onUse={(iban) => {
-                handleIbanChange(iban);
-              }} />
+                <div className="flex flex-col gap-sm border-1 border-default-300 p-md">
+                  <span>IBAN шалгах</span>
+                  <IbanCalculator onUse={(iban) => {
+                    handleIbanChange(iban);
+                  }} />
+                </div>
             </CollapsibleTriggered>
             <IbanInput
               name="iban"

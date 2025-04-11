@@ -8,12 +8,14 @@ import {
   Accordion,
   AccordionItem,
   Button,
-  ButtonProps,
+  ButtonProps
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
 import { type Selection } from "@heroui/react";
 import Calc from "../organism/calc";
+import IbanCalculator from "../organism/iban-calculator";
+import { toast } from "sonner";
 
 export default function Drawer({
   children,
@@ -68,9 +70,8 @@ export default function Drawer({
       }}
     >
       <div
-        className={`${_styles.drawer} ${
-          isOpen ? _styles.open : ""
-        } drop-shadow-lg hidden sm:block`}
+        className={`${_styles.drawer} ${isOpen ? _styles.open : ""
+          } drop-shadow-lg hidden sm:block`}
         style={{
           height: `calc(100vh - ${heightOffset})`,
         }}
@@ -82,6 +83,13 @@ export default function Drawer({
             selected={isOpen && selectedKeys.has("exrates")}
           >
             <span className="text-xl font-medium">₮</span>
+          </DrawerButton>
+          <DrawerButton
+            onPress={toggleDrawer}
+            toggleKey="iban"
+            selected={isOpen && selectedKeys.has("iban")}
+          >
+            <span className={`uppercase text-[0.625rem]`}>iban</span>
           </DrawerButton>
           <DrawerButton
             onPress={toggleDrawer}
@@ -121,6 +129,18 @@ export default function Drawer({
               title={t("exrates.exchange-rates")}
             >
               <ExchangesRates />
+            </AccordionItem>
+            <AccordionItem
+              key="iban"
+              aria-label={t("iban.calculator")}
+              title={t("iban.calculator")}
+            >
+              <div className="flex flex-col gap-sm">
+                <IbanCalculator onUse={(iban) => {
+                  try { navigator?.clipboard?.writeText(iban); } catch (e) { }
+                  toast.info(`${iban} ${t("copied")}`);
+                }} />
+              </div>
             </AccordionItem>
             <AccordionItem
               key="locations"

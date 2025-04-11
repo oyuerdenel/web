@@ -102,6 +102,9 @@
     "verify-transfer": "Verify Transfer",
     "transfer-history": "Transfer History",
     "pending-transfers": "Pending Transfers",
+    "iban": {
+      "calculator": "IBAN calculator"
+    },
     "calc": {
       "loan-amount": "Loan amount",
       "monthly-interest": "Monthly interest",

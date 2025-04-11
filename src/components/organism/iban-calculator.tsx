@@ -5,16 +5,12 @@ import BankSelect from "../page/transfer/bank-select";
 import { useEffect, useState } from "react";
 import { Bank } from "@/lib/data/types";
 import SubtitledData from "../atom/subtitle-data";
-import { Button, Image, Input } from "@heroui/react";
+import { Button, Input } from "@heroui/react";
 import { CiImport } from "react-icons/ci";
-import {
-  LuArrowDown,
-  LuArrowUp
-} from "react-icons/lu";
 
-export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUse: (iban: string) => void }) {
+export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUse?: (iban: string) => void }) {
 
-  const t = useTranslations("transfer");
+  const t = useTranslations("global");
 
   const [selectedBank, setSelectedBank] = useState(
     undefined as Bank | undefined
@@ -30,11 +26,10 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
 
 
 
-  return <div className="flex flex-col gap-sm border-1 border-default-300 p-md">
-    <span>IBAN шалгах</span>
+  return <>
     <BankSelect
       name="iban_bank"
-      label={t("choose-bank")}
+      label={t("iban.choose-bank")}
       onSelectionChange={(banks) => {
         if (banks.length > 0) setSelectedBank(banks[0]);
         else setSelectedBank(undefined);
@@ -44,7 +39,7 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
       }
     />
     <Input
-      label={t("account")}
+      label={t("iban.account")}
       onValueChange={(value) => {
         setAccountNo(value);
       }}
@@ -53,7 +48,7 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
     <SubtitledData reversed classNames={subData0Style} subtitle="IBAN" icon={
       <Button
         isIconOnly
-        onPress={()=> {
+        onPress={() => {
           onUse(`MN${checksum}${bankCodeToIbanCode(selectedBank?.bank_code)}${accountNo.padStart(12, '0')}`);
         }}
       >
@@ -61,7 +56,7 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
       </Button>
     }>{`MN ${checksum} ${bankCodeToIbanCode(selectedBank?.bank_code)} ${accountNo.padStart(12, '0')}`}
     </SubtitledData>
-  </div>
+  </>
 }
 
 const bankCodeToIbanCode = (bankCode?: string) => {
