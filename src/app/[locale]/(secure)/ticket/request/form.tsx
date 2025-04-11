@@ -82,6 +82,34 @@ export default function TicketForm({
         setFromCurrCode("");
       }
     }
+    const handleSelectionFromCurrency = (value: Selection) => {
+      console.log("value",value);
+      if(value instanceof Set){
+        console.log("Array.from(value)[0]", Array.from(value)[0]);
+        const temp_currency = Array.from(value)[0];
+        if(temp_currency=="MNT"){
+          setFromRate(1)
+        }
+        else{
+          const temp = rates.find((item)=>item.curr_code === temp_currency);
+          setFromRate(temp?.trans_buy ?? 0)
+        }
+      }
+    }
+    const handleSelectionToCurrency = (value: Selection) => {
+      console.log("value",value);
+      if(value instanceof Set){
+        console.log("Array.from(value)[0]", Array.from(value)[0]);
+        const temp_currency = Array.from(value)[0];
+        if(temp_currency=="MNT"){
+          setToRate(1)
+        }
+        else{
+          const temp = rates.find((item)=>item.curr_code === temp_currency);
+          setToRate(temp?.trans_buy ?? 0)
+        }
+      }
+    }
     const handleToAccountChange = (value: string) => {
       const _iban = "MN" + value;
       setIban(_iban.toUpperCase());
@@ -92,10 +120,12 @@ export default function TicketForm({
             setToCurrCode(rsp.curr_code);
             setToAccount(_iban);
             setToAccountName(rsp.customer_name);
+            console.log("rsp.curr_code::",rsp.curr_code)
             if(rsp.curr_code==="MNT"){
               setToRate(1)
             }
             else{
+              console.log("rsp.curr_code::",rsp.curr_code)
               const temp = rates.find((item)=>item.curr_code === rsp.curr_code);
               setSelectedCurrency(temp ?? null)
               setToRate(temp?.trans_sell ?? 0)
@@ -114,7 +144,6 @@ export default function TicketForm({
       setToAmount((numberValue/toRate)*fromRate)
     }
     const handleChangeToAmount = (value: string) => {
-      console.log("value", value)
       const numberValue = parseFloat(value);
       setFromAmount((numberValue*toRate)/fromRate)
       setToAmount(parseFloat(value));
@@ -122,7 +151,6 @@ export default function TicketForm({
     const handleChangeFromRate = (value: string) => {
       const numberValue = parseFloat(value);
       if(fromCurrCode==="MNT"){
-        console.log("1 iig oorchilj bolohguee")
       }
       else {
         setFromRate(numberValue);
@@ -132,7 +160,6 @@ export default function TicketForm({
     const handleChangeToRate = (value: string) => {
       const numberValue = parseFloat(value);
       if(toCurrCode==="MNT"){
-        console.log("1 iig oorchilj bolohguee")
       }
       else {
         setToRate(numberValue);
@@ -153,7 +180,6 @@ export default function TicketForm({
         description,
         cust_phone: custPhone,
       };
-      console.log("values:", body)
       setIsOpen(true); return;
       // const body = {
       //   password,
@@ -176,17 +202,15 @@ export default function TicketForm({
       // }).catch(console.log)
     }
     const handleOnModalSubmit = () => {
-      console.log("press submit on modal")
     }
     const handleClose = () => {
       setIsOpen(false);
     }
-    console.log("from rate:",fromRate)
     return(
       <div className="basis-2/3 bg-background p-md">
-      <div className="pb-md font-bold text-lg">
-          Валютын хэлцэл
-      </div>
+        <div className="pb-md font-bold text-lg">
+            Валютын хэлцэл
+        </div>
         <div className="flex flex-row gap-md">
           <div className="flex flex-col gap-md">
             <AccountSelect
@@ -203,8 +227,8 @@ export default function TicketForm({
               className="w-[22rem] h-full"
             />
             <CurrencySelect
+              onSelectionChange={handleSelectionFromCurrency}
               label={"Шилжүүлэх валют"}
-              isDisabled
               value={fromCurrCode}
             />
             <Input
@@ -238,8 +262,8 @@ export default function TicketForm({
               onValueChange={handleToAccountChange}
             />
             <CurrencySelect
+              onSelectionChange={handleSelectionToCurrency}
               label={"Хүлээн авах валют"}
-              isDisabled
               value={toCurrCode}
             />
             <Input
