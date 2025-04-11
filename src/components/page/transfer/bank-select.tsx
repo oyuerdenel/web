@@ -15,6 +15,7 @@ import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
 import { fetchBanks } from "@/actions/public";
 import { type Selection } from "@heroui/react";
+import { useBanks } from "@/components/context/banks";
 
 export default function BankSelect({
   defaultBankCode,
@@ -25,9 +26,8 @@ export default function BankSelect({
   defaultBankCode?: string;
   onSelectionChange: (banks: Bank[]) => void;
 }) {
-  const [banks, setBanks] = useState(undefined as Bank[] | undefined);
+  const { banks, loading, error } = useBanks();
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
-  const { onOpenAuthRequiredModal } = useAuth();
 
   const handleSelectionChange = (bankKeys: Selection) => {
     if (banks && !!bankKeys) {
@@ -42,22 +42,6 @@ export default function BankSelect({
     }
     setSelected(bankKeys as Set<string>);
   };
-
-  useEffect(() => {
-    (fetchBanks() as Promise<BogdResponse<Bank[]>>)
-      .then((data) => {
-        var banks = processResponse(data) as Bank[];
-        setBanks(banks);
-      })
-      .catch((e) => {
-        if (e instanceof AuthError) {
-          onOpenAuthRequiredModal("/transfer");
-        } else {
-          throw e;
-        }
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (banks?.length && banks.length > 0) {
