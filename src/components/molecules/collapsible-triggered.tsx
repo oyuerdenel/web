@@ -3,6 +3,7 @@ import { LazyMotion, domAnimation, m } from "framer-motion";
 import clsx from "clsx";
 
 export type OnOpenChanged = (isOpen: boolean) => void;
+export type ClassNameOpen = (isOpen: boolean) => string;
 
 export default function CollapsibleTriggered({
   trigger,
@@ -12,7 +13,7 @@ export default function CollapsibleTriggered({
 }: {
   trigger: (onOpenChanged: OnOpenChanged) => ReactNode;
   children: ReactNode;
-  className?: string;
+  className?: ClassNameOpen;
   containerClassName?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,9 +23,8 @@ export default function CollapsibleTriggered({
   return (
     <div
       className={
-        className ??
-        `border-1 border-content3 p-4 rounded-lg flex flex-col${
-          isOpen ? " gap-xs" : ""
+        ((typeof className === "string") && className || (typeof className === "function") && className(isOpen)) ||
+        `border-1 border-content3 p-4 rounded-lg flex flex-col${isOpen ? " gap-xs" : ""
         }`
       }
     >

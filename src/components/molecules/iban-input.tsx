@@ -1,6 +1,7 @@
 import { confirmIban, formatIban } from "@/lib/utils";
 import { Input, InputProps } from "@heroui/react";
-import { useRef, useState, KeyboardEvent, ChangeEvent } from "react";
+import { Noto_Serif_Tibetan } from "next/font/google";
+import { useRef, useState, KeyboardEvent, ChangeEvent, useEffect } from "react";
 
 /**
  * @todo i18n
@@ -20,6 +21,12 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   const [iban, setIban] = useState(sanitizeIban(value));
   const inputRef = useRef<HTMLInputElement>(null);
   const [caretPosition, setCaretPosition] = useState(0);
+
+  useEffect(() => {
+    if (iban?.toUpperCase() !== value?.toUpperCase()) {
+      setIban(value);
+    }
+  }, [value]);
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();

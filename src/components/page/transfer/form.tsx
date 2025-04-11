@@ -1,5 +1,10 @@
 "use client";
-import { CiCircleCheck, CiCircleRemove } from "react-icons/ci";
+
+import {
+  LuArrowDown,
+  LuArrowUp,
+  LuCircleHelp
+} from "react-icons/lu";
 
 import {
   Account,
@@ -55,6 +60,7 @@ import Separator from "@/components/atom/separator";
 import SubtitledData from "@/components/atom/subtitle-data";
 import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import IbanCalculator from "@/components/organism/iban-calculator";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -113,6 +119,8 @@ export default function TransactionForm({
   const [finishSuccess, setFinishSuccess] = useState(false);
   const [finishMessage, setFinishMessage] = useState("");
   const [banks, setBanks] = useState(undefined as Bank[] | undefined);
+
+  const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
 
   const { onOpenAuthRequiredModal } = useAuth();
 
@@ -286,32 +294,37 @@ export default function TransactionForm({
     setFinishMessage("");
   };
 
+  const resetToAcct = () => {
+    setAccountNo("");
+    setAccountName({ unmasked: "", masked: "" });
+    setSelectedBank(undefined);
+  }
+
   const handleIbanChange = (value: string) => {
     const _iban = value;
-    setIban(_iban.toUpperCase());
-    if (confirmIban(_iban)) {
-      setIsIbanLoading(true);
-      setIsLoading(true);
-      camIban(_iban)
-        .then(rsp => {
-          if (rsp) {
-            setAccountNo(rsp.acnt_code);
-            setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
-            setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
-          } else {
-            setAccountNo("");
-            setAccountName({ unmasked: "", masked: "" });
-            setSelectedBank(undefined);
-          }
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsIbanLoading(false);
-        });
-    } else {
-      setAccountNo("");
-      setAccountName({ unmasked: "", masked: "" });
-      setSelectedBank(undefined);
+    if (iban !== _iban) {
+      resetToAcct();
+      setIban(_iban.toUpperCase());
+      if (confirmIban(_iban)) {
+        setIsIbanLoading(true);
+        setIsLoading(true);
+        camIban(_iban)
+          .then(rsp => {
+            if (rsp) {
+              setAccountNo(rsp.acnt_code);
+              setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
+              setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
+            } else {
+              setAccountNo("");
+              setAccountName({ unmasked: "", masked: "" });
+              setSelectedBank(undefined);
+            }
+          })
+          .finally(() => {
+            setIsLoading(false);
+            setIsIbanLoading(false);
+          });
+      }
     }
   }
 
@@ -365,6 +378,28 @@ export default function TransactionForm({
             </div>
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver")}</h2>
+            <CollapsibleTriggered
+              className={(isOpen) => `p1 flex flex-col${isOpen ? " gap-xxs" : ""}`}
+              trigger={(handleOpenChange: OnOpenChanged) => (
+                <div
+                  onClick={() => {
+                    setIbanInfoOpen(!ibanInfoOpen);
+                    handleOpenChange(!ibanInfoOpen);
+                  }}
+                >
+                  <Button
+                    className="p-xxs mr-sm w-lg h-lg text-success"
+                    variant="flat"
+                    onPress={() => {
+                      setIbanInfoOpen(!ibanInfoOpen);
+                      handleOpenChange(!ibanInfoOpen);
+                    }} isIconOnly>{ibanInfoOpen ? <LuArrowUp /> : "?"}</Button>Шинэчлэгдсэн олон улсын стандарт IBAN дансны гүйлгээ
+                </div>
+              )}>
+              <IbanCalculator onUse={(iban) => {
+                handleIbanChange(iban);
+              }} />
+            </CollapsibleTriggered>
             <IbanInput
               name="iban"
               label="IBAN"
@@ -373,12 +408,12 @@ export default function TransactionForm({
               isRequired={false}
               errorMessage={t("invalid-iban")}
             />
-            <SubtitledData reversed classNames={subData0Style} subtitle={t("bank")} icon={!!selectedBank &&
+            <SubtitledData reversed classNames={subData0Style} subtitle={t("bank")} icon={!!selectedBank && !isIbanLoading &&
               <Image
                 alt={selectedBank.bank_name}
                 className="w-6 h-6 object-contain"
                 src={selectedBank.logo_url}
-              /> || undefined}>{selectedBank?.bank_name || ""}</SubtitledData>
+              /> || isIbanLoading && <Spinner /> || undefined}>{selectedBank?.bank_name || ""}</SubtitledData>
             <input type="hidden" name="bank" value={accountNo} />
             <input
               type="hidden"
