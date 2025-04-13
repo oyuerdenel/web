@@ -13,19 +13,18 @@ export default async function Page(){
     if (!session) redirect("/login");
     const t = await getTranslations("transfer");
     const TicketFormTranslations = WithTranslationsProvider(TicketForm, [
-        "global",
         "transfer",
-      ]);
+    ]);
     return(
         <div className="bg-content1 w-full p-md gap-md">
-            <div className="flex flex-row gap-md pb-md">
+            <div className="flex flex-row gap-md pb-sm">
                 <TicketFormTranslations/>
                 <div className="basis-1/3">
-                    Exchange Rate
+                    {t("ticket.foreign-exchange")}
                 </div>
             </div>
             <div>
-                <Suspense fallback={<RecentTransactionsSkeleton showFrom />}>
+                <Suspense fallback={"Skeleton hiine"}>
                     <TicketHistory/>
                 </Suspense>
             </div>

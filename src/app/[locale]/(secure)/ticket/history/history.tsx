@@ -18,11 +18,11 @@ export default async function TicketHistory({}){
             throw e;
         }
     }
-    const t = await getTranslations("statement");
+    const t = await getTranslations("transfer");
     return(
         <div className="p-md bg-background">
-            <div className="font-semibold text-lg">
-                Хэлцлийн түүх
+            <div className="font-semibold text-lg pb-sm">
+                {t("ticket.ticket-history")}
             </div>
             <HistoryListHeader>
                 <TableBody>

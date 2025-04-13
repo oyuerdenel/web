@@ -275,7 +275,20 @@
     "payment-code": "Payment code",
     "product": "Product",
     "type": "Type",
-    "pay": "Pay"
+    "pay": "Pay",
+    "ticket": {
+      "foreign-exchange": "Foreign Exchange",
+      "ticket-history": "Ticket History",
+      "transfer-currency":"Outgoing currency",
+      "transfer-amount":"Outgoing amount",
+      "transfer-rate":"Outgoing rate",
+      "receivers-amount":"Receiving amount",
+      "receivers-rate":"Receiving rate",
+      "contact-number":"Contact number",
+      "deal-number":"Deal Number",
+      "buy":"Buy",
+      "sell":"Sell"
+    }
   },
   "statement": {
     "statement": "Statement",

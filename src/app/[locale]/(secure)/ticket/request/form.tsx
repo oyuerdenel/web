@@ -208,14 +208,14 @@ export default function TicketForm({
     }
     return(
       <div className="basis-2/3 bg-background p-md">
-        <div className="pb-md font-bold text-lg">
-            Валютын хэлцэл
+        <div className="pb-sm font-bold text-lg">
+          {t("ticket.foreign-exchange")}
         </div>
         <div className="flex flex-row gap-md">
           <div className="flex flex-col gap-md">
             <AccountSelect
               isRequired
-              aria-label="Dfadf"
+              aria-label={t("outgoing-account")}
               name="send_account_no"
               onSelectionChange={handleSelectionAccount}
               selectedKeys={
@@ -228,13 +228,13 @@ export default function TicketForm({
             />
             <CurrencySelect
               onSelectionChange={handleSelectionFromCurrency}
-              label={"Шилжүүлэх валют"}
+              label={t("ticket.transfer-currency")}
               value={fromCurrCode}
             />
             <Input
               isRequired
               name="amount"
-              label={"Нийт дүн"}
+              label={t("ticket.transfer-amount")}
               placeholder="0.00"
               type="number"
               value={fromAmount.toString()}
@@ -243,7 +243,7 @@ export default function TicketForm({
             <Input
               isRequired
               name="rate"
-              label={"Ханш"}
+              label={t("ticket.transfer-rate")}
               placeholder="0.00"
               type="number"
               value={fromRate?.toString()}
@@ -257,19 +257,19 @@ export default function TicketForm({
               </div>}
               placeholder="000000000000000000"
               name="iban"
-              label="IBAN"
+              label={t("receivers-account")}
               value={iban.replace(/^[a-zA-Z]{2}/g, '')}
               onValueChange={handleToAccountChange}
             />
             <CurrencySelect
               onSelectionChange={handleSelectionToCurrency}
-              label={"Хүлээн авах валют"}
+              label={t("receivers-currency")}
               value={toCurrCode}
             />
             <Input
               isRequired
               name="toAmount"
-              label={"Хүлээн авах нийт дүн"}
+              label={t("ticket.receivers-amount")}
               placeholder="0.00"
               type="number"
               value={toAmount.toString()}
@@ -278,7 +278,7 @@ export default function TicketForm({
             <Input
               isRequired
               name="rate"
-              label={"Хүлээн авах ханш"}
+              label={t("ticket.receivers-rate")}
               placeholder="0.00"
               type="number"
               value={toRate?.toString()}
@@ -288,19 +288,19 @@ export default function TicketForm({
           <div className="flex flex-col gap-md">
             <Input
               isDisabled
-              label={"Хүлээн авагчийн нэр"}
+              label={t("receivers-account-name")}
               value={toAccountName}
             />
             <Input
               name="description"
-              label={"утга"}
+              label={t("transaction-description")}
               placeholder=" "
               onValueChange={setDescription}
               value={description}
             />
             <Input
               name="cust_phone"
-              label={"утас"}
+              label={t("ticket.contact-number")}
               placeholder=" "
               onValueChange={setCustPhone}
               value={custPhone}

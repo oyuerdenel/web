@@ -275,7 +275,20 @@
     "payment-code": "Төлбөрийн код",
     "product": "Бараа/бүтээгдэхүүн",
     "type": "Төрөл",
-    "pay": "Төлөх"
+    "pay": "Төлөх",
+    "ticket": {
+      "foreign-exchange": "Валютын хэлцэл",
+      "ticket-history": "Хэлцлийн түүх",
+      "transfer-currency":"Шилжүүлэх валют",
+      "transfer-amount":"Шилжүүлэх дүн",
+      "transfer-rate":"Шилжүүлэх ханш",
+      "receivers-amount":"Хүлээн авах дүн",
+      "receivers-rate":"Хүлээн авах ханш",
+      "contact-number":"Холбоо барих дугаар",
+      "deal-number":"Хэлцлийн дугаар",
+      "buy":"Авах",
+      "sell":"Зарах"
+    }
   },
   "statement": {
     "statement": "Дансны хуулга",
