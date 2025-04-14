@@ -13,7 +13,7 @@ export default function CollapsibleTriggered({
 }: {
   trigger: (onOpenChanged: OnOpenChanged) => ReactNode;
   children: ReactNode;
-  className?: ClassNameOpen;
+  className?: ClassNameOpen | string;
   containerClassName?: string;
 }) {
   const [isOpen, setIsOpen] = useState(false);
