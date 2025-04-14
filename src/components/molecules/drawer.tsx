@@ -192,7 +192,6 @@ const DrawerButton = ({
       isIconOnly
       size="sm"
       variant={selected ? "flat" : "light"}
-      color={selected ? "primary" : undefined}
       {...props}
     >
       {children}

@@ -17,6 +17,7 @@ const lightBase = {
     content6: "#737373",
     // Primary буюу үндсэн өнгө өөрчлөх бол https://smart-swatch.netlify.app/#248b45 энэ сайтыг ашиглаж өөрчилнө (Get JS Object copy & paste)
     primary: {
+      600:"#004d3b",
       500: "#00674f",
       400: "#008060",
       300: "#00A075",
