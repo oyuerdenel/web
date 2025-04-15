@@ -1,9 +1,7 @@
 "use client";
 
 import {
-  LuArrowDown,
-  LuArrowUp,
-  LuCircleHelp
+  LuArrowUp
 } from "react-icons/lu";
 
 import {
@@ -12,7 +10,6 @@ import {
   AccountTypeResponse,
   Bank,
   BankFee,
-  CamSearchByAccountResponse,
   Payee,
   Template,
 } from "@/lib/data/types";
@@ -24,22 +21,19 @@ import {
   camIban,
   doTransaction,
 } from "@/actions/transfer";
-import { fetchAccountName, fetchAccounts } from "@/actions/account";
-import { ReactNode, useCallback, useEffect, useState } from "react";
-import { Input, CurrencySelect, SubmitButton, Button } from "@/components/atom";
+import { fetchAccounts } from "@/actions/account";
+import { useCallback, useEffect, useState } from "react";
+import { Input, SubmitButton, Button } from "@/components/atom";
 import {
   Checkbox,
   cn,
   Modal,
-  ModalBody,
   ModalContent,
   ModalFooter,
   Spinner,
   Image,
-  type Selection,
 } from "@heroui/react";
-import { useDebouncedCallback } from "use-debounce";
-import { AccountSelect, BankSelect } from "@/components/page/transfer";
+import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import ConfirmForm from "./confirm-form";
@@ -95,6 +89,7 @@ export default function TransactionForm({
   const [cookies] = useCookies(["isCorporate", "roles"]);
   const { data: session } = useSession();
   const [response, formAction] = useFormState(doTransaction, initialState);
+  const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
 
   const [selectedBank, setSelectedBank] = useState(
     undefined as Bank | undefined
@@ -127,7 +122,6 @@ export default function TransactionForm({
   const [iban, setIban] = useState(defaultToAccountNo || ("" as string));
 
   var router = useRouter();
-  var formResponse: TransactionFormResponse;
   var formErrors: ZodError[] = [];
 
   useEffect(() => {
@@ -171,18 +165,25 @@ export default function TransactionForm({
     onDataChange,
   ]);
 
-  try {
-    formResponse = processResponse(response) as TransactionFormResponse;
-  } catch (e) {
-    if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
-      formErrors = e.data;
-    } else if (e instanceof AuthError) {
-      onOpenAuthRequiredModal("/transfer");
-    } else {
-      throw e;
+  useEffect(() => {
+
+    var rsp: TransactionFormResponse;
+    try {
+      rsp = processResponse(response) as TransactionFormResponse;
+    } catch (e) {
+      if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+        formErrors = e.data;
+      } else if (e instanceof AuthError) {
+        onOpenAuthRequiredModal("/transfer");
+      } else {
+        throw e;
+      }
+      rsp = { verify: false };
     }
-    formResponse = { verify: false };
-  }
+    setFormResponse(rsp);
+    setErrors(formErrors);
+    setApproveVisible(!!rsp?.verify);
+  }, [response]);
 
   const handleConfirmSuccess = useCallback(
     (message: string, transId?: number) => {
@@ -192,12 +193,6 @@ export default function TransactionForm({
     },
     [router]
   );
-
-  useEffect(() => {
-    setErrors(formErrors);
-    setApproveVisible(formResponse?.verify);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formResponse]);
 
   // calculate fees
   useEffect(() => {
@@ -277,6 +272,17 @@ export default function TransactionForm({
     });
   }, []);
 
+  const handleAmountChange = useCallback((value: string) => {
+    setErrors(prevErrors => removeError("amount", prevErrors));
+    setAmount(parseFloat(value));
+  }, []);
+
+  const handleAccountChange = useCallback((accts: Account[]) => {
+    setErrors(prevErrors => removeError("account", prevErrors));
+    if (accts.length > 0) setSelectedAcct(accts[0]);
+    else setSelectedAcct(undefined);
+  }, []);
+
   const handleReset = () => {
     setSelectedBank(undefined);
     setSelectedAcct(undefined);
@@ -349,11 +355,7 @@ export default function TransactionForm({
                 errorMessage={
                   getError("account", errors) ? t("choose-account") : undefined
                 }
-                onSelectionChange={(accts) => {
-                  setErrors(removeError("account", errors));
-                  if (accts.length > 0) setSelectedAcct(accts[0]);
-                  else setSelectedAcct(undefined);
-                }}
+                onSelectionChange={handleAccountChange}
                 isInvalid={!!getError("account", errors)}
                 selectedKeys={
                   selectedAcct
@@ -396,12 +398,12 @@ export default function TransactionForm({
                     }} isIconOnly>{ibanInfoOpen ? <LuArrowUp /> : "?"}</Button>Шинэчлэгдсэн олон улсын стандарт IBAN дансны гүйлгээ
                 </div>
               )}>
-                <div className="flex flex-col gap-sm border-1 border-default-300 p-md">
-                  <span>IBAN шалгах</span>
-                  <IbanCalculator onUse={(iban) => {
-                    handleIbanChange(iban);
-                  }} />
-                </div>
+              <div className="flex flex-col gap-sm border-1 border-default-300 p-md">
+                <span>IBAN шалгах</span>
+                <IbanCalculator onUse={(iban) => {
+                  handleIbanChange(iban);
+                }} />
+              </div>
             </CollapsibleTriggered>
             <IbanInput
               name="iban"
@@ -472,10 +474,7 @@ export default function TransactionForm({
               placeholder="0.00"
               type="number"
               value={amount.toString()}
-              onValueChange={(value: string) => {
-                setAmount(parseFloat(value));
-                setErrors(removeError("amount", errors));
-              }}
+              onValueChange={handleAmountChange}
               errorMessage={
                 getError("amount", errors)
                   ? t("greater-than-0-amount")
@@ -641,14 +640,15 @@ type ZodError = {
 
 function getError(name: string, errors: ZodError[] | undefined) {
   if (!errors) return undefined;
-  return errors.find((error) => error.path.indexOf(name) > -1);
+  return errors.find((error) => error.path.includes(name));
 }
 
 function removeError(name: string, errors: ZodError[] | undefined) {
   if (!errors) return errors;
+  if (errors.findIndex((error) => error.path.includes(name)) < 0) return errors;
   var tmpErrors = [...errors];
   tmpErrors.splice(
-    errors.findIndex((error) => error.path.indexOf(name) > -1),
+    errors.findIndex((error) => error.path.includes(name)),
     1
   );
 
