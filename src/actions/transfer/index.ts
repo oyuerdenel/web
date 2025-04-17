@@ -316,18 +316,22 @@ export async function transfer(
 
   const isCorporate = isCorporateSession(session);
 
-  if(!isCorporate) {
-    if (internal) {
-      transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
+  try {
+    if (!isCorporate) {
+      if (internal) {
+        transactionResp = await callApi(APIS.TRANSFER_INTERNAL, body);
+      } else {
+        transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, body);
+      }
     } else {
-      transactionResp = await callApi(APIS.TRANSFER_EXTERNAL, body);
+      if (internal) {
+        transactionResp = await callApi(APIS.TRANSFER_INTERNAL_CORPORATE, body);
+      } else {
+        transactionResp = await callApi(APIS.TRANSFER_EXTERNAL_CORPORATE, body);
+      }
     }
-  } else {
-    if (internal) {
-      transactionResp = await callApi(APIS.TRANSFER_INTERNAL_CORPORATE, body);
-    } else {
-      transactionResp = await callApi(APIS.TRANSFER_EXTERNAL_CORPORATE, body);
-    }
+  } catch (e) {
+    return errorResponse(e);
   }
 
   return dataResponse({

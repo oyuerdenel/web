@@ -20,6 +20,9 @@ import Alert from "@/components/molecules/alert";
 import TransactionDetails from "./transaction-details";
 import Section from "../transfer-section";
 import SectionHeader from "./transfer-section-header";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { AuthError } from "@/lib/utils";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -28,12 +31,12 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 
 export default function ConfirmForm({
   visible = false,
-  onClose = () => {},
+  onClose = () => { },
   transactionFormData,
   transfer,
   otpMessage,
   isCorporate,
-  onSuccess = (message, transId) => {},
+  onSuccess = (message, transId) => { },
   ...props
 }: {
   visible: boolean;
@@ -50,6 +53,8 @@ export default function ConfirmForm({
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [loading, setLoading] = useState(false);
 
+  var router = useRouter();
+
   const resetForm = () => {
     setErrorMessage("");
     setLoading(false);
@@ -61,8 +66,18 @@ export default function ConfirmForm({
   };
 
   useEffect(() => {
-    const formResponse: ApproveTransactionResponse | undefined =
-      processResponse(response) as ApproveTransactionResponse | undefined;
+    var formResponse: ApproveTransactionResponse | undefined
+    try {
+      formResponse = processResponse(response) as ApproveTransactionResponse | undefined;
+    } catch (e) {
+      if (e instanceof AuthError) {
+        router.push("/login");
+      } else if (e instanceof Error) {
+        toast.error(e.message);
+      } else if (!!e) {
+        toast.error(e as string);
+      }
+    }
 
     setLoading(false);
     if (formResponse?.success) {

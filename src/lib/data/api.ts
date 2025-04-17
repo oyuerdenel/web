@@ -336,7 +336,7 @@ const doFetch = async (
     }
     throw new BogdError(
       ErrorCode.FetchError,
-      response,
+      response.status,
       "fetch response NOT ok"
     );
   }
