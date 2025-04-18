@@ -271,7 +271,7 @@ export default function TicketForm(){
       setIsOpenConfirmModal(false);
     }
     return(
-      <div className="bg-background p-md max-w-[600px] w-full ">
+      <div className="bg-background p-md max-w-[600px] w-full rounded-lg">
         <div className="pb-sm font-bold text-lg">
           {t("ticket.foreign-exchange")}
         </div>

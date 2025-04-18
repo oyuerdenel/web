@@ -9,6 +9,7 @@ import { Suspense} from "react";
 import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
 import TicketHistory from "./history/history";
 import ExchangesRates from "@/components/organism/exrates";
+import HistorySkeleton from "./history/history-skeleton";
 export default async function Page(){
     const session = await getServerSession(authOptions);
     if (!session) redirect("/login");
@@ -18,15 +19,15 @@ export default async function Page(){
         "global"
     ]);
     return(
-        <div className="bg-content1 w-full p-md gap-md">
-            <div className="flex flex-col sm:flex-col md:flex-row gap-md pb-sm ">
+        <div className="-m-sm sm:-m-md bg-content2 w-full p-lg rounded-lg">
+            <div className="flex flex-col sm:flex-col md:flex-row gap-md mb-lg">
                 <TicketFormTranslations/>
                 {/* <div className="basis-1/3">
                     <ExchangesRates/>
                 </div> */}
             </div>
-            <div>
-                <Suspense fallback={"Skeleton hiine"}>
+            <div className="bg-background inline-block rounded-lg">
+                <Suspense fallback={<HistorySkeleton/>}>
                     <TicketHistory/>
                 </Suspense>
             </div>
