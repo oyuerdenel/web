@@ -12,14 +12,32 @@ import { ReactNode, useEffect, useState } from "react";
 import Section from "@/components/page/transfer-section";
 import SectionHeader from "@/components/page/transfer/transfer-section-header";
 import Separator from "@/components/atom/separator";
-import { Image } from "@heroui/react";
-import MoneySpan from "@/components/atom/money-span";
-export default function TicketForm({
-  exrates,
-  ...props
-}: {
-  exrates?: Array<ExchangeRate>;
-}){
+import { Image, Modal } from "@heroui/react";
+import IbanInput from "@/components/molecules/iban-input";
+import z from 'zod';
+import { requestTicket } from "@/actions/ticket/history";
+import { toast } from "sonner";
+import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import { Table, TableBody, TableHeader } from "@/components/ui/table";
+export default function TicketForm(){
+
+    const fromAmountSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
+    const toAmountSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
+    const fromRateSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
+    const toRateSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
+    const descriptionSchema = z.string().min(1, { message: 'Заавал бөглөнө үү' })
+    const phoneSchema = z.string().min(1, { message: 'Заавал бөглөнө үү' }).regex(/^\d{8}$/, { message: 'Утасны дугаар 8 оронтой байх ёстой' });
+    const fromAccountSchema = z.custom<Account>((val) => !!val, {message: "Заавал бөглөнө үү"});
+    const toAccountSchema = z.string().min(1, { message: 'Заавал бөглөнө үү' })
+    const [errors, setErrors] = useState<{ [key: string]: string | null }>({});
+    const validate = (key: string, val: string, schema: z.ZodType<any>) => {
+      const result = schema.safeParse(val);
+      setErrors(prev => ({
+        ...prev,
+        [key]: result.success ? null : result.error.errors[0].message,
+      }));
+    };
+
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
     const [fromAmount, setFromAmount] = useState(0 as number);
@@ -37,32 +55,33 @@ export default function TicketForm({
     const [toAccountName, setToAccountName]=useState(("" as string));
     const [rates, setRates] = useState([] as ExchangeRate[]);
     const [selectedCurrency, setSelectedCurrency] = useState(null as ExchangeRate | null);
-
-    const [isOpen, setIsOpen] = useState(false);
-
+    const [sending, setSending] = useState(false);
+    const [errorResponse, setErrorResponse]= useState("");
+    const [successResponse, setSuccessResponse]= useState("");
+    const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
+    const [isOpenResultModal, setIsOpenResultModal] = useState(false);
+    const [success, setSuccess] = useState(false);
     const format = useFormatter();
     const t = useTranslations("transfer");
 
     useEffect(() => {
-      if (!exrates) {
-        fetchExchangeRates().then((rsp) => {
-          setRates(processResponse(rsp));
-        });
-      } else {
-        setRates(exrates);
-      }
+      fetchExchangeRates().then((rsp) => {
+        setRates(processResponse(rsp));
+      });
       // eslint-disable-next-line
     }, []);
-    // useEffect(() => {
-    //   if (fromAmount==0&&toAmount!=0) {
-    //     if()
-    //   } else {
-    //     setRates(exrates);
-    //   }
-    //   // eslint-disable-next-line
-    // }, [fromAccount,toAccount]);
-
+    useEffect(() => {
+      if (fromAmount > 0) {
+        setToAmount((fromAmount * fromRate) / toRate);
+      }
+    }, [toAccount]);
+    useEffect(() => {
+      if (toAmount > 0) {
+        setFromAmount((toAmount / fromRate) * toRate);
+      }
+    }, [fromAccount]);
     const handleSelectionAccount = (accts: any) => {
+      validate("fromAccount", accts, fromAccountSchema)
       if (accts.length > 0){
         setSelectedAcct(accts[0]);
         setFromAccount(accts[0].account_no);
@@ -82,11 +101,26 @@ export default function TicketForm({
         setFromCurrCode("");
       }
     }
+    const reset = () => {
+      setFromAccount("");
+      setFromCurrCode("");
+      setFromAmount(0);
+      setFromRate(0);
+      setToAccount("");
+      setToAccountName("");
+      setToCurrCode("");
+      setToRate(0);
+      setToAmount(0);
+      setDescription("");
+      setCustPhone("");
+      setPassword("");
+      setSelectedAcct(undefined);
+      setIban("")
+    };
     const handleSelectionFromCurrency = (value: Selection) => {
-      console.log("value",value);
       if(value instanceof Set){
-        console.log("Array.from(value)[0]", Array.from(value)[0]);
         const temp_currency = Array.from(value)[0];
+        setFromCurrCode(temp_currency);
         if(temp_currency=="MNT"){
           setFromRate(1)
         }
@@ -97,9 +131,7 @@ export default function TicketForm({
       }
     }
     const handleSelectionToCurrency = (value: Selection) => {
-      console.log("value",value);
       if(value instanceof Set){
-        console.log("Array.from(value)[0]", Array.from(value)[0]);
         const temp_currency = Array.from(value)[0];
         if(temp_currency=="MNT"){
           setToRate(1)
@@ -111,7 +143,8 @@ export default function TicketForm({
       }
     }
     const handleToAccountChange = (value: string) => {
-      const _iban = "MN" + value;
+      validate("toAccount", value, toAccountSchema);
+      const _iban =  value;
       setIban(_iban.toUpperCase());
       if (confirmIban(_iban)) {
         customerName(_iban)
@@ -120,12 +153,10 @@ export default function TicketForm({
             setToCurrCode(rsp.curr_code);
             setToAccount(_iban);
             setToAccountName(rsp.customer_name);
-            console.log("rsp.curr_code::",rsp.curr_code)
             if(rsp.curr_code==="MNT"){
               setToRate(1)
             }
             else{
-              console.log("rsp.curr_code::",rsp.curr_code)
               const temp = rates.find((item)=>item.curr_code === rsp.curr_code);
               setSelectedCurrency(temp ?? null)
               setToRate(temp?.trans_sell ?? 0)
@@ -139,36 +170,70 @@ export default function TicketForm({
       }
     }
     const handleChangeFromAmount = (value: string) => {
+      validate("fromAmount",value, fromAmountSchema);
       const numberValue = parseFloat(value);
       setFromAmount(numberValue);
-      setToAmount((numberValue/toRate)*fromRate)
+      const tempToAmount = (numberValue/toRate)*fromRate ;
+      validate("toAmount", tempToAmount.toString() , toAmountSchema);
+      setToAmount(tempToAmount);
     }
     const handleChangeToAmount = (value: string) => {
+      validate("toAmount",value, toAmountSchema);
       const numberValue = parseFloat(value);
-      setFromAmount((numberValue*toRate)/fromRate)
-      setToAmount(parseFloat(value));
+      setToAmount(numberValue);
+      const tempFromAmount = ((numberValue*toRate)/fromRate);
+      validate("fromAmount", tempFromAmount.toString(), fromAmountSchema);
+      setFromAmount(tempFromAmount);
     }
     const handleChangeFromRate = (value: string) => {
+      validate("fromRate",value,fromRateSchema);
       const numberValue = parseFloat(value);
       if(fromCurrCode==="MNT"){
       }
       else {
         setFromRate(numberValue);
-        setToAmount((numberValue*toAmount)/fromRate)
+        setToAmount((fromAmount*numberValue)*toRate)
       }
     }
     const handleChangeToRate = (value: string) => {
+      validate("toRate",value,toRateSchema);
       const numberValue = parseFloat(value);
       if(toCurrCode==="MNT"){
       }
       else {
         setToRate(numberValue);
-        setFromAmount((numberValue*fromAmount)/toRate)
+        setToAmount((fromAmount/numberValue)*fromRate)
       }
     }
     const handleOnPress = () =>{
+      const phoneValid = phoneSchema.safeParse(custPhone);
+      const descValid = descriptionSchema.safeParse(description);
+      const fromAmountValid = fromAmountSchema.safeParse(fromAmount.toString());
+      const toAmountValid = toAmountSchema.safeParse(toAmount.toString());
+      const fromAccountValid = fromAccountSchema.safeParse(fromAccount);
+      const toAccountValid = toAccountSchema.safeParse(toAccount);
+      const fromRateValid = fromRateSchema.safeParse(fromRate.toString());
+      const toRateValid = toRateSchema.safeParse(toRate.toString());
+      setErrors({
+        cust_phone: phoneValid.success ? null : phoneValid.error.errors[0].message,
+        description: descValid.success ? null : descValid.error.errors[0].message,
+        fromAmount: fromAmountValid.success ? null : fromAmountValid.error.errors[0].message,
+        toAmount: toAmountValid.success ? null : toAmountValid.error.errors[0].message,
+        fromAccount : fromAccountValid.success ? null : fromAccountValid.error.errors[0].message,
+        toAccount : toAccountValid.success ? null : toAccountValid.error.errors[0].message,
+        fromRate : fromRateValid.success ? null : fromRateValid.error.errors[0].message,
+        toRate : toRateValid.success ? null : toRateValid.error.errors[0].message
+      });
+      if (!phoneValid.success || !descValid.success || !fromAmountValid.success || !toAmountValid.success || !fromAccountValid.success || !toAccountValid.success || !toRateValid.success || !fromAccountValid.success) {
+        return;
+      }
+
+      setIsOpenConfirmModal(true);
+    }
+    const handleConfirmModal = (password: string, otp?: string) => {
+      setSending(true);
       const body = {
-        password,
+        password: password,
         from_acc: fromAccount,
         from_curr_code: fromCurrCode,
         from_amount: fromAmount,
@@ -177,203 +242,276 @@ export default function TicketForm({
         to_curr_code: toCurrCode,
         to_amount: toAmount,
         to_rate: toRate,
-        description,
+        description: description,
         cust_phone: custPhone,
       };
-      setIsOpen(true); return;
-      // const body = {
-      //   password,
-      //   from_acc: fromAccount,
-      //   from_curr_code: fromCurrCode,
-      //   from_amount: fromAmount,
-      //   from_rate: fromRate,
-      //   to_acc: toAccount,
-      //   to_curr_code: toCurrCode,
-      //   to_amount: toAmount,
-      //   to_rate: toRate,
-      //   description,
-      //   cust_phone: custPhone,
-      // };
-      // console.log("body:",body)
-      // requestTicket(body)
-      //   .then(response => {
-      //   console.log("response. data:",response.data.data?.deal_code);
-      //   console.log("response. message:",response.data.message)
-      // }).catch(console.log)
+      const body_with_password = {...body, password : password || otp};
+      // @ts-ignore
+      requestTicket(body_with_password)
+        .then(response => {
+            setSuccessResponse(response.data.deal_code);
+            setIsOpenConfirmModal(false);
+            setSuccess(true);
+            setIsOpenResultModal(true);
+            reset();
+      }).catch((e) => {
+        if (e instanceof Error) {
+          setErrorResponse(e.message);
+          toast.error(e.message);
+        } else if (!!e) {
+          setErrorResponse(e as string);
+          toast.error(e as string);
+        }
+      })
+      .finally(() => {
+        setSending(false);
+      });
     }
-    const handleOnModalSubmit = () => {
-    }
-    const handleClose = () => {
-      setIsOpen(false);
+    const handleConfirmModalClose = () => {
+      setIsOpenConfirmModal(false);
     }
     return(
-      <div className="basis-2/3 bg-background p-md">
+      <div className="bg-background p-md max-w-[600px] w-full ">
         <div className="pb-sm font-bold text-lg">
           {t("ticket.foreign-exchange")}
         </div>
-        <div className="flex flex-row gap-md">
-          <div className="flex flex-col gap-md">
-            <AccountSelect
-              isRequired
-              aria-label={t("outgoing-account")}
-              name="send_account_no"
-              onSelectionChange={handleSelectionAccount}
-              selectedKeys={
-                selectedAcct
-                  ? new Set([selectedAcct.account_no] as string[])
-                  : []
-              }
-              useFilter={false}
-              className="w-[22rem] h-full"
-            />
-            <CurrencySelect
-              onSelectionChange={handleSelectionFromCurrency}
-              label={t("ticket.transfer-currency")}
-              value={fromCurrCode}
-            />
-            <Input
-              isRequired
-              name="amount"
-              label={t("ticket.transfer-amount")}
-              placeholder="0.00"
-              type="number"
-              value={fromAmount.toString()}
-              onValueChange={handleChangeFromAmount}
-            />
-            <Input
-              isRequired
-              name="rate"
-              label={t("ticket.transfer-rate")}
-              placeholder="0.00"
-              type="number"
-              value={fromRate?.toString()}
-              onValueChange={handleChangeFromRate}
-            />
+        <div className="flex flex-col gap-md">
+          <div className="flex flex-col gap-md basis-1/2">
+            <div>{t("sender")}</div>
+            <div className="flex flex-row gap-md">
+              <AccountSelect
+                isRequired
+                aria-label={t("outgoing-account")}
+                name="send_account_no"
+                onSelectionChange={handleSelectionAccount}
+                selectedKeys={
+                  selectedAcct
+                    ? new Set([selectedAcct.account_no] as string[])
+                    : []
+                }
+                useFilter={false}
+                classNames={{
+                  trigger: "h-full",
+                  mainWrapper:"h-full"
+                }}
+                isInvalid={!!errors.fromAccount}
+                errorMessage={errors.fromAccount || ""}
+              />
+              <CurrencySelect
+                onSelectionChange={handleSelectionFromCurrency}
+                label={t("ticket.currency")}
+                value={fromCurrCode}
+                className="w-[100px]"
+              />
+            </div>
+            <div className="flex flex-row gap-md">
+              <Input
+                name="fromAmount"
+                label={t("ticket.transfer-amount")}
+                placeholder="0.00"
+                type="number"
+                value={fromAmount.toString()}
+                // value={
+                //   format.number(fromAmount, {
+                //     maximumFractionDigits: 2,
+                //   }) + (String(fromAmount).endsWith(".") ? "." : "")
+                // }
+                endContent={fromCurrCode}
+                onValueChange={handleChangeFromAmount}
+                classNames={{
+                  base: "grow",
+                }}
+                isInvalid={!!errors.fromAmount}
+                errorMessage={errors.fromAmount || ""}
+              />
+              <Input
+                isRequired
+                name="fromRate"
+                label={t("ticket.rate")}
+                placeholder="0.00"
+                type="number"
+                value={fromRate?.toString()}
+                onValueChange={handleChangeFromRate}
+                className="w-[100px]"
+                isInvalid={!!errors.fromRate}
+                errorMessage={errors.fromRate || ""}
+              />
+            </div>
           </div>
-          <div className="flex flex-col gap-md">
-            <Input
-              startContent={<div className="pointer-events-none flex items-center">
-              <span className="text-default-400 text-small">MN</span>
-              </div>}
-              placeholder="000000000000000000"
-              name="iban"
-              label={t("receivers-account")}
-              value={iban.replace(/^[a-zA-Z]{2}/g, '')}
-              onValueChange={handleToAccountChange}
-            />
-            <CurrencySelect
-              onSelectionChange={handleSelectionToCurrency}
-              label={t("receivers-currency")}
-              value={toCurrCode}
-            />
-            <Input
-              isRequired
-              name="toAmount"
-              label={t("ticket.receivers-amount")}
-              placeholder="0.00"
-              type="number"
-              value={toAmount.toString()}
-              onValueChange={handleChangeToAmount}
-            />
-            <Input
-              isRequired
-              name="rate"
-              label={t("ticket.receivers-rate")}
-              placeholder="0.00"
-              type="number"
-              value={toRate?.toString()}
-              onValueChange={handleChangeToRate}
-            />
-          </div>
-          <div className="flex flex-col gap-md">
-            <Input
-              isDisabled
-              label={t("receivers-account-name")}
-              value={toAccountName}
-            />
-            <Input
-              name="description"
-              label={t("transaction-description")}
-              placeholder=" "
-              onValueChange={setDescription}
-              value={description}
-            />
-            <Input
-              name="cust_phone"
-              label={t("ticket.contact-number")}
-              placeholder=" "
-              onValueChange={setCustPhone}
-              value={custPhone}
-            />
-            <SubmitButton
-                className="flex-1"
-                color="primary"
-                onPress={handleOnPress}
-            >
-              send
-            </SubmitButton>
-            <ConfirmOtpModal
-              header={"title"}
-              onClose={handleClose}
-              onSubmit={handleOnModalSubmit}
-              isOpen={isOpen}
-            >
-              <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">
-                <Section>
-                  <SectionHeader>{t("receiving-info")}</SectionHeader>
-                  <Panel>
-                    <Subtitle>Шилжүүлэх данс</Subtitle>
-                    <Title>{fromAccount}</Title>
-                  </Panel>
-                  <div className="gap-sm flex flex-row">
-                    <Panel className="flex-1">
-                      <Subtitle>Шилжүүлэх дүн</Subtitle>
-                      <Title>{fromAmount} {fromCurrCode}</Title>
-                    </Panel>
-                    <Panel>
-                      <Subtitle>Шилжүүлэх ханш</Subtitle>
-                      <Title>{fromRate}</Title>
-                    </Panel>
-                  </div>
-                </Section>
-                <Separator />
-                <Section>
-                  <SectionHeader>Хүлээн авах</SectionHeader>
-                  <Panel>
-                    <Subtitle>Хүлээн авах данс</Subtitle>
-                    <Title>{toAccount}</Title>
-                    <Title>{toAccountName}</Title>
-                  </Panel>
-                  <div className="gap-sm flex flex-row">
-                    <Panel className="flex-1">
-                      <Subtitle>Хүлээн авах дүн</Subtitle>
-                      <Title>{toAmount} {toCurrCode}</Title>
-                    </Panel>
-                    <Panel>
-                      <Subtitle>Хүлээн авах ханш</Subtitle>
-                      <Title>{toRate}</Title>
-                    </Panel>
-                  </div>
-                </Section>
-                <Separator />
-                <Section>
-                  <SectionHeader>Шилжүүлэх мэдээлэл</SectionHeader>
-                  <Panel>
-                    <Subtitle>утга</Subtitle>
-                    <Title>
-                      {description !== "" ? description : ""}
-                    </Title>
-                  </Panel>
-                  <Panel>
-                    <Subtitle>утас</Subtitle>
-                    <Title>
-                      {custPhone}
-                    </Title>
-                  </Panel>
-                </Section>
+          <div>{t("receiver")}</div>
+          <div className="flex flex-col gap-md basis-1/2">
+            <div className="flex flex-row items-start gap-md">
+              <div className="flex flex-col flex-1 gap-md">
+                <IbanInput
+                  name="iban"
+                  label={t("receivers-account")}
+                  value={iban}
+                  onValueChange={handleToAccountChange}
+                  isInvalid={!!errors.toAccount}
+                  errorMessage={errors.toAccount}
+                />
               </div>
-            </ConfirmOtpModal>
+              <CurrencySelect
+                onSelectionChange={handleSelectionToCurrency}
+                label={t("ticket.currency")}
+                value={toCurrCode}
+                className="w-[100px] h-full"
+              />
+            </div>
+            <Input
+              disabled
+              name="toAccountName"
+              label={t("receivers-account-name")}
+              placeholder=" "
+              value={toAccountName.toString()}
+            />
+            <div className="flex flex-row items-start gap-md">
+              <Input
+                isRequired
+                name="toAmount"
+                label={t("ticket.receivers-amount")}
+                placeholder="0.00"
+                type="number"
+                value={toAmount.toString()}
+                onValueChange={handleChangeToAmount}
+                endContent={toCurrCode}
+                classNames={{
+                  base: "grow",
+                }}
+                isInvalid={!!errors.toAmount}
+                errorMessage={errors.toAmount || ""}
+              />
+              <Input
+                isRequired
+                name="toRate"
+                label={t("ticket.rate")}
+                placeholder="0.00"
+                type="number"
+                value={toRate?.toString()}
+                onValueChange={handleChangeToRate}
+                className="w-[100px]"
+                isInvalid={!!errors.toRate}
+                errorMessage={errors.toRate || ""}
+              />
+            </div>
           </div>
+          <div>{t("transfer-info")}</div>
+          <Input
+            name="description"
+            label={t("transaction-description")}
+            placeholder=" "
+            onValueChange={(value) => {
+              setDescription(value);
+              validate("description", value, descriptionSchema);
+            }}
+            value={description}
+            isInvalid={!!errors.description}
+            errorMessage={errors.description || ""}
+          />
+          <Input
+            name="cust_phone"
+            label={t("ticket.contact-number")}
+            placeholder=" "
+            onValueChange={(value) => {
+              setCustPhone(value);
+              validate("cust_phone", value, phoneSchema);
+            }}
+            value={custPhone}
+            isInvalid={!!errors.cust_phone}
+            errorMessage={errors.cust_phone || ""}
+          />
+          <SubmitButton
+            color="primary"
+            onPress={handleOnPress}
+          >
+            {t("transfer")}
+          </SubmitButton>
+          <ConfirmOtpModal
+            onClose={handleConfirmModalClose}
+            onSubmit={handleConfirmModal}
+            isOpen={isOpenConfirmModal}
+            sending={sending}
+          >
+            <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">
+              <Section>
+                <SectionHeader>{t("sender")}</SectionHeader>
+                <Panel>
+                  <Subtitle>{t("outgoing-account")}</Subtitle>
+                  <Title>{fromAccount}</Title>
+                </Panel>
+                <div className="gap-sm flex flex-row">
+                  <Panel className="flex-1">
+                    <Subtitle>{t("ticket.transfer-amount")}</Subtitle>
+                    <Title>{fromAmount} {fromCurrCode}</Title>
+                  </Panel>
+                  <Panel>
+                    <Subtitle>{t("ticket.outgoing-rate")}</Subtitle>
+                    <Title>{fromRate}</Title>
+                  </Panel>
+                </div>
+              </Section>
+              <Separator />
+              <Section>
+                <SectionHeader>{t("receiver")}</SectionHeader>
+                <Panel>
+                  <Subtitle>{t("receivers-account")}</Subtitle>
+                  <Title>{toAccount}</Title>
+                  <Title>{toAccountName}</Title>
+                </Panel>
+                <div className="gap-sm flex flex-row">
+                  <Panel className="flex-1">
+                    <Subtitle>{t("ticket.receivers-amount")}</Subtitle>
+                    <Title>{toAmount} {toCurrCode}</Title>
+                  </Panel>
+                  <Panel>
+                    <Subtitle>{t("ticket.receiving-rate")}</Subtitle>
+                    <Title>{toRate}</Title>
+                  </Panel>
+                </div>
+              </Section>
+              <Separator />
+              <Section>
+                <SectionHeader>{t("transfer-info")}</SectionHeader>
+                <Panel>
+                  <Subtitle>{t("transaction-description")}</Subtitle>
+                  <Title>
+                    {description !== "" ? description : ""}
+                  </Title>
+                </Panel>
+                <Panel>
+                  <Subtitle>{t("ticket.contact-number")}</Subtitle>
+                  <Title>
+                    {custPhone}
+                  </Title>
+                </Panel>
+              </Section>
+            </div>
+            {
+              errorResponse && (
+                <span>{errorResponse}</span>
+              )
+            }
+          </ConfirmOtpModal>
+          <ResponseModal
+            size="sm"
+            isOpen = {isOpenResultModal}
+            success= {success}
+            onClose={()=>{
+              setIsOpenResultModal(false)
+          }}>
+            {success&&(
+              <ResponseSuccess
+                title={t("success")}
+              >
+                <div>
+                  {successResponse}
+                </div>
+              </ResponseSuccess>
+            )}
+            {!success&&(
+              <ResponseFailed title={t("failed")}>{errorResponse}</ResponseFailed>
+            )}
+          </ResponseModal>
         </div>
       </div>
     )

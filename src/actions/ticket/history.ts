@@ -15,7 +15,9 @@ export async function requestTicket(body:TicketRequestBody) {
     );
     try{
         const resp = (await Api.requestTicket(body)) as ApiResponse<TicketFormResponse>;
-        return dataResponse(resp.data) as BogdResponse<TicketFormResponse>;
+        if(!resp.success)
+            return errorResponse(new Error(resp.message));
+        return dataResponse(resp.data) as BogdResponse<TicketFormResponse>
     } catch (e) {
         return errorResponse(e);
     }
