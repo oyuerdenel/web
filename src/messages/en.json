@@ -289,7 +289,8 @@
       "contact-number":"Contact number",
       "deal-number":"Deal Number",
       "buy":"Buy",
-      "sell":"Sell"
+      "sell":"Sell",
+      "deal-details":"Deal details"
     }
   },
   "statement": {

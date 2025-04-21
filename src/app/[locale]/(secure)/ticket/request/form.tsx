@@ -297,12 +297,6 @@ export default function TicketForm(){
                 isInvalid={!!errors.fromAccount}
                 errorMessage={errors.fromAccount || ""}
               />
-              <CurrencySelect
-                onSelectionChange={handleSelectionFromCurrency}
-                label={t("ticket.currency")}
-                value={fromCurrCode}
-                className="w-[100px]"
-              />
             </div>
             <div className="flex flex-row gap-md">
               <Input
@@ -351,12 +345,6 @@ export default function TicketForm(){
                   errorMessage={errors.toAccount}
                 />
               </div>
-              <CurrencySelect
-                onSelectionChange={handleSelectionToCurrency}
-                label={t("ticket.currency")}
-                value={toCurrCode}
-                className="w-[100px] h-full"
-              />
             </div>
             <Input
               disabled

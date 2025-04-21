@@ -1,9 +1,9 @@
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
 import { NAV_BAR_HEIGHT } from "@/global";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 
-export default async function HistoryHeader({
+export default function HistoryHeader({
   className,
   showFrom = false,
   children,
@@ -12,7 +12,7 @@ export default async function HistoryHeader({
   showFrom?: boolean;
   children: React.ReactNode;
 }) {
-  const t = await getTranslations("transfer");
+  const t = useTranslations("transfer");
   return (
     <Table className={className}>
       <TableHeader className={`sticky top-[${NAV_BAR_HEIGHT}px]`}>
