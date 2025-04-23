@@ -3,11 +3,25 @@
 import { authOptions } from "@/app/auth.config"
 import Api, { APIS, callApi } from "@/lib/data/api.server"
 import { ApiResponse, TicketHistoryResponse, TicketRequestBody } from "@/lib/data/types"
-import { AuthError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
+import { AuthError, BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
+import { TicketFormSchema } from "@/types/transfer"
 import { getServerSession } from "next-auth"
 
 export async function requestTicket(body:TicketRequestBody) {
+    const parse = TicketFormSchema.safeParse({
+        fromAccount: body.from_acc,
+        fromCurrCode: body.from_curr_code,
+        fromAmount: body.from_amount,
+        fromRate: body.from_rate,
+        toAccount: body.to_acc,
+        toCurrCode: body.to_curr_code,
+        toAmount: body.to_amount,
+        toRate: body.to_rate,
+    });
+    if (!parse.success) {
+        return errorResponse(new BogdError(ErrorCode.ValidationError, parse.error.errors));
+    }
     const session = await getServerSession(authOptions);
     if (!session)
         return errorResponse(

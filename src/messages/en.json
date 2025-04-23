@@ -200,6 +200,7 @@
     "greater-than-0-amount": "Please enter amount greater than zero",
     "please-enter-account-no": "Please enter account number",
     "please-enter-account-name": "Please enter account name",
+    "please-enter-valid-phone":"Please enter a valid phone number.",
     "choose-currency": "Select currency",
     "choose-account": "Please select account",
     "transaction-template": "Transaction template",

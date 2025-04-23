@@ -1,43 +1,23 @@
 "use client"
 import { fetchExchangeRates } from "@/actions/public";
-import { customerName, transfer } from "@/actions/transfer";
-import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
+import { customerName } from "@/actions/transfer";
+import { Input, SubmitButton } from "@/components/atom";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { AccountSelect } from "@/components/page/transfer";
 import { Account, ExchangeRate } from "@/lib/data/types";
-import { confirmIban } from "@/lib/utils";
+import { BogdError, confirmIban, ErrorCode, errorResponse } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ReactNode, useEffect, useState } from "react";
-import Section from "@/components/page/transfer-section";
-import SectionHeader from "@/components/page/transfer/transfer-section-header";
-import Separator from "@/components/atom/separator";
-import { Image, Modal } from "@heroui/react";
+import { Image } from "@heroui/react";
 import IbanInput from "@/components/molecules/iban-input";
 import z from 'zod';
 import { requestTicket } from "@/actions/ticket/history";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
-import { Table, TableBody, TableHeader } from "@/components/ui/table";
+import { TicketFormData, TicketFormSchema } from "@/types/transfer";
+import TicketConfirmModal from "./confirm-modal";
 export default function TicketForm(){
-
-    const fromAmountSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
-    const toAmountSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
-    const fromRateSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
-    const toRateSchema = z.string().refine((val) => Number(val) > 0, {message: 'Тэгээс их дүн оруулна уу',})
-    const descriptionSchema = z.string().min(1, { message: 'Заавал бөглөнө үү' })
-    const phoneSchema = z.string().min(1, { message: 'Заавал бөглөнө үү' }).regex(/^\d{8}$/, { message: 'Утасны дугаар 8 оронтой байх ёстой' });
-    const fromAccountSchema = z.custom<Account>((val) => !!val, {message: "Заавал бөглөнө үү"});
-    const toAccountSchema = z.string().min(1, { message: 'Заавал бөглөнө үү' })
-    const [errors, setErrors] = useState<{ [key: string]: string | null }>({});
-    const validate = (key: string, val: string, schema: z.ZodType<any>) => {
-      const result = schema.safeParse(val);
-      setErrors(prev => ({
-        ...prev,
-        [key]: result.success ? null : result.error.errors[0].message,
-      }));
-    };
-
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
     const [fromAmount, setFromAmount] = useState(0 as number);
@@ -54,16 +34,15 @@ export default function TicketForm(){
     const [iban, setIban] = useState(("" as string));
     const [toAccountName, setToAccountName]=useState(("" as string));
     const [rates, setRates] = useState([] as ExchangeRate[]);
-    const [selectedCurrency, setSelectedCurrency] = useState(null as ExchangeRate | null);
     const [sending, setSending] = useState(false);
-    const [errorResponse, setErrorResponse]= useState("");
+    const [errorFormResponse, setErrorFormResponse]= useState("");
     const [successResponse, setSuccessResponse]= useState("");
     const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [success, setSuccess] = useState(false);
-    const format = useFormatter();
     const t = useTranslations("transfer");
-
+    const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+    var formErrors: ZodError[] = [];
     useEffect(() => {
       fetchExchangeRates().then((rsp) => {
         setRates(processResponse(rsp));
@@ -81,17 +60,18 @@ export default function TicketForm(){
       }
     }, [fromAccount]);
     const handleSelectionAccount = (accts: any) => {
-      validate("fromAccount", accts, fromAccountSchema)
+      setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
       if (accts.length > 0){
         setSelectedAcct(accts[0]);
         setFromAccount(accts[0].account_no);
         setFromCurrCode(accts[0].currency);
         if(accts[0].currency==="MNT"){
-          setFromRate(1)
+          setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
+          setFromRate(1);
         }
         else{
           const temp = rates.find((item)=>item.curr_code === accts[0].currency);
-          setSelectedCurrency(temp ?? null)
+          setErrors(prevErrors => removeError("fromRate", temp?.trans_buy, prevErrors));
           setFromRate(temp?.trans_buy ?? 0)
         }
       }
@@ -117,33 +97,8 @@ export default function TicketForm(){
       setSelectedAcct(undefined);
       setIban("")
     };
-    const handleSelectionFromCurrency = (value: Selection) => {
-      if(value instanceof Set){
-        const temp_currency = Array.from(value)[0];
-        setFromCurrCode(temp_currency);
-        if(temp_currency=="MNT"){
-          setFromRate(1)
-        }
-        else{
-          const temp = rates.find((item)=>item.curr_code === temp_currency);
-          setFromRate(temp?.trans_buy ?? 0)
-        }
-      }
-    }
-    const handleSelectionToCurrency = (value: Selection) => {
-      if(value instanceof Set){
-        const temp_currency = Array.from(value)[0];
-        if(temp_currency=="MNT"){
-          setToRate(1)
-        }
-        else{
-          const temp = rates.find((item)=>item.curr_code === temp_currency);
-          setToRate(temp?.trans_buy ?? 0)
-        }
-      }
-    }
     const handleToAccountChange = (value: string) => {
-      validate("toAccount", value, toAccountSchema);
+      setErrors(prevErrors => removeError("toAccount", value, prevErrors));
       const _iban =  value;
       setIban(_iban.toUpperCase());
       if (confirmIban(_iban)) {
@@ -154,80 +109,71 @@ export default function TicketForm(){
             setToAccount(_iban);
             setToAccountName(rsp.customer_name);
             if(rsp.curr_code==="MNT"){
+              setErrors(prevErrors => removeError("toRate", 1, prevErrors));
               setToRate(1)
             }
             else{
               const temp = rates.find((item)=>item.curr_code === rsp.curr_code);
-              setSelectedCurrency(temp ?? null)
-              setToRate(temp?.trans_sell ?? 0)
+              setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
+              setToRate(temp?.trans_sell ?? 0);
             }
           } else {
             setToCurrCode("");
-            setToAccount("")
+            setToAccount("");
             setToAccountName("");
           }
         })
       }
     }
     const handleChangeFromAmount = (value: string) => {
-      validate("fromAmount",value, fromAmountSchema);
       const numberValue = parseFloat(value);
+      setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
       setFromAmount(numberValue);
       const tempToAmount = (numberValue/toRate)*fromRate ;
-      validate("toAmount", tempToAmount.toString() , toAmountSchema);
+      setErrors(prevErrors => removeError("toAmount", tempToAmount, prevErrors));
       setToAmount(tempToAmount);
     }
     const handleChangeToAmount = (value: string) => {
-      validate("toAmount",value, toAmountSchema);
       const numberValue = parseFloat(value);
+      setErrors(prevErrors => removeError("toAmount", numberValue, prevErrors));
       setToAmount(numberValue);
       const tempFromAmount = ((numberValue*toRate)/fromRate);
-      validate("fromAmount", tempFromAmount.toString(), fromAmountSchema);
       setFromAmount(tempFromAmount);
     }
     const handleChangeFromRate = (value: string) => {
-      validate("fromRate",value,fromRateSchema);
       const numberValue = parseFloat(value);
+      if (isNaN(numberValue)) return;
+      setErrors(prevErrors => removeError("fromRate", numberValue, prevErrors));
       if(fromCurrCode==="MNT"){
       }
       else {
-        setFromRate(numberValue);
-        setToAmount((fromAmount*numberValue)*toRate)
+        if(!isNaN(numberValue)){
+          setFromRate(numberValue);
+          setToAmount((fromAmount*numberValue)*toRate)
+        }
       }
     }
     const handleChangeToRate = (value: string) => {
-      validate("toRate",value,toRateSchema);
       const numberValue = parseFloat(value);
+      if (isNaN(numberValue)) return;
+      setErrors(prevErrors => removeError("toRate", numberValue, prevErrors));
       if(toCurrCode==="MNT"){
       }
       else {
-        setToRate(numberValue);
-        setToAmount((fromAmount/numberValue)*fromRate)
+        if (!isNaN(numberValue)) {
+          setToRate(numberValue);
+          setToAmount((fromAmount / numberValue) * fromRate);
+        }
       }
     }
     const handleOnPress = () =>{
-      const phoneValid = phoneSchema.safeParse(custPhone);
-      const descValid = descriptionSchema.safeParse(description);
-      const fromAmountValid = fromAmountSchema.safeParse(fromAmount.toString());
-      const toAmountValid = toAmountSchema.safeParse(toAmount.toString());
-      const fromAccountValid = fromAccountSchema.safeParse(fromAccount);
-      const toAccountValid = toAccountSchema.safeParse(toAccount);
-      const fromRateValid = fromRateSchema.safeParse(fromRate.toString());
-      const toRateValid = toRateSchema.safeParse(toRate.toString());
-      setErrors({
-        cust_phone: phoneValid.success ? null : phoneValid.error.errors[0].message,
-        description: descValid.success ? null : descValid.error.errors[0].message,
-        fromAmount: fromAmountValid.success ? null : fromAmountValid.error.errors[0].message,
-        toAmount: toAmountValid.success ? null : toAmountValid.error.errors[0].message,
-        fromAccount : fromAccountValid.success ? null : fromAccountValid.error.errors[0].message,
-        toAccount : toAccountValid.success ? null : toAccountValid.error.errors[0].message,
-        fromRate : fromRateValid.success ? null : fromRateValid.error.errors[0].message,
-        toRate : toRateValid.success ? null : toRateValid.error.errors[0].message
-      });
-      if (!phoneValid.success || !descValid.success || !fromAmountValid.success || !toAmountValid.success || !fromAccountValid.success || !toAccountValid.success || !toRateValid.success || !fromAccountValid.success) {
-        return;
+      const parse = TicketFormSchema.safeParse({fromAccount, fromAmount, fromRate, toAccount, toAmount, toRate, description, custPhone});
+      if (!parse.success) {
+        setErrors( parse.error.errors as ZodError[] )
       }
-
+      else{
+        setIsOpenConfirmModal(true);
+      }
       setIsOpenConfirmModal(true);
     }
     const handleConfirmModal = (password: string, otp?: string) => {
@@ -243,29 +189,40 @@ export default function TicketForm(){
         to_amount: toAmount,
         to_rate: toRate,
         description: description,
-        cust_phone: custPhone,
+        custPhone: custPhone,
       };
       const body_with_password = {...body, password : password || otp};
       // @ts-ignore
+
       requestTicket(body_with_password)
-        .then(response => {
-            setSuccessResponse(response.data.deal_code);
-            setIsOpenConfirmModal(false);
-            setSuccess(true);
-            setIsOpenResultModal(true);
-            reset();
-      }).catch((e) => {
-        if (e instanceof Error) {
-          setErrorResponse(e.message);
-          toast.error(e.message);
-        } else if (!!e) {
-          setErrorResponse(e as string);
-          toast.error(e as string);
-        }
-      })
-      .finally(() => {
-        setSending(false);
-      });
+        .then(
+          response => {
+            if(!response.error){
+              setSuccessResponse(response.data.deal_code);
+              setIsOpenConfirmModal(false);
+              setSuccess(true);
+              setIsOpenResultModal(true);
+              reset();
+            }
+            else{
+              setErrors(response.data);
+              setIsOpenConfirmModal(false);
+            }
+        }).catch((e) => {
+          if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+            formErrors = e.data;
+          }
+          else if (e instanceof Error) {
+            setErrorFormResponse(e.message);
+            toast.error(e.message);
+          } else if (!!e) {
+            setErrorFormResponse(e as string);
+            toast.error(e as string);
+          }
+        })
+        .finally(() => {
+          setSending(false);
+        });
     }
     const handleConfirmModalClose = () => {
       setIsOpenConfirmModal(false);
@@ -294,8 +251,12 @@ export default function TicketForm(){
                   trigger: "h-full",
                   mainWrapper:"h-full"
                 }}
-                isInvalid={!!errors.fromAccount}
-                errorMessage={errors.fromAccount || ""}
+                isInvalid={!!getError("fromAccount",errors)}
+                errorMessage={
+                  getError("fromAccount", errors)
+                  ? t("please-enter-account-no")
+                  : undefined
+                }
               />
             </div>
             <div className="flex flex-row gap-md">
@@ -315,8 +276,12 @@ export default function TicketForm(){
                 classNames={{
                   base: "grow",
                 }}
-                isInvalid={!!errors.fromAmount}
-                errorMessage={errors.fromAmount || ""}
+                isInvalid={!!getError("fromAmount",errors)}
+                errorMessage={
+                  getError("fromAmount", errors)
+                  ? t("greater-than-0-amount")
+                  : undefined
+                }
               />
               <Input
                 isRequired
@@ -327,8 +292,12 @@ export default function TicketForm(){
                 value={fromRate?.toString()}
                 onValueChange={handleChangeFromRate}
                 className="w-[100px]"
-                isInvalid={!!errors.fromRate}
-                errorMessage={errors.fromRate || ""}
+                isInvalid={!!getError("fromRate",errors)}
+                errorMessage={
+                  getError("fromRate", errors)
+                  ? t("greater-than-0-amount")
+                  : undefined
+                }
               />
             </div>
           </div>
@@ -341,8 +310,8 @@ export default function TicketForm(){
                   label={t("receivers-account")}
                   value={iban}
                   onValueChange={handleToAccountChange}
-                  isInvalid={!!errors.toAccount}
-                  errorMessage={errors.toAccount}
+                  isRequired={false}
+                  errorMessage={t("invalid-iban")}
                 />
               </div>
             </div>
@@ -366,8 +335,12 @@ export default function TicketForm(){
                 classNames={{
                   base: "grow",
                 }}
-                isInvalid={!!errors.toAmount}
-                errorMessage={errors.toAmount || ""}
+                isInvalid={!!getError("toAmount",errors)}
+                errorMessage={
+                  getError("toAmount", errors)
+                  ? t("greater-than-0-amount")
+                  : undefined
+                }
               />
               <Input
                 isRequired
@@ -378,8 +351,12 @@ export default function TicketForm(){
                 value={toRate?.toString()}
                 onValueChange={handleChangeToRate}
                 className="w-[100px]"
-                isInvalid={!!errors.toRate}
-                errorMessage={errors.toRate || ""}
+                isInvalid={!!getError("toRate",errors)}
+                errorMessage={
+                  getError("toRate", errors)
+                  ? t("greater-than-0-amount")
+                  : undefined
+                }
               />
             </div>
           </div>
@@ -389,24 +366,32 @@ export default function TicketForm(){
             label={t("transaction-description")}
             placeholder=" "
             onValueChange={(value) => {
+              setErrors(prevErrors => removeError("description", value, prevErrors));
               setDescription(value);
-              validate("description", value, descriptionSchema);
             }}
             value={description}
-            isInvalid={!!errors.description}
-            errorMessage={errors.description || ""}
+            isInvalid={!!getError("description",errors)}
+            errorMessage={
+              getError("description", errors)
+              ? "Заавал бөглөнө үү"
+              : undefined
+            }
           />
           <Input
-            name="cust_phone"
+            name="custPhone"
             label={t("ticket.contact-number")}
             placeholder=" "
             onValueChange={(value) => {
+              setErrors(prevErrors => removeError("custPhone", value, prevErrors));
               setCustPhone(value);
-              validate("cust_phone", value, phoneSchema);
             }}
             value={custPhone}
-            isInvalid={!!errors.cust_phone}
-            errorMessage={errors.cust_phone || ""}
+            isInvalid={!!getError("custPhone",errors)}
+            errorMessage={
+              getError("custPhone", errors)
+              ? t("please-enter-valid-phone")
+              : undefined
+            }
           />
           <SubmitButton
             color="primary"
@@ -420,63 +405,22 @@ export default function TicketForm(){
             isOpen={isOpenConfirmModal}
             sending={sending}
           >
-            <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">
-              <Section>
-                <SectionHeader>{t("sender")}</SectionHeader>
-                <Panel>
-                  <Subtitle>{t("outgoing-account")}</Subtitle>
-                  <Title>{fromAccount}</Title>
-                </Panel>
-                <div className="gap-sm flex flex-row">
-                  <Panel className="flex-1">
-                    <Subtitle>{t("ticket.transfer-amount")}</Subtitle>
-                    <Title>{fromAmount} {fromCurrCode}</Title>
-                  </Panel>
-                  <Panel>
-                    <Subtitle>{t("ticket.outgoing-rate")}</Subtitle>
-                    <Title>{fromRate}</Title>
-                  </Panel>
-                </div>
-              </Section>
-              <Separator />
-              <Section>
-                <SectionHeader>{t("receiver")}</SectionHeader>
-                <Panel>
-                  <Subtitle>{t("receivers-account")}</Subtitle>
-                  <Title>{toAccount}</Title>
-                  <Title>{toAccountName}</Title>
-                </Panel>
-                <div className="gap-sm flex flex-row">
-                  <Panel className="flex-1">
-                    <Subtitle>{t("ticket.receivers-amount")}</Subtitle>
-                    <Title>{toAmount} {toCurrCode}</Title>
-                  </Panel>
-                  <Panel>
-                    <Subtitle>{t("ticket.receiving-rate")}</Subtitle>
-                    <Title>{toRate}</Title>
-                  </Panel>
-                </div>
-              </Section>
-              <Separator />
-              <Section>
-                <SectionHeader>{t("transfer-info")}</SectionHeader>
-                <Panel>
-                  <Subtitle>{t("transaction-description")}</Subtitle>
-                  <Title>
-                    {description !== "" ? description : ""}
-                  </Title>
-                </Panel>
-                <Panel>
-                  <Subtitle>{t("ticket.contact-number")}</Subtitle>
-                  <Title>
-                    {custPhone}
-                  </Title>
-                </Panel>
-              </Section>
-            </div>
+            <TicketConfirmModal
+              fromAccount={fromAccount}
+              fromAmount={fromAmount}
+              fromCurrCode={fromCurrCode}
+              fromRate={fromRate}
+              toAccount={toAccount}
+              toAccountName={toAccountName}
+              toAmount={toAmount}
+              toCurrCode={toCurrCode}
+              toRate={toRate}
+              description={description}
+              custPhone={custPhone}
+            />
             {
-              errorResponse && (
-                <span>{errorResponse}</span>
+              errorFormResponse && (
+                <span>{errorFormResponse}</span>
               )
             }
           </ConfirmOtpModal>
@@ -497,43 +441,34 @@ export default function TicketForm(){
               </ResponseSuccess>
             )}
             {!success&&(
-              <ResponseFailed title={t("failed")}>{errorResponse}</ResponseFailed>
+              <ResponseFailed title={t("failed")}>{errorFormResponse}</ResponseFailed>
             )}
           </ResponseModal>
         </div>
       </div>
     )
 }
-function Panel({
-  children,
-  className = "",
-  imgSrc,
-}: {
-  children: ReactNode;
-  className?: string;
-  imgSrc?: string;
-}) {
-  return (
-    <div
-      className={`flex flex-row px-md py-sm border rounded-lg border-content4 gap-sm items-center ${className}`}
-    >
-      {imgSrc && (
-        <Image alt={imgSrc} className="w-6 h-6 object-contain" src={imgSrc} />
-      )}
-      <div className="flex-col flex">{children}</div>
-    </div>
-  );
+type ZodError = {
+  code: string;
+  minimum: number;
+  type: string;
+  inclusive: boolean;
+  exact: boolean;
+  message: string;
+  path: string[];
+};
+
+
+function getError(name: string, errors: ZodError[] | undefined) {
+  if (!errors) return undefined;
+  return errors.find((error) => error.path.includes(name));
 }
 
-function Subtitle({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-content6 text-sm font-medium">
-      {children || "\u00A0"}
-    </span>
-  );
+function removeError(name: keyof TicketFormData, value:any,  errors: ZodError[] | undefined): ZodError[] | undefined {
+  const fieldSchema = z.object({ [name]: TicketFormSchema.shape[name] });
+  const result = fieldSchema.safeParse({ [name]: value });
+  if (!result.success) {
+    return errors;
+  }
+  return errors?.filter(error => !error.path.includes(name));
 }
-
-function Title({ children }: { children: ReactNode }) {
-  return <span className="font-semibold">{children || "\u00A0"}</span>;
-}
-
