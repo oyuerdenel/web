@@ -2,10 +2,11 @@
 
 import { Button as NextButton, ButtonProps } from "@heroui/react";
 import { useTheme } from "next-themes";
-import { useState } from "react";
-import clsx from "clsx";
 import borderColors from "./border-colors";
 
+/**
+ * @deprecated use component/ui/button.tsx instead
+ */
 export default function Button({
   color,
   children,
