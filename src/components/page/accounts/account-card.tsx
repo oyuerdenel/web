@@ -25,7 +25,7 @@ import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
 import { Suspense, useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
-import { AuthError, formatIban, processResponse } from "@/lib/utils";
+import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
 
@@ -166,7 +166,7 @@ const AccountDetailRow = ({ description, value }: { description: string, value: 
       )}>
         {description}
       </div>
-      <div className="text-end text-content6">{description=="Дансны дугаар"?formatIban(value):value}</div>
+      <div className="text-end text-content6">{ confirmIban(value) ? formatIban(value) : value }</div>
     </div>
   );
 }
