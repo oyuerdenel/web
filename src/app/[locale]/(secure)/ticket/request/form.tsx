@@ -129,7 +129,10 @@ export default function TicketForm(){
       const numberValue = parseFloat(value);
       setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
       setFromAmount(numberValue);
-      const tempToAmount = (numberValue/toRate)*fromRate ;
+      var tempToAmount = (numberValue/toRate)*fromRate ;
+      if (!isFinite(tempToAmount)) {
+        tempToAmount = 0;
+      }
       setErrors(prevErrors => removeError("toAmount", tempToAmount, prevErrors));
       setToAmount(tempToAmount);
     }
@@ -137,7 +140,11 @@ export default function TicketForm(){
       const numberValue = parseFloat(value);
       setErrors(prevErrors => removeError("toAmount", numberValue, prevErrors));
       setToAmount(numberValue);
-      const tempFromAmount = ((numberValue*toRate)/fromRate);
+      var tempFromAmount = ((numberValue*toRate)/fromRate);
+      if (!isFinite(tempFromAmount)) {
+        tempFromAmount = 0;
+      }
+      setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
       setFromAmount(tempFromAmount);
     }
     const handleChangeFromRate = (value: string) => {
