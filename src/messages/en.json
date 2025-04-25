@@ -291,7 +291,8 @@
       "deal-number":"Deal Number",
       "buy":"Buy",
       "sell":"Sell",
-      "deal-details":"Deal details"
+      "deal-details":"Deal details",
+      "other":"other"
     }
   },
   "statement": {

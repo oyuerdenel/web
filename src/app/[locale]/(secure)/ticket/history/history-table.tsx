@@ -73,7 +73,6 @@ export default function TicketHistoryList({history}:{history:TicketHistoryRespon
             <HistoryDetailModal
                 historyItem={selected}
                 isOpen={isOpen}
-                onOpen={onOpen}
                 onClose={onClose}
             />
         </HistoryHeader>

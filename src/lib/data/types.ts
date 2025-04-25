@@ -1,5 +1,5 @@
 import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
-import { TicketHistoryStatusType } from "./consts";
+import { TicketHistoryBuySellType, TicketHistoryStatusType } from "./consts";
 
 export interface ExchangeRate {
   rate_order: number;
@@ -261,7 +261,7 @@ export type TicketHistory ={
   buy_acnt_code : string;
   sell_amount : number;
   sell_acnt_code : string;
-  buy_sell : string;
+  buy_sell : TicketHistoryBuySellType;
   sell_rate : number;
   status : TicketHistoryStatusType;
 }
