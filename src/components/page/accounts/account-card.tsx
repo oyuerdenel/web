@@ -25,7 +25,7 @@ import withTooltip from "@/components/atom/with-tooltip";
 import AccountCardBase from "./account-card-base";
 import { Suspense, useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
-import { AuthError, processResponse } from "@/lib/utils";
+import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
 
@@ -56,7 +56,7 @@ export default function AccountCard({ account }: { account: Account }) {
         <>
           <div className="flex flex-col items-start gap-xxs">
             <div className="">{account.account_name}</div>
-            <div className="text-lg font-semibold">{account.account_no}</div>
+            <div className="text-lg font-semibold">{formatIban(account.account_no)}</div>
           </div>
           <div className="flex items-center invisible group-hover:visible">
             <TooltipButton
@@ -166,7 +166,7 @@ const AccountDetailRow = ({ description, value }: { description: string, value: 
       )}>
         {description}
       </div>
-      <div className="text-end text-content6">{value}</div>
+      <div className="text-end text-content6">{ confirmIban(value) ? formatIban(value) : value }</div>
     </div>
   );
 }
