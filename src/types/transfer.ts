@@ -41,7 +41,7 @@ export const TicketFormSchema = z.object({
   description : z.string().min(1, { message: 'Заавал бөглөнө үү' }),
   custPhone : z.string().regex(/^\d{8}$/, { message: 'Утасны дугаар 8 оронтой байх ёстой' }),
   fromAccount : z.custom<Account>((val) => !!val, {message: "Заавал бөглөнө үү"}),
-  toAccount : z.string().min(1, { message: 'Заавал бөглөнө үү' })
+  toAccount : z.string().regex(/^[A-Z]{2}[0-9]{18}$/, { message: "IBAN буруу байна" }),
 });
 
 export type TicketFormData = z.infer<typeof TicketFormSchema>;

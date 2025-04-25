@@ -310,8 +310,12 @@ export default function TicketForm(){
                   label={t("receivers-account")}
                   value={iban}
                   onValueChange={handleToAccountChange}
-                  isRequired={false}
-                  errorMessage={t("invalid-iban")}
+                  isInvalid={!!getError("toAccount",errors)}
+                  errorMessage={
+                    getError("toAccount", errors)
+                    ? t("invalid-iban")
+                    : undefined
+                  }
                 />
               </div>
             </div>
