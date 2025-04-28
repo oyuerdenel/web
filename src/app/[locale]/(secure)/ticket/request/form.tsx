@@ -4,19 +4,19 @@ import { customerName } from "@/actions/transfer";
 import { Input, SubmitButton } from "@/components/atom";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { AccountSelect } from "@/components/page/transfer";
-import { Account, ExchangeRate } from "@/lib/data/types";
-import { BogdError, confirmIban, ErrorCode, errorResponse } from "@/lib/utils";
+import { Account, CustomerNameResponse, ExchangeRate } from "@/lib/data/types";
+import { AuthError, BogdError, confirmIban, ErrorCode, errorResponse } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
-import { ReactNode, useEffect, useState } from "react";
-import { Image } from "@heroui/react";
+import { useEffect, useState } from "react";
 import IbanInput from "@/components/molecules/iban-input";
 import z from 'zod';
-import { requestTicket } from "@/actions/ticket/history";
+import { requestTicket, TicketFormResponse } from "@/actions/ticket/history";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { TicketFormData, TicketFormSchema } from "@/types/transfer";
-import TicketConfirmModal from "./confirm-modal";
+import TicketConfirmModal from "./confirm-detail";
+import ConfirmDetail from "./confirm-detail";
 export default function TicketForm(){
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
@@ -42,7 +42,6 @@ export default function TicketForm(){
     const [success, setSuccess] = useState(false);
     const t = useTranslations("transfer");
     const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
-    var formErrors: ZodError[] = [];
     useEffect(() => {
       fetchExchangeRates().then((rsp) => {
         setRates(processResponse(rsp));
@@ -103,17 +102,17 @@ export default function TicketForm(){
       setIban(_iban.toUpperCase());
       if (confirmIban(_iban)) {
         customerName(_iban)
-        .then(rsp => {
-          if (rsp) {
-            setToCurrCode(rsp.curr_code);
+        .then((rsp) => {
+          const resp = processResponse(rsp) as CustomerNameResponse;
+          if (resp) {
+            setToCurrCode(resp.curr_code);
             setToAccount(_iban);
-            setToAccountName(rsp.customer_name);
-            if(rsp.curr_code==="MNT"){
+            setToAccountName(resp.customer_name);
+            if (resp.curr_code === "MNT") {
               setErrors(prevErrors => removeError("toRate", 1, prevErrors));
-              setToRate(1)
-            }
-            else{
-              const temp = rates.find((item)=>item.curr_code === rsp.curr_code);
+              setToRate(1);
+            } else {
+              const temp = rates.find((item) => item.curr_code === resp.curr_code);
               setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
               setToRate(temp?.trans_sell ?? 0);
             }
@@ -123,6 +122,13 @@ export default function TicketForm(){
             setToAccountName("");
           }
         })
+        .catch((e) => {
+          if (e instanceof Error) {
+            toast.error(e.message);
+          } else if (!!e) {
+            toast.error(e as string);
+          }
+        });
       }
     }
     const handleChangeFromAmount = (value: string) => {
@@ -151,24 +157,18 @@ export default function TicketForm(){
       const numberValue = parseFloat(value);
       if (isNaN(numberValue)) return;
       setErrors(prevErrors => removeError("fromRate", numberValue, prevErrors));
-      if(fromCurrCode==="MNT"){
-      }
-      else {
-        if(!isNaN(numberValue)){
-          setFromRate(numberValue);
-          setToAmount((fromAmount*numberValue)*toRate)
-        }
+      if(fromRate!==1){
+        setFromRate(numberValue);
+        setToAmount((fromAmount*numberValue)*toRate)
       }
     }
     const handleChangeToRate = (value: string) => {
       const numberValue = parseFloat(value);
       if (isNaN(numberValue)) return;
       setErrors(prevErrors => removeError("toRate", numberValue, prevErrors));
-      if(toCurrCode==="MNT"){
-      }
-      else {
-        if (!isNaN(numberValue)) {
-          setToRate(numberValue);
+      if(toRate!==1){
+        setToRate(numberValue);
+        if(fromRate!=0 || fromAmount!=0){
           setToAmount((fromAmount / numberValue) * fromRate);
         }
       }
@@ -181,12 +181,11 @@ export default function TicketForm(){
       else{
         setIsOpenConfirmModal(true);
       }
-      setIsOpenConfirmModal(true);
     }
     const handleConfirmModal = (password: string, otp?: string) => {
       setSending(true);
       const body = {
-        password: password,
+        password : password || otp,
         from_acc: fromAccount,
         from_curr_code: fromCurrCode,
         from_amount: fromAmount,
@@ -198,26 +197,22 @@ export default function TicketForm(){
         description: description,
         custPhone: custPhone,
       };
-      const body_with_password = {...body, password : password || otp};
-      // @ts-ignore
 
-      requestTicket(body_with_password)
-        .then(
-          response => {
-            if(!response.error){
-              setSuccessResponse(response.data.deal_code);
-              setIsOpenConfirmModal(false);
-              setSuccess(true);
-              setIsOpenResultModal(true);
-              reset();
-            }
-            else{
-              setErrors(response.data);
-              setIsOpenConfirmModal(false);
-            }
+      // @ts-ignore
+      (requestTicket(body) as Promise<BogdResponse<TicketFormResponse>>)
+        .then((data) => {
+          const temp = processResponse(data) as TicketFormResponse;
+          if(temp.deal_code){
+            setSuccessResponse(temp.deal_code);
+            setIsOpenConfirmModal(false);
+            setSuccess(true);
+            setIsOpenResultModal(true);
+            reset();
+          }
         }).catch((e) => {
           if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
-            formErrors = e.data;
+            setErrors(e.data);
+            setIsOpenConfirmModal(false);
           }
           else if (e instanceof Error) {
             setErrorFormResponse(e.message);
@@ -235,175 +230,170 @@ export default function TicketForm(){
       setIsOpenConfirmModal(false);
     }
     return(
-      <div className="bg-background p-md max-w-[600px] w-full rounded-lg">
+      <div className="bg-background p-md w-full max-w-[1000px] rounded-lg">
         <div className="pb-sm font-bold text-lg">
           {t("ticket.foreign-exchange")}
         </div>
         <div className="flex flex-col gap-md">
-          <div className="flex flex-col gap-md basis-1/2">
-            <div>{t("sender")}</div>
-            <div className="flex flex-row gap-md">
-              <AccountSelect
-                isRequired
-                aria-label={t("outgoing-account")}
-                name="send_account_no"
-                onSelectionChange={handleSelectionAccount}
-                selectedKeys={
-                  selectedAcct
-                    ? new Set([selectedAcct.account_no] as string[])
-                    : []
-                }
-                useFilter={false}
-                classNames={{
-                  trigger: "h-full",
-                  mainWrapper:"h-full"
-                }}
-                isInvalid={!!getError("fromAccount",errors)}
-                errorMessage={
-                  getError("fromAccount", errors)
-                  ? t("please-enter-account-no")
-                  : undefined
-                }
-              />
-            </div>
-            <div className="flex flex-row gap-md">
-              <Input
-                name="fromAmount"
-                label={t("ticket.transfer-amount")}
-                placeholder="0.00"
-                type="number"
-                value={fromAmount.toString()}
-                // value={
-                //   format.number(fromAmount, {
-                //     maximumFractionDigits: 2,
-                //   }) + (String(fromAmount).endsWith(".") ? "." : "")
-                // }
-                endContent={fromCurrCode}
-                onValueChange={handleChangeFromAmount}
-                classNames={{
-                  base: "grow",
-                }}
-                isInvalid={!!getError("fromAmount",errors)}
-                errorMessage={
-                  getError("fromAmount", errors)
-                  ? t("greater-than-0-amount")
-                  : undefined
-                }
-              />
-              <Input
-                isRequired
-                name="fromRate"
-                label={t("ticket.rate")}
-                placeholder="0.00"
-                type="number"
-                value={fromRate?.toString()}
-                onValueChange={handleChangeFromRate}
-                className="w-[100px]"
-                isInvalid={!!getError("fromRate",errors)}
-                errorMessage={
-                  getError("fromRate", errors)
-                  ? t("greater-than-0-amount")
-                  : undefined
-                }
-              />
-            </div>
-          </div>
-          <div>{t("receiver")}</div>
-          <div className="flex flex-col gap-md basis-1/2">
-            <div className="flex flex-row items-start gap-md">
-              <div className="flex flex-col flex-1 gap-md">
-                <IbanInput
-                  name="iban"
-                  label={t("receivers-account")}
-                  value={iban}
-                  onValueChange={handleToAccountChange}
-                  isInvalid={!!getError("toAccount",errors)}
+          <div className="flex flex-row gap-lg">
+            <div className="flex flex-col gap-md basis-1/2">
+              <div>{t("sender")}</div>
+              <div className="flex flex-row gap-md">
+                <AccountSelect
+                  isRequired
+                  aria-label={t("outgoing-account")}
+                  name="send_account_no"
+                  onSelectionChange={handleSelectionAccount}
+                  selectedKeys={
+                    selectedAcct
+                      ? new Set([selectedAcct.account_no] as string[])
+                      : []
+                  }
+                  useFilter={false}
+                  classNames={{
+                    trigger: "h-full ",
+                    mainWrapper:"h-full"
+                  }}
+                  isInvalid={!!getError("fromAccount",errors)}
                   errorMessage={
-                    getError("toAccount", errors)
-                    ? t("invalid-iban")
+                    getError("fromAccount", errors)
+                    ? t("please-enter-account-no")
+                    : undefined
+                  }
+                />
+              </div>
+              <div className="flex flex-row gap-md">
+                <Input
+                  name="fromAmount"
+                  label={t("ticket.transfer-amount")}
+                  placeholder="0.00"
+                  type="number"
+                  value={fromAmount.toString()}
+                  // value={
+                  //   format.number(fromAmount, {
+                  //     maximumFractionDigits: 2,
+                  //   }) + (String(fromAmount).endsWith(".") ? "." : "")
+                  // }
+                  endContent={fromCurrCode}
+                  onValueChange={handleChangeFromAmount}
+                  classNames={{
+                    base: "grow",
+                  }}
+                  isInvalid={!!getError("fromAmount",errors)}
+                  errorMessage={
+                    getError("fromAmount", errors)
+                    ? t("greater-than-0-amount")
+                    : undefined
+                  }
+                />
+                <Input
+                  isRequired
+                  name="fromRate"
+                  label={t("ticket.rate")}
+                  placeholder="0.00"
+                  type="number"
+                  value={fromRate?.toString()}
+                  onValueChange={handleChangeFromRate}
+                  className="w-[100px]"
+                  isInvalid={!!getError("fromRate",errors)}
+                  errorMessage={
+                    getError("fromRate", errors)
+                    ? t("greater-than-0-amount")
+                    : undefined
+                  }
+                />
+              </div>
+              <div>{t("transfer-info")}</div>
+              <Input
+                name="description"
+                label={t("transaction-description")}
+                placeholder=" "
+                onValueChange={(value) => {
+                  setDescription(value);
+                }}
+                value={description}
+              />
+              <Input
+                name="custPhone"
+                label={t("ticket.contact-number")}
+                placeholder=" "
+                onValueChange={(value) => {
+                  setErrors(prevErrors => removeError("custPhone", value, prevErrors));
+                  setCustPhone(value);
+                }}
+                value={custPhone}
+                isInvalid={!!getError("custPhone",errors)}
+                errorMessage={
+                  getError("custPhone", errors)
+                  ? t("please-enter-valid-phone")
+                  : undefined
+                }
+              />
+            </div>
+            <div className="flex flex-col gap-md basis-1/2">
+              <div>{t("receiver")}</div>
+              <div className="flex flex-row items-start gap-md">
+                <div className="flex flex-col flex-1 gap-md">
+                  <IbanInput
+                    name="iban"
+                    label={t("receivers-account")}
+                    value={iban}
+                    onValueChange={handleToAccountChange}
+                    isInvalid={!!getError("toAccount",errors)}
+                    errorMessage={
+                      getError("toAccount", errors)
+                      ? t("invalid-iban")
+                      : undefined
+                    }
+                  />
+                </div>
+              </div>
+              <Input
+                disabled
+                name="toAccountName"
+                label={t("receivers-account-name")}
+                placeholder=" "
+                value={toAccountName.toString()}
+              />
+              <div className="flex flex-row items-start gap-md">
+                <Input
+                  isRequired
+                  name="toAmount"
+                  label={t("ticket.receivers-amount")}
+                  placeholder="0.00"
+                  type="number"
+                  value={toAmount.toString()}
+                  onValueChange={handleChangeToAmount}
+                  endContent={toCurrCode}
+                  classNames={{
+                    base: "grow",
+                  }}
+                  isInvalid={!!getError("toAmount",errors)}
+                  errorMessage={
+                    getError("toAmount", errors)
+                    ? t("greater-than-0-amount")
+                    : undefined
+                  }
+                />
+                <Input
+                  isRequired
+                  name="toRate"
+                  label={t("ticket.rate")}
+                  placeholder="0.00"
+                  type="number"
+                  value={toRate?.toString()}
+                  onValueChange={handleChangeToRate}
+                  className="w-[100px]"
+                  isInvalid={!!getError("toRate",errors)}
+                  errorMessage={
+                    getError("toRate", errors)
+                    ? t("greater-than-0-amount")
                     : undefined
                   }
                 />
               </div>
             </div>
-            <Input
-              disabled
-              name="toAccountName"
-              label={t("receivers-account-name")}
-              placeholder=" "
-              value={toAccountName.toString()}
-            />
-            <div className="flex flex-row items-start gap-md">
-              <Input
-                isRequired
-                name="toAmount"
-                label={t("ticket.receivers-amount")}
-                placeholder="0.00"
-                type="number"
-                value={toAmount.toString()}
-                onValueChange={handleChangeToAmount}
-                endContent={toCurrCode}
-                classNames={{
-                  base: "grow",
-                }}
-                isInvalid={!!getError("toAmount",errors)}
-                errorMessage={
-                  getError("toAmount", errors)
-                  ? t("greater-than-0-amount")
-                  : undefined
-                }
-              />
-              <Input
-                isRequired
-                name="toRate"
-                label={t("ticket.rate")}
-                placeholder="0.00"
-                type="number"
-                value={toRate?.toString()}
-                onValueChange={handleChangeToRate}
-                className="w-[100px]"
-                isInvalid={!!getError("toRate",errors)}
-                errorMessage={
-                  getError("toRate", errors)
-                  ? t("greater-than-0-amount")
-                  : undefined
-                }
-              />
-            </div>
           </div>
-          <div>{t("transfer-info")}</div>
-          <Input
-            name="description"
-            label={t("transaction-description")}
-            placeholder=" "
-            onValueChange={(value) => {
-              setErrors(prevErrors => removeError("description", value, prevErrors));
-              setDescription(value);
-            }}
-            value={description}
-            isInvalid={!!getError("description",errors)}
-            errorMessage={
-              getError("description", errors)
-              ? "Заавал бөглөнө үү"
-              : undefined
-            }
-          />
-          <Input
-            name="custPhone"
-            label={t("ticket.contact-number")}
-            placeholder=" "
-            onValueChange={(value) => {
-              setErrors(prevErrors => removeError("custPhone", value, prevErrors));
-              setCustPhone(value);
-            }}
-            value={custPhone}
-            isInvalid={!!getError("custPhone",errors)}
-            errorMessage={
-              getError("custPhone", errors)
-              ? t("please-enter-valid-phone")
-              : undefined
-            }
-          />
           <SubmitButton
             color="primary"
             onPress={handleOnPress}
@@ -416,18 +406,20 @@ export default function TicketForm(){
             isOpen={isOpenConfirmModal}
             sending={sending}
           >
-            <TicketConfirmModal
-              fromAccount={fromAccount}
-              fromAmount={fromAmount}
-              fromCurrCode={fromCurrCode}
-              fromRate={fromRate}
-              toAccount={toAccount}
+            <ConfirmDetail
               toAccountName={toAccountName}
-              toAmount={toAmount}
-              toCurrCode={toCurrCode}
-              toRate={toRate}
-              description={description}
-              custPhone={custPhone}
+              ticketFormData={{
+                from_acc: fromAccount,
+                from_curr_code: fromCurrCode,
+                from_amount: fromAmount,
+                from_rate: fromRate,
+                to_acc: toAccount,
+                to_curr_code: toCurrCode,
+                to_amount: toAmount,
+                to_rate: toRate,
+                description: description,
+                cust_phone: custPhone,
+              }}
             />
             {
               errorFormResponse && (
