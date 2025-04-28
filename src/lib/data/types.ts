@@ -233,7 +233,7 @@ export type Location = {
   longitude: number;
 };
 export type TicketRequestBody = {
-  password : string,
+  password? : string,
   from_acc : string,
   from_curr_code : string,
   from_amount : number,
