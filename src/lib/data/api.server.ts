@@ -30,6 +30,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import {
   ApiResponse,
+  CustomerNameResponse,
   EtaxAssetResponse,
   StatementRequestBody,
   StatementResponse,
@@ -82,15 +83,7 @@ const Api = {
   },
 
   getCustomerName: (account_no: string) => {
-    try {
-      return callApi(APIS.CUSTOMER_NAME, { account_no });
-    } catch (e) {
-      if (e instanceof AuthError) {
-        redirect("/login");
-      } else {
-        throw e;
-      }
-    }
+    return callApi({ path: "/account/customername" } , { account_no }) as Promise<ApiResponse<CustomerNameResponse>>
   },
 
   getStatementByRange: (
