@@ -17,6 +17,8 @@ import { requestOtp } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 import { useCookies } from "react-cookie";
+import SectionHeader from "../page/transfer/transfer-section-header";
+import Section from "../page/transfer-section";
 
 export default function ConfirmOtpModal({
   onClose = () => { },
@@ -174,10 +176,3 @@ export default function ConfirmOtpModal({
   );
 }
 
-export function SectionHeader({ children }: { children: ReactNode }) {
-  return <span className="font-semibold uppercase">{children}</span>;
-}
-
-export function Section({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-sm">{children}</div>;
-}

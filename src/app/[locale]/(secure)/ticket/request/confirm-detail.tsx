@@ -5,30 +5,16 @@ import SectionHeader from "@/components/page/transfer/transfer-section-header";
 import Separator from "@/components/atom/separator";
 import { Image } from "@heroui/react";
 import { useTranslations } from "next-intl";
-export default function TicketConfirmModal({
-    fromAccount,
-    fromAmount,
-    fromCurrCode,
-    fromRate,
-    toAccount,
-    toAccountName,
-    toAmount,
-    toCurrCode,
-    toRate,
-    description,
-    custPhone
+import { TicketRequestBody } from "@/lib/data/types";
+import Title from "@/components/atom/title";
+import Subtitle from "@/components/atom/subtitle";
+import Panel from "@/components/atom/panel";
+export default function ConfirmDetail({
+  ticketFormData,
+  toAccountName
 }:{
-    fromAccount : String,
-    fromAmount : number,
-    fromCurrCode : String,
-    fromRate : number,
-    toAccount : String,
-    toAccountName : String,
-    toAmount : number,
-    toCurrCode : String,
-    toRate : number,
-    description : String,
-    custPhone : String
+  ticketFormData: TicketRequestBody,
+  toAccountName: string
 }){
     const t = useTranslations("transfer");
     return(
@@ -37,16 +23,16 @@ export default function TicketConfirmModal({
             <SectionHeader>{t("sender")}</SectionHeader>
             <Panel>
                 <Subtitle>{t("outgoing-account")}</Subtitle>
-                <Title>{fromAccount}</Title>
+                <Title>{ticketFormData.from_acc}</Title>
             </Panel>
             <div className="gap-sm flex flex-row">
                 <Panel className="flex-1">
                 <Subtitle>{t("ticket.transfer-amount")}</Subtitle>
-                <Title>{fromAmount} {fromCurrCode}</Title>
+                <Title>{ticketFormData.from_amount} {ticketFormData.from_curr_code}</Title>
                 </Panel>
                 <Panel>
                 <Subtitle>{t("ticket.outgoing-rate")}</Subtitle>
-                <Title>{fromRate}</Title>
+                <Title>{ticketFormData.from_rate}</Title>
                 </Panel>
             </div>
             </Section>
@@ -55,17 +41,17 @@ export default function TicketConfirmModal({
             <SectionHeader>{t("receiver")}</SectionHeader>
             <Panel>
                 <Subtitle>{t("receivers-account")}</Subtitle>
-                <Title>{toAccount}</Title>
+                <Title>{ticketFormData.to_acc}</Title>
                 <Title>{toAccountName}</Title>
             </Panel>
             <div className="gap-sm flex flex-row">
                 <Panel className="flex-1">
                 <Subtitle>{t("ticket.receivers-amount")}</Subtitle>
-                <Title>{toAmount} {toCurrCode}</Title>
+                <Title>{ticketFormData.to_amount} {ticketFormData.to_curr_code}</Title>
                 </Panel>
                 <Panel>
                 <Subtitle>{t("ticket.receiving-rate")}</Subtitle>
-                <Title>{toRate}</Title>
+                <Title>{ticketFormData.to_rate}</Title>
                 </Panel>
             </div>
             </Section>
@@ -75,48 +61,16 @@ export default function TicketConfirmModal({
             <Panel>
                 <Subtitle>{t("transaction-description")}</Subtitle>
                 <Title>
-                {description !== "" ? description : ""}
+                {ticketFormData.description}
                 </Title>
             </Panel>
             <Panel>
                 <Subtitle>{t("ticket.contact-number")}</Subtitle>
                 <Title>
-                {custPhone}
+                {ticketFormData.cust_phone}
                 </Title>
             </Panel>
             </Section>
         </div>
     )
-}
-function Panel({
-  children,
-  className = "",
-  imgSrc,
-}: {
-  children: ReactNode;
-  className?: string;
-  imgSrc?: string;
-}) {
-  return (
-    <div
-      className={`flex flex-row px-md py-sm border rounded-lg border-content4 gap-sm items-center ${className}`}
-    >
-      {imgSrc && (
-        <Image alt={imgSrc} className="w-6 h-6 object-contain" src={imgSrc} />
-      )}
-      <div className="flex-col flex">{children}</div>
-    </div>
-  );
-}
-
-function Subtitle({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-content6 text-sm font-medium">
-      {children || "\u00A0"}
-    </span>
-  );
-}
-
-function Title({ children }: { children: ReactNode }) {
-  return <span className="font-semibold">{children || "\u00A0"}</span>;
 }
