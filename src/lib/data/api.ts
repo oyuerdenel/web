@@ -101,7 +101,6 @@ export const APIS = {
   EDIT_PAYEE: { path: "/transaction/editpayee" },
 
   CAM_IBAN: { path: "/cam/search3" },
-  CUSTOMER_NAME: { path: "/account/customername" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

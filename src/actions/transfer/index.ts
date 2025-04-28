@@ -303,11 +303,16 @@ export async function camIban(iban: string) {
 }
 
 export async function customerName(iban: string) {
-  const customerNameResponse = await Api.getCustomerName(iban);
-  if (customerNameResponse.success) {
-    return customerNameResponse.data as CustomerNameResponse;
+  try{
+    const customerNameResponse = await Api.getCustomerName(iban);
+    if (customerNameResponse.success) {
+      return dataResponse(customerNameResponse.data) as BogdResponse<CustomerNameResponse>;
+    }
+    return dataResponse(customerNameResponse.data) as BogdResponse<CustomerNameResponse>;
   }
-  return null;
+  catch(e){
+    return errorResponse(e)
+  }
 }
 
 export async function transfer(
