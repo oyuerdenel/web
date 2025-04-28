@@ -1,4 +1,5 @@
 import { Account } from "@/lib/data/types";
+import { confirmIban } from "@/lib/utils";
 import { z } from "zod";
 
 export const TransactionFormSchema = z.object({
@@ -34,14 +35,13 @@ export const TransactionConfirmSchema = z.object({
 export type TransactionConfirm = z.infer<typeof TransactionConfirmSchema>;
 
 export const TicketFormSchema = z.object({
-  fromAmount : z.number().positive({message: 'Тэгээс их дүн оруулна уу',}),
-  toAmount : z.number().positive({message: 'Тэгээс их дүн оруулна уу',}),
-  fromRate : z.number().positive({message: 'Тэгээс их дүн оруулна уу',}),
-  toRate : z.number().positive({message: 'Тэгээс их дүн оруулна уу',}),
-  description : z.string().min(1, { message: 'Заавал бөглөнө үү' }),
-  custPhone : z.string().regex(/^\d{8}$/, { message: 'Утасны дугаар 8 оронтой байх ёстой' }),
-  fromAccount : z.custom<Account>((val) => !!val, {message: "Заавал бөглөнө үү"}),
-  toAccount : z.string().regex(/^[A-Z]{2}[0-9]{18}$/, { message: "IBAN буруу байна" }),
+  fromAmount : z.number().positive(),
+  toAmount : z.number().positive(),
+  fromRate : z.number().positive(),
+  toRate : z.number().positive(),
+  custPhone : z.string().regex(/^\d{8}$/),
+  fromAccount : z.custom<Account>((val) => !!val),
+  toAccount : z.string().refine(confirmIban)
 });
 
 export type TicketFormData = z.infer<typeof TicketFormSchema>;
