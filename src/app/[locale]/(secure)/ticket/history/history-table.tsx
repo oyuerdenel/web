@@ -10,7 +10,11 @@ import { useTranslations } from "next-intl";
 import { Modal, ModalBody, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
 import { useState } from "react";
 import HistoryDetailModal from "./history-detail-modal";
-export default function TicketHistoryList({history}:{history:TicketHistoryResponse}){
+export default function TicketHistoryList({
+    history
+}:{
+    history:TicketHistoryResponse
+}){
     const t = useTranslations("transfer");
     const [selected, setSelected] = useState( undefined as TicketHistory| undefined);
     const handleClick = (item:TicketHistory) => {
@@ -72,7 +76,6 @@ export default function TicketHistoryList({history}:{history:TicketHistoryRespon
             </TableBody>
             <HistoryDetailModal
                 historyItem={selected}
-                isOpen={isOpen}
                 onClose={onClose}
             />
         </HistoryHeader>

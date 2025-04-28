@@ -3,18 +3,16 @@ import { TicketHistory, TicketHistoryResponse } from "@/lib/data/types"
 import { useTranslations } from "next-intl";
 import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, ModalProps, useDisclosure } from "@heroui/react";
 import { Children, useState } from "react";
-import { Button } from "@/components/atom";
+import { Button } from "@/components/ui/button";
 export default function HistoryDetailModal({
     historyItem,
     onClose,
-    isOpen
-}:{
-    historyItem?: TicketHistory;
-}   & Omit<ModalProps, "children">
+    ...props
+} : Omit<ModalProps, "children"> & { historyItem?: TicketHistory }
 ){
     const t = useTranslations("transfer");
     return(
-        <Modal onClose={onClose} isOpen={isOpen}>
+        <Modal onClose={onClose} {...props}>
             <ModalContent>
                 <ModalHeader className="flex flex-col ml-1">
                     {t("ticket.deal-details")}
