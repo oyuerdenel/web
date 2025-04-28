@@ -60,7 +60,7 @@ export default function HistoryDetailModal({
                     </Section>
                 </ModalBody>
                 <ModalFooter>
-                    <Button variant="light" onPress={onClose}>
+                    <Button onClick={onClose}>
                         {t("close")}
                     </Button>
               </ModalFooter>
