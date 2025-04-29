@@ -101,6 +101,10 @@ const Api = {
     return callApi({ path: "/account/details" }, { account_no });
   },
 
+  getPurposeCode: (code: number) => {
+    return callApi({ path: `/swift/purposelist/${code}`, method: "GET"}, { code });
+  },
+
   etax: {
     searchByInvoice: (value: string) => {
       return callApi({ path: "/etax/search/invoice" }, { value }) as Promise<
