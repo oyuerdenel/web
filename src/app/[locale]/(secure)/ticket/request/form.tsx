@@ -143,17 +143,17 @@ export default function TicketForm(){
       // setToAmount(tempToAmount);
       if (fromRate==0){
         if (toAmount==0 || toRate==0) return;
-        setFromRate((toRate*toAmount)/fromAmount);
+        setFromRate((toRate*toAmount)/numberValue);
       }
       else if (toRate==0){
         if (fromRate==0 || toAmount==0) return;
-        setToRate((fromAmount*fromRate)/toAmount);
+        setToRate((numberValue*fromRate)/toAmount);
       }
       else if (toAmount==0){
         if (fromRate==0 || toRate==0) return;
-        setToAmount((fromAmount*fromRate)/toRate);
+        setToAmount((numberValue*fromRate)/toRate);
       }
-      else setToAmount((fromAmount*fromRate)/toRate);
+      else setToAmount((numberValue*fromRate)/toRate);
     }
     const handleChangeToAmount = (value: string) => {
       const numberValue = parseFloat(value);
@@ -167,17 +167,17 @@ export default function TicketForm(){
       // setFromAmount(tempFromAmount);
       if ( toRate==0 ){
         if (fromAmount==0 || fromRate==0) return;
-        setToRate((fromAmount*fromRate)/toAmount);
+        setToRate((fromAmount*fromRate)/numberValue);
       }
       else if ( fromAmount==0 ){
         if (fromRate==0 || toRate==0) return;
-        setFromAmount((toAmount*toRate)/fromRate);
+        setFromAmount((numberValue*toRate)/fromRate);
       }
       else if ( fromRate==0 ){
         if (fromAmount==0 || toRate==0) return;
-        setFromRate((toRate*toAmount)/fromAmount);
+        setFromRate((toRate*numberValue)/fromAmount);
       }
-      else setFromAmount((toAmount*toRate)/fromRate);
+      else setFromAmount((numberValue*toRate)/fromRate);
     }
     const handleChangeFromRate = (value: string) => {
       const numberValue = parseFloat(value);
@@ -186,17 +186,17 @@ export default function TicketForm(){
         setFromRate(numberValue);
         if ( fromAmount==0 ){
           if (toAmount==0 || toRate==0) return;
-          setFromAmount((toAmount*toRate)/fromRate);
+          setFromAmount((toAmount*toRate)/numberValue);
         }
         else if (toAmount==0){
           if (toRate==0 || fromAmount==0) return;
-          setToAmount((fromAmount*fromRate)/toRate);
+          setToAmount((fromAmount*numberValue)/toRate);
         }
         else if (toRate==0){
           if (fromAmount==0 || toAmount==0) return;
-          setToRate((fromAmount*fromRate)/toAmount);
+          setToRate((fromAmount*numberValue)/toAmount);
         }
-        else setToAmount((fromAmount*fromRate)/toRate);
+        else setToAmount((fromAmount*numberValue)/toRate);
       }
 
     }
@@ -207,17 +207,17 @@ export default function TicketForm(){
         setToRate(numberValue);
         if (toAmount==0){
           if (fromAmount==0 || fromRate==0) return;
-          setToAmount((fromRate*fromAmount)/toRate);
+          setToAmount((fromRate*fromAmount)/numberValue);
         }
         else if (fromAmount==0){
           if (fromRate==0 || toAmount==0) return;
-          setFromAmount((toAmount*toRate)/fromRate);
+          setFromAmount((toAmount*numberValue)/fromRate);
         }
         else if (fromRate==0){
           if (fromAmount==0 || toAmount==0) return;
-          setFromRate((toRate*toAmount)/fromAmount);
+          setFromRate((numberValue*toAmount)/fromAmount);
         }
-        else setToAmount((fromRate*fromAmount)/toRate);
+        else setToAmount((fromRate*fromAmount)/numberValue);
       }
     }
     const handleOnPress = () =>{
