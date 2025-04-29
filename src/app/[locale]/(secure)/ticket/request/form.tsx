@@ -135,42 +135,89 @@ export default function TicketForm(){
       const numberValue = parseFloat(value);
       setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
       setFromAmount(numberValue);
-      var tempToAmount = (numberValue/toRate)*fromRate ;
-      if (!isFinite(tempToAmount)) {
-        tempToAmount = 0;
+      // var tempToAmount = (numberValue/toRate)*fromRate ;
+      // if (!isFinite(tempToAmount)) {
+      //   tempToAmount = 0;
+      // }
+      // setErrors(prevErrors => removeError("toAmount", tempToAmount, prevErrors));
+      // setToAmount(tempToAmount);
+      if (fromRate==0){
+        if (toAmount==0 || toRate==0) return;
+        setFromRate((toRate*toAmount)/fromAmount);
       }
-      setErrors(prevErrors => removeError("toAmount", tempToAmount, prevErrors));
-      setToAmount(tempToAmount);
+      else if (toRate==0){
+        if (fromRate==0 || toAmount==0) return;
+        setToRate((fromAmount*fromRate)/toAmount);
+      }
+      else if (toAmount==0){
+        if (fromRate==0 || toRate==0) return;
+        setToAmount((fromAmount*fromRate)/toRate);
+      }
+      else setToAmount((fromAmount*fromRate)/toRate);
     }
     const handleChangeToAmount = (value: string) => {
       const numberValue = parseFloat(value);
       setErrors(prevErrors => removeError("toAmount", numberValue, prevErrors));
       setToAmount(numberValue);
-      var tempFromAmount = ((numberValue*toRate)/fromRate);
-      if (!isFinite(tempFromAmount)) {
-        tempFromAmount = 0;
+      // var tempFromAmount = ((numberValue*toRate)/fromRate);
+      // if (!isFinite(tempFromAmount)) {
+      //   tempFromAmount = 0;
+      // }
+      // setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
+      // setFromAmount(tempFromAmount);
+      if ( toRate==0 ){
+        if (fromAmount==0 || fromRate==0) return;
+        setToRate((fromAmount*fromRate)/toAmount);
       }
-      setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
-      setFromAmount(tempFromAmount);
+      else if ( fromAmount==0 ){
+        if (fromRate==0 || toRate==0) return;
+        setFromAmount((toAmount*toRate)/fromRate);
+      }
+      else if ( fromRate==0 ){
+        if (fromAmount==0 || toRate==0) return;
+        setFromRate((toRate*toAmount)/fromAmount);
+      }
+      else setFromAmount((toAmount*toRate)/fromRate);
     }
     const handleChangeFromRate = (value: string) => {
       const numberValue = parseFloat(value);
-      if (isNaN(numberValue)) return;
       setErrors(prevErrors => removeError("fromRate", numberValue, prevErrors));
-      if(fromRate!==1){
+      if(fromCurrCode!=="MNT"){
         setFromRate(numberValue);
-        setToAmount((fromAmount*numberValue)*toRate)
+        if ( fromAmount==0 ){
+          if (toAmount==0 || toRate==0) return;
+          setFromAmount((toAmount*toRate)/fromRate);
+        }
+        else if (toAmount==0){
+          if (toRate==0 || fromAmount==0) return;
+          setToAmount((fromAmount*fromRate)/toRate);
+        }
+        else if (toRate==0){
+          if (fromAmount==0 || toAmount==0) return;
+          setToRate((fromAmount*fromRate)/toAmount);
+        }
+        else setToAmount((fromAmount*fromRate)/toRate);
       }
+
     }
     const handleChangeToRate = (value: string) => {
       const numberValue = parseFloat(value);
-      if (isNaN(numberValue)) return;
       setErrors(prevErrors => removeError("toRate", numberValue, prevErrors));
-      if(toRate!==1){
+      if(toCurrCode!=="MNT"){
         setToRate(numberValue);
-        if(fromRate!=0 || fromAmount!=0){
-          setToAmount((fromAmount / numberValue) * fromRate);
+        if (toAmount==0){
+          if (fromAmount==0 || fromRate==0) return;
+          setToAmount((fromRate*fromAmount)/toRate);
         }
+        else if (fromAmount==0){
+          if (fromRate==0 || toAmount==0) return;
+          setFromAmount((toAmount*toRate)/fromRate);
+        }
+        else if (fromRate==0){
+          if (fromAmount==0 || toAmount==0) return;
+          setFromRate((toRate*toAmount)/fromAmount);
+        }
+        else setToAmount((fromRate*fromAmount)/toRate);
       }
     }
     const handleOnPress = () =>{
