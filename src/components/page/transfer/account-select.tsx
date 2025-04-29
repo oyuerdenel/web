@@ -12,6 +12,7 @@ import { BogdResponse } from "@/types";
 import { useAuth } from "@/components/context/auth";
 import { type Selection } from "@heroui/react";
 import { LuArrowDown } from "react-icons/lu";
+import { useTranslations } from "next-intl";
 export default function AccountSelect({
   defaultAccount,
   onSelectionChange = () => { },
@@ -23,6 +24,7 @@ export default function AccountSelect({
   useFilter?: boolean;
   onSelectionChange?: (accounts: Account[]) => void;
 }) {
+  const t = useTranslations("transfer");
   const [accounts, setData] = useState(undefined as Account[] | undefined);
   const { onOpenAuthRequiredModal } = useAuth();
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
@@ -45,12 +47,15 @@ export default function AccountSelect({
         if (e instanceof AuthError) {
           onOpenAuthRequiredModal("/transfer");
         } else {
+          /** @todo алдааны тохиолдолд ui юм харуулах эсэх */
           throw e;
         }
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedKeys]);
 
+  /**
+   * setting default selected account
+   */
   useEffect(() => {
     if (Array.isArray(accounts)) {
       if (defaultAccount) {
@@ -79,7 +84,7 @@ export default function AccountSelect({
               Array.from(
                 (selectedAccounts as Set<React.Key>).values()
               ) as string[]
-            ).indexOf(acct.account_no) > -1
+            ).includes(acct.account_no)
         )
       );
     }
@@ -91,7 +96,7 @@ export default function AccountSelect({
       // @ts-ignore
       items={accounts ?? ([] as Account[])}
       aria-label={`select account`}
-      placeholder=" "
+      placeholder={t("choose")}
       selectedKeys={selectedKeys}
       classNames={{
         trigger: "bg-content2 w-352 min-w-[352px]",
@@ -110,7 +115,6 @@ export default function AccountSelect({
       {...props}
     >
       {
-        //@ts-ignore
         (acct: Account) => (
           <SelectItem
             key={acct.account_no}
