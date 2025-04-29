@@ -428,3 +428,40 @@ export type EtaxInvoice = {
 };
 
 export type EtaxDetail = { label: string; value: string };
+
+export type CountryResponse ={
+  country_list: CountryItem[];
+};
+
+export type CountryItem = {
+  code2: string;
+  code: string;
+  name: string;
+  id: number;
+};
+
+export type SwiftPurposeResponse ={
+  purpose_list: PurposeItem[];
+};
+
+export type PurposeItem = {
+  name: string;
+  id: number;
+};
+export type SwiftPurposeCodeResponse ={
+  purpose_list: PurposeItemCode[];
+};
+
+export type PurposeItemCode = {
+  name: string;
+  id: number;
+};
+export type SwiftFeeResponse ={
+  charge_types: SwiftFee[];
+};
+
+export type SwiftFee = {
+  charge_id: number;
+  description: string;
+};
+
