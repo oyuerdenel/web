@@ -242,7 +242,7 @@ export default function TicketForm(){
         to_amount: toAmount,
         to_rate: toRate,
         description: description,
-        custPhone: custPhone,
+        cust_phone: custPhone,
       };
 
       // @ts-ignore
@@ -260,6 +260,7 @@ export default function TicketForm(){
           if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
             setErrors(e.data);
             setIsOpenConfirmModal(false);
+            setErrorFormResponse(e.message);
           }
           else if (e instanceof Error) {
             setErrorFormResponse(e.message);
