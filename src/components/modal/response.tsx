@@ -58,7 +58,7 @@ function ResponseSuccess({
   children,
   title,
 }: {
-  children: ReactNode;
+  children?: ReactNode;
   title?: ReactNode;
 }) {
   return (

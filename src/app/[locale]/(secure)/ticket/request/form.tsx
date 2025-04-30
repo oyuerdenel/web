@@ -94,7 +94,8 @@ export default function TicketForm(){
       setCustPhone("");
       setPassword("");
       setSelectedAcct(undefined);
-      setIban("")
+      setIban("");
+      setErrors(undefined);
     };
     const handleToAccountChange = (value: string) => {
       setErrors(prevErrors => removeError("toAccount", value, prevErrors));
@@ -260,7 +261,7 @@ export default function TicketForm(){
           if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
             setErrors(e.data);
             setIsOpenConfirmModal(false);
-            setErrorFormResponse(e.message);
+            toast.error(t("validation-error-message"));
           }
           else if (e instanceof Error) {
             setErrorFormResponse(e.message);
@@ -484,11 +485,8 @@ export default function TicketForm(){
           }}>
             {success&&(
               <ResponseSuccess
-                title={t("success")}
+                title={t("ticket.success")}
               >
-                <div>
-                  {successResponse}
-                </div>
               </ResponseSuccess>
             )}
             {!success&&(

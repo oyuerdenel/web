@@ -278,7 +278,9 @@
     "product": "Product",
     "type": "Type",
     "pay": "Pay",
+    "validation-error-message":"Some of the information provided is invalid. Please correct it and resubmit.",
     "ticket": {
+      "success":"Your request has been successfully submitted.",
       "foreign-exchange": "Foreign Exchange",
       "ticket-history": "Ticket History",
       "currency":"Currency",
