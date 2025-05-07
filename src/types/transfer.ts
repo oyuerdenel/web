@@ -46,3 +46,29 @@ export const TicketFormSchema = z.object({
 });
 
 export type TicketFormData = z.infer<typeof TicketFormSchema>;
+
+export const SwiftFormSchema = z.object({
+  formData: z.object({
+    senderAccount: z.string().trim().min(1, "Required"),
+    sendersName: z.string().trim().min(1, "Required"),
+    sendersAddress: z.string().trim().min(1, "Required"),
+    bankName: z.string().trim().min(1, "Required"),
+    bankAddress: z.string().trim().min(1, "Required"),
+    swiftCode: z.string().trim().min(1, "Required"),
+    accountNo: z.string().trim().min(1, "Required"),
+    receiversName: z.string().trim().min(1, "Required"),
+    receiversAddress: z.string().trim().min(1, "Required"),
+    country: z.string().trim().min(1, "Required"),
+    feeMethod: z.string().trim().min(1, "Required"),
+    transferAmount: z.number().positive(),
+    fromCurrCode: z.string().trim().min(1, "Required"),
+    transactionDate: z.string().trim().min(1, "Required"),
+    transactionNote: z.string().trim().min(1, "Required"),
+    generalPurpose:z.string().trim().min(1, "Required"),
+    subPurpose:z.string().trim().min(1, "Required"),
+  })
+});
+
+export type SwiftFormData = z.infer<typeof SwiftFormSchema>;
+
+

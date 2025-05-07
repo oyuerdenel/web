@@ -443,15 +443,13 @@ export type CountryItem = {
 export type SwiftPurposeResponse ={
   purpose_list: PurposeItem[];
 };
-
+export type SwiftPurposeCodeResponse ={
+  purpose_list: PurposeItemCode[];
+};
 export type PurposeItem = {
   name: string;
   id: number;
 };
-export type SwiftPurposeCodeResponse ={
-  purpose_list: PurposeItemCode[];
-};
-
 export type PurposeItemCode = {
   name: string;
   id: number;
@@ -463,5 +461,33 @@ export type SwiftFeeResponse ={
 export type SwiftFee = {
   charge_id: number;
   description: string;
+};
+
+export type SendMoneySwiftRequestBody = {
+  sender_phone?: string;
+  curr_code?: string;
+  ibank_swift?: string;
+  rbank_swift?: string;
+  purpose?: string;
+  description?: string;
+  sender_name?: string;
+  ruser_address?: string;
+  ibank_code?: string;
+  rbank_name?: string;
+  sender_email?: string;
+  amount?: number;
+  ruser_name?: string;
+  ibank_address?: string;
+  transfer_date?: string;
+  rbank_address?: string;
+  country_code?: string;
+  sender_address?: string;
+  charges?: number;
+  rbank_branch?: string;
+  ibank_name?: string;
+  ibank_iban?: string;
+  ruser_account?: string;
+  sender_account?: string;
+  rbank_code?: string;
 };
 

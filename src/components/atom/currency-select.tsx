@@ -2,12 +2,11 @@
 import React from "react";
 import { SelectItem, SelectProps, SelectedItemProps } from "@heroui/react";
 import { useState, useEffect } from "react";
-import { fetchCurrencies } from "@/actions/public";
-import { processResponse } from "@/lib/utils/client";
 import { type Selection } from "@heroui/react";
 import Select from "@/components/atom/select";
 import { useCurrencies } from "../context/currencies";
 import { LOCAL_CURR } from "@/global";
+import { useTranslations } from "next-intl";
 
 type TempCurrency = {
   code: string;
@@ -27,6 +26,7 @@ export default function CurrencySelect({
     }
     if (onSelectionChange) onSelectionChange(selectedCurrencies);
   };
+  const t = useTranslations("transfer");
 
   useEffect(() => {
     loadCurrencies();
@@ -55,6 +55,7 @@ export default function CurrencySelect({
   return (
     <Select
       items={currencies ?? ([] as TempCurrency[])}
+      label={t("ticket.currency")}
       isLoading={!currencies}
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}

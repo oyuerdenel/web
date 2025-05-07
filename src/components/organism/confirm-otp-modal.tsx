@@ -33,7 +33,7 @@ export default function ConfirmOtpModal({
 }: {
   children?: ReactNode;
   isOpen: boolean;
-  onClose: Function;
+  onClose?: Function;
   amount?: number;
   header?: ReactNode;
   onSuccess?: (message: string, transId?: number) => void;
@@ -54,6 +54,7 @@ export default function ConfirmOtpModal({
       setLoading(true);
       requestOtp(amount)
         .then((rsp) => {
+          console.log("rsp:::::",rsp)
           return Promise.resolve(processResponse(rsp));
         })
         .then((resp: { message: string }) => {

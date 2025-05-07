@@ -172,16 +172,20 @@ export default function TransactionForm({
     var rsp: TransactionFormResponse;
     try {
       rsp = processResponse(response) as TransactionFormResponse;
+      console.log("response:", rsp)
     } catch (e) {
       if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
         formErrors = e.data;
+        console.log("formErrors:", formErrors)
       } else if (e instanceof AuthError) {
+        console.log("ymar uyd orj bn")
         onOpenAuthRequiredModal("/transfer");
       } else {
         throw e;
       }
       rsp = { verify: false };
     }
+    console.log("rsp:", rsp)
     setFormResponse(rsp);
     setErrors(formErrors);
     setApproveVisible(!!rsp?.verify);
