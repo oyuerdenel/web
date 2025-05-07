@@ -77,6 +77,7 @@ export default function TicketHistoryList({
             <HistoryDetailModal
                 historyItem={selected}
                 onClose={onClose}
+                isOpen={isOpen}
             />
         </HistoryHeader>
     )

@@ -198,6 +198,7 @@
     "saved-name": "Saved me",
     "name": "Name",
     "greater-than-0-amount": "Please enter amount greater than zero",
+    "enter-amount": "Please enter amount",
     "please-enter-account-no": "Please enter account number",
     "please-enter-account-name": "Please enter account name",
     "please-enter-valid-phone":"Please enter a valid phone number.",
