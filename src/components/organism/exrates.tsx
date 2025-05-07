@@ -22,9 +22,13 @@ export default function ExchangesRates({
 
   useEffect(() => {
     if (!exrates) {
-      fetchExchangeRates().then((rsp) => {
-        setRates(processResponse(rsp));
-      });
+      fetchExchangeRates()
+        .then((rsp) => {
+          setRates(processResponse(rsp));
+        })
+        .catch(e => {
+          console.log("fetchExchangeRates error: ", e);
+        });
     } else {
       setRates(exrates);
     }
@@ -121,12 +125,13 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
   const [buyCur, setBuyCur] = useState("0");
 
   const handleChangeMNT = (value: string) => {
+    value = value
+      .replaceAll(/[^0-9.,']/g, '')
     setSellMNT(value);
     setBuyMNT(value);
     setLastEntered("mnt");
 
     value = value.replaceAll(",", "");
-    value = value.replaceAll(" ", "");
     value = value == "" ? "0" : value;
     if (value == "0" && sellRate == 0) setSellCur("");
     else setSellCur(formatter.format(+value / sellRate));
@@ -135,12 +140,13 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
     else setBuyCur(formatter.format(+value / buyRate));
   };
   const handleChangeCur = (value: string) => {
+    value = value
+      .replaceAll(/[^0-9.,']/g, '')
     setSellCur(value);
     setBuyCur(value);
     setLastEntered("cur");
 
     value = value.replaceAll(",", "");
-    value = value.replaceAll(" ", "");
     value = value == "" ? "0" : value;
     setSellMNT(formatter.format(+value * sellRate));
     setBuyMNT(formatter.format(+value * buyRate));
@@ -159,7 +165,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             value={
               format.number(toNumber(sellMNT), {
                 maximumFractionDigits: 2,
-              }) + (sellMNT.endsWith(".") ? "." : "")
+              }) + (sellMNT.endsWith(".") ? "." : "") + (sellMNT.endsWith(".0") ? ".0" : "")
             }
             onValueChange={handleChangeMNT}
             endContent={
@@ -177,7 +183,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             value={
               format.number(toNumber(buyMNT), {
                 maximumFractionDigits: 2,
-              }) + (buyMNT.endsWith(".") ? "." : "")
+              }) + (buyMNT.endsWith(".") ? "." : "") + (buyMNT.endsWith(".0") ? ".0" : "")
             }
             onValueChange={handleChangeMNT}
             endContent={
@@ -195,24 +201,24 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       </div>
       <div className="flex flex-col">
         <Input
-          classNames={{ input: "text-end" }}
+          classNames={{ input: "text-end w-[3.1rem]" }}
           isDisabled
           value={
             rate
               ? formatter.format(
-                  tab === "cash" ? rate.cash_buy : rate.trans_buy
-                )
+                tab === "cash" ? rate.cash_buy : rate.trans_buy
+              )
               : ""
           }
         />
         <Input
-          classNames={{ input: "text-end" }}
+          classNames={{ input: "text-end w-[3.1rem]" }}
           isDisabled
           value={
             rate
               ? formatter.format(
-                  tab === "cash" ? rate.cash_sell : rate.trans_sell
-                )
+                tab === "cash" ? rate.cash_sell : rate.trans_sell
+              )
               : ""
           }
         />
@@ -227,7 +233,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             value={
               format.number(toNumber(sellCur), {
                 maximumFractionDigits: 2,
-              }) + (sellCur.endsWith(".") ? "." : "")
+              }) + (sellCur.endsWith(".") ? "." : "") + (sellCur.endsWith(".0") ? ".0" : "")
             }
             onValueChange={handleChangeCur}
             endContent={
@@ -247,7 +253,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             value={
               format.number(toNumber(buyCur), {
                 maximumFractionDigits: 2,
-              }) + (buyCur.endsWith(".") ? "." : "")
+              }) + (buyCur.endsWith(".") ? "." : "") + (buyCur.endsWith(".0") ? ".0" : "")
             }
             onValueChange={handleChangeCur}
             endContent={
