@@ -27,7 +27,7 @@ export default function ExchangesRates({
           setRates(processResponse(rsp));
         })
         .catch(e => {
-          console.log("fetchExchangeRates error: ", e);
+          // console.log("fetchExchangeRates error: ", e);
         });
     } else {
       setRates(exrates);
