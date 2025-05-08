@@ -99,7 +99,7 @@ export default function AccountCard({ account }: { account: Account }) {
             }
           </div>
           <div className="flex flex-1 justify-end flex-row gap-xs invisible group-hover:visible">
-            <TooltipIconButton
+            {account.can_transfer && <TooltipIconButton
               className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
               content={t("transfer-from-this-account")}
               onPress={() => {
@@ -107,7 +107,7 @@ export default function AccountCard({ account }: { account: Account }) {
               }}
             >
               <LuSend size="0.875rem" />
-            </TooltipIconButton>
+            </TooltipIconButton>}
             <TooltipIconButton
               className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
               content={t("show-statement")}
@@ -166,7 +166,7 @@ const AccountDetailRow = ({ description, value }: { description: string, value: 
       )}>
         {description}
       </div>
-      <div className="text-end text-content6">{ confirmIban(value) ? formatIban(value) : value }</div>
+      <div className="text-end text-content6">{confirmIban(value) ? formatIban(value) : value}</div>
     </div>
   );
 }
