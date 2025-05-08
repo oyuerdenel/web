@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
     start_date,
     end_date,
     account_no,
-    tz
+    tz,
   } = await prepExportData(req);
   if (redirectPath) {
     redirect(redirectPath);
@@ -94,15 +94,11 @@ export async function GET(req: NextRequest) {
       right(t("date-range")),
       "",
       `${formatDate(statementResponse.start_date, "yyyy/MM/dd")} - ${formatDate(
-        statementResponse.start_date,
+        statementResponse.end_date,
         "yyyy/MM/dd"
       )}`,
     ],
-    [
-      right(t("print-timestamp")),
-      "",
-      getLocaleNow(tz),
-    ],
+    [right(t("print-timestamp")), "", getLocaleNow(tz)],
     [
       right(t("opening-balance")),
       "",
