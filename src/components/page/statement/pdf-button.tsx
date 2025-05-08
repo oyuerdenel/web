@@ -1,10 +1,9 @@
 "use client";
 import { StatementRequestBody } from "@/lib/data/types";
-import { Button } from "@/components/atom";
-import { FaFilePdf } from "react-icons/fa6";
-import { Link } from "@heroui/react";
+import { Link, Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import PdfIcon from "@/components/svg/pdf";
+import { format } from "date-fns";
 export default function PdfButton({
   products,
   productExports,
@@ -19,10 +18,14 @@ export default function PdfButton({
     <Button
       as={Link}
       target="_blank"
-      href={`/statement/pdf?start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`}
+      onPress={() => {
+        const tz = format(new Date(), "xxxx");
+        const url = `/statement/pdf?tz=${encodeURIComponent(tz)}&start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`;
+        window.open(url, '_blank');
+      }}
       className="gap-sm px-md py-sm bg-content2"
     >
-      <PdfIcon size="1.5rem"/>
+      <PdfIcon size="1.5rem" />
       {t('download-pdf')}
     </Button>
   );

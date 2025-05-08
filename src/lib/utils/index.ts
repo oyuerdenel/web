@@ -1,5 +1,6 @@
 import { BogdResponse } from "@/types";
 import { TransactionsByType, TransactionStatus } from "../data/types";
+import { formatInTimeZone } from "date-fns-tz";
 
 export const urlSearchParamsToObject = (
   params: URLSearchParams
@@ -147,7 +148,22 @@ const formatIban = (value: string | undefined) => {
   return parts.join(" ");
 };
 
-export { ibanRegex, formatIban };
+/**
+ *
+ * @param tz +0800 format
+ * @returns formatted now
+ */
+function getLocaleNow(tz: string | undefined | null) {
+  if (!tz) {
+    tz = "+0800";
+  }
+  const hours = parseInt(tz.slice(1, 3), 10);
+  const tzName = `Etc/GMT${tz.startsWith("+") ? "-" : "+"}${hours}`;
+
+  return formatInTimeZone(new Date(), tzName, "yyyy-MM-dd HH:mm:ss XXX");
+}
+
+export { ibanRegex, formatIban, getLocaleNow };
 
 export enum ErrorCode {
   IncorrectUsernamePassword = "incorrect-username-password",

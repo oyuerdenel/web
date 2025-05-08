@@ -23,6 +23,7 @@ export type PreparedExportData = {
   account_no: string | null;
   start_date: string | null;
   end_date: string | null;
+  tz?: string | null;
 };
 const prepExportData = async (
   req: NextRequest
@@ -43,6 +44,7 @@ const prepExportData = async (
   const account_no = searchParams.get("account_no");
   const start_date = searchParams.get("start_date");
   const end_date = searchParams.get("end_date");
+  const tz = searchParams.get("tz");
 
   if (!start_date || !end_date || !account_no) {
     return {
@@ -130,6 +132,7 @@ const prepExportData = async (
     account_no,
     start_date,
     end_date,
+    tz
   };
 };
 
