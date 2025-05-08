@@ -5,7 +5,7 @@ import { useTheme } from "next-themes";
 import borderColors from "./border-colors";
 
 /**
- * @deprecated use component/ui/button.tsx instead
+ * @deprecated үндсэн heroui/react Button ашиглана
  */
 export default function Button({
   color,
