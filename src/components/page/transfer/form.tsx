@@ -374,7 +374,8 @@ export default function TransactionForm({
                   ` ${selectedAcct?.currency ?? ""}`
                 }
                 classNames={{
-                  base: "flex-none w-32",
+                  base: "flex-none w-40",
+                  input: "text-end"
                 }}
               />
             </div>
