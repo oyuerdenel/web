@@ -1,21 +1,12 @@
-import Api from "@/lib/data/api.server";
-import {
-  AccountDetailResponse,
-  ApiResponse,
-  StatementRequestBody,
-  StatementResponse,
-} from "@/lib/data/types";
-import { AuthError, processResponse } from "@/lib/utils";
 import { type NextRequest } from "next/server";
 import * as XLSX from "xlsx-js-style";
 
 import { formatDate } from "date-fns";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/auth.config";
 import { isCorporateSession } from "@/lib/utils/server";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { prepExportData } from "@/lib/utils/export";
+import { getLocaleNow } from "@/lib/utils";
 
 const writeHeaders = [
   "datetime",
@@ -67,6 +58,7 @@ export async function GET(req: NextRequest) {
     start_date,
     end_date,
     account_no,
+    tz
   } = await prepExportData(req);
   if (redirectPath) {
     redirect(redirectPath);
@@ -109,7 +101,7 @@ export async function GET(req: NextRequest) {
     [
       right(t("print-timestamp")),
       "",
-      formatDate(Date.now(), "yyyy-MM-dd HH:mm:ss"),
+      getLocaleNow(tz),
     ],
     [
       right(t("opening-balance")),

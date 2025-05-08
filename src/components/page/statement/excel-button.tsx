@@ -3,8 +3,8 @@
 import { StatementRequestBody } from "@/lib/data/types";
 import { Button, Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { FaFileExcel } from "react-icons/fa6";
 import ExcelIcon from "@/components/svg/excel";
+import { format } from "date-fns";
 export default function ExcelButton({
   products,
   productExports,
@@ -19,7 +19,11 @@ export default function ExcelButton({
     <Button
       as={Link}
       target="_blank"
-      href={`/statement/xlsx?start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`}
+      onPress={() => {
+        const tz = format(new Date(), "xxxx");
+        const url = `/statement/xlsx?tz=${encodeURIComponent(tz)}&start_date=${searchParams.start_date}&end_date=${searchParams.end_date}&account_no=${searchParams.account_no}`;
+        window.open(url, '_blank');
+      }}
       className="gap-sm px-md py-sm bg-content2"
     >
       <ExcelIcon size="1.5rem"/>
