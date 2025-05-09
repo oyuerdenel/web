@@ -96,7 +96,30 @@ export default function TicketForm(){
       setIban("");
       setErrors(undefined);
     };
+    const checkBank = ( value:string ) => {
+      const raw = value.replace(/\s/g, "");
+      const fieldSchema = z.object({ bank: TicketFormSchema.shape.bank });
+      const result = fieldSchema.safeParse({ bank: value });
+      if (!result.success&&raw.length>7) {
+        setErrors(prev => {
+          const filtered = removeError("bank", value, prev) ?? [];
+          return [
+            ...filtered,
+            {
+              code: "custom",
+              path: ["bank"],
+            } as ZodError,
+          ];
+        });
+      }
+      else {
+        setErrors(prev => {
+          return prev?.filter(error => error.path[0] !== "bank") ?? [];
+        });
+      }
+    }
     const handleToAccountChange = (value: string) => {
+      checkBank(value);
       setErrors(prevErrors => removeError("toAccount", value, prevErrors));
       const _iban =  value;
       setIban(_iban.toUpperCase());
@@ -105,17 +128,17 @@ export default function TicketForm(){
         .then((rsp) => {
           const resp = processResponse(rsp) as CustomerNameResponse;
           if (resp) {
-            setToCurrCode(resp.curr_code);
-            setToAccount(_iban);
-            setToAccountName(resp.customer_name);
-            if (resp.curr_code === "MNT") {
-              setErrors(prevErrors => removeError("toRate", 1, prevErrors));
-              setToRate(1);
-            } else {
-              const temp = rates.find((item) => item.curr_code === resp.curr_code);
-              setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
-              setToRate(temp?.trans_sell ?? 0);
-            }
+              setToCurrCode(resp.curr_code);
+              setToAccount(_iban);
+              setToAccountName(resp.customer_name);
+              if (resp.curr_code === "MNT") {
+                setErrors(prevErrors => removeError("toRate", 1, prevErrors));
+                setToRate(1);
+              } else {
+                const temp = rates.find((item) => item.curr_code === resp.curr_code);
+                setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
+                setToRate(temp?.trans_sell ?? 0);
+              }
           } else {
             setToCurrCode("");
             setToAccount("");
@@ -358,11 +381,13 @@ export default function TicketForm(){
               label={t("receivers-account")}
               value={iban}
               onValueChange={handleToAccountChange}
-              isInvalid={!!getError("toAccount",errors)}
+              isInvalid={!!getError("toAccount",errors)||!!getError("bank",errors)}
               errorMessage={
                 getError("toAccount", errors)
-                ? t("invalid-iban")
-                : undefined
+                  ? t("invalid-iban")
+                  : getError("bank", errors)
+                  ? t("ticket.invalid-bank")
+                  : undefined
               }
               endContent={toAccountName.toString()}
             />

@@ -295,7 +295,8 @@
       "buy":"Buy",
       "sell":"Sell",
       "deal-details":"Deal details",
-      "other":"other"
+      "other":"other",
+      "invalid-bank": "Foreign currency transactions can only be made between Bogdbank accounts."
     }
   },
   "statement": {

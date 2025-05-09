@@ -1,5 +1,5 @@
 import { Account } from "@/lib/data/types";
-import { confirmIban } from "@/lib/utils";
+import { bogdRegex, confirmIban } from "@/lib/utils";
 import { z } from "zod";
 
 export const TransactionFormSchema = z.object({
@@ -41,6 +41,7 @@ export const TicketFormSchema = z.object({
   toRate : z.number().positive(),
   custPhone : z.string().regex(/^\d{8}$/),
   fromAccount : z.custom<Account>((val) => !!val),
+  bank: z.string().regex(bogdRegex),
   toAccount : z.string().refine(confirmIban)
 });
 
