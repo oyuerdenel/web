@@ -119,10 +119,20 @@ export default function TransactionForm({
 
   const { onOpenAuthRequiredModal } = useAuth();
 
-  const [iban, setIban] = useState(defaultToAccountNo || ("" as string));
+  const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
 
   var router = useRouter();
   var formErrors: ZodError[] = [];
+
+  useEffect(() => {
+    if (defaultToAccountNo) {
+      if(confirmIban(defaultToAccountNo)) {
+        fetchIbanInfo(defaultToAccountNo)
+      } else {
+
+      }
+    }
+  }, [banks])
 
   useEffect(() => {
     (fetchBanks() as Promise<BogdResponse<Bank[]>>)
@@ -311,26 +321,35 @@ export default function TransactionForm({
     if (iban !== _iban) {
       resetToAcct();
       setIban(_iban.toUpperCase());
-      if (confirmIban(_iban)) {
-        setIsIbanLoading(true);
-        setIsLoading(true);
-        camIban(_iban)
-          .then(rsp => {
-            if (rsp) {
-              setAccountNo(rsp.acnt_code);
-              setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
-              setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
-            } else {
-              setAccountNo("");
-              setAccountName({ unmasked: "", masked: "" });
-              setSelectedBank(undefined);
-            }
-          })
-          .finally(() => {
-            setIsLoading(false);
-            setIsIbanLoading(false);
-          });
-      }
+      fetchIbanInfo(_iban);
+    }
+  }
+
+  const fetchIbanInfo = (_iban: string) => {
+    if (confirmIban(_iban)) {
+      setIsIbanLoading(true);
+      setIsLoading(true);
+      camIban(_iban)
+        .then(rsp => {
+          if (rsp) {
+            setAccountNo(rsp.acnt_code);
+            setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
+            setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
+          } else {
+            setAccountNo("");
+            setAccountName({ unmasked: "", masked: "" });
+            setSelectedBank(undefined);
+          }
+        })
+        .catch(e => {
+          setAccountNo("");
+          setAccountName({ unmasked: "", masked: "" });
+          setSelectedBank(undefined);
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsIbanLoading(false);
+        });
     }
   }
 
@@ -375,7 +394,8 @@ export default function TransactionForm({
                 }
                 classNames={{
                   base: "flex-none w-40",
-                  input: "text-end"
+                  input: "text-end",
+                  label: "origin-top-right ps-2.5"
                 }}
               />
             </div>
