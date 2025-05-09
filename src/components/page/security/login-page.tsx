@@ -2,7 +2,7 @@
 
 import LoginForm from "@/components/page/security/login-form";
 import { ThemeSwitcher } from "@/components";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 import Logo from "@/components/atom/logo";
 import LocaleSwitcher from "@/components/locale-switcher";
@@ -29,17 +29,17 @@ import { SiHuawei } from "react-icons/si";
 
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
+import { TELEPHONE_NUMBER } from "@/global";
 
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
+  const [themeColor, setThemeColor] = useState("light");
 
   useEffect(() => {
-    setTheme("light");
-  }, [setTheme]);
+    setThemeColor((theme?.includes("-") && theme?.split("-")[1]) || theme || "light");
+  });
 
-  const themeColor =
-    (theme?.includes("-") && theme?.split("-")[1]) || theme || "light";
 
   return (
     <div className="flex flex-col justify-center items-center gap-5 mt-10 min-w-min">
@@ -95,7 +95,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
         </CardBody>
         <CardFooter>
           <Button
-            href="tel: 75771199"
+            href={`tel: ${TELEPHONE_NUMBER}`}
             as={Link}
             isIconOnly
             variant="light"
@@ -103,7 +103,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             startContent={<BiPhoneCall size={30} />}
           ></Button>
           <span className="ml-4 flex-1">
-            <div>75771199</div>
+            <div>{TELEPHONE_NUMBER}</div>
             <span>{t_global("contact-phone")}</span>
           </span>
           <Button
