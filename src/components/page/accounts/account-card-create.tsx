@@ -6,7 +6,7 @@ import AccountCardBase from "./account-card-base";
 import { SubmitButton } from "@/components/atom";
 import { ReactNode } from "react";
 
-export default function CreateAccountCard({ icon=null, title, description, buttonName,  onClick  }: { icon:ReactNode, title: String, description: String, buttonName:String, onClick:()=>void }) {
+export default function CreateAccountCard({ icon=null, title, description, buttonName, onClick  }: { icon:ReactNode, title: String, description: String, buttonName:String, onClick:()=>void }) {
   return (
     <AccountCardBase
       headerClassName="py-xs"
@@ -27,7 +27,7 @@ export default function CreateAccountCard({ icon=null, title, description, butto
         </>
       }
       body={
-        <SubmitButton onClick={onClick}>{buttonName}</SubmitButton>
+        <SubmitButton onPress={onClick}>{buttonName}</SubmitButton>
       }
     >
     </AccountCardBase>

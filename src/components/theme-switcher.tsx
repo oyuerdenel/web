@@ -17,11 +17,13 @@ export default function ThemeSwitcher(props: ButtonProps) {
   // console.log("useTheme: ", resolvedTheme);
 
   const handleValueChange = () => {
-    if (!themeType && resolvedTheme?.includes("light")) {
-      setTheme("dark");
+    if (!themeType) {
+      if (resolvedTheme?.includes("light")) {
+        setTheme("dark");
+      } else {
+        setTheme("light");
+      }
       return;
-    } else if (!themeType && !resolvedTheme?.includes("light")) {
-      setTheme("light");
     }
 
     if (resolvedTheme?.includes("light")) setTheme(themeType + "-dark");

@@ -129,7 +129,7 @@ export default function AccountCard({ account }: { account: Account }) {
             <TooltipIconButton
               className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
               content={t("see-account-details")}
-              onClick={handleToggleCollapsible}
+              onPress={handleToggleCollapsible}
             >
               {
                 isOpenTrigger
