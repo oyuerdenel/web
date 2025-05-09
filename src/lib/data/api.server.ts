@@ -108,7 +108,7 @@ const Api = {
   },
 
   requestSwift: (body: SendMoneySwiftRequestBody) => {
-    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<ApiResponse<SendMoneySwiftResponse>>;
+    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<ApiResponse<SendMoneySwiftResponse>> ;
   },
 
   etax: {
