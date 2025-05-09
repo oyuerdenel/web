@@ -42,7 +42,7 @@ import AccountSelect from "../account-select";
 import Separator from "@/components/atom/separator";
 import { getServerSession } from "next-auth/next";
 import { getSession } from 'next-auth/react'
-import { fetchCountry, fetchFees, fetchPurpose, fetchPurposeCode } from "@/actions/transfer/swift";
+import { fetchCountry, fetchFees, fetchPurpose, fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
 import { AuthError, BogdError, processResponse, ErrorCode } from "@/lib/utils";
 import { useAuth } from "@/components/context/auth";
@@ -50,7 +50,7 @@ import { LuArrowDown } from "react-icons/lu";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { ExchangeRate } from "@/lib/data/types";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
-import { doTransaction, requestSwiftInternational, SwiftFormResponse } from "@/actions/transfer";
+import { doTransaction } from "@/actions/transfer";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { title } from "process";
 import Section from "../../transfer-section";
@@ -81,7 +81,7 @@ const initialFormData = {
   bankCode: '',
   bankBranch: '',
   country:'',
-  feeMethod: '',
+  feeMethod: 0,
   transferAmount: 0, 
   transactionDate: '',
   transactionNote: '', 
@@ -259,7 +259,7 @@ export default function SwiftForm({
           setSelectedAcct(accts[0]);
           setFormData((prev) => ({
             ...prev,
-            senderAccount: selected.account_iban + selected.account_name,
+            senderAccount: selected.account_iban,
           }));
           console.log("selectedAcocunt", selected.account_name)
           setErrors((prevErrors) =>
@@ -308,7 +308,7 @@ export default function SwiftForm({
 
             setFormData((prev) => ({
               ...prev,
-              feeMethod: foundFee.description,
+              feeMethod: foundFee.charge_id,
             }));
             setErrors((prevErrors) =>
               removeError(name, foundFee.description, prevErrors)
@@ -336,7 +336,7 @@ export default function SwiftForm({
 
             setFormData((prev) => ({
               ...prev,
-              generalPurpose: foundPurpose.name,
+              generalPurpose: String(foundPurpose.id),
             }));
             setErrors((prevErrors) =>
               removeError(name, foundPurpose.name, prevErrors)
@@ -358,7 +358,7 @@ export default function SwiftForm({
 
             setFormData((prev) => ({
               ...prev,
-              subPurpose: foundPurposeCode.name,
+              subPurpose: String(foundPurposeCode.id),
             }));
             setErrors((prevErrors) =>
               removeError(name, foundPurposeCode.name, prevErrors)
@@ -380,32 +380,38 @@ export default function SwiftForm({
 
     }
     const handleSend = (password: string, otp?: string) => {
-      setSending(true);
+      console.log("orj bnuuuuuuuuuuuuuu")
+      // setSending(true);
       const body = {
         password : password || otp,
-        sender_phone: formData.sendersPhone,
-        curr_code: formData.fromCurrCode,
-        rbank_swift: formData.swiftCode,
-        purpose: formData.generalPurpose,
-        description: formData.transactionNote,
-        sender_name: formData.sendersName,
-        ruser_address: formData.receiversAddress,
-        rbank_name: formData.bankName,
-        sender_email: formData.sendersEmail,
-        amount: formData.transferAmount,
-        ruser_name: formData.receiversName,
-        transfer_date: formData.transactionDate,
-        rbank_address: formData.bankAddress,
-        country_code: formData.country,
-        sender_address: formData.sendersAddress,
-        ruser_account: formData.accountNo,
-        sender_account: selectedAcct?.account_no
+        sender_phone: formData.sendersPhone, //zuv
+        curr_code: formData.fromCurrCode, //zuv
+        rbank_swift: formData.swiftCode, //zuv
+        purpose: formData.generalPurpose, // ner avaad bn id avna
+        description: formData.transactionNote, //zuv
+        sender_name: formData.sendersName,//zuv
+        ruser_address: formData.receiversAddress,//zuv
+        rbank_name: formData.bankName,//zuv
+        sender_email: formData.sendersEmail, //zuv
+        amount: formData.transferAmount,//zuv
+        ruser_name: formData.receiversName,//zuv
+        transfer_date: formData.transactionDate, //zuv
+        rbank_address: formData.bankAddress, //zuv
+        country_code: formData.country,//ner yvaad bn code yvuul
+        sender_address: formData.sendersAddress,//zuv
+        ruser_account: formData.accountNo,//zuv
+        sender_account: formData.senderAccount,//zuv
+        charges: formData.feeMethod// string ner bish id too
+        
       };
     
           // @ts-ignore
-      (requestSwiftInternational(body) as Promise<BogdResponse<SwiftFormResponse>>)
+      (requestSwiftInternational(body) as Promise<BogdResponse<SendMoneySwiftResponse>>)
         .then((data) => {
-          const rsp = processResponse(data) as SwiftFormResponse;
+          console.log("body:", body);
+          console.log("data:", data);
+          const rsp = processResponse(data) as SendMoneySwiftResponse;
+          console.log("rsp:", rsp);
             // setSuccessResponse(rsp.message);
             // setIsOpen(false);
             setSuccess(true);
@@ -413,24 +419,27 @@ export default function SwiftForm({
             handleReset();
              
         }).catch((e) => {
+          console.log("catch ruu orood bn:");
           if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+            console.log("orj bn 1:", e.data);
             setErrors(e.data);
             // setIsOpen(false);
           }
           else if (e instanceof Error) {
+            console.log("orj bn 2:");
             setErrorFormResponse(e.message);
             toast.error(e.message);
           } else if (!!e) {
+            console.log("orj bn 3:");
             setErrorFormResponse(e as string);
             toast.error(e as string);
           }
         })
-        .finally(() => {
-          setSending(false);
-        });
+        // .finally(() => {
+        //   setSending(false);
+        // });
     }
     const handleConfirmModalClose = () => {
-      console.log("Modal is closing...");
       setIsOpen(false);
     }
 
@@ -879,35 +888,11 @@ export default function SwiftForm({
                           </div>
                       </div>
                 <ConfirmOtpModal
-                         
-                          
                           isOpen={isOpen}
                           onClose={handleConfirmModalClose}
                           onSubmit={handleSend}
                           // sending={sending}
                           >
-                          {/* <SwiftConfirm 
-                          swiftFormData ={{
-                            sender_phone: formData.sendersPhone,
-                            // curr_code: formData.fromCurrCode,
-                            curr_code: "MNT",
-                            rbank_swift: formData.swiftCode,
-                            purpose: formData.generalPurpose,
-                            description: formData.transactionNote,
-                            sender_name: formData.sendersName,
-                            ruser_address: formData.receiversAddress,
-                            rbank_name: formData.bankName,
-                            sender_email: formData.sendersEmail,
-                            amount: formData.transferAmount,
-                            ruser_name: formData.receiversName,
-                            transfer_date: formData.transactionDate,
-                            rbank_address: formData.bankAddress,
-                            country_code: formData.country,
-                            sender_address: formData.sendersAddress,
-                            ruser_account: formData.accountNo,
-                            sender_account: formData.senderAccount
-                          }}
-                          /> */}
                           <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">
                           <Section>
                                           <SectionHeader>{t("outgoing-account")}</SectionHeader>
@@ -949,7 +934,7 @@ export default function SwiftForm({
                                           </Panel>
                                       </Section>
                                       </div>
-                          </ConfirmOtpModal>
+                  </ConfirmOtpModal>
                   <ResponseModal
                     size="sm"
                     isOpen = {isOpenResultModal}
