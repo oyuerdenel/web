@@ -6,7 +6,7 @@ import { Template } from "@/lib/data/types";
 import { useFormatter, useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { Image, ModalBody, ModalHeader } from "@heroui/react";
+import { Button, Image, ModalBody, ModalHeader } from "@heroui/react";
 import RemoveButton from "@/components/atom/remove-button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -16,13 +16,14 @@ import { processResponse } from "@/lib/utils/client";
 import { AuthError } from "@/lib/utils";
 import { toast } from "sonner";
 import ConfirmModal from "@/components/molecules/confirm-modal";
+import Transaction from "@/components/svg/transaction";
 
 export default function TxnTemplates({ data, onDataChange = () => { } }: { data: Template[] | undefined, onDataChange?: () => void }) {
   const format = useFormatter();
   const [txnTemplate, setTxnTemplate] = useState(undefined as Template | undefined);
   const [loading, setLoading] = useState(false);
   const t = useTranslations("transfer");
-  var router = useRouter();
+  var { push } = useRouter();
   const handlePressRemoveTemplate = (t: Template) => {
     setTxnTemplate(t);
   }
@@ -41,7 +42,7 @@ export default function TxnTemplates({ data, onDataChange = () => { } }: { data:
       })
       .catch(e => {
         if (e instanceof AuthError) {
-          router.push("/login");
+          push("/login");
         } else if (e instanceof Error) {
           toast.error(e.message);
         } else if (!!e) {
@@ -114,6 +115,18 @@ export default function TxnTemplates({ data, onDataChange = () => { } }: { data:
               </SubtitledData>
             </td>
             <td>
+              <Button variant="light" color="success" isIconOnly onPress={() => {
+                push(
+                  `/transfer?to_account=${template.to_acc}` +
+                  (template.to_bank ? `&to_bank=${template.to_bank}` : "")
+                );
+              }}>
+                <Transaction
+                  height="1.5em"
+                  width="1.5em"
+                  className="fill-primary"
+                />
+              </Button>
               <RemoveButton onPress={() => {
                 handlePressRemoveTemplate(template)
               }} />

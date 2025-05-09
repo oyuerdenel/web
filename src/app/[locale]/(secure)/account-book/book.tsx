@@ -6,7 +6,7 @@ import { Payee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { Image, Modal, ModalBody, ModalHeader } from "@heroui/react";
+import { Button, Image, Modal, ModalBody, ModalHeader } from "@heroui/react";
 import { RemoveButton } from "@/components/atom";
 import ConfirmModal from "@/components/molecules/confirm-modal";
 import { useState } from "react";
@@ -16,12 +16,13 @@ import { processResponse } from "@/lib/utils/client";
 import { AuthError } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import Transaction from "@/components/svg/transaction";
 
 export default function Book({ data, onDataChange = (data: Payee[]) => { } }: { data: Payee[] | undefined, onDataChange?: (data: Payee[]) => void }) {
   const [payee, setPayee] = useState(undefined as Payee | undefined);
   const [loading, setLoading] = useState(false);
   const t = useTranslations("transfer");
-  var router = useRouter();
+  const { push } = useRouter();
   const handlePressRemovePayee = (p: Payee) => {
     setPayee(p);
   }
@@ -39,7 +40,7 @@ export default function Book({ data, onDataChange = (data: Payee[]) => { } }: { 
       })
       .catch(e => {
         if (e instanceof AuthError) {
-          router.push("/login");
+          push("/login");
         } else if (e instanceof Error) {
           toast.error(e.message);
         } else if (!!e) {
@@ -91,6 +92,18 @@ export default function Book({ data, onDataChange = (data: Payee[]) => { } }: { 
             </SubtitledData>
           </td>
           <td>
+            <Button variant="light" color="danger" isIconOnly onPress={() => {
+                push(
+                  `/transfer?to_account=${row.to_acc}` +
+                  (row.to_bank ? `&to_bank=${row.to_bank}` : "")
+                );
+              }}>
+              <Transaction
+                height="1.5em"
+                width="1.5em"
+                className="fill-primary-foreground"
+              />
+            </Button>
             <RemoveButton onPress={() => {
               handlePressRemovePayee(row);
             }} />
