@@ -15,7 +15,7 @@ const statusNames = [
 
 const IBAN_LENGTH = 18;
 
-export default function IbanInput({ onValueChange = (value: string) => { }, value, ...props }: InputProps) {
+export default function IbanInput({ onValueChange = (value: string) => { }, isInvalid, errorMessage, value, ...props }: InputProps){
   const sanitizeIban = (value: string | undefined) => !!value && value.replace(/\s+/g, '') || value;
 
   const [iban, setIban] = useState(sanitizeIban(value));
@@ -93,7 +93,8 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
       name="iban"
       label="IBAN"
       onPaste={handlePaste}
-      isInvalid={!!iban && progress === 100 && !confirmIban(iban)}
+      isInvalid={(!!iban && progress === 100 && !confirmIban(iban))||isInvalid}
+      errorMessage={errorMessage}
       value={!!iban && formatIban(iban?.replace(/[\sa-zA-Z]+/g, '')) || ""}
       onValueChange={handleIbanChange}
       onKeyUp={handleKeyUp}
