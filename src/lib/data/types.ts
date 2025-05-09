@@ -285,6 +285,7 @@ export type Account = {
   bank_fees: BankFee[];
   bogd_fees: BankFee[];
   is_secure: boolean;
+  is_default: boolean;
   get_category: boolean;
   get_statement: boolean;
   can_close: boolean;
