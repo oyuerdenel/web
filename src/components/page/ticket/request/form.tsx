@@ -244,7 +244,7 @@ export default function TicketForm(){
       }
     }
     const handleOnPress = () =>{
-      const parse = TicketFormSchema.safeParse({fromAccount, fromAmount, fromRate, toAccount, toAmount, toRate, description, custPhone});
+      const parse = TicketFormSchema.safeParse({fromAccount,fromAmount,fromRate,toAccount,toAmount, toRate, description, custPhone, bank: toAccount});
       if (!parse.success) {
         setErrors( parse.error.errors as ZodError[] )
       }

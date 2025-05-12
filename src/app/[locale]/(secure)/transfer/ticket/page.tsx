@@ -1,9 +1,8 @@
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import { Suspense} from "react";
-import TicketForm from "../../ticket/request/form";
-import HistorySkeleton from "../../ticket/history/history-skeleton";
-import TicketHistory from "../../ticket/history/history";
-import TicketHistoryPage from "../../ticket/history/history";
+import TicketForm from "../../../../../components/page/ticket/request/form";
+import HistorySkeleton from "../../../../../components/page/ticket/history/history-skeleton";
+import TicketHistoryPage from "../../../../../components/page/ticket/history/history";
 export default function Page(){
     const TicketFormTranslations = WithTranslationsProvider(TicketForm, [
         "transfer",

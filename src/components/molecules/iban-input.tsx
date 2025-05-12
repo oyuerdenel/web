@@ -15,7 +15,7 @@ const statusNames = [
 
 const IBAN_LENGTH = 18;
 
-export default function IbanInput({ onValueChange = (value: string) => { }, isInvalid, errorMessage, value, ...props }: InputProps){
+export default function IbanInput({ onValueChange = (value: string) => { }, value, ...props }: InputProps){
   const sanitizeIban = (value: string | undefined) => !!value && value.replace(/\s+/g, '') || value;
 
   const [iban, setIban] = useState(sanitizeIban(value));
@@ -82,7 +82,7 @@ export default function IbanInput({ onValueChange = (value: string) => { }, isIn
   let currentStatus = 0;
   if (cleanIban.length >= 2) currentStatus = 1;
   if (cleanIban.length >= 6) currentStatus = 2;
-
+  console.log("errorMessage",!props.isInvalid)
   return <>
     <Input
       ref={inputRef}
@@ -93,15 +93,16 @@ export default function IbanInput({ onValueChange = (value: string) => { }, isIn
       name="iban"
       label="IBAN"
       onPaste={handlePaste}
-      isInvalid={(!!iban && progress === 100 && !confirmIban(iban))||isInvalid}
-      errorMessage={errorMessage}
+      isInvalid={!!iban && progress === 100 && !confirmIban(iban)}
       value={!!iban && formatIban(iban?.replace(/[\sa-zA-Z]+/g, '')) || ""}
       onValueChange={handleIbanChange}
       onKeyUp={handleKeyUp}
       {...props}
     />
     <div className="-mt-2">
-      {(progress < 100 || confirmIban(iban)) && <div className="text-tiny p-1" id="statusIndicator">{statusNames[currentStatus]}</div>}
+      {
+        !props.isInvalid && ((progress < 100 || confirmIban(iban))) && <div className="text-tiny p-1" id="statusIndicator">{statusNames[currentStatus]}</div>
+      }
       <div className="w-full flex items-center gap-xxs h-5 -mt-1">
         <div className="flex-1 h-xs rounded-sm mx-xs">
           <div style={{ width: `${progress}%` }} className={`rounded-sm h-full ${progress === 100 && !confirmIban(iban) ? "bg-danger" : "bg-success"} transition-width ease delay-50`} id="progressFill"></div>
