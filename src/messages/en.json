@@ -91,7 +91,6 @@
     "transaction": "Transaction",
     "transfer": "Transfer",
     "account-book": "Account book",
-    "ticket":"Ticket",
     "payment": "Payment",
     "purchased-loan": "Purchased Loan",
     "settings": "Settings",
@@ -281,6 +280,7 @@
     "pay": "Pay",
     "validation-error-message":"Some of the information provided is invalid. Please correct it and resubmit.",
     "ticket": {
+      "ticket":"Foreign exchange",
       "success":"Your request has been successfully submitted.",
       "foreign-exchange": "Foreign Exchange",
       "ticket-history": "Ticket History",

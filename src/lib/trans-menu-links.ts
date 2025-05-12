@@ -32,6 +32,13 @@ export default function transMenuLinks({
           icon: "bulk"
         }
       : undefined,
+    !isCorporate || roles?.indexOf(ROLES.TRANSFER) > -1
+      ? {
+          name: "ticket.ticket",
+          href: "/transfer/ticket",
+          icon: "ticket",
+        }
+      : undefined,
   ];
 
   const actualLinks: {

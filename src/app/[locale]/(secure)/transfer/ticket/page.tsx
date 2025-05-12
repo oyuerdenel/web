@@ -1,19 +1,10 @@
-
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/auth.config";
-import { redirect } from "next/navigation";
-import TicketForm from "./request/form";
-import { getTranslations } from "next-intl/server";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import { Suspense} from "react";
-import RecentTransactionsSkeleton from "@/components/page/accounts/recent-transactions-skeleton";
-import TicketHistory from "./history/history";
-import ExchangesRates from "@/components/organism/exrates";
-import HistorySkeleton from "./history/history-skeleton";
-export default async function Page(){
-    const session = await getServerSession(authOptions);
-    if (!session) redirect("/login");
-    const t = await getTranslations("transfer");
+import TicketForm from "../../ticket/request/form";
+import HistorySkeleton from "../../ticket/history/history-skeleton";
+import TicketHistory from "../../ticket/history/history";
+import TicketHistoryPage from "../../ticket/history/history";
+export default function Page(){
     const TicketFormTranslations = WithTranslationsProvider(TicketForm, [
         "transfer",
         "global"
@@ -28,7 +19,7 @@ export default async function Page(){
             </div>
             <div className="bg-background inline-block rounded-lg">
                 <Suspense fallback={<HistorySkeleton/>}>
-                    <TicketHistory/>
+                    <TicketHistoryPage/>
                 </Suspense>
             </div>
         </div>

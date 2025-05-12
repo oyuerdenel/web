@@ -88,7 +88,6 @@
     "transaction": "Гүйлгээ",
     "transfer": "Гүйлгээ хийх",
     "account-book": "Дансны дэвтэр",
-    "ticket":"Хэлцэл",
     "payment": "Төлбөр төлөх",
     "purchased-loan": "Зээл худалдаалсан лизинг",
     "settings": "Тохиргоо",
@@ -281,6 +280,7 @@
     "pay": "Төлөх",
     "validation-error-message":"Оруулсан мэдээлэлд алдаа байна. Засварлаад дахин илгээнэ үү.",
     "ticket": {
+      "ticket":"Хэлцэл",
       "success":"Таны хүсэлт амжилттай илгээгдлээ.",
       "foreign-exchange": "Валютын хэлцэл",
       "ticket-history": "Хэлцлийн түүх",

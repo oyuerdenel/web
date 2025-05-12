@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import TicketHistoryList from "./history-table";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-export default async function TicketHistory({}){
+export default async function TicketHistoryPage(){
     const TicketHistoryListTranslation = WithTranslationsProvider(TicketHistoryList, [
         "transfer",
     ]);
