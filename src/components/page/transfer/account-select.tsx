@@ -27,7 +27,11 @@ export default function AccountSelect({
   const t = useTranslations("transfer");
   const [accounts, setData] = useState(undefined as Account[] | undefined);
   const { onOpenAuthRequiredModal } = useAuth();
-  const [selectedKeys, setSelected] = useState(new Set([] as string[]));
+  // const [selectedKeys, setSelected] = useState(new Set([] as string[]));
+  const [hasSetDefault, setHasSetDefault] = useState(false); 
+  const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
+  
+
 
   useEffect(() => {
     (fetchAccounts() as Promise<BogdResponse<AccountListResponse>>)
@@ -56,24 +60,35 @@ export default function AccountSelect({
   /**
    * setting default selected account
    */
+
+
   useEffect(() => {
-    if (Array.isArray(accounts)) {
-      if (defaultAccount) {
-        const selectedAccount = accounts.find(
-          (acct) => acct.account_no == defaultAccount
-        );
-        if (selectedAccount) {
-          var selection = new Set<string>();
-          selection.add(selectedAccount.account_no);
-          handleSelectionChange(selection);
-        }
-      } else if (accounts.length == 1) {
-        var selection = new Set<string>();
-        selection.add(accounts[0].account_no);
-        handleSelectionChange(selection);
+    if (!Array.isArray(accounts) || accounts.length === 0) return;
+    if (selectedKeys && selectedKeys.size > 0) return;
+  
+    let selection = new Set<string>();
+  
+    if (defaultAccount) {
+      const selectedAccount = accounts.find(
+        (acct) => acct.account_no == defaultAccount
+      );
+      if (selectedAccount) {
+        selection.add(selectedAccount.account_no);
+      }
+    } else if (accounts.length === 1) {
+      selection.add(accounts[0].account_no);
+    } else {
+      const mainAccount = accounts.find((acct) => acct.is_default === true);
+      if (mainAccount) {
+        selection.add(mainAccount.account_no);
       }
     }
-  }, [accounts]);
+  
+    if (selection.size > 0) {
+      handleSelectionChange(selection);
+    }
+  }, [accounts, defaultAccount]);
+  
 
   const handleSelectionChange = (selectedAccounts: Selection) => {
     if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
@@ -96,8 +111,10 @@ export default function AccountSelect({
       // @ts-ignore
       items={accounts ?? ([] as Account[])}
       aria-label={`select account`}
-      placeholder={t("choose")}
+      // placeholder={t("choose")}
+      placeholder=""
       selectedKeys={selectedKeys}
+     
       classNames={{
         trigger: "bg-content2 w-352 min-w-[352px]",
       }}
