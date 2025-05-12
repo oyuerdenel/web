@@ -56,6 +56,7 @@ import SubtitledData from "@/components/atom/subtitle-data";
 import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
+import { defaultTo } from "lodash";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -127,11 +128,17 @@ export default function TransactionForm({
 
   useEffect(() => {
     if (defaultToAccountNo) {
+      var _iban: string | undefined;
       if (confirmIban(defaultToAccountNo)) {
-        fetchIbanInfo(defaultToAccountNo)
-      } else {
-
+        _iban = defaultToAccountNo;
+      } else if(defaultToBank) {
+        _iban = calculateIbanChecksum("MN", bankCodeToIbanCode(defaultToBank) + "" + defaultToAccountNo.padStart(12, '0'));
+        setAccountNo(defaultToAccountNo);
+        setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
       }
+
+      if (_iban)
+        fetchIbanInfo(defaultToAccountNo)
     }
   }, [banks])
 
