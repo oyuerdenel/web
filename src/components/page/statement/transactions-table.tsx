@@ -32,6 +32,8 @@ export default function TransactionsTable({
 
   const groupedData: [] = lodash.groupBy(transactions, "date");
 
+  console.log("transactions: ", transactions);
+
   return (
     <StatementHeader className={className} showFrom={showFrom}>
       <TableBody>

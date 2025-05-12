@@ -1,19 +1,15 @@
 "use client";
 
-import { Bank, BankListResponse } from "@/lib/data/types";
+import { Bank } from "@/lib/data/types";
 import {
   SelectItem,
   Image,
   SelectProps,
   SelectedItemProps,
 } from "@heroui/react";
-import React, { ReactNode, useCallback, useEffect, useState } from "react";
+import React, { ReactNode, useEffect, useState } from "react";
 import Select from "@/components/atom/select";
 
-import { AuthError, processResponse } from "@/lib/utils";
-import { BogdResponse } from "@/types";
-import { useAuth } from "@/components/context/auth";
-import { fetchBanks } from "@/actions/public";
 import { type Selection } from "@heroui/react";
 import { useBanks } from "@/components/context/banks";
 
@@ -26,7 +22,7 @@ export default function BankSelect({
   defaultBankCode?: string;
   onSelectionChange: (banks: Bank[]) => void;
 }) {
-  const { banks, loading, error } = useBanks();
+  const { banks } = useBanks();
   const [selectedKeys, setSelected] = useState(new Set([] as string[]));
 
   const handleSelectionChange = (bankKeys: Selection) => {

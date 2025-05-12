@@ -57,6 +57,7 @@ import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
 import { defaultTo } from "lodash";
+import { useBanks } from "@/components/context/banks";
 
 const DEBOUNCE_DELAY = 500;
 
@@ -115,7 +116,7 @@ export default function TransactionForm({
   const [finishedModalVisible, setFinishedModalVisible] = useState(false);
   const [finishSuccess, setFinishSuccess] = useState(false);
   const [finishMessage, setFinishMessage] = useState("");
-  const [banks, setBanks] = useState(undefined as Bank[] | undefined);
+  const { banks } = useBanks();
 
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
 
@@ -131,7 +132,7 @@ export default function TransactionForm({
       var _iban: string | undefined;
       if (confirmIban(defaultToAccountNo)) {
         _iban = defaultToAccountNo;
-      } else if(defaultToBank) {
+      } else if (defaultToBank) {
         _iban = calculateIbanChecksum("MN", bankCodeToIbanCode(defaultToBank) + "" + defaultToAccountNo.padStart(12, '0'));
         setAccountNo(defaultToAccountNo);
         setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
@@ -141,22 +142,6 @@ export default function TransactionForm({
         fetchIbanInfo(defaultToAccountNo)
     }
   }, [banks])
-
-  useEffect(() => {
-    (fetchBanks() as Promise<BogdResponse<Bank[]>>)
-      .then((data) => {
-        var banks = processResponse(data) as Bank[];
-        setBanks(banks);
-      })
-      .catch((e) => {
-        if (e instanceof AuthError) {
-          onOpenAuthRequiredModal("/transfer");
-        } else {
-          throw e;
-        }
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     onDataChange({
