@@ -1,10 +1,10 @@
 "use client";
-import { Button } from "@/components/atom";
 import { TransactionStatus, TransferTransaction } from "@/lib/data/types";
 import { CiViewList } from "react-icons/ci";
 import TransactionsModal from "./transactions-modal";
 import { ReactNode, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@heroui/react";
 
 export default function BulkTransactionCell({
   children,

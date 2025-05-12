@@ -1,7 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import TotalBalanceCard from "./total-balance-card";
 import { LuArrowDownUp, LuTrendingDown, LuTrendingUp } from "react-icons/lu";
-import TransfersCard from "./transfers-card";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import {
   Account,

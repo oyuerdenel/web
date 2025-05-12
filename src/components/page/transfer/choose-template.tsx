@@ -1,7 +1,6 @@
 "use client";
 
 import { fetchTransactionTemplates } from "@/actions/transfer";
-import { Button } from "@/components/atom";
 import { useAuth } from "@/components/context/auth";
 import { Template } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
@@ -15,6 +14,7 @@ import {
   ModalBody,
   ModalFooter,
   Image,
+  Button,
 } from "@heroui/react";
 import ModalBodySkeleton from "./transfer-template-skeleton";
 import { useTranslations, useFormatter } from "next-intl";

@@ -7,7 +7,6 @@ import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 
 import Link from "next/link";
 import Input from "@/components/atom/input";
-import Button from "@/components/atom/button";
 
 import { getSessionExpiresAt, getClientSession } from "@/actions/security";
 import ConfirmationChannelChoiceForm from "./choice-form";
@@ -18,6 +17,7 @@ import { useCookies } from "react-cookie";
 import { SubmitButton } from "@/components/atom";
 import { useTheme } from "next-themes";
 import { TokenTimer } from "@/components/molecules";
+import { Button } from "@heroui/react";
 
 export default function LoginForm({
   searchParams,

@@ -1,8 +1,9 @@
 "use client";
 import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
-import { Input, Button, SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import { useTranslations } from "next-intl";
 import {
+  Button,
   Modal,
   ModalBody,
   ModalContent,

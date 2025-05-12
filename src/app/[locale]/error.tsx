@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/atom";
+import { Button } from "@heroui/react";
 
 export default function Error({
   error,

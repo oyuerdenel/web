@@ -1,7 +1,7 @@
 
 "use client";
 import { usePathname, useRouter } from "next/navigation";
-import { Input, SubmitButton } from "@/components/atom";
+import { SubmitButton } from "@/components/atom";
 import { StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import * as React from "react";
@@ -324,9 +324,9 @@ export default function StatementFilter({
       <div className="flex flex-row justify-between items-center">
         <Tabs
           onSelectionChange={handleFilterByType}
-          selectedKey={editedSearchParams.type} 
+          selectedKey={editedSearchParams.type}
         >
-          <Tab 
+          <Tab
             key={"all"}
             title={
               <>
@@ -335,7 +335,7 @@ export default function StatementFilter({
               </>
             }
           />
-          <Tab key={"income"} 
+          <Tab key={"income"}
             title={
               <>
                 <LuArrowDownToLine size={"1.25rem"}/>
@@ -343,7 +343,7 @@ export default function StatementFilter({
               </>
             }
           />
-          <Tab 
+          <Tab
             key={"expense"}
             title={
               <>
@@ -351,7 +351,7 @@ export default function StatementFilter({
                 <span>{t("expense")}</span>
               </>
             }
-          />    
+          />
         </Tabs>
         <div className="space-x-sm">
           <ExcelButton

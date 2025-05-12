@@ -1,11 +1,10 @@
 "use client";
 import { useState } from "react";
 
-import { RadioGroup, Radio } from "@heroui/react";
+import { RadioGroup, Radio, Button } from "@heroui/react";
 import { sendConfirmation } from '@/actions/security';
 import { processResponse } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import  Button  from "@/components/atom/button"
 const CHOICES = ['mobile'];
 
 if (process.env.ENABLE_EMAIL_2FA) {

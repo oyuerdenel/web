@@ -1,13 +1,14 @@
 "use client";
 import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
 import { ApproveTransactionResponse } from "@/actions/transfer";
-import { Input, Button, SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import { useFormState } from "react-dom";
 import { approveTransaction } from "@/actions/transfer";
 import { BogdResponse, Transfer } from "@/types";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
 import {
+  Button,
   Image,
   Modal,
   ModalBody,

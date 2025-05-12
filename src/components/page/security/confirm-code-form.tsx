@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Checkbox } from "@heroui/react";
+import { Button, Checkbox } from "@heroui/react";
 import { confirmCode } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { useTranslations } from "next-intl";
 
 import { CancelButton } from "@/components/atom";
-import Button from "@/components/atom/button";
 import { BogdError } from "@/lib/utils";
 
 export default function ConfirmCodeForm({

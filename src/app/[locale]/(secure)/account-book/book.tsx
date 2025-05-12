@@ -6,7 +6,7 @@ import { Payee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { Button, Image, Modal, ModalBody, ModalHeader } from "@heroui/react";
+import { Button, Image, ModalBody, ModalHeader } from "@heroui/react";
 import { RemoveButton } from "@/components/atom";
 import ConfirmModal from "@/components/molecules/confirm-modal";
 import { useState } from "react";

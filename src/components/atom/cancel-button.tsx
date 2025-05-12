@@ -1,6 +1,5 @@
-import { ButtonProps } from "@heroui/react";
+import { Button, ButtonProps } from "@heroui/react";
 import { useTranslations } from 'next-intl';
-import  Button  from "@/components/atom/button"
 
 export default function CancelButton({ children, ...props }: ButtonProps) {
   const t = useTranslations('global');
