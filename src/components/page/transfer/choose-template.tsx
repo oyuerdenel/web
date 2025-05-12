@@ -58,11 +58,11 @@ export default function ChooseTemplate({
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleChooseTemplate = useCallback((template: Template) => {
+  const handleChooseTemplate = (template: Template) => {
     setVisible(false);
     onChooseTemplate(template);
     //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   return (
     <>

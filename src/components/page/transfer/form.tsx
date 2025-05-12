@@ -23,8 +23,9 @@ import {
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
-import { Input, SubmitButton, Button } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import {
+  Button,
   Checkbox,
   cn,
   Modal,
@@ -37,7 +38,7 @@ import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import ConfirmForm from "./confirm-form";
-import { AuthError, BogdError, confirmIban, ErrorCode, formatNumber } from "@/lib/utils";
+import { AuthError, bankCodeToIbanCode, BogdError, calculateIbanChecksum, confirmIban, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC } from "@/global";
@@ -126,7 +127,7 @@ export default function TransactionForm({
 
   useEffect(() => {
     if (defaultToAccountNo) {
-      if(confirmIban(defaultToAccountNo)) {
+      if (confirmIban(defaultToAccountNo)) {
         fetchIbanInfo(defaultToAccountNo)
       } else {
 
@@ -232,33 +233,35 @@ export default function TransactionForm({
   );
 
   const handleChooseTemplate = useCallback((template: Template) => {
-
-    Promise.all([
-      fetchAccounts() as Promise<BogdResponse<AccountListResponse>>,
-      fetchBanks() as Promise<BogdResponse<Bank[]>>,
-    ])
-      .then(([acct_rsp, bank_rsp]) => {
+    fetchAccounts()
+      .then((acct_rsp: BogdResponse<AccountListResponse>) => {
         const accounts = reduceToAccounts(
           processResponse(acct_rsp) as AccountListResponse
         );
-        const banks = processResponse(bank_rsp) as Bank[];
         const selectedAccount = accounts.find(
           (acct) => acct.account_no == template.from_acc
         );
+
+        var iban: string;
+
+        if (confirmIban(template.to_acc)) {
+          iban = template.to_acc;
+        } else {
+          iban = calculateIbanChecksum("MN", bankCodeToIbanCode(template.to_bank) + "" + template.to_acc.padStart(12, '0'));
+          setAccountNo(template.to_acc);
+          setSelectedBank(banks?.find((bank) => bank.bank_code === template.to_bank) || undefined);
+        }
+        fetchIbanInfo(iban);
+        setIban(iban);
 
         setAccountName({
           unmasked: template.to_cust_name,
           masked: template.to_cust_name,
         });
         setAmount(template.amount);
-        setAccountNo(template.to_acc);
-        setIban(template.to_acc);
         setCurrency(template.curr_code);
         setDescription(template.description);
         setSelectedAcct(selectedAccount);
-        setSelectedBank(
-          banks.find((bank) => bank.bank_code === template.to_bank)
-        );
       })
       .catch((e) => {
         if (e instanceof AuthError) {
@@ -266,26 +269,31 @@ export default function TransactionForm({
         }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [banks]);
 
   const handleChoosePayee = useCallback((payee: Payee) => {
-    (fetchBanks() as Promise<BogdResponse<Bank[]>>).then((bank_rsp) => {
-      const banks = processResponse(bank_rsp) as Bank[];
+    var iban: string;
 
-      setSelectedBank(banks.find((bank) => bank.bank_code === payee.to_bank));
+    if (confirmIban(payee.to_acc)) {
+      iban = payee.to_acc;
+    } else {
+      iban = calculateIbanChecksum("MN", bankCodeToIbanCode(payee.to_bank) + "" + payee.to_acc.padStart(12, '0'));
       setAccountNo(payee.to_acc);
-      setIban(payee.to_acc);
-      setAccountName({
-        unmasked: payee.to_cust_name,
-        masked: payee.to_cust_name,
-      });
+      setSelectedBank(banks?.find((bank) => bank.bank_code === payee.to_bank) || undefined);
+    }
+    fetchIbanInfo(iban);
+    setIban(iban);
+
+    setAccountName({
+      unmasked: payee.to_cust_name,
+      masked: payee.to_cust_name,
     });
-  }, []);
+  }, [banks]);
 
   const handleAmountChange = useCallback((value: string) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
     setAmount(parseFloat(value));
-  }, []);
+  }, [banks]);
 
   const handleAccountChange = useCallback((accts: Account[]) => {
     setErrors(prevErrors => removeError("account", prevErrors));

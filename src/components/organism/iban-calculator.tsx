@@ -7,6 +7,7 @@ import { Bank } from "@/lib/data/types";
 import SubtitledData from "../atom/subtitle-data";
 import { Button, Input } from "@heroui/react";
 import { CiImport } from "react-icons/ci";
+import { bankCodeToIbanCode, calculateIbanChecksum } from "@/lib/utils";
 
 export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUse?: (iban: string) => void }) {
 
@@ -57,36 +58,4 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
     }>{`MN ${checksum} ${bankCodeToIbanCode(selectedBank?.bank_code)} ${accountNo.padStart(12, '0')}`}
     </SubtitledData>
   </>
-}
-
-const bankCodeToIbanCode = (bankCode?: string) => {
-  if (!bankCode) return "0000";
-  let trimmed = bankCode.replace(/0+$/, '');
-
-  // Pad with leading zeros to make it 4 characters long
-  return trimmed.padStart(4, '0');
-}
-
-function calculateIbanChecksum(countryCode: string, bban: string): string {
-  // Step 1: Move country code + "00" to the end
-  const rearranged = bban + countryCode.toUpperCase() + "00";
-
-  // Step 2: Replace letters with numbers (A=10, B=11, ..., Z=35)
-  const converted = rearranged.split('').map(char => {
-    if (/[A-Z]/.test(char)) {
-      return (char.charCodeAt(0) - 55).toString();
-    }
-    return char;
-  }).join('');
-
-  // Step 3: Calculate (converted number) mod 97
-  // Important: number can be too large, so do mod step-by-step
-  let remainder = 0;
-  for (let i = 0; i < converted.length; i++) {
-    remainder = (remainder * 10 + parseInt(converted[i])) % 97;
-  }
-
-  // Step 4: Calculate checksum
-  const checksum = 98 - remainder;
-  return checksum.toString().padStart(2, '0');
 }
