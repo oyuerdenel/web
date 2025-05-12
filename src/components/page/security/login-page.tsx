@@ -103,7 +103,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             startContent={<BiPhoneCall size={30} />}
           ></Button>
           <span className="ml-4 flex-1">
-            <div>{TELEPHONE_NUMBER}</div>
+          <div><Link href={`tel:${TELEPHONE_NUMBER}`}>7577-1199</Link></div>
             <span>{t_global("contact-phone")}</span>
           </span>
           <Button
