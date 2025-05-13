@@ -82,7 +82,6 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   let currentStatus = 0;
   if (cleanIban.length >= 2) currentStatus = 1;
   if (cleanIban.length >= 6) currentStatus = 2;
-  console.log("errorMessage",!props.isInvalid)
   return <>
     <Input
       ref={inputRef}
