@@ -58,11 +58,11 @@ export default function ChooseAccountBook({
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleChoosePayee = useCallback((acct: Payee) => {
+  const handleChoosePayee = (acct: Payee) => {
     setVisible(false);
     onChoosePayee(acct);
     //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  };
 
   return (
     <>

@@ -168,7 +168,6 @@ export default function TransactionForm({
   ]);
 
   useEffect(() => {
-
     var rsp: TransactionFormResponse;
     try {
       rsp = processResponse(response) as TransactionFormResponse;
@@ -238,7 +237,8 @@ export default function TransactionForm({
         if (confirmIban(template.to_acc)) {
           iban = template.to_acc;
         } else {
-          iban = calculateIbanChecksum("MN", bankCodeToIbanCode(template.to_bank) + "" + template.to_acc.padStart(12, '0'));
+          const bban = bankCodeToIbanCode(template.to_bank) + "" + template.to_acc.padStart(12, '0')
+          iban = "MN" + calculateIbanChecksum("MN", bban) + bban;
           setAccountNo(template.to_acc);
           setSelectedBank(banks?.find((bank) => bank.bank_code === template.to_bank) || undefined);
         }
@@ -268,7 +268,8 @@ export default function TransactionForm({
     if (confirmIban(payee.to_acc)) {
       iban = payee.to_acc;
     } else {
-      iban = calculateIbanChecksum("MN", bankCodeToIbanCode(payee.to_bank) + "" + payee.to_acc.padStart(12, '0'));
+      const bban = bankCodeToIbanCode(payee.to_bank) + "" + payee.to_acc.padStart(12, '0')
+      iban = "MN" + calculateIbanChecksum("MN", bban) + bban;
       setAccountNo(payee.to_acc);
       setSelectedBank(banks?.find((bank) => bank.bank_code === payee.to_bank) || undefined);
     }
