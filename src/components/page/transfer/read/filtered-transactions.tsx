@@ -52,7 +52,7 @@ export default function FilteredTransactions({
   useEffect(() => {
     setHeader(<Filter onChange={handleFilterChange} />);
     setFiltered(data);
-  }, [data]);
+  }, [data, handleFilterChange]);
 
   if (!filtered || !filtered?.length) {
     return <span>{t("list-empty")}</span>;

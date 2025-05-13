@@ -36,6 +36,7 @@ export default function ReadTransactionsList() {
           toast.error(e as string);
         }
       });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return <FilteredTransactions data={transactions?.list} />;
