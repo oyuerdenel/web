@@ -22,7 +22,7 @@ import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
 
 export default function ChooseTemplate({
-  onChooseTemplate = () => {},
+  onChooseTemplate = () => { },
 }: {
   onChooseTemplate?: (template: Template) => void;
 }) {
@@ -138,6 +138,7 @@ function TemplateRow({
     >
       <td className="p-md ">
         <AccountData
+          className="font-semibold"
           name={template.to_cust_name}
           currency={template.curr_code}
           bankCode={template.to_bank}
@@ -149,21 +150,28 @@ function TemplateRow({
             />
           }
           disableActions
+          reversed
+          switched
         >
           {template.to_acc}
         </AccountData>
       </td>
       <td className="p-md">
-        <SubtitledData subtitle={t("saved-name")} nowrap>
+        <SubtitledData
+          subtitle={t("saved-name")}
+          nowrap
+          className="font-semibold"
+          reversed>
           {template.template_name}
         </SubtitledData>
       </td>
       <td className="p-md">
         <SubtitledData
           subtitle={t("amount")}
-          className="text-end"
+          className="text-end font-semibold"
           classNames={{ subtitle: "text-end" }}
           nowrap
+          reversed
         >
           {formattedNumber}
         </SubtitledData>

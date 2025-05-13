@@ -17,7 +17,6 @@ export default function SubtitledData({
   nowrap?: boolean;
   reversed?: boolean;
 }) {
-
   if (!children) children = "\u00A0"
 
   const _subtitle = <span

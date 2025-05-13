@@ -56,7 +56,6 @@ import SubtitledData from "@/components/atom/subtitle-data";
 import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
-import { defaultTo } from "lodash";
 import { useBanks } from "@/components/context/banks";
 
 const DEBOUNCE_DELAY = 500;

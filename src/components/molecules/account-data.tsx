@@ -15,7 +15,10 @@ export default function AccountData({
   bank,
   bankCode,
   currency,
+  className = "",
   disableActions = false,
+  reversed = false,
+  switched = false
 }: {
   children: string;
   name?: string | null;
@@ -23,13 +26,18 @@ export default function AccountData({
   bank?: string;
   bankCode?: string;
   currency?: string;
+  className?: string;
   disableActions?: boolean;
+  reversed?: boolean;
+  switched?: boolean;
 }) {
   const t = useTranslations("global");
   const { push } = useRouter();
 
   var accountNo = children;
   if (confirmIban(accountNo)) accountNo = formatIban(accountNo) as string;
+
+  accountNo = accountNo + (currency ? " " + currency.toUpperCase() : "");
 
   return (
     <div className="flex flex-row items-center gap-sm">
@@ -42,9 +50,11 @@ export default function AccountData({
       )}
       {!!icon && React.isValidElement(icon) && icon}
       <div className="flex flex-col">
+        {reversed && name && (
+          <span className={`text-sm capitalize text-content6`}>{switched ? accountNo : name}</span>
+        )}
         <div className="group flex flex-row items-center gap-1">
-          <span className="whitespace-nowrap">{`${accountNo}${currency ? " " + currency.toUpperCase() : ""
-            }`}</span>
+          <span className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</span>
           {!disableActions && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button
@@ -86,8 +96,8 @@ export default function AccountData({
             </div>
           )}
         </div>
-        {name && (
-          <span className="text-sm capitalize text-content6">{name}</span>
+        {!reversed && name && (
+          <span className="text-sm capitalize text-content6">{switched ? accountNo : name}</span>
         )}
       </div>
     </div>
