@@ -19,6 +19,11 @@ import {
 import { ReactNode, useEffect, useState } from "react";
 import Alert from "@/components/molecules/alert";
 import { Account } from "@/lib/data/types";
+import Title from "../atom/title";
+import Subtitle from "../atom/subtitle";
+import Panel from "../atom/panel";
+import SectionHeader from "../page/transfer/transfer-section-header";
+import Section from "../page/transfer-section";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -144,45 +149,4 @@ export default function TransferConfirmModal({
       </ModalContent>
     </Modal>
   );
-}
-
-function SectionHeader({ children }: { children: ReactNode }) {
-  return <span className="font-semibold uppercase">{children}</span>;
-}
-
-function Section({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col gap-sm">{children}</div>;
-}
-
-function Panel({
-  children,
-  className = "",
-  imgSrc,
-}: {
-  children: ReactNode;
-  className?: string;
-  imgSrc?: string;
-}) {
-  return (
-    <div
-      className={`flex flex-row px-md py-sm border rounded-lg border-content4 gap-sm items-center ${className}`}
-    >
-      {imgSrc && (
-        <Image alt={imgSrc} className="w-6 h-6 object-contain" src={imgSrc} />
-      )}
-      <div className="flex-col flex">{children}</div>
-    </div>
-  );
-}
-
-function Subtitle({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-content6 text-sm font-medium">
-      {children || "\u00A0"}
-    </span>
-  );
-}
-
-function Title({ children }: { children: ReactNode }) {
-  return <span className="font-semibold">{children || "\u00A0"}</span>;
 }

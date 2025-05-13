@@ -30,14 +30,17 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import {
   ApiResponse,
+  CustomerNameResponse,
   EtaxAssetResponse,
   StatementRequestBody,
   StatementResponse,
+  TicketRequestBody,
   TransactionListResponse,
 } from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
 import { InvoicePaymentBody } from "./etax.types";
+import { TicketFormResponse } from "@/actions/ticket/history";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -79,6 +82,10 @@ const Api = {
     }
   },
 
+  getCustomerName: (account_no: string) => {
+    return callApi({ path: "/account/customername" } , { account_no }) as Promise<ApiResponse<CustomerNameResponse>>
+  },
+
   getStatementByRange: (
     account_no: string,
     start_date: string,
@@ -110,6 +117,9 @@ const Api = {
       return callApi({ path: "/etax/corppay2" }, body);
     },
   },
+  requestTicket: (body: TicketRequestBody) => {
+    return callApi(APIS.TICKET_REQUEST, body) as Promise<ApiResponse<TicketFormResponse>>;
+  }
 };
 
 export default Api;
@@ -145,7 +155,7 @@ export async function callApi(
   if (api.method?.toLowerCase() != "get") {
     resp = await consumeResponse(resp, api);
   }
-  // console.log("callApi.resp: ", resp);
+    // console.log("callApi.resp: ", resp);
   return resp;
 }
 

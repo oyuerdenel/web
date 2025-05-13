@@ -8,6 +8,9 @@ import SectionHeader from "./transfer-section-header";
 import Separator from "@/components/atom/separator";
 import MoneySpan from "@/components/atom/money-span";
 import { ReactNode } from "react";
+import Title from "@/components/atom/title";
+import Subtitle from "@/components/atom/subtitle";
+import Panel from "@/components/atom/panel";
 
 export default function TransactionDetails({
   transfer,
@@ -67,35 +70,5 @@ export default function TransactionDetails({
   );
 }
 
-function Panel({
-  children,
-  className = "",
-  imgSrc,
-}: {
-  children: ReactNode;
-  className?: string;
-  imgSrc?: string;
-}) {
-  return (
-    <div
-      className={`flex flex-row px-md py-sm border rounded-lg border-content4 gap-sm items-center ${className}`}
-    >
-      {imgSrc && (
-        <Image alt={imgSrc} className="w-6 h-6 object-contain" src={imgSrc} />
-      )}
-      <div className="flex-col flex">{children}</div>
-    </div>
-  );
-}
 
-function Subtitle({ children }: { children: ReactNode }) {
-  return (
-    <span className="text-content6 text-sm font-medium">
-      {children || "\u00A0"}
-    </span>
-  );
-}
 
-function Title({ children }: { children: ReactNode }) {
-  return <span className="font-semibold">{children || "\u00A0"}</span>;
-}

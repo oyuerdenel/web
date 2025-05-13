@@ -1,4 +1,5 @@
 import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
+import { TicketHistoryBuySellType, TicketHistoryStatusType } from "./consts";
 
 export interface ExchangeRate {
   rate_order: number;
@@ -154,6 +155,11 @@ export type CamIbanResponse = {
   acnt_code: string;
 };
 
+export type CustomerNameResponse = {
+  bank_code: string;
+  curr_code: string;
+  customer_name: string;
+};
 export type TransactionRequestBody = {
   password: string;
   otp?: string;
@@ -226,6 +232,39 @@ export type Location = {
   email: string;
   longitude: number;
 };
+export type TicketRequestBody = {
+  password? : string,
+  from_acc : string,
+  from_curr_code : string,
+  from_amount : number,
+  from_rate : number,
+  to_acc : string,
+  to_curr_code : string,
+  to_amount : number,
+  to_rate : number,
+  description : string,
+  cust_phone : string
+};
+export type TicketHistoryResponse = {
+  history : TicketHistory[];
+}
+export type TicketHistory ={
+  deal_date : string;
+  deal_code : string;
+  status_name : string;
+  description : string;
+  buy_curr_code : string;
+  buy_amount : number;
+  buy_rate : number;
+  expire_date : string;
+  sell_curr_code : string;
+  buy_acnt_code : string;
+  sell_amount : number;
+  sell_acnt_code : string;
+  buy_sell : TicketHistoryBuySellType;
+  sell_rate : number;
+  status : TicketHistoryStatusType;
+}
 
 export type AccountListResponse = {
   total_balance: number;

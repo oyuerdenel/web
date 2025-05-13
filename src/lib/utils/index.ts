@@ -119,6 +119,7 @@ export var isCustomNumber = function isCustomNumber(n: any) {
 export class AuthError extends BogdError {}
 
 const ibanRegex = /^[A-Z]{2}[0-9]{18}$/;
+const bogdRegex = /^MN {0,1}[0-9]{2} {0,1}0038/;
 export function confirmIban(value: string | undefined) {
   if (!value) return false;
   if (!ibanRegex.test(value)) return false;
@@ -196,7 +197,7 @@ function getLocaleNow(tz: string | undefined | null) {
   return formatInTimeZone(new Date(), tzName, "yyyy-MM-dd HH:mm:ss XXX");
 }
 
-export { ibanRegex, formatIban, getLocaleNow, calculateIbanChecksum, bankCodeToIbanCode };
+export { ibanRegex, formatIban, getLocaleNow, calculateIbanChecksum, bankCodeToIbanCode, bogdRegex };
 
 export enum ErrorCode {
   IncorrectUsernamePassword = "incorrect-username-password",

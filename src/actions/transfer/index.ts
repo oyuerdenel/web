@@ -25,6 +25,7 @@ import {
   EditTemplateBody,
   PendingTransactionUpdateRequest,
   CamIbanResponse,
+  CustomerNameResponse,
 } from "@/lib/data/types";
 import { fetchCurrencies } from "../public";
 import {
@@ -299,6 +300,19 @@ export async function camIban(iban: string) {
     return camResponse.data as CamIbanResponse;
   }
   return null;
+}
+
+export async function customerName(iban: string) {
+  try{
+    const customerNameResponse = await Api.getCustomerName(iban);
+    if (customerNameResponse.success) {
+      return dataResponse(customerNameResponse.data) as BogdResponse<CustomerNameResponse>;
+    }
+    return dataResponse(customerNameResponse.data) as BogdResponse<CustomerNameResponse>;
+  }
+  catch(e){
+    return errorResponse(e)
+  }
 }
 
 export async function transfer(
