@@ -71,13 +71,13 @@ export default function TransferBulkForm() {
           })}
         </span>
         <form action={dispatch}>
-          <div className="grid grid-cols-5 gap-md">
-            <div className="text-end self-center">
+          <div className="grid grid-cols-7 gap-md">
+            <div className="text-end self-center col-span-2">
               <label htmlFor="title" className="text-small">
-                {t("title")}
+                {t("bulk-transfer-title")}
               </label>
             </div>
-            <div className="col-span-4">
+            <div className="col-span-5">
               <Input
                 isRequired
                 type="text"
@@ -89,22 +89,21 @@ export default function TransferBulkForm() {
                 placeholder=" "
               />
             </div>
-            <div className="text-end self-center">
+            <div className="text-end self-center col-span-2">
               <label htmlFor="title" className="text-small">
-                {t("select-excel-file")}
+                {t("select-excel-file")}:
               </label>
             </div>
-            <div className="col-span-3">
+            <div className="col-span-5 flex gap-2">
               <Input
                 isRequired
                 accept=".xls,.xlsx"
                 type="file"
                 name="bulk-file"
                 placeholder="*.xlsx"
-                classNames={{ input: "flex justify-center" }}
+                classNames={{ input: "flex justify-center", base: "flex-1" }}
+
               />
-            </div>
-            <div>
               <SubmitButton>{t("upload")}</SubmitButton>
             </div>
           </div>
@@ -131,7 +130,7 @@ export default function TransferBulkForm() {
         )}
         <input type="hidden" value={state.data ? state.data : ""} name="data" />
         <input type="hidden" value={title} name="title" />
-        <Input
+        {state?.data && issueCount == 0 && <Input
           isRequired
           isDisabled={!state?.data || issueCount > 0}
           type="password"
@@ -147,7 +146,7 @@ export default function TransferBulkForm() {
             mainWrapper: "w-full",
           }}
           onValueChange={setPassword}
-        />
+        />}
         {secondState?.error && (
           <Alert variant="danger" title={t("warning").toUpperCase()}>
             {secondState.error}
@@ -156,14 +155,14 @@ export default function TransferBulkForm() {
         {secondState?.message && (
           <Alert variant="info">{secondState.message || "test message"}</Alert>
         )}
-        <SubmitButton
+        {state?.data && issueCount == 0 && <SubmitButton
           className="self-start"
           isDisabled={
             !state?.data || issueCount > 0 || !password || password.length == 0
           }
         >
           {t("process-transactions")}
-        </SubmitButton>
+        </SubmitButton>}
       </form>
     </>
   );
