@@ -22,7 +22,7 @@ import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
 
 export default function ChooseAccountBook({
-  onChoosePayee = (acct: Payee) => {},
+  onChoosePayee = (acct: Payee) => { },
 }: {
   onChoosePayee?: (acct: Payee) => void;
 }) {
@@ -114,7 +114,7 @@ export default function ChooseAccountBook({
 
 function PayeeRow({
   payee,
-  onPress = () => {},
+  onPress = () => { },
 }: {
   payee: Payee;
   onPress?: () => void;
@@ -137,12 +137,19 @@ function PayeeRow({
             />
           }
           disableActions
+          reversed
+          switched
+          className="font-semibold"
         >
           {payee.to_acc}
         </AccountData>
       </td>
       <td className="p-md">
-        <SubtitledData subtitle={t("saved-name")} nowrap>
+        <SubtitledData
+          subtitle={t("saved-name")}
+          nowrap
+          reversed
+          className="font-semibold">
           {payee.payee_name}
         </SubtitledData>
       </td>

@@ -173,7 +173,7 @@ function TemplateRow({
           nowrap
           reversed
         >
-          {formattedNumber}
+          {formattedNumber} {template.curr_code}
         </SubtitledData>
       </td>
     </tr>
