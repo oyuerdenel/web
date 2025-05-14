@@ -381,13 +381,9 @@ export default function TicketForm(){
               label={t("receivers-account")}
               value={iban}
               onValueChange={handleToAccountChange}
-              isInvalid={!!getError("toAccount",errors)||!!getError("bank",errors)}
+              isInvalid={!!getError("toAccount",errors) || !!getError("bank",errors)}
               errorMessage={
-                getError("toAccount", errors)
-                  ? t("invalid-iban")
-                  : getError("bank", errors)
-                  ? t("ticket.invalid-bank")
-                  : undefined
+                getError("bank", errors) ? t("ticket.invalid-bank") : t("invalid-iban")
               }
               endContent={toAccountName.toString()}
             />
