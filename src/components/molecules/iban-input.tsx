@@ -15,7 +15,7 @@ const statusNames = [
 
 const IBAN_LENGTH = 18;
 
-export default function IbanInput({ onValueChange = (value: string) => { }, value, ...props }: InputProps){
+export default function IbanInput({ onValueChange = (value: string) => { }, value, ...props }: InputProps) {
   const sanitizeIban = (value: string | undefined) => !!value && value.replace(/\s+/g, '') || value;
 
   const [iban, setIban] = useState(sanitizeIban(value));
@@ -32,8 +32,9 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
     e.preventDefault();
     const pasted = e.clipboardData.getData("text");
     const cleanIban = pasted.replace(/\s+/g, '').replace(/^[a-zA-Z]{2}/g, ''); // Remove first 2 chars
-    onValueChange(pasted.replace(/\s+/g, ''));
-    setIban(pasted.replace(/\s+/g, ''));
+    const _iban = /^[a-zA-Z]{2}/.test(pasted) ? pasted.replace(/\s+/g, '') : "MN" + cleanIban.replace(/[\sa-zA-Z]+/g, '');
+    onValueChange(_iban.replace(/\s+/g, ''));
+    setIban(_iban.replace(/\s+/g, '').toUpperCase());
   };
 
   const handleIbanChange = (value: string) => {
@@ -74,7 +75,6 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   }
 
   const cleanIban = iban?.replace(/\s+/g, '').replace(/^[a-zA-Z]{2}/g, '') || "";
-
 
   let progress = (cleanIban.length / IBAN_LENGTH) * 100;
   progress = Math.round(Math.min(progress, 100));
