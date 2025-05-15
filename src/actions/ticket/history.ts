@@ -18,7 +18,8 @@ export async function requestTicket(body:TicketRequestBody) {
         toCurrCode: body.to_curr_code,
         toAmount: body.to_amount,
         toRate: body.to_rate,
-        custPhone: body.cust_phone
+        custPhone: body.cust_phone,
+        bank: body.to_acc
     });
     if (!parse.success) {
         return errorResponse(new BogdError(ErrorCode.ValidationError, parse.error.errors));
