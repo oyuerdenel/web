@@ -69,7 +69,7 @@ export default function TicketHistoryList({
                         </>
                     ) : (
                         <TableRow>
-                            <TableCell className="h-48 text-center">{t("empty")}</TableCell>
+                            <TableCell className="h-48 text-center">{t("list-empty")}</TableCell>
                         </TableRow>
                     )
                 }
