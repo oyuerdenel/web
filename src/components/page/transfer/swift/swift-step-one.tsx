@@ -28,9 +28,9 @@ type StepOneProps = {
     // nextStep: (formData: SwiftFormData) => void; ashiglana
     nextStep: () => void;
     // data: SwiftFormData //ashiglana
-    
-  };
-  //orj irsen parselsan data-gaa nemj butsaana =>  data
+
+};
+//orj irsen parselsan data-gaa nemj butsaana =>  data
 
 function StepOne({ nextStep }: StepOneProps) {
     const t = useTranslations("transfer");
@@ -38,12 +38,12 @@ function StepOne({ nextStep }: StepOneProps) {
         undefined as Account | undefined
     );
     const [formData, setFormData] = useState(initialFormData);
-    
+
     const [errors, setErrors] = useState<ZodError[] | undefined>(undefined);
     const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1" };
     const [currentStep, setCurrentStep] = useState(1);
 
-    
+
     useEffect(() => {
         getSession().then(session => {
             if (session?.user) {
@@ -60,23 +60,23 @@ function StepOne({ nextStep }: StepOneProps) {
     }, []);
 
     const handleOnPress = () => {
-        
+
         // console.log("formData:", JSON.parse(JSON.stringify(formData)));
         const parse = SwiftFormStepOneSchema.safeParse({
-          formData: {
-            ...formData,
-    
-          }
+            formData: {
+                ...formData,
+
+            }
         });
         if (!parse.success) {
-          console.log("Form validation failed:", parse.error.errors);
-          setErrors(parse.error.errors as ZodError[])
+            console.log("Form validation failed:", parse.error.errors);
+            setErrors(parse.error.errors as ZodError[])
         }
         else {
             // nextStep(parse.data);  //datagaa damjuulnaaa
             nextStep();
         }
-      }
+    }
 
     const handleAccountChange = useCallback((accts: Account[], name: keyof SwiftFormStepOneData["formData"]) => {
         if (accts.length > 0) {
@@ -87,10 +87,10 @@ function StepOne({ nextStep }: StepOneProps) {
                 ...prev,
                 senderAccount: selected.account_iban,
             }));
-              console.log("selectedAcocunt", selected.account_name)
-              setErrors((prevErrors) =>
+            console.log("selectedAcocunt", selected.account_name)
+            setErrors((prevErrors) =>
                 removeError(name, selected.account_name, prevErrors)
-              );
+            );
         }
         else setSelectedAcct(undefined);
     }, []);
@@ -109,9 +109,9 @@ function StepOne({ nextStep }: StepOneProps) {
 
 
         if (requiredFields.includes(name as keyof SwiftFormStepOneData["formData"])) {
-          setErrors(prevErrors =>
-            removeError(name as keyof SwiftFormStepOneData["formData"], parsedValue, prevErrors)
-          );
+            setErrors(prevErrors =>
+                removeError(name as keyof SwiftFormStepOneData["formData"], parsedValue, prevErrors)
+            );
         }
 
     };
@@ -154,12 +154,12 @@ function StepOne({ nextStep }: StepOneProps) {
                 onChange={handleChange}
                 value={formData.sendersName}
                 autoComplete="off"
-             isInvalid={!!getError('formData', 'sendersName', errors)}
-             errorMessage={
-               getError('formData', 'sendersName', errors)
-               ? t("sender-name-required")
-               : undefined
-             }
+                isInvalid={!!getError('formData', 'sendersName', errors)}
+                errorMessage={
+                    getError('formData', 'sendersName', errors)
+                        ? t("sender-name-required")
+                        : undefined
+                }
             />
             <div className="flex flex-col sm:flex-row items-start gap-sm">
                 <SubtitledData reversed classNames={subData1Style} subtitle={t("senders-phone")}>{formData.sendersPhone}</SubtitledData>
@@ -175,12 +175,12 @@ function StepOne({ nextStep }: StepOneProps) {
                 onChange={handleChange}
                 value={formData.sendersAddress}
                 autoComplete="off"
-             isInvalid={!!getError('formData', 'sendersAddress', errors)}
-             errorMessage={
-               getError('formData', 'sendersAddress', errors)
-               ? t("sender-address-required")
-               : undefined
-             }
+                isInvalid={!!getError('formData', 'sendersAddress', errors)}
+                errorMessage={
+                    getError('formData', 'sendersAddress', errors)
+                        ? t("sender-address-required")
+                        : undefined
+                }
             />
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("receiver-bank-information")}</h2>
@@ -192,12 +192,12 @@ function StepOne({ nextStep }: StepOneProps) {
                 onChange={handleChange}
                 value={formData.bankName}
                 autoComplete="off"
-             isInvalid={!!getError('formData', 'bankName', errors)}
-             errorMessage={
-               getError('formData', 'bankName', errors)
-               ? t("bank-name-required")
-               : undefined
-             }
+                isInvalid={!!getError('formData', 'bankName', errors)}
+                errorMessage={
+                    getError('formData', 'bankName', errors)
+                        ? t("bank-name-required")
+                        : undefined
+                }
             />
             <Input
                 isRequired
@@ -207,12 +207,12 @@ function StepOne({ nextStep }: StepOneProps) {
                 onChange={handleChange}
                 value={formData.bankAddress}
                 autoComplete="off"
-             isInvalid={!!getError('formData', 'bankAddress', errors)}
-             errorMessage={
-             getError('formData', 'bankAddress', errors)
-               ? t("bank-address-required")
-               : undefined
-             }
+                isInvalid={!!getError('formData', 'bankAddress', errors)}
+                errorMessage={
+                    getError('formData', 'bankAddress', errors)
+                        ? t("bank-address-required")
+                        : undefined
+                }
             />
             <Input
                 isRequired
@@ -224,9 +224,9 @@ function StepOne({ nextStep }: StepOneProps) {
                 autoComplete="off"
                 isInvalid={!!getError('formData', 'swiftCode', errors)}
                 errorMessage={
-                getError('formData', 'swiftCode', errors)
-                ? t("SWIFT-code-required")
-                : undefined
+                    getError('formData', 'swiftCode', errors)
+                        ? t("SWIFT-code-required")
+                        : undefined
                 }
             />
             <Input
@@ -239,14 +239,14 @@ function StepOne({ nextStep }: StepOneProps) {
                 autoComplete="off"
                 isInvalid={!!getError('formData', 'accountNo', errors)}
                 errorMessage={
-                getError('formData', 'accountNo', errors)
-                ? t("account-number-required")
-                : undefined
+                    getError('formData', 'accountNo', errors)
+                        ? t("account-number-required")
+                        : undefined
                 }
             />
-             <div className="flex flex-row gap-sm">
+            <div className="flex flex-row gap-sm">
                 <Button className="flex-1" color="primary" onPress={handleOnPress}>{t("next")}</Button>
-             </div>
+            </div>
         </>
     );
 }
@@ -262,37 +262,36 @@ type ZodError = {
     exact: boolean;
     message: string;
     path: string[];
-  };
-  
-  function getError(name: string, subName: string, errors: ZodError[] | undefined) {
+};
+
+function getError(name: string, subName: string, errors: ZodError[] | undefined) {
     if (!errors) return;
     return errors.find((error) =>
-      JSON.stringify(error.path) === JSON.stringify([name, subName])
-      // (error.path.indexOf(name) && error.path.indexOf(subName))> -1
+        JSON.stringify(error.path) === JSON.stringify([name, subName])
+        // (error.path.indexOf(name) && error.path.indexOf(subName))> -1
     )
-  }
+}
 function removeError(
     name: keyof SwiftFormStepOneData["formData"],
     value: any,
     errors: ZodError[] | undefined
-  ): ZodError[] | undefined {
+): ZodError[] | undefined {
     // formData дотроос зөвхөн нэг талбарын схемийг салгаж авна
     const fieldSchema = z.object({
-      formData: z.object({
-        [name]: SwiftFormStepOneSchema.shape.formData.shape[name as keyof typeof SwiftFormStepOneSchema.shape.formData.shape],
-      }),
+        formData: z.object({
+            [name]: SwiftFormStepOneSchema.shape.formData.shape[name as keyof typeof SwiftFormStepOneSchema.shape.formData.shape],
+        }),
     });
     // зөвхөн тухайн талбарыг validate хийнэ
     const result = fieldSchema.safeParse({ formData: { [name]: value } });
-  
+
     // Хэрэв алдаатай байвал өмнөх алдаануудыг өөрчлөхгүй буцаана
     if (!result.success) {
-      return errors;
+        return errors;
     }
-  
+
     // Алдаа байхгүй бол тухайн талбартай холбоотой алдааг арилгана
     return errors?.filter(
-      (error) => !(error.path[0] === "formData" && error.path[1] === name)
+        (error) => !(error.path[0] === "formData" && error.path[1] === name)
     );
-  }
-  
+}
