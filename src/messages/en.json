@@ -296,7 +296,8 @@
       "sell": "Sell",
       "deal-details": "Deal details",
       "other": "other",
-      "invalid-bank": "Foreign currency transactions can only be made between Bogdbank accounts."
+      "invalid-bank": "Foreign currency transactions can only be made between Bogdbank accounts.",
+      "editable-MNT":"MNT exchange rate is not editable."
     },
     "bulk-transfer-title": "Bulk transfer name"
   },

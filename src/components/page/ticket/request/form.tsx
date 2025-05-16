@@ -5,9 +5,9 @@ import { Input, SubmitButton } from "@/components/atom";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { AccountSelect } from "@/components/page/transfer";
 import { Account, CustomerNameResponse, ExchangeRate } from "@/lib/data/types";
-import { AuthError, BogdError, confirmIban, ErrorCode, errorResponse } from "@/lib/utils";
+import { BogdError, confirmIban, ErrorCode, toNumber } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import IbanInput from "@/components/molecules/iban-input";
 import z from 'zod';
@@ -16,15 +16,16 @@ import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { TicketFormData, TicketFormSchema } from "@/types/transfer";
 import ConfirmDetail from "./confirm-detail";
+import { Spinner } from "@heroui/react";
 export default function TicketForm(){
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
-    const [fromAmount, setFromAmount] = useState(0 as number);
-    const [fromRate, setFromRate] = useState(0 as number);
+    const [fromAmount, setFromAmount] = useState(("0" as string));
+    const [fromRate, setFromRate] = useState(("0" as string));
     const [toAccount, setToAccount]=useState(("" as string));
     const [toCurrCode, setToCurrCode] = useState(("" as string));
-    const [toAmount, setToAmount] = useState(0 as number);
-    const [toRate, setToRate] = useState(0 as number);
+    const [toAmount, setToAmount] = useState(("0" as string));
+    const [toRate, setToRate] = useState(("0" as string));
     const [password, setPassword]=useState(("" as string));
     const [description, setDescription] = useState(("" as string));
     const [custPhone, setCustPhone]=useState(("" as string));
@@ -36,11 +37,19 @@ export default function TicketForm(){
     const [sending, setSending] = useState(false);
     const [errorFormResponse, setErrorFormResponse]= useState("");
     const [successResponse, setSuccessResponse]= useState("");
+    const [isLoading, setIsLoading] = useState(false);
     const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [success, setSuccess] = useState(false);
     const t = useTranslations("transfer");
     const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+    const format = useFormatter();
+    const updateFormatted = (val: number) => {
+      return new Intl.NumberFormat("en-US", {
+        minimumFractionDigits: 10,
+        maximumFractionDigits: 10,
+      }).format(val);
+    }
     useEffect(() => {
       fetchExchangeRates().then((rsp) => {
         setRates(processResponse(rsp));
@@ -48,14 +57,10 @@ export default function TicketForm(){
       // eslint-disable-next-line
     }, []);
     useEffect(() => {
-      if (fromAmount > 0) {
-        setToAmount((fromAmount * fromRate) / toRate);
-      }
+      handleChange("fromAmount", fromAmount);
     }, [toAccount]);
     useEffect(() => {
-      if (toAmount > 0) {
-        setFromAmount((toAmount / fromRate) * toRate);
-      }
+      handleChange("toAmount", toAmount);
     }, [fromAccount]);
     const handleSelectionAccount = (accts: any) => {
       setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
@@ -65,12 +70,12 @@ export default function TicketForm(){
         setFromCurrCode(accts[0].currency);
         if(accts[0].currency==="MNT"){
           setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
-          setFromRate(1);
+          setFromRate("1");
         }
         else{
           const temp = rates.find((item)=>item.curr_code === accts[0].currency);
           setErrors(prevErrors => removeError("fromRate", temp?.trans_buy, prevErrors));
-          setFromRate(temp?.trans_buy ?? 0)
+          setFromRate(temp?.trans_sell.toString() ?? "0");
         }
       }
       else{
@@ -79,23 +84,6 @@ export default function TicketForm(){
         setFromCurrCode("");
       }
     }
-    const reset = () => {
-      setFromAccount("");
-      setFromCurrCode("");
-      setFromAmount(0);
-      setFromRate(0);
-      setToAccount("");
-      setToAccountName("");
-      setToCurrCode("");
-      setToRate(0);
-      setToAmount(0);
-      setDescription("");
-      setCustPhone("");
-      setPassword("");
-      setSelectedAcct(undefined);
-      setIban("");
-      setErrors(undefined);
-    };
     const checkBank = ( value:string ) => {
       const raw = value.replace(/\s/g, "");
       const fieldSchema = z.object({ bank: TicketFormSchema.shape.bank });
@@ -119,11 +107,13 @@ export default function TicketForm(){
       }
     }
     const handleToAccountChange = (value: string) => {
+      setToAccountName("");
       checkBank(value);
       setErrors(prevErrors => removeError("toAccount", value, prevErrors));
       const _iban =  value;
       setIban(_iban.toUpperCase());
       if (confirmIban(_iban)) {
+        setIsLoading(true)
         customerName(_iban)
         .then((rsp) => {
           const resp = processResponse(rsp) as CustomerNameResponse;
@@ -133,11 +123,11 @@ export default function TicketForm(){
               setToAccountName(resp.customer_name);
               if (resp.curr_code === "MNT") {
                 setErrors(prevErrors => removeError("toRate", 1, prevErrors));
-                setToRate(1);
+                setToRate("1");
               } else {
                 const temp = rates.find((item) => item.curr_code === resp.curr_code);
                 setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
-                setToRate(temp?.trans_sell ?? 0);
+                setToRate(temp?.trans_sell.toString() ?? "0");
               }
           } else {
             setToCurrCode("");
@@ -151,100 +141,112 @@ export default function TicketForm(){
           } else if (!!e) {
             toast.error(e as string);
           }
-        });
+        })
+        .finally(()=>{
+          setIsLoading(false);
+        })
       }
     }
-    const handleChangeFromAmount = (value: string) => {
-      const numberValue = parseFloat(value);
-      setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
-      setFromAmount(numberValue);
-      // var tempToAmount = (numberValue/toRate)*fromRate ;
-      // if (!isFinite(tempToAmount)) {
-      //   tempToAmount = 0;
-      // }
-      // setErrors(prevErrors => removeError("toAmount", tempToAmount, prevErrors));
-      // setToAmount(tempToAmount);
-      if (fromRate==0){
-        if (toAmount==0 || toRate==0) return;
-        setFromRate((toRate*toAmount)/numberValue);
+    const set = (
+      type: ChangeType,
+      value: number,
+      setFn: (val: string) => void
+    ) => {
+      if (isFinite(value)) {
+        setFn(updateFormatted(value));
+        setErrors(prev => removeError(type, value, prev));
       }
-      else if (toRate==0){
-        if (fromRate==0 || toAmount==0) return;
-        setToRate((numberValue*fromRate)/toAmount);
-      }
-      else if (toAmount==0){
-        if (fromRate==0 || toRate==0) return;
-        setToAmount((numberValue*fromRate)/toRate);
-      }
-      else setToAmount((numberValue*fromRate)/toRate);
-    }
-    const handleChangeToAmount = (value: string) => {
-      const numberValue = parseFloat(value);
-      setErrors(prevErrors => removeError("toAmount", numberValue, prevErrors));
-      setToAmount(numberValue);
-      // var tempFromAmount = ((numberValue*toRate)/fromRate);
-      // if (!isFinite(tempFromAmount)) {
-      //   tempFromAmount = 0;
-      // }
-      // setErrors(prevErrors => removeError("fromAmount", numberValue, prevErrors));
-      // setFromAmount(tempFromAmount);
-      if ( toRate==0 ){
-        if (fromAmount==0 || fromRate==0) return;
-        setToRate((fromAmount*fromRate)/numberValue);
-      }
-      else if ( fromAmount==0 ){
-        if (fromRate==0 || toRate==0) return;
-        setFromAmount((numberValue*toRate)/fromRate);
-      }
-      else if ( fromRate==0 ){
-        if (fromAmount==0 || toRate==0) return;
-        setFromRate((toRate*numberValue)/fromAmount);
-      }
-      else setFromAmount((numberValue*toRate)/fromRate);
-    }
-    const handleChangeFromRate = (value: string) => {
-      const numberValue = parseFloat(value);
-      setErrors(prevErrors => removeError("fromRate", numberValue, prevErrors));
-      if(fromCurrCode!=="MNT"){
-        setFromRate(numberValue);
-        if ( fromAmount==0 ){
-          if (toAmount==0 || toRate==0) return;
-          setFromAmount((toAmount*toRate)/numberValue);
-        }
-        else if (toAmount==0){
-          if (toRate==0 || fromAmount==0) return;
-          setToAmount((fromAmount*numberValue)/toRate);
-        }
-        else if (toRate==0){
-          if (fromAmount==0 || toAmount==0) return;
-          setToRate((fromAmount*numberValue)/toAmount);
-        }
-        else setToAmount((fromAmount*numberValue)/toRate);
-      }
+    };
+    type ChangeType = "fromAmount" | "toAmount" | "fromRate" | "toRate";
+    const handleChange = (type: ChangeType, value: string) => {
+      value = value.replace(/[^0-9.,]/g, '');
+      value = value.replaceAll(",", "");
+      value = value == "" ? "0" : value;
 
-    }
-    const handleChangeToRate = (value: string) => {
-      const numberValue = parseFloat(value);
-      setErrors(prevErrors => removeError("toRate", numberValue, prevErrors));
-      if(toCurrCode!=="MNT"){
-        setToRate(numberValue);
-        if (toAmount==0){
-          if (fromAmount==0 || fromRate==0) return;
-          setToAmount((fromRate*fromAmount)/numberValue);
-        }
-        else if (fromAmount==0){
-          if (fromRate==0 || toAmount==0) return;
-          setFromAmount((toAmount*numberValue)/fromRate);
-        }
-        else if (fromRate==0){
-          if (fromAmount==0 || toAmount==0) return;
-          setFromRate((numberValue*toAmount)/fromAmount);
-        }
-        else setToAmount((fromRate*fromAmount)/numberValue);
+      const fromAmt = parseFloat(fromAmount);
+      const toAmt = parseFloat(toAmount);
+      const fromRt = parseFloat(fromRate);
+      const toRt = parseFloat(toRate);
+
+      switch (type) {
+        case "fromAmount":
+          setFromAmount(value);
+          const numberfromAmount = parseFloat(value);
+          setErrors(prev => removeError(type, numberfromAmount, prev));
+          if (isNaN(numberfromAmount) || numberfromAmount === 0) return;
+          if (fromRt === 0 && toAmt > 0 && toRt > 0)
+            set("fromRate", ((toRt * toAmt) / numberfromAmount), setFromRate);
+          else if (toRt === 0 && fromRt > 0 && toAmt > 0)
+            set("toRate", ((numberfromAmount * fromRt) / toAmt), setToRate);
+          else if (toAmt === 0 && fromRt > 0 && toRt > 0)
+            set("toAmount", ((numberfromAmount * fromRt) / toRt), setToAmount);
+          else if (toAmt > 0 && fromRt > 0 && toRt > 0 )
+            set("toAmount", ((numberfromAmount * fromRt) / toRt), setToAmount);
+          break;
+        case "toAmount":
+          setToAmount(value);
+          const numbertoAmount = parseFloat(value);
+          setErrors(prev => removeError(type, numbertoAmount, prev));
+          if (isNaN(numbertoAmount) || numbertoAmount === 0) return;
+          if (fromRt === 0 && fromAmt > 0 && toRt > 0)
+            set("fromRate", ((toRt * numbertoAmount) / fromAmt), setFromRate);
+          else if (toRt === 0 && fromAmt > 0 && fromRt > 0){
+            set("toRate", ((fromAmt * fromRt) / numbertoAmount), setToRate);}
+          else if (fromAmt === 0 && fromRt > 0 && toRt > 0)
+            set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
+          else if (fromAmt>0 && fromRt > 0 && toRt > 0)
+            set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
+          break;
+        case "fromRate":
+          if (fromCurrCode !== "MNT") {
+            setFromRate(value);
+            const numberfromRate = parseFloat(value);
+            setErrors(prev => removeError(type, numberfromRate, prev));
+            if (toAmt === 0 && fromAmt > 0 && toRt > 0)
+              set("toAmount", ((fromAmt * numberfromRate) / toRt), setToAmount);
+            else if (toRt === 0 && fromAmt > 0 && toAmt > 0)
+              set("toRate", ((fromAmt * numberfromRate) / toAmt), setToRate);
+            else if (fromAmt === 0 && toAmt > 0 && toRt > 0)
+              set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
+            else if(fromAmt > 0 && toAmt > 0 && toRt > 0)
+              set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
+          }
+          else {
+            toast.error(t('ticket.editable-MNT'));
+          }
+          break;
+        case "toRate":
+          if (toCurrCode !== "MNT") {
+            setToRate(value);
+            const numbertoRate = parseFloat(value);
+            setErrors(prev => removeError(type, numbertoRate, prev));
+            if (fromAmt === 0 && toAmt !== 0 && fromRt !== 0)
+              set("fromAmount", ((toAmt * numbertoRate) / fromRt), setFromAmount);
+            else if (fromRt === 0 && fromAmt !== 0 && toAmt !== 0)
+              set("fromRate", ((numbertoRate * toAmt) / fromAmt), setFromRate);
+            else if (toAmt === 0 && fromAmt !== 0 && fromRt !== 0)
+              set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
+            else if (toAmt !== 0 && fromAmt !== 0 && fromRt !== 0 && numbertoRate !== 0)
+              set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
+          }
+          else {
+            toast.error(t('ticket.editable-MNT'));
+          }
+          break;
       }
-    }
+    };
     const handleOnPress = () =>{
-      const parse = TicketFormSchema.safeParse({fromAccount,fromAmount,fromRate,toAccount,toAmount, toRate, description, custPhone, bank: toAccount});
+      const parse = TicketFormSchema.safeParse({
+        fromAccount,
+        fromAmount: parseFloat(fromAmount),
+        fromRate: parseFloat(fromRate),
+        toAccount,
+        toAmount: parseFloat(toAmount),
+        toRate: parseFloat(toRate),
+        description,
+        custPhone,
+        bank: toAccount
+      });
       if (!parse.success) {
         setErrors( parse.error.errors as ZodError[] )
       }
@@ -258,16 +260,15 @@ export default function TicketForm(){
         password : password || otp,
         from_acc: fromAccount,
         from_curr_code: fromCurrCode,
-        from_amount: fromAmount,
-        from_rate: fromRate,
+        from_amount: parseFloat(fromAmount),
+        from_rate: parseFloat(fromRate),
         to_acc: toAccount,
         to_curr_code: toCurrCode,
-        to_amount: toAmount,
-        to_rate: toRate,
+        to_amount: parseFloat(toAmount),
+        to_rate: parseFloat(toRate),
         description: description,
         cust_phone: custPhone,
       };
-
       // @ts-ignore
       (requestTicket(body) as Promise<BogdResponse<TicketFormResponse>>)
         .then((data) => {
@@ -300,8 +301,25 @@ export default function TicketForm(){
     const handleConfirmModalClose = () => {
       setIsOpenConfirmModal(false);
     }
+    const reset = () => {
+      setFromAccount("");
+      setFromCurrCode("");
+      setFromAmount("0");
+      setFromRate("0");
+      setToAccount("");
+      setToAccountName("");
+      setToCurrCode("");
+      setToRate("0");
+      setToAmount("0");
+      setDescription("");
+      setCustPhone("");
+      setPassword("");
+      setSelectedAcct(undefined);
+      setIban("");
+      setErrors(undefined);
+    };
     return(
-      <div className="bg-background p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
+      <div className="p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
         <div className="pb-sm font-bold text-lg">
           {t("ticket.foreign-exchange")}
         </div>
@@ -335,15 +353,13 @@ export default function TicketForm(){
                   name="fromAmount"
                   label={t("ticket.transfer-amount")}
                   placeholder="0.00"
-                  type="number"
-                  value={fromAmount.toString()}
-                  // value={
-                  //   format.number(fromAmount, {
-                  //     maximumFractionDigits: 2,
-                  //   }) + (String(fromAmount).endsWith(".") ? "." : "")
-                  // }
+                  value={
+                    format.number(toNumber(fromAmount), {
+                      maximumFractionDigits: 2,
+                      }) + (fromAmount.endsWith(".") ? "." : "") + (fromAmount.endsWith(".0") ? ".0" : "")
+                  }
                   endContent={fromCurrCode}
-                  onValueChange={handleChangeFromAmount}
+                  onValueChange={(val) => handleChange("fromAmount", val)}
                   classNames={{
                     base: "grow",
                   }}
@@ -359,9 +375,12 @@ export default function TicketForm(){
                   name="fromRate"
                   label={t("ticket.rate")}
                   placeholder="0.00"
-                  type="number"
-                  value={fromRate?.toString()}
-                  onValueChange={handleChangeFromRate}
+                  value={
+                    format.number(toNumber(fromRate), {
+                      maximumFractionDigits:2,
+                      }) + (fromRate.endsWith(".") ? "." : "") + (fromRate.endsWith(".0") ? ".0" : "")
+                  }
+                  onValueChange={(val) => handleChange("fromRate", val)}
                   className="w-[100px]"
                   isInvalid={!!getError("fromRate",errors)}
                   errorMessage={
@@ -381,15 +400,11 @@ export default function TicketForm(){
               label={t("receivers-account")}
               value={iban}
               onValueChange={handleToAccountChange}
-              isInvalid={!!getError("toAccount",errors)||!!getError("bank",errors)}
+              isInvalid={!!getError("toAccount",errors) || !!getError("bank",errors)}
               errorMessage={
-                getError("toAccount", errors)
-                  ? t("invalid-iban")
-                  : getError("bank", errors)
-                  ? t("ticket.invalid-bank")
-                  : undefined
+                getError("bank", errors) ? t("ticket.invalid-bank") : t("invalid-iban")
               }
-              endContent={toAccountName.toString()}
+              endContent={isLoading ? <Spinner /> : toAccountName.toString()}
             />
             <div className="flex flex-row items-start gap-md">
               <Input
@@ -397,9 +412,12 @@ export default function TicketForm(){
                 name="toAmount"
                 label={t("ticket.receivers-amount")}
                 placeholder="0.00"
-                type="number"
-                value={toAmount.toString()}
-                onValueChange={handleChangeToAmount}
+                value={
+                  format.number(toNumber(toAmount), {
+                    maximumFractionDigits: 2,
+                    }) + (toAmount.endsWith(".") ? "." : "") + (toAmount.endsWith(".0") ? ".0" : "")
+                }
+                onValueChange={(val) => handleChange("toAmount", val)}
                 endContent={toCurrCode}
                 classNames={{
                   base: "grow",
@@ -416,9 +434,12 @@ export default function TicketForm(){
                 name="toRate"
                 label={t("ticket.rate")}
                 placeholder="0.00"
-                type="number"
-                value={toRate?.toString()}
-                onValueChange={handleChangeToRate}
+                value={
+                  format.number(toNumber(toRate), {
+                    maximumFractionDigits: 2,
+                    }) + (toRate.endsWith(".") ? "." : "") + (toRate.endsWith(".0") ? ".0" : "")
+                }
+                onValueChange={(val) => handleChange("toRate", val)}
                 className="w-[100px]"
                 isInvalid={!!getError("toRate",errors)}
                 errorMessage={
@@ -472,12 +493,12 @@ export default function TicketForm(){
             ticketFormData={{
               from_acc: fromAccount,
               from_curr_code: fromCurrCode,
-              from_amount: fromAmount,
-              from_rate: fromRate,
+              from_amount: Number(fromAmount),
+              from_rate: Number(fromRate),
               to_acc: toAccount,
               to_curr_code: toCurrCode,
-              to_amount: toAmount,
-              to_rate: toRate,
+              to_amount: Number(toAmount),
+              to_rate: Number(toRate),
               description: description,
               cust_phone: custPhone,
             }}

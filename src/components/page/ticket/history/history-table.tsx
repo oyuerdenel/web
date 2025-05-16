@@ -7,7 +7,7 @@ import SubtitledData from "@/components/atom/subtitle-data";
 import MoneySpan from "@/components/atom/money-span";
 import HistoryHeader from "./history-header";
 import { useTranslations } from "next-intl";
-import { Modal, ModalBody, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
+import { Chip, Modal, ModalBody, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
 import { useState } from "react";
 import HistoryDetailModal from "./history-detail-modal";
 export default function TicketHistoryList({
@@ -57,9 +57,9 @@ export default function TicketHistoryList({
                                         {formatIban(item.sell_acnt_code)}
                                     </TableCell>
                                     <TableCell className={`${TableWidth.status}`}>
-                                        <div className={`${item.status === "OPEN" ? "bg-default-100" : item.status === "CANCELLED" ? "bg-success-100" : "bg-default-100"} rounded-xl px-sm py-xs`}>
+                                        <Chip variant="flat" color={`${item.status === "OPEN" ? "default" : item.status === "CANCELLED" ? "danger" : "success"}`}>
                                             {item.status_name}
-                                        </div>
+                                        </Chip>
                                     </TableCell>
                                     <TableCell className={`${TableWidth.description}`}>
                                         {item.description}
@@ -69,7 +69,7 @@ export default function TicketHistoryList({
                         </>
                     ) : (
                         <TableRow>
-                            <TableCell className="h-48 text-center">{t("empty")}</TableCell>
+                            <TableCell className="h-48 text-center">{t("list-empty")}</TableCell>
                         </TableRow>
                     )
                 }
