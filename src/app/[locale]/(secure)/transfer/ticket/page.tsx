@@ -9,7 +9,7 @@ export default function Page(){
         "global"
     ]);
     return(
-        <div className="-m-sm sm:-m-md bg-content2 w-full p-lg rounded-lg">
+        <div className="w-full">
             <div className="flex flex-col sm:flex-col md:flex-row gap-md mb-lg">
                 <TicketFormTranslations/>
                 {/* <div className="basis-1/3">

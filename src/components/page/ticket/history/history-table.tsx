@@ -57,7 +57,7 @@ export default function TicketHistoryList({
                                         {formatIban(item.sell_acnt_code)}
                                     </TableCell>
                                     <TableCell className={`${TableWidth.status}`}>
-                                        <div className={`${item.status === "OPEN" ? "bg-default-100" : item.status === "CANCELLED" ? "bg-success-100" : "bg-default-100"} rounded-xl px-sm py-xs`}>
+                                        <div className={`${item.status === "OPEN" ? "bg-default-100" : item.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} rounded-xl px-sm py-xs`}>
                                             {item.status_name}
                                         </div>
                                     </TableCell>

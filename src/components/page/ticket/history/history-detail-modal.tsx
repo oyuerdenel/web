@@ -28,35 +28,59 @@ export default function HistoryDetailModal({
                     </div>
                     <Section title={t("ticket.buy")}>
                         <Row
-                            account={historyItem?.buy_acnt_code}
-                            amount={historyItem?.buy_amount}
-                            rate={historyItem?.buy_rate}
-                            currency={historyItem?.buy_curr_code}
+                            description={t("account")}
+                            value={historyItem?.buy_acnt_code}
+                        />
+                        <Row
+                            description={t("amount")}
+                            value={historyItem?.buy_amount.toString()}
+                        />
+                        <Row
+                            description={t("ticket.rate")}
+                            value={historyItem?.buy_rate.toString()}
+                        />
+                        <Row
+                            description={t("currency")}
+                            value={historyItem?.buy_curr_code}
                         />
                     </Section>
                     <Section title={t("ticket.sell")}>
                         <Row
-                            account={historyItem?.sell_acnt_code}
-                            amount={historyItem?.sell_amount}
-                            rate={historyItem?.sell_rate}
-                            currency={historyItem?.sell_curr_code}
+                            description={t("account")}
+                            value={historyItem?.sell_acnt_code}
+                        />
+                        <Row
+                            description={t("amount")}
+                            value={historyItem?.sell_amount.toString()}
+                        />
+                        <Row
+                            description={t("ticket.rate")}
+                            value={historyItem?.sell_rate.toString()}
+                        />
+                        <Row
+                            description={t("currency")}
+                            value={historyItem?.sell_curr_code}
                         />
                     </Section>
                     <Section title={t("ticket.other")}>
-                            <div className="text-right space-y-sm">
-                                <div>{t("date")}</div>
-                                <div>{t("description")}</div>
-                                <div>{t("status")}</div>
-                            </div>
-                            <div className="space-y-sm">
-                                <div>{historyItem?.deal_date}</div>
-                                <div>{historyItem?.description}</div>
-                                <div>
-                                    <span className={`${historyItem?.status === "OPEN" ? "bg-default-100" : historyItem?.status === "CANCELLED" ? "bg-success-100" : "bg-default-100"} w-auto rounded-xl px-sm py-xs`}>
+                        <div className="text-right space-y-sm">
+                            <Row
+                                description={t("date")}
+                                value={historyItem?.deal_date}
+                            />
+                            <Row
+                                description={t("description")}
+                                value={historyItem?.description}
+                            />
+                            <div className="flex flex-row gap-lg">
+                                <div className="flex basis-1/2 justify-end items-end">{t("status")}</div>
+                                <div className="flex basis-1/2">
+                                    <span className={`${historyItem?.status === "OPEN" ? "bg-default-100" : historyItem?.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} w-auto rounded-xl px-sm py-xs`}>
                                         {historyItem?.status_name}
                                     </span>
                                 </div>
                             </div>
+                        </div>
                     </Section>
                 </ModalBody>
                 <ModalFooter>
@@ -78,28 +102,18 @@ function Section({children, title}:{children:React.ReactNode, title?:string }){
                 <div className="flex-1 border-b border-gray-300 ml-sm">
                 </div>
             </div>
-            <div className="grid grid-cols-2 gap-lg py-sm">
+            <div className="text-right space-y-sm">
                 {children}
             </div>
         </>
     )
 }
-function Row({account, amount, rate, currency}:{account?:string, amount?:number, rate?:number, currency?:string}){
+function Row({description, value}:{description:string, value?:string}){
     const t = useTranslations("transfer");
     return(
-        <>
-            <div className="text-right space-y-sm">
-                <div>{t("account")}</div>
-                <div>{t("amount")}</div>
-                <div>{t("ticket.rate")}</div>
-                <div>{t("ticket.currency")}</div>
-            </div>
-            <div className="space-y-sm">
-                <div>{account}</div>
-                <div>{amount}</div>
-                <div>{rate}</div>
-                <div>{currency}</div>
-            </div>
-        </>
+        <div className="flex flex-row gap-lg">
+            <div className="flex basis-1/2 justify-end">{description}</div>
+            <div className="flex basis-1/2 justify-start">{value}</div>
+        </div>
     )
 }

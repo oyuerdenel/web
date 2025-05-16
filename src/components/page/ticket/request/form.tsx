@@ -300,7 +300,7 @@ export default function TicketForm(){
       setErrors(undefined);
     };
     return(
-      <div className="bg-background p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
+      <div className="p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
         <div className="pb-sm font-bold text-lg">
           {t("ticket.foreign-exchange")}
         </div>
