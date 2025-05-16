@@ -55,14 +55,10 @@ export default function TicketForm(){
       // eslint-disable-next-line
     }, []);
     useEffect(() => {
-      if (Number(fromAmount) > 0) {
-        setToAmount(((Number(fromAmount) * Number(fromRate)) / Number(toRate)).toString());
-      }
+      handleChange("fromAmount", fromAmount);
     }, [toAccount]);
     useEffect(() => {
-      if (Number(toAmount) > 0) {
-        setFromAmount(((Number(toAmount) / Number(fromRate)) * Number(toRate)).toString());
-      }
+      handleChange("toAmount", toAmount);
     }, [fromAccount]);
     const handleSelectionAccount = (accts: any) => {
       setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
@@ -544,12 +540,4 @@ function removeError(name: keyof TicketFormData, value:any,  errors: ZodError[] 
     return errors;
   }
   return errors?.filter(error => !error.path.includes(name));
-}
-function formatThousandString(value:string) {
-  if (typeof value !== 'string') return value;
-
-  const [intPart, fractionPart] = value.split('.');
-  const withThousand = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-
-  return fractionPart !== undefined ? `${withThousand}.${fractionPart}` : withThousand;
 }
