@@ -120,7 +120,6 @@ export default function TicketForm(){
           if (resp) {
               setToCurrCode(resp.curr_code);
               setToAccount(_iban);
-              setIsLoading(false);
               setToAccountName(resp.customer_name);
               if (resp.curr_code === "MNT") {
                 setErrors(prevErrors => removeError("toRate", 1, prevErrors));
@@ -142,7 +141,10 @@ export default function TicketForm(){
           } else if (!!e) {
             toast.error(e as string);
           }
-        });
+        })
+        .finally(()=>{
+          setIsLoading(false);
+        })
       }
     }
     const set = (
@@ -209,6 +211,9 @@ export default function TicketForm(){
             else if(fromAmt > 0 && toAmt > 0 && toRt > 0)
               set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
           }
+          else {
+            toast.error(t('ticket.editable-MNT'));
+          }
           break;
         case "toRate":
           if (toCurrCode !== "MNT") {
@@ -223,6 +228,9 @@ export default function TicketForm(){
               set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
             else if (toAmt !== 0 && fromAmt !== 0 && fromRt !== 0 && numbertoRate !== 0)
               set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
+          }
+          else {
+            toast.error(t('ticket.editable-MNT'));
           }
           break;
       }

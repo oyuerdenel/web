@@ -75,7 +75,7 @@ export default function HistoryDetailModal({
                             <div className="flex flex-row gap-lg items-center">
                                 <div className="flex basis-1/2 justify-end items-end">{t("status")}</div>
                                 <div className="flex basis-1/2">
-                                    <Chip className={`${historyItem?.status === "OPEN" ? "bg-default-100" : historyItem?.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} rounded-xl px-sm py-xs`}>
+                                    <Chip variant="flat" color={`${historyItem?.status === "OPEN" ? "default" : historyItem?.status === "CANCELLED" ? "danger" : "success"}`}>
                                         {historyItem?.status_name}
                                     </Chip>
                                 </div>
