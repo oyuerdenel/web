@@ -20,7 +20,7 @@ import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/mod
 import StepOne from "./swift-step-one";
 import StepTwo from "./swift-step-two";
 import StepThree from "./swift-step-three";
-import Stepper from "./test";
+
 
 
 const initialState: BogdResponse<any> = {
@@ -57,7 +57,7 @@ const initialFormData = {
   intermediary_bank_accNumber: '',
 };
 
-export default function SwiftForm({
+export default function SwiftFormCommingSoon({
   defaultAccount,
   onSelectionChange,
 }: Omit<SelectProps, "children"> & {
