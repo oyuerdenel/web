@@ -238,6 +238,7 @@
     "choose": "Сонгох",
     "use-intermediary-bank" : "Дамжин явах банк ашиглах",
     "close": "Хаах",
+    "back-step": "Буцах",
 
     "sender-name-required" : "Илгээгчийн нэр оруулна уу!",
     "sender-address-required" : "Илгээгчийн хаяг оруулна уу!",
@@ -255,6 +256,7 @@
     "transaction-note-required" : "Шилжүүлгийн утга оруулна уу!",
     "purpose-required" : "Ерөнхий зориулалт сонгоно уу!",
     "pursose-sub-required" : "Дэд зориулалт оруулна уу!",
+    "next": "Дараах",
     "errors": {
       "transfer-type": "1 (Банк дотроо) эсвэл 2 (банк хооронд) гэсэн утгууд хангана уу",
       "transfer-important-amount": "1 бол шилжүүлэгчийн дансны валютаар, 2 бол хүлээн авагчийн дансны валютаар",
