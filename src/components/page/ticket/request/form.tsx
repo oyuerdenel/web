@@ -44,7 +44,7 @@ export default function TicketForm(){
     const format = useFormatter();
     const updateFormatted = (val: number) => {
       return new Intl.NumberFormat("en-US", {
-        minimumFractionDigits: 2,
+        minimumFractionDigits: 10,
         maximumFractionDigits: 10,
       }).format(val);
     }
@@ -139,16 +139,16 @@ export default function TicketForm(){
       value: number,
       setFn: (val: string) => void
     ) => {
-      setFn(updateFormatted(value));
-      setErrors(prev => removeError(type, value, prev));
+      if (isFinite(value)) {
+        setFn(updateFormatted(value));
+        setErrors(prev => removeError(type, value, prev));
+      }
     };
     type ChangeType = "fromAmount" | "toAmount" | "fromRate" | "toRate";
     const handleChange = (type: ChangeType, value: string) => {
       value = value.replace(/[^0-9.,]/g, '');
-      value = value === '' ? '0' : value.replaceAll(',', '');
-
-      const numberValue = parseFloat(value);
-      setErrors(prev => removeError(type, numberValue, prev));
+      value = value.replaceAll(",", "");
+      value = value == "" ? "0" : value;
 
       const fromAmt = parseFloat(fromAmount);
       const toAmt = parseFloat(toAmount);
@@ -158,53 +158,60 @@ export default function TicketForm(){
       switch (type) {
         case "fromAmount":
           setFromAmount(value);
-          if (isNaN(numberValue) || numberValue === 0) return;
+          const numberfromAmount = parseFloat(value);
+          setErrors(prev => removeError(type, numberfromAmount, prev));
+          if (isNaN(numberfromAmount) || numberfromAmount === 0) return;
           if (fromRt === 0 && toAmt > 0 && toRt > 0)
-            set("fromRate", ((toRt * toAmt) / numberValue), setFromRate);
+            set("fromRate", ((toRt * toAmt) / numberfromAmount), setFromRate);
           else if (toRt === 0 && fromRt > 0 && toAmt > 0)
-            set("toRate", ((numberValue * fromRt) / toAmt), setToRate);
+            set("toRate", ((numberfromAmount * fromRt) / toAmt), setToRate);
           else if (toAmt === 0 && fromRt > 0 && toRt > 0)
-            set("toAmount", ((numberValue * fromRt) / toRt), setToAmount);
+            set("toAmount", ((numberfromAmount * fromRt) / toRt), setToAmount);
           else if (toAmt > 0 && fromRt > 0 && toRt > 0 )
-            set("toAmount", ((numberValue * fromRt) / toRt), setToAmount);
+            set("toAmount", ((numberfromAmount * fromRt) / toRt), setToAmount);
           break;
         case "toAmount":
           setToAmount(value);
-          if (isNaN(numberValue) || numberValue === 0) return;
+          const numbertoAmount = parseFloat(value);
+          setErrors(prev => removeError(type, numbertoAmount, prev));
+          if (isNaN(numbertoAmount) || numbertoAmount === 0) return;
           if (fromRt === 0 && fromAmt > 0 && toRt > 0)
-            set("fromRate", ((toRt * numberValue) / fromAmt), setFromRate);
-          else if (toRt === 0 && fromAmt > 0 && fromRt > 0)
-            set("toRate", ((fromAmt * fromRt) / numberValue), setToRate);
+            set("fromRate", ((toRt * numbertoAmount) / fromAmt), setFromRate);
+          else if (toRt === 0 && fromAmt > 0 && fromRt > 0){
+            set("toRate", ((fromAmt * fromRt) / numbertoAmount), setToRate);}
           else if (fromAmt === 0 && fromRt > 0 && toRt > 0)
-            set("fromAmount", ((numberValue * toRt) / fromRt), setFromAmount);
+            set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
           else if (fromAmt>0 && fromRt > 0 && toRt > 0)
-            set("fromAmount", ((numberValue * toRt) / fromRt), setFromAmount);
+            set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
           break;
         case "fromRate":
           if (fromCurrCode !== "MNT") {
             setFromRate(value);
+            const numberfromRate = parseFloat(value);
+            setErrors(prev => removeError(type, numberfromRate, prev));
             if (toAmt === 0 && fromAmt > 0 && toRt > 0)
-              set("toAmount", ((fromAmt * numberValue) / toRt), setToAmount);
+              set("toAmount", ((fromAmt * numberfromRate) / toRt), setToAmount);
             else if (toRt === 0 && fromAmt > 0 && toAmt > 0)
-              set("toRate", ((fromAmt * numberValue) / toAmt), setToRate);
+              set("toRate", ((fromAmt * numberfromRate) / toAmt), setToRate);
             else if (fromAmt === 0 && toAmt > 0 && toRt > 0)
-              set("fromAmount", ((toAmt * toRt) / numberValue), setFromAmount);
+              set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
             else if(fromAmt > 0 && toAmt > 0 && toRt > 0)
-              set("fromAmount", ((toAmt * toRt) / numberValue), setFromAmount);
+              set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
           }
           break;
         case "toRate":
           if (toCurrCode !== "MNT") {
             setToRate(value);
-            set("toRate", ((fromAmt * numberValue) / toAmt), setToRate);
+            const numbertoRate = parseFloat(value);
+            setErrors(prev => removeError(type, numbertoRate, prev));
             if (fromAmt === 0 && toAmt !== 0 && fromRt !== 0)
-              set("fromAmount", ((toAmt * numberValue) / fromRt), setFromAmount);
+              set("fromAmount", ((toAmt * numbertoRate) / fromRt), setFromAmount);
             else if (fromRt === 0 && fromAmt !== 0 && toAmt !== 0)
-              set("fromRate", ((numberValue * toAmt) / fromAmt), setFromRate);
+              set("fromRate", ((numbertoRate * toAmt) / fromAmt), setFromRate);
             else if (toAmt === 0 && fromAmt !== 0 && fromRt !== 0)
-              set("toAmount", ((fromRt * fromAmt) / numberValue), setToAmount);
-            else if (toAmt !== 0 && fromAmt !== 0 && fromRt !== 0 && numberValue !== 0)
-              set("toAmount", ((fromRt * fromAmt) / numberValue), setToAmount);
+              set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
+            else if (toAmt !== 0 && fromAmt !== 0 && fromRt !== 0 && numbertoRate !== 0)
+              set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
           }
           break;
       }
