@@ -54,6 +54,16 @@ export default function TicketForm(){
       });
       // eslint-disable-next-line
     }, []);
+    useEffect(() => {
+      if (Number(fromAmount) > 0) {
+        setToAmount(((Number(fromAmount) * Number(fromRate)) / Number(toRate)).toString());
+      }
+    }, [toAccount]);
+    useEffect(() => {
+      if (Number(toAmount) > 0) {
+        setFromAmount(((Number(toAmount) / Number(fromRate)) * Number(toRate)).toString());
+      }
+    }, [fromAccount]);
     const handleSelectionAccount = (accts: any) => {
       setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
       if (accts.length > 0){
@@ -62,12 +72,12 @@ export default function TicketForm(){
         setFromCurrCode(accts[0].currency);
         if(accts[0].currency==="MNT"){
           setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
-          handleChange("fromRate", "1");
+          setFromRate("1");
         }
         else{
           const temp = rates.find((item)=>item.curr_code === accts[0].currency);
           setErrors(prevErrors => removeError("fromRate", temp?.trans_buy, prevErrors));
-          handleChange("fromRate", temp?.trans_sell.toString() ?? "0");
+          setFromRate(temp?.trans_sell.toString() ?? "0");
         }
       }
       else{
@@ -99,6 +109,7 @@ export default function TicketForm(){
       }
     }
     const handleToAccountChange = (value: string) => {
+      setToAccountName("");
       checkBank(value);
       setErrors(prevErrors => removeError("toAccount", value, prevErrors));
       const _iban =  value;
@@ -113,11 +124,11 @@ export default function TicketForm(){
               setToAccountName(resp.customer_name);
               if (resp.curr_code === "MNT") {
                 setErrors(prevErrors => removeError("toRate", 1, prevErrors));
-                handleChange("toRate", "1");
+                setToRate("1");
               } else {
                 const temp = rates.find((item) => item.curr_code === resp.curr_code);
                 setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
-                handleChange("toRate", temp?.trans_sell.toString() ?? "0");
+                setToRate(temp?.trans_sell.toString() ?? "0");
               }
           } else {
             setToCurrCode("");
@@ -336,7 +347,7 @@ export default function TicketForm(){
                   placeholder="0.00"
                   value={
                     format.number(toNumber(fromAmount), {
-                      maximumFractionDigits: 10,
+                      maximumFractionDigits: 2,
                       }) + (fromAmount.endsWith(".") ? "." : "") + (fromAmount.endsWith(".0") ? ".0" : "")
                   }
                   endContent={fromCurrCode}
@@ -358,7 +369,7 @@ export default function TicketForm(){
                   placeholder="0.00"
                   value={
                     format.number(toNumber(fromRate), {
-                      maximumFractionDigits: 6,
+                      maximumFractionDigits:2,
                       }) + (fromRate.endsWith(".") ? "." : "") + (fromRate.endsWith(".0") ? ".0" : "")
                   }
                   onValueChange={(val) => handleChange("fromRate", val)}
@@ -395,7 +406,7 @@ export default function TicketForm(){
                 placeholder="0.00"
                 value={
                   format.number(toNumber(toAmount), {
-                    maximumFractionDigits: 10,
+                    maximumFractionDigits: 2,
                     }) + (toAmount.endsWith(".") ? "." : "") + (toAmount.endsWith(".0") ? ".0" : "")
                 }
                 onValueChange={(val) => handleChange("toAmount", val)}
@@ -417,7 +428,7 @@ export default function TicketForm(){
                 placeholder="0.00"
                 value={
                   format.number(toNumber(toRate), {
-                    maximumFractionDigits: 6,
+                    maximumFractionDigits: 2,
                     }) + (toRate.endsWith(".") ? "." : "") + (toRate.endsWith(".0") ? ".0" : "")
                 }
                 onValueChange={(val) => handleChange("toRate", val)}
@@ -533,4 +544,12 @@ function removeError(name: keyof TicketFormData, value:any,  errors: ZodError[] 
     return errors;
   }
   return errors?.filter(error => !error.path.includes(name));
+}
+function formatThousandString(value:string) {
+  if (typeof value !== 'string') return value;
+
+  const [intPart, fractionPart] = value.split('.');
+  const withThousand = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  return fractionPart !== undefined ? `${withThousand}.${fractionPart}` : withThousand;
 }
