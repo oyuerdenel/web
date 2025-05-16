@@ -7,7 +7,7 @@ import SubtitledData from "@/components/atom/subtitle-data";
 import MoneySpan from "@/components/atom/money-span";
 import HistoryHeader from "./history-header";
 import { useTranslations } from "next-intl";
-import { Modal, ModalBody, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
+import { Chip, Modal, ModalBody, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
 import { useState } from "react";
 import HistoryDetailModal from "./history-detail-modal";
 export default function TicketHistoryList({
@@ -57,9 +57,9 @@ export default function TicketHistoryList({
                                         {formatIban(item.sell_acnt_code)}
                                     </TableCell>
                                     <TableCell className={`${TableWidth.status}`}>
-                                        <div className={`${item.status === "OPEN" ? "bg-default-100" : item.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} rounded-xl px-sm py-xs`}>
+                                        <Chip className={`${item.status === "OPEN" ? "bg-default-100" : item.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} rounded-xl px-sm py-xs`}>
                                             {item.status_name}
-                                        </div>
+                                        </Chip>
                                     </TableCell>
                                     <TableCell className={`${TableWidth.description}`}>
                                         {item.description}

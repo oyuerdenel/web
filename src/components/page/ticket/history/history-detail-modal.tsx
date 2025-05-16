@@ -1,7 +1,7 @@
 "use client"
 import { TicketHistory, TicketHistoryResponse } from "@/lib/data/types"
 import { useTranslations } from "next-intl";
-import { Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, ModalProps, useDisclosure } from "@heroui/react";
+import { Chip, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, ModalProps, useDisclosure } from "@heroui/react";
 import { Children, useState } from "react";
 import { Button } from "@/components/ui/button";
 export default function HistoryDetailModal({
@@ -72,12 +72,12 @@ export default function HistoryDetailModal({
                                 description={t("description")}
                                 value={historyItem?.description}
                             />
-                            <div className="flex flex-row gap-lg">
+                            <div className="flex flex-row gap-lg items-center">
                                 <div className="flex basis-1/2 justify-end items-end">{t("status")}</div>
                                 <div className="flex basis-1/2">
-                                    <span className={`${historyItem?.status === "OPEN" ? "bg-default-100" : historyItem?.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} w-auto rounded-xl px-sm py-xs`}>
+                                    <Chip className={`${historyItem?.status === "OPEN" ? "bg-default-100" : historyItem?.status === "CANCELLED" ? "bg-danger-100" : "bg-success-100"} rounded-xl px-sm py-xs`}>
                                         {historyItem?.status_name}
-                                    </span>
+                                    </Chip>
                                 </div>
                             </div>
                         </div>
@@ -111,7 +111,7 @@ function Section({children, title}:{children:React.ReactNode, title?:string }){
 function Row({description, value}:{description:string, value?:string}){
     const t = useTranslations("transfer");
     return(
-        <div className="flex flex-row gap-lg">
+        <div className="flex flex-row gap-lg items-center">
             <div className="flex basis-1/2 justify-end">{description}</div>
             <div className="flex basis-1/2 justify-start">{value}</div>
         </div>

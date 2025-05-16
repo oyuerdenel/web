@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { TicketFormData, TicketFormSchema } from "@/types/transfer";
 import ConfirmDetail from "./confirm-detail";
+import { Spinner } from "@heroui/react";
 export default function TicketForm(){
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
@@ -36,6 +37,7 @@ export default function TicketForm(){
     const [sending, setSending] = useState(false);
     const [errorFormResponse, setErrorFormResponse]= useState("");
     const [successResponse, setSuccessResponse]= useState("");
+    const [isLoading, setIsLoading] = useState(false);
     const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [success, setSuccess] = useState(false);
@@ -111,12 +113,14 @@ export default function TicketForm(){
       const _iban =  value;
       setIban(_iban.toUpperCase());
       if (confirmIban(_iban)) {
+        setIsLoading(true)
         customerName(_iban)
         .then((rsp) => {
           const resp = processResponse(rsp) as CustomerNameResponse;
           if (resp) {
               setToCurrCode(resp.curr_code);
               setToAccount(_iban);
+              setIsLoading(false);
               setToAccountName(resp.customer_name);
               if (resp.curr_code === "MNT") {
                 setErrors(prevErrors => removeError("toRate", 1, prevErrors));
@@ -392,7 +396,7 @@ export default function TicketForm(){
               errorMessage={
                 getError("bank", errors) ? t("ticket.invalid-bank") : t("invalid-iban")
               }
-              endContent={toAccountName.toString()}
+              endContent={isLoading ? <Spinner /> : toAccountName.toString()}
             />
             <div className="flex flex-row items-start gap-md">
               <Input
