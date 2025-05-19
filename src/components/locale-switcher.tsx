@@ -14,7 +14,7 @@ export default function LocaleSwitcher(props: ButtonProps) {
   const locale = useLocale();
 
   const handleToggle = () => {
-    router.push(`${locale == "mn" ? "en" : "mn"}/${pathname}`);
+    router.push(`/${locale == "mn" ? "en" : "mn"}${pathname}`);
   };
 
   return (
