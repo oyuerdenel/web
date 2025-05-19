@@ -103,7 +103,9 @@
     "transfer-history": "Transfer History",
     "pending-transfers": "Pending Transfers",
     "iban": {
-      "calculator": "IBAN calculator"
+      "calculator": "IBAN calculator",
+      "choose-bank": "Select bank",
+      "account": "Account"
     },
     "calc": {
       "loan-amount": "Loan amount",
