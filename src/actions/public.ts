@@ -1,7 +1,13 @@
 "use server";
 import { APIS, callApi } from "@/lib/data/api.server";
 
-import { errorResponse, dataResponse, titleCase } from "@/lib/utils";
+import {
+  errorResponse,
+  dataResponse,
+  titleCase,
+  BogdError,
+  ErrorCode,
+} from "@/lib/utils";
 import {
   BankListResponse,
   Bank,
@@ -9,6 +15,10 @@ import {
   CurrencyResponse,
 } from "@/lib/data/types";
 import { ApiObject, BogdResponse } from "@/types";
+import { useAnimationFrame } from "framer-motion";
+import { Reggae_One } from "next/font/google";
+import { ApiError } from "next/dist/server/api-utils";
+import Api from "@/lib/bpay";
 
 export async function fetchExchangeRates() {
   try {
@@ -44,6 +54,29 @@ export const fetchBanks = async () => {
       bank.bank_name = titleCase(bank.bank_name);
     });
     return dataResponse(resp.data?.bank_list) as BogdResponse<Bank[]>;
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+
+export const register = async (
+  username: string,
+  regNo: string,
+  email: string
+) => {
+  try {
+    const resp = (await callApi(APIS.REGISTER, {
+      username,
+      regno: regNo,
+      email,
+    })) as ApiResponse<any>;
+    if (resp.success) {
+      return dataResponse(resp.data) as BogdResponse<object>;
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, resp.message)
+      );
+    }
   } catch (e) {
     return errorResponse(e);
   }

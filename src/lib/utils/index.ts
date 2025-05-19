@@ -182,6 +182,9 @@ const formatIban = (value: string | undefined) => {
   return parts.join(" ");
 };
 
+const regNoRegex = /^[\u0400-\u04FF\u0500-\u052FөӨүҮ]{2}[0-9]{8}$/
+
+const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/g
 /**
  *
  * @param tz +0800 format
@@ -197,7 +200,7 @@ function getLocaleNow(tz: string | undefined | null) {
   return formatInTimeZone(new Date(), tzName, "yyyy-MM-dd HH:mm:ss XXX");
 }
 
-export { ibanRegex, formatIban, getLocaleNow, calculateIbanChecksum, bankCodeToIbanCode, bogdRegex };
+export { regNoRegex, emailRegex, ibanRegex, formatIban, getLocaleNow, calculateIbanChecksum, bankCodeToIbanCode, bogdRegex };
 
 export enum ErrorCode {
   IncorrectUsernamePassword = "incorrect-username-password",

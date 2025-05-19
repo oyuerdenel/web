@@ -2,6 +2,9 @@ import { ReactNode } from "react";
 
 import { PiWarningCircleThin, PiXCircleThin, PiInfoThin } from "react-icons/pi";
 
+/**
+ * @deprecated use Alert from @heroui/react
+ */
 export default function Alert({
   children,
   icon,

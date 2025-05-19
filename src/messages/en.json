@@ -299,7 +299,7 @@
       "deal-details": "Deal details",
       "other": "other",
       "invalid-bank": "Foreign currency transactions can only be made between Bogdbank accounts.",
-      "editable-MNT":"MNT exchange rate is not editable."
+      "editable-MNT": "MNT exchange rate is not editable."
     },
     "bulk-transfer-title": "Bulk transfer name"
   },
@@ -410,5 +410,16 @@
   "town-district": "Town/District",
   "subdistrict": "Subdistrict",
   "building": "Building",
-  "door": "Door"
+  "door": "Door",
+  "registration": {
+    "username": "Username",
+    "reg-number": "ID number",
+    "email": "Email",
+    "continue": "Continue",
+    "registration": "Registration",
+    "invalid-reg-no": "Invalid ID number",
+    "invalid-email": "Invalid email",
+    "login": "Login",
+    "back": "Back"
+  }
 }

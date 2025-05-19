@@ -209,7 +209,7 @@ export default function LoginForm({
             </SubmitButton>
           </div>
           <div>
-            <Button fullWidth color={"secondary"} className="mt-2">
+            <Button fullWidth color={"secondary"} className="mt-2" as={Link} href="/register">
               {t("sign-up")}
             </Button>
           </div>
