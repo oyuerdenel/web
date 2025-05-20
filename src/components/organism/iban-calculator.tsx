@@ -25,8 +25,6 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
 
   const subData0Style = { container: "border rounded-md border-default py-sm px-md" };
 
-
-
   return <>
     <BankSelect
       name="iban_bank"
