@@ -100,7 +100,6 @@ export default function SwiftFormCommingSoon({
   };
 
   const handleOnPress = () => {
-    console.log("formData:", JSON.parse(JSON.stringify(formData)));
     const parse = SwiftFormSchema.safeParse({
       formData: {
         ...formData,
@@ -109,11 +108,9 @@ export default function SwiftFormCommingSoon({
       }
     });
     if (!parse.success) {
-      console.log("Form validation failed:", parse.error.errors);
       setErrors(parse.error.errors as ZodError[])
     }
     else {
-      console.log("Form is valid");
       setCurrentStep(prev => prev + 1)
     }
   }

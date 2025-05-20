@@ -108,6 +108,7 @@ export const APIS = {
   COUNTRY: {path: "/info/countrylist", method: "GET"},
   SWIFT_PURPOSE: {path: "/swift/purposelist", method: "GET"},
   SWIFT_FEE: { path: "/transaction/swiftcharges" },
+  
   TRANSACTION_iNTERNATIONAL: { path: "/transaction/international"},
 };
 export const url = function (api: ApiObject) {

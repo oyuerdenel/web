@@ -60,20 +60,15 @@ function StepOne({ nextStep }: StepOneProps) {
     }, []);
 
     const handleOnPress = () => {
-
-        // console.log("formData:", JSON.parse(JSON.stringify(formData)));
         const parse = SwiftFormStepOneSchema.safeParse({
             formData: {
                 ...formData,
-
             }
         });
         if (!parse.success) {
-            console.log("Form validation failed:", parse.error.errors);
             setErrors(parse.error.errors as ZodError[])
         }
         else {
-            // nextStep(parse.data);  //datagaa damjuulnaaa
             nextStep();
         }
     }
@@ -81,13 +76,11 @@ function StepOne({ nextStep }: StepOneProps) {
     const handleAccountChange = useCallback((accts: Account[], name: keyof SwiftFormStepOneData["formData"]) => {
         if (accts.length > 0) {
             const selected = accts[0];
-            console.log("selectedAcocunt", selected)
             setSelectedAcct(accts[0]);
             setFormData((prev) => ({
                 ...prev,
                 senderAccount: selected.account_iban,
             }));
-            console.log("selectedAcocunt", selected.account_name)
             setErrors((prevErrors) =>
                 removeError(name, selected.account_name, prevErrors)
             );
@@ -123,16 +116,6 @@ function StepOne({ nextStep }: StepOneProps) {
                     isRequired
                     aria-label={t("account")}
                     name="senderAccount"
-                    // isInvalid = {!!getError('formData', 'sendersName', errors)}
-                    // errorMessage={
-                    //   getError('formData', 'sendersName', errors) ? t("choose-account") : undefined
-                    // }
-                    // onSelectionChange={(accts) => {
-                    // setErrors(removeError("account", errors));
-                    //if(accts.length > 0) setSelectedAcct(accts[0]);
-                    // else setSelectedAcct(undefined)
-                    // }}
-                    // onSelectionChange={handleAccountChange}
                     selectedKeys={
                         selectedAcct
                             ? new Set([selectedAcct.account_no] as string[])
@@ -268,7 +251,6 @@ function getError(name: string, subName: string, errors: ZodError[] | undefined)
     if (!errors) return;
     return errors.find((error) =>
         JSON.stringify(error.path) === JSON.stringify([name, subName])
-        // (error.path.indexOf(name) && error.path.indexOf(subName))> -1
     )
 }
 function removeError(
@@ -276,21 +258,15 @@ function removeError(
     value: any,
     errors: ZodError[] | undefined
 ): ZodError[] | undefined {
-    // formData дотроос зөвхөн нэг талбарын схемийг салгаж авна
     const fieldSchema = z.object({
         formData: z.object({
             [name]: SwiftFormStepOneSchema.shape.formData.shape[name as keyof typeof SwiftFormStepOneSchema.shape.formData.shape],
         }),
     });
-    // зөвхөн тухайн талбарыг validate хийнэ
     const result = fieldSchema.safeParse({ formData: { [name]: value } });
-
-    // Хэрэв алдаатай байвал өмнөх алдаануудыг өөрчлөхгүй буцаана
     if (!result.success) {
         return errors;
     }
-
-    // Алдаа байхгүй бол тухайн талбартай холбоотой алдааг арилгана
     return errors?.filter(
         (error) => !(error.path[0] === "formData" && error.path[1] === name)
     );

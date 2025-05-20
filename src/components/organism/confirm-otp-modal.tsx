@@ -54,7 +54,6 @@ export default function ConfirmOtpModal({
       setLoading(true);
       requestOtp(amount)
         .then((rsp) => {
-          console.log("rsp:::::",rsp)
           return Promise.resolve(processResponse(rsp));
         })
         .then((resp: { message: string }) => {

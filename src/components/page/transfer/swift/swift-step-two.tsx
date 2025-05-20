@@ -62,7 +62,6 @@ function StepTwo({ nextStep, prevStep }: {
         fetchCountry().then((rsp) => {
             var response = processResponse(rsp) as CountryResponse;
             setCountries(response.country_list);
-            console.log("")
         });
         fetchFees().then((response) => {
             var fee = processResponse(response) as SwiftFeeResponse;
@@ -93,11 +92,8 @@ function StepTwo({ nextStep, prevStep }: {
         (keys: Selection, name: keyof SwiftFormStepTwoData["formData"]) => {
             if (keys instanceof Set) {
                 const values = Array.from(keys.values()) as string[];
-                console.log("country:", values);
-                console.log("length:", values.length)
                 if (values.length > 0) {
                     const foundCountry = countries?.find((a) => String(a.code) === values[0]);
-                    console.log("foundCountry", foundCountry)
                     if (!foundCountry) return;
                     setCountrySelected(foundCountry);
 
@@ -138,31 +134,18 @@ function StepTwo({ nextStep, prevStep }: {
     );
 
     const handleOnPress = () => {
-
-        console.log("formData:", JSON.parse(JSON.stringify(formData)));
         const parse = SwiftFormStepTwoSchema.safeParse({
             formData: {
                 ...formData,
-
             }
         });
         if (!parse.success) {
-            console.log("Form validation failed:", parse.error.errors);
             setErrors(parse.error.errors as ZodError[])
         }
         else {
             nextStep();
         }
     }
-
-    // const handleIntermediaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    //   const {name, value} = e.target;
-    //   setFormData(prevData =>({
-    //     ...prevData,
-    //     [name]: value,
-    //   }));
-    // }
-
     return (
         <>
             <h2 className="uppercase">{t("receiver")}</h2>
@@ -204,9 +187,6 @@ function StepTwo({ nextStep, prevStep }: {
                 classNames={{
                     trigger: "bg-content2 w-352 min-w-[352px]",
                 }}
-                // selectedKeys={countrySelected
-                //   ? new Set([countrySelected.name] as string[])
-                //   : []}
                 selectorIcon={<LuArrowDown size={"1rem"} />}
                 isLoading={!countries}
                 onSelectionChange={(keys) => handleCountryChange(keys, "country")}
@@ -258,9 +238,6 @@ function StepTwo({ nextStep, prevStep }: {
                 value={formData.feeMethod}
                 aria-label={`select account`}
                 placeholder={t("choose")}
-                // selectedKeys={feeSelected
-                //   ? new Set([feeSelected.description] as string[])
-                //   : []}
                 classNames={{
                     trigger: "bg-content2 w-352 min-w-[352px]",
                 }}
@@ -336,8 +313,6 @@ function StepTwo({ nextStep, prevStep }: {
                     />
                 </div>
             </CollapsibleTriggered>
-            {/* <button onClick={prevStep}>Back</button>
-            <button onClick={nextStep}>Next</button> */}
             <div className="flex flex-row gap-sm">
                 <Button onPress={prevStep}>{t("back-step")}</Button>
                 <Button className="flex-1" color="primary" onPress={handleOnPress}>{t("next")}</Button>

@@ -37,7 +37,7 @@ import Separator from "@/components/atom/separator";
 import { getSession } from 'next-auth/react'
 import { fetchCountry, fetchFees, fetchPurpose, fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
-import { AuthError, BogdError, processResponse, ErrorCode } from "@/lib/utils";
+import { AuthError, BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
 import { LuArrowDown } from "react-icons/lu";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { ExchangeRate } from "@/lib/data/types";
@@ -131,26 +131,23 @@ export default function SwiftForm({
 
 
   const handleOnPress = () => {
-    console.log("formData:", JSON.parse(JSON.stringify(formData)));
     const parse = SwiftFormSchema.safeParse({
       formData: {
         ...formData,
       }
     });
     if (!parse.success) {
-      console.log("Form validation failed:", parse.error.errors);
       setErrors(parse.error.errors as ZodError[])
     }
     else {
-      console.log("Form is valid");
       setIsOpen(true);
     }
   }
-  const formatNumber = (num: string): string => {
-    return num
-      .replace(/\D/g, '')  
-      .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  };
+  // const formatNumber = (num: string): string => {
+  //   return num
+  //     .replace(/\D/g, '')
+  //     .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  // };
 
   const requiredFields = Object.entries(SwiftFormSchema.shape.formData.shape)
     .filter(([_, schema]) => !("isOptional" in schema && schema.isOptional()))
@@ -169,7 +166,7 @@ export default function SwiftForm({
     //   setFormData(prevData => ({
     //     ...prevData,
     //     transferAmount: formatted,
-  
+
     //   }));
     // }
     if (requiredFields.includes(name as keyof SwiftFormData["formData"])) {
@@ -185,7 +182,6 @@ export default function SwiftForm({
       [name]: value,
     }));
   }
-
   useEffect(() => {
     getSession().then(session => {
       if (session?.user) {
@@ -232,21 +228,14 @@ export default function SwiftForm({
       }));
     }
   }
-
-
   const handleAccountChange = useCallback((accts: Account[], name: keyof SwiftFormData["formData"]) => {
     if (accts.length > 0) {
       const selected = accts[0];
-      console.log("selectedAcocunt", selected)
       setSelectedAcct(accts[0]);
       setFormData((prev) => ({
         ...prev,
         senderAccount: selected.account_iban,
       }));
-      // console.log("selectedAcocunt", selected.account_name)
-      // setErrors((prevErrors) =>
-      //   removeError(name, selected.account_name, prevErrors)
-      // );
     }
     else setSelectedAcct(undefined);
   }, []);
@@ -271,9 +260,6 @@ export default function SwiftForm({
     },
     [countries]
   );
-
-
-
   const handleFeeChange = useCallback(
     (keys: Selection, name: keyof SwiftFormData["formData"]) => {
       if (keys instanceof Set) {
@@ -296,16 +282,12 @@ export default function SwiftForm({
     },
     [fees]
   );
-
-
-
   const handlePurposeChange = useCallback(
     (keys: Selection, name: keyof SwiftFormData["formData"]) => {
       if (keys instanceof Set) {
         const values = Array.from(keys.values()) as string[];
         if (values.length > 0) {
           const foundPurpose = purpose.find((a) => String(a.id) === values[0]);
-          console.log("foundPurpose:", foundPurpose)
           if (!foundPurpose) return;
           setPurposeSelected(foundPurpose);
 
@@ -330,7 +312,6 @@ export default function SwiftForm({
           const foundPurposeCode = purposeCode.find((a) => String(a.id) === values[0]);
           if (!foundPurposeCode) return;
           setPurposeCodeSelected(foundPurposeCode);
-
           setFormData((prev) => ({
             ...prev,
             subPurpose: String(foundPurposeCode.id),
@@ -347,47 +328,35 @@ export default function SwiftForm({
 
   const handleReset = () => {
     setFormData(initialFormData);
-    // setSelectedAcct(undefined);
-    // setCountrySelected(new Set());
     setCountrySelected(undefined);
     setFeeSelected(undefined);
     setPurposeSelected(undefined);
     setPurposeCodeSelected(undefined);
-    console.log("defaultAcccccccccccc:", defaultAcc)
-    // setSelectedAcct(defaultAcc)
-    if (selectedAcct?.is_default == false) {
-      console.log("selectedAccttttttt:", selectedAcct)
-    }
-
-
-
   };
 
 
   const handleSend = (password: string, otp?: string) => {
-    console.log("orj bnuuuuuuuuuuuuuu")
-    // setSending(true);
     const body = {
       password: password || otp,
-      sender_phone: formData.sendersPhone, //zuv
-      curr_code: formData.fromCurrCode, //zuv
-      rbank_swift: String(formData.swiftCode), //zuv
-      purpose: formData.generalPurpose, // ner avaad bn id avna
+      sender_phone: formData.sendersPhone,
+      curr_code: formData.fromCurrCode,
+      rbank_swift: String(formData.swiftCode),
+      purpose: formData.generalPurpose,
       sub_purpose: formData.subPurpose,
-      description: formData.transactionNote, //zuv
-      sender_name: formData.sendersName,//zuv
-      ruser_address: formData.receiversAddress,//zuv
-      rbank_name: formData.bankName,//zuv
-      sender_email: formData.sendersEmail, //zuv
-      amount: Number(formData.transferAmount),//zuv
-      ruser_name: formData.receiversName,//zuv
-      transfer_date: formData.transactionDate, //zuv
-      rbank_address: formData.bankAddress, //zuv
-      country_code: formData.country,//ner yvaad bn code yvuul
-      sender_address: formData.sendersAddress,//zuv
-      ruser_account: String(formData.accountNo),//zuv
-      sender_account: formData.senderAccount,//zuv
-      charges: formData.feeMethod,// string ner bish id too
+      description: formData.transactionNote,
+      sender_name: formData.sendersName,
+      ruser_address: formData.receiversAddress,
+      rbank_name: formData.bankName,
+      sender_email: formData.sendersEmail,
+      amount: Number(formData.transferAmount),
+      ruser_name: formData.receiversName,
+      transfer_date: formData.transactionDate,
+      rbank_address: formData.bankAddress,
+      country_code: formData.country,
+      sender_address: formData.sendersAddress,
+      ruser_account: String(formData.accountNo),
+      sender_account: formData.senderAccount,
+      charges: formData.feeMethod,
       rbank_branch: formData.bankBranch,
       rbank_code: formData.bankCode,
       ibank_swift: formData.intermediary_swift_code,
@@ -399,9 +368,7 @@ export default function SwiftForm({
     (requestSwiftInternational(body) as Promise<BogdResponse<SendMoneySwiftResponse>>)
       .then((rsp) => {
         const data = processResponse(rsp) as BogdResponse<SendMoneySwiftResponse>
-        console.log("hariu harah:", data.message)
         setSuccessResponse(String(data.message));
-        // setIsOpen(false);
         setSuccess(true);
         setIsOpenResultModal(true);
         handleReset();
@@ -409,10 +376,8 @@ export default function SwiftForm({
       }).catch((e) => {
         if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
           setErrors(e.data);
-          // setIsOpen(false);
         }
         else if (e instanceof Error) {
-          console.log("eniig uzii:", e.message)
           setErrorFormResponse(e.message);
           toast.error(e.message);
         } else if (!!e) {
@@ -420,19 +385,14 @@ export default function SwiftForm({
           toast.error(e as string);
         }
       })
-    // .finally(() => {
-    //   setSending(false);
-    // });
   }
   const handleConfirmModalClose = () => {
     setIsOpen(false);
   }
-
   const resultModal = () => {
     setIsOpenResultModal(false);
     setIsOpen(false);
   }
-
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -443,16 +403,6 @@ export default function SwiftForm({
               isRequired
               aria-label={t("account")}
               name="senderAccount"
-              // isInvalid = {!!getError('formData', 'sendersName', errors)}
-              // errorMessage={
-              //   getError('formData', 'sendersName', errors) ? t("choose-account") : undefined
-              // }
-              // onSelectionChange={(accts) => {
-              // setErrors(removeError("account", errors));
-              //if(accts.length > 0) setSelectedAcct(accts[0]);
-              // else setSelectedAcct(undefined)
-              // }}
-              // onSelectionChange={handleAccountChange}
               selectedKeys={
                 selectedAcct
                   ? new Set([selectedAcct.account_no] as string[])
@@ -461,6 +411,19 @@ export default function SwiftForm({
               onSelectionChange={(keys) => handleAccountChange(keys, "senderAccount")}
               classNames={{
                 base: "grow",
+              }}
+            />
+            <Input
+              isDisabled
+              label={t("available-balance")}
+              value={
+                formatNumber(selectedAcct?.avail_balance ?? 0) +
+                ` ${selectedAcct?.currency ?? ""}`
+              }
+              classNames={{
+                base: "flex-none w-40",
+                input: "text-end",
+                label: "origin-top-right ps-2.5"
               }}
             />
           </div>
@@ -882,8 +845,6 @@ export default function SwiftForm({
               {t("transfer")}
             </Button>
           </div>
-
-
         </div>
         <ConfirmOtpModal
           isOpen={isOpen}
@@ -936,11 +897,6 @@ export default function SwiftForm({
           isOpen={isOpenResultModal}
           success={success}
           onClose={resultModal}
-        // onClose={() => {
-        //   setIsOpenResultModal(false);
-        //   handleConfirmModalClose;
-        //   // handleReset();
-        // }}
         >
           {success && (
             <ResponseSuccess
@@ -973,12 +929,8 @@ function getError(name: string, subName: string, errors: ZodError[] | undefined)
   if (!errors) return;
   return errors.find((error) =>
     JSON.stringify(error.path) === JSON.stringify([name, subName])
-    // (error.path.indexOf(name) && error.path.indexOf(subName))> -1
   )
 }
-
-//   return tmpErrors;
-// }
 function Subtitle({ children }: { children: ReactNode }) {
   return (
     <span className="text-content6 text-sm font-medium">
@@ -1015,21 +967,15 @@ function removeError(
   value: any,
   errors: ZodError[] | undefined
 ): ZodError[] | undefined {
-  // formData дотроос зөвхөн нэг талбарын схемийг салгаж авна
   const fieldSchema = z.object({
     formData: z.object({
       [name]: SwiftFormSchema.shape.formData.shape[name as keyof typeof SwiftFormSchema.shape.formData.shape],
     }),
   });
-  // зөвхөн тухайн талбарыг validate хийнэ
   const result = fieldSchema.safeParse({ formData: { [name]: value } });
-
-  // Хэрэв алдаатай байвал өмнөх алдаануудыг өөрчлөхгүй буцаана
   if (!result.success) {
     return errors;
   }
-
-  // Алдаа байхгүй бол тухайн талбартай холбоотой алдааг арилгана
   return errors?.filter(
     (error) => !(error.path[0] === "formData" && error.path[1] === name)
   );

@@ -37,9 +37,9 @@ const initialFormData = {
     subPurpose: '',
     fromCurrCode: '',
 };
-function StepThree({prevStep, nextStep}:{
+function StepThree({ prevStep, nextStep }: {
     prevStep: () => void,
-    nextStep : () => void
+    nextStep: () => void
 }) {
     const t = useTranslations("transfer");
     const [selectedAcct, setSelectedAcct] = useState(
@@ -86,9 +86,9 @@ function StepThree({prevStep, nextStep}:{
         }));
 
         if (requiredFields.includes(name as keyof SwiftFormStepThreeData["formData"])) {
-          setErrors(prevErrors =>
-            removeError(name as keyof SwiftFormStepThreeData["formData"], parsedValue, prevErrors)
-          );
+            setErrors(prevErrors =>
+                removeError(name as keyof SwiftFormStepThreeData["formData"], parsedValue, prevErrors)
+            );
         }
 
     };
@@ -108,7 +108,6 @@ function StepThree({prevStep, nextStep}:{
                 const values = Array.from(keys.values()) as string[];
                 if (values.length > 0) {
                     const foundPurpose = purpose.find((a) => String(a.id) === values[0]);
-                    console.log("foundPurpose:", foundPurpose)
                     if (!foundPurpose) return;
                     setPurposeSelected(foundPurpose);
 
@@ -116,9 +115,9 @@ function StepThree({prevStep, nextStep}:{
                         ...prev,
                         generalPurpose: String(foundPurpose.id),
                     }));
-                      setErrors((prevErrors) =>
+                    setErrors((prevErrors) =>
                         removeError(name, foundPurpose.name, prevErrors)
-                      );
+                    );
                 }
                 setSelected(keys as Set<number>);
             }
@@ -138,9 +137,9 @@ function StepThree({prevStep, nextStep}:{
                         ...prev,
                         subPurpose: String(foundPurposeCode.id),
                     }));
-                      setErrors((prevErrors) =>
+                    setErrors((prevErrors) =>
                         removeError(name, foundPurposeCode.name, prevErrors)
-                      );
+                    );
                 }
                 setSelected(keys as Set<number>);
             }
@@ -148,24 +147,21 @@ function StepThree({prevStep, nextStep}:{
         [purposeCode]
     );
     const handleOnPress = () => {
-                
-                console.log("formData:", JSON.parse(JSON.stringify(formData)));
-                const parse = SwiftFormStepThreeSchema.safeParse({
-                  formData: {
-                    ...formData,
-            
-                  }
-                });
-                if (!parse.success) {
-                  console.log("Form validation failed:", parse.error.errors);
-                  setErrors(parse.error.errors as ZodError[])
-                }
-                else {
-                    nextStep();
-                    // setIsOpen(true);
-                    
-                }
-              }
+        const parse = SwiftFormStepThreeSchema.safeParse({
+            formData: {
+                ...formData,
+
+            }
+        });
+        if (!parse.success) {
+            setErrors(parse.error.errors as ZodError[])
+        }
+        else {
+            nextStep();
+            // setIsOpen(true);
+
+        }
+    }
 
 
     return (
@@ -181,12 +177,12 @@ function StepThree({prevStep, nextStep}:{
                     value={formData.transferAmount.toString()}
                     autoComplete="off"
                     type="number"
-                isInvalid={!!getError('formData', 'transferAmount', errors)}
-                errorMessage={
-                    getError('formData', 'transferAmount', errors)
-                        ? t("transfer-amount-required")
-                        : undefined
-                }
+                    isInvalid={!!getError('formData', 'transferAmount', errors)}
+                    errorMessage={
+                        getError('formData', 'transferAmount', errors)
+                            ? t("transfer-amount-required")
+                            : undefined
+                    }
                 />
                 <CurrencySelect
                     onSelectionChange={handleSelectionFromCurrency}
@@ -206,12 +202,12 @@ function StepThree({prevStep, nextStep}:{
                 autoComplete="off"
                 type="date"
                 min={new Date().toISOString().split("T")[0]}
-            isInvalid={!!getError('formData', 'transactionDate', errors)}
-            errorMessage={
-                getError('formData', 'transactionDate', errors)
-                    ? t("transaction-date-required")
-                    : undefined
-            }
+                isInvalid={!!getError('formData', 'transactionDate', errors)}
+                errorMessage={
+                    getError('formData', 'transactionDate', errors)
+                        ? t("transaction-date-required")
+                        : undefined
+                }
             />
 
             <Input
@@ -221,12 +217,12 @@ function StepThree({prevStep, nextStep}:{
                 onChange={handleChange}
                 value={formData.transactionNote}
                 autoComplete="off"
-            isInvalid={!!getError('formData', 'transactionNote', errors)}
-            errorMessage={
-                getError('formData', 'transactionNote', errors)
-                    ? t("transaction-note-required")
-                    : undefined
-            }
+                isInvalid={!!getError('formData', 'transactionNote', errors)}
+                errorMessage={
+                    getError('formData', 'transactionNote', errors)
+                        ? t("transaction-note-required")
+                        : undefined
+                }
             />
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("purpose")}</h2>
@@ -235,20 +231,17 @@ function StepThree({prevStep, nextStep}:{
                 name="generalPurpose"
                 aria-label={`select account`}
                 placeholder={t("choose")}
-                // selectedKeys={purposeSelected
-                //   ? new Set([purposeSelected.name] as string[])
-                //   : []}
                 classNames={{
                     trigger: "bg-content2 w-352 min-w-[352px]",
                 }}
                 onSelectionChange={(keys) => handlePurposeChange(keys, "generalPurpose")}
                 isLoading={!purpose}
-            isInvalid={!!getError('formData', 'generalPurpose', errors)}
-            errorMessage={
-                getError('formData', 'generalPurpose', errors)
-                    ? t("purpose-required")
-                    : undefined
-            }
+                isInvalid={!!getError('formData', 'generalPurpose', errors)}
+                errorMessage={
+                    getError('formData', 'generalPurpose', errors)
+                        ? t("purpose-required")
+                        : undefined
+                }
             >
                 {Array.isArray(purpose) ? purpose.map((item) => (
                     <SelectItem key={String(item.id)}>
@@ -261,9 +254,6 @@ function StepThree({prevStep, nextStep}:{
                 name="subPurpose"
                 placeholder={t("choose")}
                 aria-label={`select account`}
-                // selectedKeys={purposeCodeSelected
-                //   ? new Set([purposeCodeSelected.name] as string[])
-                //   : []}
                 isLoading={!purposeCode}
                 classNames={{
                     trigger: "bg-content2 w-352 min-w-[352px]",
@@ -271,12 +261,12 @@ function StepThree({prevStep, nextStep}:{
                 selectorIcon={<LuArrowDown size={"1rem"} />}
                 onSelectionChange={(keys) => handlePurposeCodeChange(keys, "subPurpose")}
 
-            isInvalid={!!getError('formData', 'subPurpose', errors)}
-            errorMessage={
-                getError('formData', 'subPurpose', errors)
-                    ? t("pursose-sub-required")
-                    : undefined
-            }
+                isInvalid={!!getError('formData', 'subPurpose', errors)}
+                errorMessage={
+                    getError('formData', 'subPurpose', errors)
+                        ? t("pursose-sub-required")
+                        : undefined
+                }
             >
                 {Array.isArray(purposeCode)
                     ? purposeCode.map((code) => (
@@ -303,7 +293,7 @@ function StepThree({prevStep, nextStep}:{
                 />
             </CollapsibleTriggered>
             <div className="flex flex-row gap-sm">
-               
+
                 <Button onPress={prevStep}>{t("back-step")}</Button>
                 <Button
                     className="flex-1"
@@ -313,7 +303,6 @@ function StepThree({prevStep, nextStep}:{
                     {t("transfer")}
                 </Button>
             </div>
-            {/* <button onClick={nextStep}>Next</button> */}
         </>
     );
 }
@@ -327,36 +316,29 @@ type ZodError = {
     exact: boolean;
     message: string;
     path: string[];
-  };
-  
-  function getError(name: string, subName: string, errors: ZodError[] | undefined) {
+};
+
+function getError(name: string, subName: string, errors: ZodError[] | undefined) {
     if (!errors) return;
     return errors.find((error) =>
-      JSON.stringify(error.path) === JSON.stringify([name, subName])
-      // (error.path.indexOf(name) && error.path.indexOf(subName))> -1
+        JSON.stringify(error.path) === JSON.stringify([name, subName])
     )
-  }
+}
 function removeError(
     name: keyof SwiftFormStepThreeData["formData"],
     value: any,
     errors: ZodError[] | undefined
-  ): ZodError[] | undefined {
-    // formData дотроос зөвхөн нэг талбарын схемийг салгаж авна
+): ZodError[] | undefined {
     const fieldSchema = z.object({
-      formData: z.object({
-        [name]: SwiftFormStepThreeSchema.shape.formData.shape[name as keyof typeof SwiftFormStepThreeSchema.shape.formData.shape],
-      }),
+        formData: z.object({
+            [name]: SwiftFormStepThreeSchema.shape.formData.shape[name as keyof typeof SwiftFormStepThreeSchema.shape.formData.shape],
+        }),
     });
-    // зөвхөн тухайн талбарыг validate хийнэ
     const result = fieldSchema.safeParse({ formData: { [name]: value } });
-  
-    // Хэрэв алдаатай байвал өмнөх алдаануудыг өөрчлөхгүй буцаана
     if (!result.success) {
-      return errors;
+        return errors;
     }
-  
-    // Алдаа байхгүй бол тухайн талбартай холбоотой алдааг арилгана
     return errors?.filter(
-      (error) => !(error.path[0] === "formData" && error.path[1] === name)
+        (error) => !(error.path[0] === "formData" && error.path[1] === name)
     );
-  }
+}

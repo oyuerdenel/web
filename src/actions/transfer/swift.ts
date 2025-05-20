@@ -54,7 +54,6 @@ export const fetchFees = async () => {
 };
 export type SendMoneySwiftResponse = {};
 export async function requestSwiftInternational(body: SendMoneySwiftRequestBody) {
-  console.log("bodyyy:", body)
   const parse = SwiftFormSchema.safeParse({
     formData: {
       senderAccount: body.sender_account,
@@ -78,8 +77,6 @@ export async function requestSwiftInternational(body: SendMoneySwiftRequestBody)
   });
 
   if (!parse.success) {
-    console.log("Validation amjiltgui!");
-    console.log("aldaanuud:", parse.error.errors);
     return errorResponse(new BogdError(ErrorCode.ValidationError, parse.error.errors));
   }
   const session = await getServerSession(authOptions);
