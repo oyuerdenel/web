@@ -52,6 +52,7 @@ import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 
 
+
 const initialState: BogdResponse<any> = {
   error: null,
   data: null,
@@ -73,7 +74,7 @@ const initialFormData = {
   bankBranch: '',
   country: '',
   feeMethod: 0,
-  transferAmount: 0,
+  transferAmount: '',
   transactionDate: '',
   transactionNote: '',
   generalPurpose: '',
@@ -87,11 +88,11 @@ const initialFormData = {
 };
 
 export default function SwiftForm({
-  defaultAccount,
+  defaultAcc,
   onSelectionChange,
 }: Omit<SelectProps, "children"> & {
   value?: string
-  defaultAccount?: string;
+  defaultAcc?: string;
 }
 ) {
   const t = useTranslations("transfer");
@@ -126,35 +127,14 @@ export default function SwiftForm({
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
   const [successResponse, setSuccessResponse] = useState("");
   const [formData, setFormData] = useState(initialFormData);
-  const [currentStep, setCurrentStep] = useState(1);
-  // const nextStep = () => setCurrentStep(prev => prev + 1);
-  const prevStep = () => setCurrentStep(prev => prev - 1);
-  const nextStep = () => {
-    console.log("formData:", JSON.parse(JSON.stringify(formData)));
-    const parse = SwiftFormSchema.safeParse({
-      formData: {
-        ...formData,
-        transferAmount: Number(formData.transferAmount)
 
-      }
-    });
-    if (!parse.success) {
-      console.log("Form validation failed:", parse.error.errors);
-      setErrors(parse.error.errors as ZodError[])
-    }
-    else {
-      console.log("orohgui bnuu")
-      setCurrentStep(prev => prev + 1);
-    }
-  }
+
 
   const handleOnPress = () => {
     console.log("formData:", JSON.parse(JSON.stringify(formData)));
     const parse = SwiftFormSchema.safeParse({
       formData: {
         ...formData,
-        transferAmount: Number(formData.transferAmount)
-
       }
     });
     if (!parse.success) {
@@ -166,6 +146,12 @@ export default function SwiftForm({
       setIsOpen(true);
     }
   }
+  const formatNumber = (num: string): string => {
+    return num
+      .replace(/\D/g, '')  
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  };
+
   const requiredFields = Object.entries(SwiftFormSchema.shape.formData.shape)
     .filter(([_, schema]) => !("isOptional" in schema && schema.isOptional()))
     .map(([key]) => key as keyof SwiftFormData["formData"]);
@@ -176,14 +162,21 @@ export default function SwiftForm({
     setFormData(prevData => ({
       ...prevData,
       [name]: parsedValue,
-    }));
 
+    }));
+    // if (name === "transferAmount") {
+    //   const formatted = formatNumber(value);
+    //   setFormData(prevData => ({
+    //     ...prevData,
+    //     transferAmount: formatted,
+  
+    //   }));
+    // }
     if (requiredFields.includes(name as keyof SwiftFormData["formData"])) {
       setErrors(prevErrors =>
         removeError(name as keyof SwiftFormData["formData"], parsedValue, prevErrors)
       );
     }
-
   };
   const handleIntermediaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -208,7 +201,6 @@ export default function SwiftForm({
     fetchCountry().then((rsp) => {
       var response = processResponse(rsp) as CountryResponse;
       setCountries(response.country_list);
-      console.log("")
     });
 
     fetchPurpose().then((response) => {
@@ -251,10 +243,10 @@ export default function SwiftForm({
         ...prev,
         senderAccount: selected.account_iban,
       }));
-      console.log("selectedAcocunt", selected.account_name)
-      setErrors((prevErrors) =>
-        removeError(name, selected.account_name, prevErrors)
-      );
+      // console.log("selectedAcocunt", selected.account_name)
+      // setErrors((prevErrors) =>
+      //   removeError(name, selected.account_name, prevErrors)
+      // );
     }
     else setSelectedAcct(undefined);
   }, []);
@@ -262,14 +254,10 @@ export default function SwiftForm({
     (keys: Selection, name: keyof SwiftFormData["formData"]) => {
       if (keys instanceof Set) {
         const values = Array.from(keys.values()) as string[];
-        console.log("country:", values);
-        console.log("length:", values.length)
         if (values.length > 0) {
           const foundCountry = countries?.find((a) => String(a.code) === values[0]);
-          console.log("foundCountry", foundCountry)
           if (!foundCountry) return;
           setCountrySelected(foundCountry);
-
           setFormData((prev) => ({
             ...prev,
             country: foundCountry.name,
@@ -359,13 +347,23 @@ export default function SwiftForm({
 
   const handleReset = () => {
     setFormData(initialFormData);
-    setSelectedAcct(undefined);
+    // setSelectedAcct(undefined);
+    // setCountrySelected(new Set());
+    setCountrySelected(undefined);
+    setFeeSelected(undefined);
+    setPurposeSelected(undefined);
+    setPurposeCodeSelected(undefined);
+    console.log("defaultAcccccccccccc:", defaultAcc)
+    // setSelectedAcct(defaultAcc)
+    if (selectedAcct?.is_default == false) {
+      console.log("selectedAccttttttt:", selectedAcct)
+    }
+
 
 
   };
-  const handleOnModalSubmit = () => {
 
-  }
+
   const handleSend = (password: string, otp?: string) => {
     console.log("orj bnuuuuuuuuuuuuuu")
     // setSending(true);
@@ -373,20 +371,21 @@ export default function SwiftForm({
       password: password || otp,
       sender_phone: formData.sendersPhone, //zuv
       curr_code: formData.fromCurrCode, //zuv
-      rbank_swift: formData.swiftCode, //zuv
+      rbank_swift: String(formData.swiftCode), //zuv
       purpose: formData.generalPurpose, // ner avaad bn id avna
+      sub_purpose: formData.subPurpose,
       description: formData.transactionNote, //zuv
       sender_name: formData.sendersName,//zuv
       ruser_address: formData.receiversAddress,//zuv
       rbank_name: formData.bankName,//zuv
       sender_email: formData.sendersEmail, //zuv
-      amount: formData.transferAmount,//zuv
+      amount: Number(formData.transferAmount),//zuv
       ruser_name: formData.receiversName,//zuv
       transfer_date: formData.transactionDate, //zuv
       rbank_address: formData.bankAddress, //zuv
       country_code: formData.country,//ner yvaad bn code yvuul
       sender_address: formData.sendersAddress,//zuv
-      ruser_account: formData.accountNo,//zuv
+      ruser_account: String(formData.accountNo),//zuv
       sender_account: formData.senderAccount,//zuv
       charges: formData.feeMethod,// string ner bish id too
       rbank_branch: formData.bankBranch,
@@ -397,12 +396,11 @@ export default function SwiftForm({
       ibank_iban: formData.intermediary_bank_accNumber,
       ibank_address: formData.intermediary_bank_address,
     };
-
-    // @ts-ignore
     (requestSwiftInternational(body) as Promise<BogdResponse<SendMoneySwiftResponse>>)
-      .then((data) => {
-        const rsp = processResponse(data) as SendMoneySwiftResponse;
-        // setSuccessResponse(rsp.message);
+      .then((rsp) => {
+        const data = processResponse(rsp) as BogdResponse<SendMoneySwiftResponse>
+        console.log("hariu harah:", data.message)
+        setSuccessResponse(String(data.message));
         // setIsOpen(false);
         setSuccess(true);
         setIsOpenResultModal(true);
@@ -414,6 +412,7 @@ export default function SwiftForm({
           // setIsOpen(false);
         }
         else if (e instanceof Error) {
+          console.log("eniig uzii:", e.message)
           setErrorFormResponse(e.message);
           toast.error(e.message);
         } else if (!!e) {
@@ -428,7 +427,12 @@ export default function SwiftForm({
   const handleConfirmModalClose = () => {
     setIsOpen(false);
   }
-  
+
+  const resultModal = () => {
+    setIsOpenResultModal(false);
+    setIsOpen(false);
+  }
+
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -537,6 +541,7 @@ export default function SwiftForm({
             placeholder=" "
             onChange={handleChange}
             value={formData.swiftCode}
+            type="number"
             autoComplete="off"
             isInvalid={!!getError('formData', 'swiftCode', errors)}
             errorMessage={
@@ -552,6 +557,7 @@ export default function SwiftForm({
             placeholder=" "
             onChange={handleChange}
             value={formData.accountNo}
+            type="number"
             autoComplete="off"
             isInvalid={!!getError('formData', 'accountNo', errors)}
             errorMessage={
@@ -599,9 +605,9 @@ export default function SwiftForm({
             classNames={{
               trigger: "bg-content2 w-352 min-w-[352px]",
             }}
-            // selectedKeys={countrySelected
-            //   ? new Set([countrySelected.name] as string[])
-            //   : []}
+            selectedKeys={countrySelected
+              ? new Set([countrySelected.code] as string[])
+              : []}
             selectorIcon={<LuArrowDown size={"1rem"} />}
             isLoading={!countries}
             onSelectionChange={(keys) => handleCountryChange(keys, "country")}
@@ -653,9 +659,9 @@ export default function SwiftForm({
             value={formData.feeMethod}
             aria-label={`select account`}
             placeholder={t("choose")}
-            // selectedKeys={feeSelected
-            //   ? new Set([feeSelected.description] as string[])
-            //   : []}
+            selectedKeys={feeSelected
+              ? new Set([feeSelected.charge_id.toString()] as string[])
+              : []}
             classNames={{
               trigger: "bg-content2 w-352 min-w-[352px]",
             }}
@@ -740,7 +746,7 @@ export default function SwiftForm({
               label={t("ticket.transfer-amount")}
               placeholder="0.00"
               onChange={handleChange}
-              value={formData.transferAmount.toString()}
+              value={formData.transferAmount}
               autoComplete="off"
               type="number"
               isInvalid={!!getError('formData', 'transferAmount', errors)}
@@ -797,9 +803,9 @@ export default function SwiftForm({
             name="generalPurpose"
             aria-label={`select account`}
             placeholder={t("choose")}
-            // selectedKeys={purposeSelected
-            //   ? new Set([purposeSelected.name] as string[])
-            //   : []}
+            selectedKeys={purposeSelected
+              ? new Set([purposeSelected.id.toString()] as string[])
+              : []}
             classNames={{
               trigger: "bg-content2 w-352 min-w-[352px]",
             }}
@@ -823,9 +829,9 @@ export default function SwiftForm({
             name="subPurpose"
             placeholder={t("choose")}
             aria-label={`select account`}
-            // selectedKeys={purposeCodeSelected
-            //   ? new Set([purposeCodeSelected.name] as string[])
-            //   : []}
+            selectedKeys={purposeCodeSelected
+              ? new Set([purposeCodeSelected.id.toString()] as string[])
+              : []}
             isLoading={!purposeCode}
             classNames={{
               trigger: "bg-content2 w-352 min-w-[352px]",
@@ -865,10 +871,9 @@ export default function SwiftForm({
             />
           </CollapsibleTriggered>
           <div className="flex flex-row gap-sm">
-            {/* <Button onPress={handleReset} className="self-start">
-                              {t("clear")}
-                            </Button> */}
-            <Button onPress={prevStep}>{t("back-step")}</Button>
+            <Button onPress={handleReset} className="self-start">
+              {t("clear")}
+            </Button>
             <Button
               className="flex-1"
               color="primary"
@@ -930,9 +935,13 @@ export default function SwiftForm({
           size="sm"
           isOpen={isOpenResultModal}
           success={success}
-          onClose={() => {
-            setIsOpenResultModal(false)
-          }}>
+          onClose={resultModal}
+        // onClose={() => {
+        //   setIsOpenResultModal(false);
+        //   handleConfirmModalClose;
+        //   // handleReset();
+        // }}
+        >
           {success && (
             <ResponseSuccess
               title={t("success")}
