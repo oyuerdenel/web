@@ -17,6 +17,7 @@ import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/mod
 import { TicketFormData, TicketFormSchema } from "@/types/transfer";
 import ConfirmDetail from "./confirm-detail";
 import { Spinner } from "@heroui/react";
+import { FiEdit2 } from "react-icons/fi";
 export default function TicketForm(){
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
@@ -371,9 +372,11 @@ export default function TicketForm(){
                   }
                 />
                 <Input
-                  isRequired
                   name="fromRate"
-                  label={t("ticket.rate")}
+                  label={fromCurrCode!=="MNT" ? <EditableIcon/> : t("ticket.rate")}
+                  classNames={{
+                    label:"w-full pr-md"
+                  }}
                   placeholder="0.00"
                   value={
                     format.number(toNumber(fromRate), {
@@ -388,6 +391,7 @@ export default function TicketForm(){
                     ? t("enter-amount")
                     : undefined
                   }
+                  isDisabled={fromCurrCode==="MNT"}
                 />
               </div>
             </div>
@@ -430,9 +434,11 @@ export default function TicketForm(){
                 }
               />
               <Input
-                isRequired
                 name="toRate"
-                label={t("ticket.rate")}
+                label={toCurrCode!=="MNT" ? <EditableIcon/> : t("ticket.rate")}
+                classNames={{
+                  label:"w-full pr-md",
+                }}
                 placeholder="0.00"
                 value={
                   format.number(toNumber(toRate), {
@@ -447,6 +453,7 @@ export default function TicketForm(){
                   ? t("enter-amount")
                   : undefined
                 }
+                isDisabled={toCurrCode==="MNT"}
               />
             </div>
           </div>
@@ -552,4 +559,13 @@ function removeError(name: keyof TicketFormData, value:any,  errors: ZodError[] 
     return errors;
   }
   return errors?.filter(error => !error.path.includes(name));
+}
+function EditableIcon(){
+  const t = useTranslations("transfer");
+  return(
+    <div className="flex flex-row justify-between">
+      <div>{t("ticket.rate")}</div>
+      <div><FiEdit2 className="h-4 w-4" /></div>
+    </div>
+  )
 }
