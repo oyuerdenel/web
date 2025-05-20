@@ -489,5 +489,6 @@ export type SendMoneySwiftRequestBody = {
   ruser_account?: string;
   sender_account?: string;
   rbank_code?: string;
+  sub_purpose?: string;
 };
 
