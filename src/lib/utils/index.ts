@@ -132,18 +132,20 @@ export function confirmIban(value: string | undefined) {
   return remainder === 1n;
 }
 
-
 function calculateIbanChecksum(countryCode: string, bban: string): string {
   // Step 1: Move country code + "00" to the end
   const rearranged = bban + countryCode.toUpperCase() + "00";
 
   // Step 2: Replace letters with numbers (A=10, B=11, ..., Z=35)
-  const converted = rearranged.split('').map(char => {
-    if (/[A-Z]/.test(char)) {
-      return (char.charCodeAt(0) - 55).toString();
-    }
-    return char;
-  }).join('');
+  const converted = rearranged
+    .split("")
+    .map((char) => {
+      if (/[A-Z]/.test(char)) {
+        return (char.charCodeAt(0) - 55).toString();
+      }
+      return char;
+    })
+    .join("");
 
   // Step 3: Calculate (converted number) mod 97
   // Important: number can be too large, so do mod step-by-step
@@ -154,16 +156,16 @@ function calculateIbanChecksum(countryCode: string, bban: string): string {
 
   // Step 4: Calculate checksum
   const checksum = 98 - remainder;
-  return checksum.toString().padStart(2, '0');
+  return checksum.toString().padStart(2, "0");
 }
 
 const bankCodeToIbanCode = (bankCode?: string) => {
   if (!bankCode) return "0000";
-  let trimmed = bankCode.replace(/0+$/, '');
+  let trimmed = bankCode.replace(/0+$/, "");
 
   // Pad with leading zeros to make it 4 characters long
-  return trimmed.padStart(4, '0');
-}
+  return trimmed.padStart(4, "0");
+};
 
 const formatIban = (value: string | undefined) => {
   if (!value) return value;
@@ -182,9 +184,9 @@ const formatIban = (value: string | undefined) => {
   return parts.join(" ");
 };
 
-const regNoRegex = /^[\u0400-\u04FF\u0500-\u052FөӨүҮ]{2}[0-9]{8}$/
+const regNoRegex = /^[\u0400-\u04FF\u0500-\u052FөӨүҮ]{2}[0-9]{8}$/;
 
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/g
+const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/g;
 /**
  *
  * @param tz +0800 format
@@ -200,7 +202,16 @@ function getLocaleNow(tz: string | undefined | null) {
   return formatInTimeZone(new Date(), tzName, "yyyy-MM-dd HH:mm:ss XXX");
 }
 
-export { regNoRegex, emailRegex, ibanRegex, formatIban, getLocaleNow, calculateIbanChecksum, bankCodeToIbanCode, bogdRegex };
+export {
+  regNoRegex,
+  emailRegex,
+  ibanRegex,
+  formatIban,
+  getLocaleNow,
+  calculateIbanChecksum,
+  bankCodeToIbanCode,
+  bogdRegex,
+};
 
 export enum ErrorCode {
   IncorrectUsernamePassword = "incorrect-username-password",
@@ -261,7 +272,7 @@ export function errorResponse(error: any): BogdResponse<any> {
 }
 
 export function toNumber(num: string) {
-  return +num.replaceAll(",", "");
+  return +num.replace(/[^0-9.\-]+/, "");
 }
 
 export function dataResponse<Type>(

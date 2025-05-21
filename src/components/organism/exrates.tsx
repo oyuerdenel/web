@@ -8,6 +8,7 @@ import { Key, useEffect, useState } from "react";
 import { Input, Tab, Tabs } from "@heroui/react";
 import { toNumber } from "@/lib/utils";
 import MoneySpan from "../atom/money-span";
+import NumberInput from "../atom/number-input";
 
 export default function ExchangesRates({
   exrates,
@@ -103,53 +104,50 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       : rate?.trans_sell
     : 1;
 
+  const [sellMNT, setSellMNT] = useState(0 as number | undefined);
+  const [buyMNT, setBuyMNT] = useState(0 as number | undefined);
+  const [sellCur, setSellCur] = useState(0 as number | undefined);
+  const [buyCur, setBuyCur] = useState(0 as number | undefined);
+
   useEffect(() => {
     if (lastEntered == "mnt") {
       handleChangeMNT(sellMNT);
     } else if (lastEntered == "cur") {
       handleChangeCur(sellCur);
     } else {
-      setSellCur("0");
-      setBuyCur("0");
-      setSellMNT("0");
-      setBuyMNT("0");
+      setSellCur(0);
+      setBuyCur(0);
+      setSellMNT(0);
+      setBuyMNT(0);
     }
     // eslint-disable-next-line
   }, [rate, tab]);
 
   const [lastEntered, setLastEntered] = useState(null as string | null);
 
-  const [sellMNT, setSellMNT] = useState("0");
-  const [buyMNT, setBuyMNT] = useState("0");
-  const [sellCur, setSellCur] = useState("0");
-  const [buyCur, setBuyCur] = useState("0");
 
-  const handleChangeMNT = (value: string) => {
-    value = value
-      .replaceAll(/[^0-9.,']/g, '')
+  const handleChangeMNT = (value: number | undefined) => {
+    console.log("handleChangeMNT", value);
     setSellMNT(value);
     setBuyMNT(value);
     setLastEntered("mnt");
 
-    value = value.replaceAll(",", "");
-    value = value == "" ? "0" : value;
-    if (value == "0" && sellRate == 0) setSellCur("");
-    else setSellCur(formatter.format(+value / sellRate));
+    value = !value ? 0 : value;
+    if (value == 0 && sellRate == 0) setSellCur(0);
+    else setSellCur(value / sellRate);
 
-    if (value == "0" && buyRate == 0) setBuyCur("");
-    else setBuyCur(formatter.format(+value / buyRate));
+    if (value == 0 && buyRate == 0) setBuyCur(0);
+    else setBuyCur(value / buyRate);
   };
-  const handleChangeCur = (value: string) => {
-    value = value
-      .replaceAll(/[^0-9.,']/g, '')
+  const handleChangeCur = (value: number | undefined) => {
+    console.log("handleChangeCur", value);
     setSellCur(value);
     setBuyCur(value);
     setLastEntered("cur");
 
-    value = value.replaceAll(",", "");
-    value = value == "" ? "0" : value;
-    setSellMNT(formatter.format(+value * sellRate));
-    setBuyMNT(formatter.format(+value * buyRate));
+    value = value == undefined ? 0 : value;
+    setSellMNT(value * sellRate);
+    setBuyMNT(value * buyRate);
   };
 
   return (
@@ -160,13 +158,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       </div>
       <div className="flex flex-col">
         <div>
-          <Input
+          <NumberInput
             classNames={{ input: "text-end" }}
-            value={
-              format.number(toNumber(sellMNT), {
-                maximumFractionDigits: 2,
-              }) + (sellMNT.endsWith(".") ? "." : "") + (sellMNT.endsWith(".0") ? ".0" : "")
-            }
+            value={sellMNT}
             onValueChange={handleChangeMNT}
             endContent={
               <div className="pointer-events-none flex items-center">
@@ -178,13 +172,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
           />
         </div>
         <div>
-          <Input
+          <NumberInput
             classNames={{ input: "text-end" }}
-            value={
-              format.number(toNumber(buyMNT), {
-                maximumFractionDigits: 2,
-              }) + (buyMNT.endsWith(".") ? "." : "") + (buyMNT.endsWith(".0") ? ".0" : "")
-            }
+            value={buyMNT}
             onValueChange={handleChangeMNT}
             endContent={
               <div className="pointer-events-none flex items-center">
@@ -228,13 +218,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
       </div>
       <div className="flex flex-col">
         <div>
-          <Input
+          <NumberInput
             classNames={{ input: "text-end" }}
-            value={
-              format.number(toNumber(sellCur), {
-                maximumFractionDigits: 2,
-              }) + (sellCur.endsWith(".") ? "." : "") + (sellCur.endsWith(".0") ? ".0" : "")
-            }
+            value={sellCur}
             onValueChange={handleChangeCur}
             endContent={
               rate?.curr_code && (
@@ -248,13 +234,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
           />
         </div>
         <div>
-          <Input
+          <NumberInput
             classNames={{ input: "text-end" }}
-            value={
-              format.number(toNumber(buyCur), {
-                maximumFractionDigits: 2,
-              }) + (buyCur.endsWith(".") ? "." : "") + (buyCur.endsWith(".0") ? ".0" : "")
-            }
+            value={buyCur}
             onValueChange={handleChangeCur}
             endContent={
               rate?.curr_code && (
