@@ -60,7 +60,7 @@ export const SwiftFormSchema = z.object({
     receiversAddress: z.string().trim().min(1, "Required"),
     country: z.string().trim().min(1, "Required"),
     feeMethod: z.number().min(1, "Required"),
-    transferAmount: z.number().positive(),
+    transferAmount: z.string().trim().min(1, "Required"),
     fromCurrCode: z.string().trim().min(1, "Required"),
     transactionDate: z.string().trim().min(1, "Required"),
     transactionNote: z.string().trim().min(1, "Required"),

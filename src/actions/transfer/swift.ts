@@ -67,7 +67,7 @@ export async function requestSwiftInternational(body: SendMoneySwiftRequestBody)
       receiversAddress: body.ruser_address,
       country: body.country_code,
       feeMethod: body.charges,
-      transferAmount: body.amount,
+      transferAmount: String(body.amount),
       fromCurrCode: body.curr_code,
       transactionDate: body.transfer_date,
       transactionNote: body.description,

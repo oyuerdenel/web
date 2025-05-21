@@ -253,6 +253,7 @@
     "transfer-amount-required" : "Шилжүүлгийн дүн 0-ээс их байх ёстой!",
     "currency-code-required" : "Валют сонгоно уу!",
     "transaction-date-required" : "Шилжүүлэг хийх огноо сонгоно уу!",
+    "insufficient balance": "Үлдэгдэл хүрэлцэхгүй байна",
     "transaction-note-required" : "Шилжүүлгийн утга оруулна уу!",
     "purpose-required" : "Ерөнхий зориулалт сонгоно уу!",
     "pursose-sub-required" : "Дэд зориулалт оруулна уу!",

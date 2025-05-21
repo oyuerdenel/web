@@ -50,6 +50,7 @@ import { SwiftFormData, SwiftFormSchema, SwiftFormStepOneSchema, SwiftFormStepTw
 import z from 'zod';
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import { useExchangeRates } from "@/components/context/ex-rates";
 
 
 
@@ -95,6 +96,8 @@ export default function SwiftForm({
   defaultAcc?: string;
 }
 ) {
+
+  const { convert } = useExchangeRates();
   const t = useTranslations("transfer");
   // const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [errors, setErrors] = useState<ZodError[] | undefined>(undefined);
@@ -120,6 +123,8 @@ export default function SwiftForm({
   const [rateSelected, setRateSelected] = useState(undefined as ExchangeRate | undefined);
   const [purposeCodeSelected, setPurposeCodeSelected] = useState(undefined as PurposeItemCode | undefined);
 
+  const [amountError, setAmountError] = useState(false);
+  const [selectedAccCurrCode, setselectedAccCurrCode] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
@@ -143,11 +148,11 @@ export default function SwiftForm({
       setIsOpen(true);
     }
   }
-  // const formatNumber = (num: string): string => {
-  //   return num
-  //     .replace(/\D/g, '')
-  //     .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  // };
+  const formatMoney = (num: string): string => {
+    return num
+      .replace(/\D/g, '')
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  };
 
   const requiredFields = Object.entries(SwiftFormSchema.shape.formData.shape)
     .filter(([_, schema]) => !("isOptional" in schema && schema.isOptional()))
@@ -159,16 +164,17 @@ export default function SwiftForm({
     setFormData(prevData => ({
       ...prevData,
       [name]: parsedValue,
-
     }));
-    // if (name === "transferAmount") {
-    //   const formatted = formatNumber(value);
-    //   setFormData(prevData => ({
-    //     ...prevData,
-    //     transferAmount: formatted,
-
-    //   }));
-    // }
+    if (name === "transferAmount") {
+      const availBalance = selectedAcct?.avail_balance;
+      const formatted = formatMoney(value);
+      const money = formatted.replace(/,/g, "");
+      (availBalance !== undefined && availBalance < Number(money)) ? setAmountError(true) : setAmountError(false);
+      setFormData(prevData => ({
+        ...prevData,
+        transferAmount: formatted,
+      }));
+    }
     if (requiredFields.includes(name as keyof SwiftFormData["formData"])) {
       setErrors(prevErrors =>
         removeError(name as keyof SwiftFormData["formData"], parsedValue, prevErrors)
@@ -222,6 +228,7 @@ export default function SwiftForm({
   const handleSelectionFromCurrency = (value: Selection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
+      const money = formData.transferAmount.replace(/,/g, "");
       setFormData((prev) => ({
         ...prev,
         fromCurrCode: String(temp_currency),
@@ -232,6 +239,7 @@ export default function SwiftForm({
     if (accts.length > 0) {
       const selected = accts[0];
       setSelectedAcct(accts[0]);
+      setselectedAccCurrCode(selected.currency);
       setFormData((prev) => ({
         ...prev,
         senderAccount: selected.account_iban,
@@ -711,12 +719,15 @@ export default function SwiftForm({
               onChange={handleChange}
               value={formData.transferAmount}
               autoComplete="off"
-              type="number"
-              isInvalid={!!getError('formData', 'transferAmount', errors)}
+              // type="number"
+            
+              isInvalid={amountError || !!getError('formData', 'transferAmount', errors)}
               errorMessage={
-                getError('formData', 'transferAmount', errors)
-                  ? t("transfer-amount-required")
-                  : undefined
+                amountError
+                  ? t("insufficient balance")
+                  : getError('formData', 'transferAmount', errors)
+                    ? t("transfer-amount-required")
+                    : undefined
               }
             />
             <CurrencySelect
