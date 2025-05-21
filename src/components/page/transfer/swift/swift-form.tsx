@@ -30,6 +30,7 @@ import {
   SelectItem,
   Select,
   SelectProps,
+  Tooltip,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import AccountSelect from "../account-select";
@@ -38,7 +39,7 @@ import { getSession } from 'next-auth/react'
 import { fetchCountry, fetchFees, fetchPurpose, fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
 import { AuthError, BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
-import { LuArrowDown } from "react-icons/lu";
+import { LuArrowDown, LuRefreshCw } from "react-icons/lu";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { ExchangeRate } from "@/lib/data/types";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
@@ -51,6 +52,7 @@ import z from 'zod';
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useExchangeRates } from "@/components/context/ex-rates";
+import HeaderButton from "@/components/molecules/header-button";
 
 
 
@@ -89,24 +91,16 @@ const initialFormData = {
 };
 
 export default function SwiftForm({
-  defaultAcc,
-  onSelectionChange,
 }: Omit<SelectProps, "children"> & {
-  value?: string
-  defaultAcc?: string;
 }
 ) {
 
-  const { convert } = useExchangeRates();
+  const { convertBuy } = useExchangeRates();
   const t = useTranslations("transfer");
-  // const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [errors, setErrors] = useState<ZodError[] | undefined>(undefined);
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
-  // const [response, formAction] = useFormState(requestSwift, initialState);
-  const [mobile, setMobile] = useState('');
-  const [email, setEmail] = useState('');
   const [countries, setCountries] = useState(undefined as CountryItem[] | undefined);
   const [purpose, setPurpose] = useState([] as PurposeItem[]);
   const [purposeCode, setPurposeCode] = useState([] as PurposeItemCode[]);
@@ -125,8 +119,10 @@ export default function SwiftForm({
 
   const [amountError, setAmountError] = useState(false);
   const [selectedAccCurrCode, setselectedAccCurrCode] = useState("");
+  const [currCode, setCurrCode] = useState("");
+  const [moneyFormat, setMoneyFormat] = useState("");
+
   const [isOpen, setIsOpen] = useState(false);
-  const [sending, setSending] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
   const [success, setSuccess] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
@@ -154,6 +150,8 @@ export default function SwiftForm({
       .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   };
 
+  const availBalance = selectedAcct?.avail_balance;
+
   const requiredFields = Object.entries(SwiftFormSchema.shape.formData.shape)
     .filter(([_, schema]) => !("isOptional" in schema && schema.isOptional()))
     .map(([key]) => key as keyof SwiftFormData["formData"]);
@@ -166,10 +164,17 @@ export default function SwiftForm({
       [name]: parsedValue,
     }));
     if (name === "transferAmount") {
-      const availBalance = selectedAcct?.avail_balance;
       const formatted = formatMoney(value);
       const money = formatted.replace(/,/g, "");
-      (availBalance !== undefined && availBalance < Number(money)) ? setAmountError(true) : setAmountError(false);
+      setMoneyFormat(money);
+      const result = convertBuy(Number(money), currCode, selectedAccCurrCode);
+
+      currCode === "MNT" 
+      ? ((availBalance !== undefined && availBalance < Number(money)) 
+        ? setAmountError(true) : setAmountError(false)) 
+      : ((result !== undefined && result > Number(availBalance)) 
+        ? setAmountError(true) : setAmountError(false))
+
       setFormData(prevData => ({
         ...prevData,
         transferAmount: formatted,
@@ -228,7 +233,10 @@ export default function SwiftForm({
   const handleSelectionFromCurrency = (value: Selection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
-      const money = formData.transferAmount.replace(/,/g, "");
+      setCurrCode(String(temp_currency));
+      const result = convertBuy(Number(moneyFormat), String(temp_currency), selectedAccCurrCode);
+      (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
+      
       setFormData((prev) => ({
         ...prev,
         fromCurrCode: String(temp_currency),
@@ -246,6 +254,10 @@ export default function SwiftForm({
       }));
     }
     else setSelectedAcct(undefined);
+
+    const result = convertBuy(Number(moneyFormat), currCode, selectedAccCurrCode);
+      (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
+
   }, []);
   const handleCountryChange = useCallback(
     (keys: Selection, name: keyof SwiftFormData["formData"]) => {
@@ -401,6 +413,12 @@ export default function SwiftForm({
     setIsOpenResultModal(false);
     setIsOpen(false);
   }
+
+   const handleRefreshToken = useCallback(() => {
+     
+    }, []);
+
+
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
