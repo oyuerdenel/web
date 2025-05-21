@@ -272,7 +272,7 @@ export function errorResponse(error: any): BogdResponse<any> {
 }
 
 export function toNumber(num: string) {
-  return +num.replace(/[^0-9.\-]+/, "");
+  return parseFloat(num.replace(/[^0-9.\-]+/g, ""));
 }
 
 export function dataResponse<Type>(

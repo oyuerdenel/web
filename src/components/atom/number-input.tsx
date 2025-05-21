@@ -24,8 +24,6 @@ export default function NumberInput({ onValueChange, value, format, ...props }: 
 
   const handleValueChange = (v: string) => {
     const numberV = v == "" ? undefined : toNumber(v);
-
-
     setInternalValue(numberV == undefined ? "" : format(numberV) + (v.endsWith(".") ? "." : "") + (v.endsWith(".0") ? ".0" : ""));
     onValueChange(numberV);
   }
