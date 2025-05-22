@@ -48,7 +48,6 @@ import ChooseAccountBook from "./choose-account-book";
 import CollapsibleTriggered, {
   OnOpenChanged,
 } from "@/components/molecules/collapsible-triggered";
-import { fetchBanks } from "@/actions/public";
 import Details from "./details";
 import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
