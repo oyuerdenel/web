@@ -19,15 +19,16 @@ import ConfirmDetail from "./confirm-detail";
 import { Spinner } from "@heroui/react";
 import { FiEdit2 } from "react-icons/fi";
 import { LOCAL_CURR } from "@/global";
+import NumberInput from "@/components/atom/number-input";
 export default function TicketForm(){
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
-    const [fromAmount, setFromAmount] = useState(("0" as string));
-    const [fromRate, setFromRate] = useState(("0" as string));
+    const [fromAmount, setFromAmount] = useState(0);
+    const [fromRate, setFromRate] = useState(0);
     const [toAccount, setToAccount]=useState(("" as string));
     const [toCurrCode, setToCurrCode] = useState(("" as string));
-    const [toAmount, setToAmount] = useState(("0" as string));
-    const [toRate, setToRate] = useState(("0" as string));
+    const [toAmount, setToAmount] = useState(0);
+    const [toRate, setToRate] = useState(0);
     const [password, setPassword]=useState(("" as string));
     const [description, setDescription] = useState(("" as string));
     const [custPhone, setCustPhone]=useState(("" as string));
@@ -72,12 +73,12 @@ export default function TicketForm(){
         setFromCurrCode(accts[0].currency);
         if(accts[0].currency===LOCAL_CURR){
           setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
-          setFromRate("1");
+          setFromRate(1);
         }
         else{
           const temp = rates.find((item)=>item.curr_code === accts[0].currency);
           setErrors(prevErrors => removeError("fromRate", temp?.trans_buy, prevErrors));
-          setFromRate(temp?.trans_sell.toString() ?? "0");
+          setFromRate(temp?.trans_sell ?? 0);
         }
       }
       else{
@@ -125,11 +126,11 @@ export default function TicketForm(){
               setToAccountName(resp.customer_name);
               if (resp.curr_code === LOCAL_CURR) {
                 setErrors(prevErrors => removeError("toRate", 1, prevErrors));
-                setToRate("1");
+                setToRate(1);
               } else {
                 const temp = rates.find((item) => item.curr_code === resp.curr_code);
                 setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
-                setToRate(temp?.trans_sell.toString() ?? "0");
+                setToRate(temp?.trans_sell ?? 0);
               }
           } else {
             setToCurrCode("");
@@ -152,66 +153,54 @@ export default function TicketForm(){
     const set = (
       type: ChangeType,
       value: number,
-      setFn: (val: string) => void
+      setFn: (val: number) => void
     ) => {
       if (isFinite(value)) {
-        setFn(updateFormatted(value));
+        setFn(value);
         setErrors(prev => removeError(type, value, prev));
       }
     };
     type ChangeType = "fromAmount" | "toAmount" | "fromRate" | "toRate";
-    const handleChange = (type: ChangeType, value: string) => {
-      value = value.replace(/[^0-9.,]/g, '');
-      value = value.replaceAll(",", "");
-      value = value == "" ? "0" : value;
-
-      const fromAmt = parseFloat(fromAmount);
-      const toAmt = parseFloat(toAmount);
-      const fromRt = parseFloat(fromRate);
-      const toRt = parseFloat(toRate);
-
+    const handleChange = (type: ChangeType, value: number) => {
       switch (type) {
         case "fromAmount":
           setFromAmount(value);
-          const numberfromAmount = parseFloat(value);
-          setErrors(prev => removeError(type, numberfromAmount, prev));
-          if (isNaN(numberfromAmount) || numberfromAmount === 0) return;
-          if (fromRt === 0 && toAmt > 0 && toRt > 0)
-            set("fromRate", ((toRt * toAmt) / numberfromAmount), setFromRate);
-          else if (toRt === 0 && fromRt > 0 && toAmt > 0)
-            set("toRate", ((numberfromAmount * fromRt) / toAmt), setToRate);
-          else if (toAmt === 0 && fromRt > 0 && toRt > 0)
-            set("toAmount", ((numberfromAmount * fromRt) / toRt), setToAmount);
-          else if (toAmt > 0 && fromRt > 0 && toRt > 0 )
-            set("toAmount", ((numberfromAmount * fromRt) / toRt), setToAmount);
+          setErrors(prev => removeError(type, value, prev));
+          if (isNaN(value) || value === 0) return;
+          if (fromRate === 0 && toAmount > 0 && toRate > 0)
+            set("fromRate", ((toRate * toAmount) / value), setFromRate);
+          else if (toRate === 0 && fromRate > 0 && toAmount > 0)
+            set("toRate", ((value * fromRate) / toAmount), setToRate);
+          else if (toAmount === 0 && fromRate > 0 && toRate > 0)
+            set("toAmount", ((value * fromRate) / toRate), setToAmount);
+          else if (toAmount > 0 && fromRate > 0 && toRate > 0 )
+            set("toAmount", ((value * fromRate) / toRate), setToAmount);
           break;
         case "toAmount":
           setToAmount(value);
-          const numbertoAmount = parseFloat(value);
-          setErrors(prev => removeError(type, numbertoAmount, prev));
-          if (isNaN(numbertoAmount) || numbertoAmount === 0) return;
-          if (fromRt === 0 && fromAmt > 0 && toRt > 0)
-            set("fromRate", ((toRt * numbertoAmount) / fromAmt), setFromRate);
-          else if (toRt === 0 && fromAmt > 0 && fromRt > 0){
-            set("toRate", ((fromAmt * fromRt) / numbertoAmount), setToRate);}
-          else if (fromAmt === 0 && fromRt > 0 && toRt > 0)
-            set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
-          else if (fromAmt>0 && fromRt > 0 && toRt > 0)
-            set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
+          setErrors(prev => removeError(type, value, prev));
+          if (isNaN(value) || value === 0) return;
+          if (fromRate === 0 && fromAmount > 0 && toRate > 0)
+            set("fromRate", ((toRate * value) / fromAmount), setFromRate);
+          else if (toRate === 0 && fromAmount > 0 && fromRate > 0){
+            set("toRate", ((fromAmount * fromRate) / value), setToRate);}
+          else if (fromAmount === 0 && fromRate > 0 && toRate > 0)
+            set("fromAmount", ((value * toRate) / fromRate), setFromAmount);
+          else if (fromAmount>0 && fromRate > 0 && toRate > 0)
+            set("fromAmount", ((value * toRate) / fromRate), setFromAmount);
           break;
         case "fromRate":
           if (fromCurrCode !== LOCAL_CURR) {
             setFromRate(value);
-            const numberfromRate = parseFloat(value);
-            setErrors(prev => removeError(type, numberfromRate, prev));
-            if (toAmt === 0 && fromAmt > 0 && toRt > 0)
-              set("toAmount", ((fromAmt * numberfromRate) / toRt), setToAmount);
-            else if (toRt === 0 && fromAmt > 0 && toAmt > 0)
-              set("toRate", ((fromAmt * numberfromRate) / toAmt), setToRate);
-            else if (fromAmt === 0 && toAmt > 0 && toRt > 0)
-              set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
-            else if(fromAmt > 0 && toAmt > 0 && toRt > 0)
-              set("fromAmount", ((toAmt * toRt) / numberfromRate), setFromAmount);
+            setErrors(prev => removeError(type, value, prev));
+            if (toAmount === 0 && fromAmount > 0 && toRate > 0)
+              set("toAmount", ((fromAmount * value) / toRate), setToAmount);
+            else if (toRate === 0 && fromAmount > 0 && toAmount > 0)
+              set("toRate", ((fromAmount * value) / toAmount), setToRate);
+            else if (fromAmount === 0 && toAmount > 0 && toRate > 0)
+              set("fromAmount", ((toAmount * toRate) / value), setFromAmount);
+            else if(fromAmount > 0 && toAmount > 0 && toRate > 0)
+              set("fromAmount", ((toAmount * toRate) / value), setFromAmount);
           }
           else {
             toast.error(t('ticket.editable-MNT'));
@@ -220,16 +209,15 @@ export default function TicketForm(){
         case "toRate":
           if (toCurrCode !== LOCAL_CURR) {
             setToRate(value);
-            const numbertoRate = parseFloat(value);
-            setErrors(prev => removeError(type, numbertoRate, prev));
-            if (fromAmt === 0 && toAmt !== 0 && fromRt !== 0)
-              set("fromAmount", ((toAmt * numbertoRate) / fromRt), setFromAmount);
-            else if (fromRt === 0 && fromAmt !== 0 && toAmt !== 0)
-              set("fromRate", ((numbertoRate * toAmt) / fromAmt), setFromRate);
-            else if (toAmt === 0 && fromAmt !== 0 && fromRt !== 0)
-              set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
-            else if (toAmt !== 0 && fromAmt !== 0 && fromRt !== 0 && numbertoRate !== 0)
-              set("toAmount", ((fromRt * fromAmt) / numbertoRate), setToAmount);
+            setErrors(prev => removeError(type, value, prev));
+            if (fromAmount === 0 && toAmount !== 0 && fromRate !== 0)
+              set("fromAmount", ((toAmount * value) / fromRate), setFromAmount);
+            else if (fromRate === 0 && fromAmount !== 0 && toAmount !== 0)
+              set("fromRate", ((value * toAmount) / fromAmount), setFromRate);
+            else if (toAmount === 0 && fromAmount !== 0 && fromRate !== 0)
+              set("toAmount", ((fromRate * fromAmount) / value), setToAmount);
+            else if (toAmount !== 0 && fromAmount !== 0 && fromRate !== 0 && value !== 0)
+              set("toAmount", ((fromRate * fromAmount) / value), setToAmount);
           }
           else {
             toast.error(t('ticket.editable-MNT'));
@@ -240,11 +228,11 @@ export default function TicketForm(){
     const handleOnPress = () =>{
       const parse = TicketFormSchema.safeParse({
         fromAccount,
-        fromAmount: parseFloat(fromAmount),
-        fromRate: parseFloat(fromRate),
+        fromAmount,
+        fromRate,
         toAccount,
-        toAmount: parseFloat(toAmount),
-        toRate: parseFloat(toRate),
+        toAmount,
+        toRate,
         description,
         custPhone,
         bank: toAccount
@@ -262,12 +250,12 @@ export default function TicketForm(){
         password : password || otp,
         from_acc: fromAccount,
         from_curr_code: fromCurrCode,
-        from_amount: parseFloat(fromAmount),
-        from_rate: parseFloat(fromRate),
+        from_amount: fromAmount,
+        from_rate: fromRate,
         to_acc: toAccount,
         to_curr_code: toCurrCode,
-        to_amount: parseFloat(toAmount),
-        to_rate: parseFloat(toRate),
+        to_amount: toAmount,
+        to_rate: toRate,
         description: description,
         cust_phone: custPhone,
       };
@@ -306,13 +294,13 @@ export default function TicketForm(){
     const reset = () => {
       setFromAccount("");
       setFromCurrCode("");
-      setFromAmount("0");
-      setFromRate("0");
+      setFromAmount(0);
+      setFromRate(0);
       setToAccount("");
       setToAccountName("");
       setToCurrCode("");
-      setToRate("0");
-      setToAmount("0");
+      setToRate(0);
+      setToAmount(0);
       setDescription("");
       setCustPhone("");
       setPassword("");
@@ -351,17 +339,13 @@ export default function TicketForm(){
                 }
               />
               <div className="flex flex-row gap-md">
-                <Input
+                <NumberInput
                   name="fromAmount"
                   label={t("ticket.transfer-amount")}
                   placeholder="0.00"
-                  value={
-                    format.number(toNumber(fromAmount), {
-                      maximumFractionDigits: 2,
-                      }) + (fromAmount.endsWith(".") ? "." : "") + (fromAmount.endsWith(".0") ? ".0" : "")
-                  }
+                  value={fromAmount}
                   endContent={fromCurrCode}
-                  onValueChange={(val) => handleChange("fromAmount", val)}
+                  onValueChange={(val) => handleChange("fromAmount", val ?? 0)}
                   classNames={{
                     base: "grow",
                   }}
@@ -372,19 +356,15 @@ export default function TicketForm(){
                     : undefined
                   }
                 />
-                <Input
+                <NumberInput
                   name="fromRate"
                   label={fromCurrCode!==LOCAL_CURR ? <EditableIcon/> : t("ticket.rate")}
                   classNames={{
                     label:"w-full pr-md"
                   }}
                   placeholder="0.00"
-                  value={
-                    format.number(toNumber(fromRate), {
-                      maximumFractionDigits:2,
-                      }) + (fromRate.endsWith(".") ? "." : "") + (fromRate.endsWith(".0") ? ".0" : "")
-                  }
-                  onValueChange={(val) => handleChange("fromRate", val)}
+                  value={fromRate}
+                  onValueChange={(val) => handleChange("fromRate", val ?? 0)}
                   className="w-[100px]"
                   isInvalid={!!getError("fromRate",errors)}
                   errorMessage={
@@ -412,17 +392,13 @@ export default function TicketForm(){
               endContent={isLoading ? <Spinner /> : toAccountName.toString()}
             />
             <div className="flex flex-row items-start gap-md">
-              <Input
+              <NumberInput
                 isRequired
                 name="toAmount"
                 label={t("ticket.receivers-amount")}
                 placeholder="0.00"
-                value={
-                  format.number(toNumber(toAmount), {
-                    maximumFractionDigits: 2,
-                    }) + (toAmount.endsWith(".") ? "." : "") + (toAmount.endsWith(".0") ? ".0" : "")
-                }
-                onValueChange={(val) => handleChange("toAmount", val)}
+                value={toAmount}
+                onValueChange={(val) => handleChange("toAmount", val ?? 0)}
                 endContent={toCurrCode}
                 classNames={{
                   base: "grow",
@@ -434,19 +410,15 @@ export default function TicketForm(){
                   : undefined
                 }
               />
-              <Input
+              <NumberInput
                 name="toRate"
                 label={toCurrCode!==LOCAL_CURR ? <EditableIcon/> : t("ticket.rate")}
                 classNames={{
                   label:"w-full pr-md",
                 }}
                 placeholder="0.00"
-                value={
-                  format.number(toNumber(toRate), {
-                    maximumFractionDigits: 2,
-                    }) + (toRate.endsWith(".") ? "." : "") + (toRate.endsWith(".0") ? ".0" : "")
-                }
-                onValueChange={(val) => handleChange("toRate", val)}
+                value={toRate}
+                onValueChange={(val) => handleChange("toRate", val ?? 0)}
                 className="w-[100px]"
                 isInvalid={!!getError("toRate",errors)}
                 errorMessage={
