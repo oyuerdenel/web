@@ -33,6 +33,7 @@ import {
   ModalFooter,
   Spinner,
   Image,
+  NumberInput,
 } from "@heroui/react";
 import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
@@ -282,9 +283,9 @@ export default function TransactionForm({
     });
   }, [banks]);
 
-  const handleAmountChange = useCallback((value: string) => {
+  const handleAmountChange = useCallback((value: number) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
-    setAmount(parseFloat(value));
+    setAmount(value);
   }, [banks]);
 
   const handleAccountChange = useCallback((accts: Account[]) => {
@@ -488,20 +489,28 @@ export default function TransactionForm({
             ) || <div className="sr-only" ><button /></div>}
             <Separator className="my-xs" />
             <h2 className="uppercase">{t("transfer-info")}</h2>
-            <Input
+            <NumberInput
               isRequired
+              hideStepper
               name="amount"
               label={t("amount")}
               placeholder="0.00"
-              type="number"
-              value={amount.toString()}
+              value={amount}
               onValueChange={handleAmountChange}
+              formatOptions={{
+                currency: selectedAcct?.currency,
+                currencyDisplay: "code",
+                currencySign: "accounting",
+                style: selectedAcct ? "currency" : undefined,
+                maximumFractionDigits: 2,
+              }}
               errorMessage={
                 getError("amount", errors)
                   ? t("greater-than-0-amount")
                   : undefined
               }
               isInvalid={!!getError("amount", errors)}
+              classNames={{ inputWrapper: "py-sm px-md h-12" }}
             />
             <Input
               isReadOnly
