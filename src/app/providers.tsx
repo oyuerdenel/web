@@ -9,6 +9,8 @@ import { SessionProvider } from "next-auth/react";
 import { BanksProvider } from "@/components/context/banks";
 import { ExchangeRateProvider } from "@/components/context/ex-rates";
 import { CurrencyProvider } from "@/components/context/currencies";
+import { SwiftDataProvider } from "@/components/context/swift-data";
+import { CountryProvider } from "@/components/context/countries";
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <HeroUIProvider>
@@ -28,10 +30,14 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 ]}
               >
                 <CurrencyProvider>
-                  <SessionProvider>
-                    <Toaster richColors position="top-right" closeButton />
-                    {children}
-                  </SessionProvider>
+                  <SwiftDataProvider>
+                    <CountryProvider>
+                      <SessionProvider>
+                        <Toaster richColors position="top-right" closeButton />
+                        {children}
+                      </SessionProvider>
+                    </CountryProvider>
+                  </SwiftDataProvider>
                 </CurrencyProvider>
               </NextThemesProvider>
             </ExchangeRateProvider>

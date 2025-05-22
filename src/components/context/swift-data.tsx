@@ -17,7 +17,7 @@ const SwiftContext = createContext<SwiftContextType>({
 
 export const useSwiftData = () => useContext(SwiftContext);
 
-export const BanksProvider = ({ children }: { children: React.ReactNode }) => {
+export const SwiftDataProvider = ({ children }: { children: React.ReactNode }) => {
   const [purposes, setPurposes] = useState<PurposeItem[] | undefined>(undefined);
   const [fees, setFees] = useState<SwiftFee[] | undefined>(undefined);
   const [loading, setLoading] = useState(false);
