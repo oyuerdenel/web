@@ -6,21 +6,10 @@ import { Input, CurrencySelect, SubmitButton, Button } from "@/components/atom";
 
 import {
   Account,
-  AccountListResponse,
-  AccountTypeResponse,
-  Bank,
-  BankFee,
-  CamSearchByAccountResponse,
   CountryItem,
-  CountryResponse,
-  LocationResponse,
-  Payee,
-  SwiftPurposeResponse,
   PurposeItem,
-  Template,
   PurposeItemCode,
   SwiftPurposeCodeResponse,
-  SwiftFeeResponse,
   SwiftFee,
 } from "@/lib/data/types";
 import {
@@ -36,14 +25,13 @@ import { useTranslations } from "next-intl";
 import AccountSelect from "../account-select";
 import Separator from "@/components/atom/separator";
 import { getSession } from 'next-auth/react'
-import { fetchCountry, fetchFees, fetchPurpose, fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
+import { fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
-import { AuthError, BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
+import { BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
 import { LuArrowDown, LuRefreshCw } from "react-icons/lu";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { ExchangeRate } from "@/lib/data/types";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
-import { doTransaction } from "@/actions/transfer";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import Section from "../../transfer-section";
 import SectionHeader from "../transfer-section-header";
@@ -52,14 +40,8 @@ import z from 'zod';
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useExchangeRates } from "@/components/context/ex-rates";
-import HeaderButton from "@/components/molecules/header-button";
-
-
-
-const initialState: BogdResponse<any> = {
-  error: null,
-  data: null,
-};
+import { useCountries } from "@/components/context/countries";
+import { useSwiftData } from "@/components/context/swift-data";
 
 const initialFormData = {
   senderAccount: '',
@@ -101,14 +83,10 @@ export default function SwiftForm({
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
-  const [countries, setCountries] = useState(undefined as CountryItem[] | undefined);
-  const [purpose, setPurpose] = useState([] as PurposeItem[]);
   const [purposeCode, setPurposeCode] = useState([] as PurposeItemCode[]);
-  const [fees, setFees] = useState([] as SwiftFee[]);
   const [fromRate, setFromRate] = useState(0 as number);
   const [rates, setRates] = useState([] as ExchangeRate[]);
   const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1" };
-  const [loading, setLoading] = useState<boolean>(false);
 
   const [selectedKeys, setSelected] = useState(new Set([] as number[]));
   const [feeSelected, setFeeSelected] = useState(undefined as SwiftFee | undefined);
@@ -129,7 +107,13 @@ export default function SwiftForm({
   const [successResponse, setSuccessResponse] = useState("");
   const [formData, setFormData] = useState(initialFormData);
 
+  const {countries, load: loadCountries, loading: loadingCountries} = useCountries();
+  const {purposes, fees, load: loadSwiftData, loading:loadingSwiftData} = useSwiftData();
 
+  useEffect(() =>{
+    loadCountries();
+    loadSwiftData();
+  }, []);
 
   const handleOnPress = () => {
     const parse = SwiftFormSchema.safeParse({
@@ -204,20 +188,6 @@ export default function SwiftForm({
           ...(email && { sendersEmail: email }),
         }));
       }
-    });
-    fetchCountry().then((rsp) => {
-      var response = processResponse(rsp) as CountryResponse;
-      setCountries(response.country_list);
-    });
-
-    fetchPurpose().then((response) => {
-      var purpose = processResponse(response) as SwiftPurposeResponse;
-      setPurpose(purpose.purpose_list);
-    });
-
-    fetchFees().then((response) => {
-      var fee = processResponse(response) as SwiftFeeResponse;
-      setFees(fee.charge_types);
     });
   }, []);
 
@@ -307,7 +277,7 @@ export default function SwiftForm({
       if (keys instanceof Set) {
         const values = Array.from(keys.values()) as string[];
         if (values.length > 0) {
-          const foundPurpose = purpose.find((a) => String(a.id) === values[0]);
+          const foundPurpose = purposes?.find((a) => String(a.id) === values[0]);
           if (!foundPurpose) return;
           setPurposeSelected(foundPurpose);
 
@@ -322,7 +292,7 @@ export default function SwiftForm({
         setSelected(keys as Set<number>);
       }
     },
-    [purpose]
+    [purposes]
   );
   const handlePurposeCodeChange = useCallback(
     (keys: Selection, name: keyof SwiftFormData["formData"]) => {
@@ -598,7 +568,7 @@ export default function SwiftForm({
               ? new Set([countrySelected.code] as string[])
               : []}
             selectorIcon={<LuArrowDown size={"1rem"} />}
-            isLoading={!countries}
+            isLoading={loadingCountries}
             onSelectionChange={(keys) => handleCountryChange(keys, "country")}
             isInvalid={!!getError('formData', 'country', errors)}
             errorMessage={
@@ -654,7 +624,7 @@ export default function SwiftForm({
             classNames={{
               trigger: "bg-content2 w-352 min-w-[352px]",
             }}
-            isLoading={!fees}
+            isLoading={loadingSwiftData}
             onSelectionChange={(keys) => handleFeeChange(keys, "feeMethod")}
             isInvalid={!!getError('formData', 'feeMethod', errors)}
             errorMessage={
@@ -802,7 +772,7 @@ export default function SwiftForm({
               trigger: "bg-content2 w-352 min-w-[352px]",
             }}
             onSelectionChange={(keys) => handlePurposeChange(keys, "generalPurpose")}
-            isLoading={!purpose}
+            isLoading={loadingSwiftData}
             isInvalid={!!getError('formData', 'generalPurpose', errors)}
             errorMessage={
               getError('formData', 'generalPurpose', errors)
@@ -810,7 +780,7 @@ export default function SwiftForm({
                 : undefined
             }
           >
-            {Array.isArray(purpose) ? purpose.map((item) => (
+            {Array.isArray(purposes) ? purposes.map((item) => (
               <SelectItem key={String(item.id)}>
                 {item.name}
               </SelectItem>

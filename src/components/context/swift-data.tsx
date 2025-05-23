@@ -7,12 +7,14 @@ type SwiftContextType = {
   purposes: PurposeItem[] | undefined,
   fees: SwiftFee[] | undefined,
   load: () => Promise<void>
+  loading: boolean
 };
 
 const SwiftContext = createContext<SwiftContextType>({
   purposes: undefined,
   fees: undefined,
   load: async () => { },
+  loading: false
 });
 
 export const useSwiftData = () => useContext(SwiftContext);
@@ -44,7 +46,7 @@ export const SwiftDataProvider = ({ children }: { children: React.ReactNode }) =
   };
 
   return (
-    <SwiftContext.Provider value={{ purposes, fees, load }}>
+    <SwiftContext.Provider value={{ purposes, fees, load, loading }}>
       {children}
     </SwiftContext.Provider>
   );
