@@ -26,6 +26,7 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
     if (iban?.toUpperCase() !== value?.toUpperCase()) {
       setIban(value);
     }
+    // @ts-ignore react-hooks/exhaustive-deps
   }, [value]);
 
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {

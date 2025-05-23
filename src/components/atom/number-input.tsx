@@ -18,6 +18,7 @@ export default function NumberInput({ onValueChange, value, format, ...props }: 
 
   useEffect(() => {
     setInternalValue(value == undefined ? "" : format(value));
+    // @ts-ignore react-hooks/exhaustive-deps
   }, [value])
 
   const [internalValue, setInternalValue] = useState(format(value));

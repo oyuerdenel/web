@@ -140,6 +140,7 @@ export default function TransactionForm({
       if (_iban)
         fetchIbanInfo(defaultToAccountNo)
     }
+    // @ts-ignore react-hooks/exhaustive-deps
   }, [banks])
 
   useEffect(() => {
