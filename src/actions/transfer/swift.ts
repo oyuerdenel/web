@@ -62,7 +62,7 @@ export async function requestSwiftInternational(body: SendMoneySwiftRequestBody)
       bankName: body.rbank_name,
       bankAddress: body.rbank_address,
       swiftCode: Number(body.rbank_swift),
-      accountNo: String(body.ruser_account),
+      accountNo: Number(body.ruser_account),
       receiversName: body.ruser_name,
       receiversAddress: body.ruser_address,
       country: body.country_code,

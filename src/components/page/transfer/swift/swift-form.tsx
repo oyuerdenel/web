@@ -20,6 +20,7 @@ import {
   Select,
   SelectProps,
   Tooltip,
+  NumberInput,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import AccountSelect from "../account-select";
@@ -59,7 +60,7 @@ const initialFormData = {
   bankBranch: '',
   country: '',
   feeMethod: 0,
-  transferAmount: '',
+  transferAmount: 0,
   transactionDate: '',
   transactionNote: '',
   generalPurpose: '',
@@ -98,7 +99,8 @@ export default function SwiftForm({
   const [amountError, setAmountError] = useState(false);
   const [selectedAccCurrCode, setselectedAccCurrCode] = useState("");
   const [currCode, setCurrCode] = useState("");
-  const [moneyFormat, setMoneyFormat] = useState("");
+  const [moneyFormat, setMoneyFormat] = useState<number>(0);
+
 
   const [isOpen, setIsOpen] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
@@ -107,12 +109,24 @@ export default function SwiftForm({
   const [successResponse, setSuccessResponse] = useState("");
   const [formData, setFormData] = useState(initialFormData);
 
-  const {countries, load: loadCountries, loading: loadingCountries} = useCountries();
-  const {purposes, fees, load: loadSwiftData, loading:loadingSwiftData} = useSwiftData();
+  const { countries, load: loadCountries, loading: loadingCountries } = useCountries();
+  const { purposes, fees, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
 
-  useEffect(() =>{
+  useEffect(() => {
     loadCountries();
     loadSwiftData();
+
+    getSession().then(session => {
+      if (session?.user) {
+        const { mobile, email } = session.user;
+
+        setFormData((prev) => ({
+          ...prev,
+          ...(mobile && { sendersPhone: mobile }),
+          ...(email && { sendersEmail: email }),
+        }));
+      }
+    });
   }, []);
 
   const handleOnPress = () => {
@@ -128,12 +142,6 @@ export default function SwiftForm({
       setIsOpen(true);
     }
   }
-  const formatMoney = (num: string): string => {
-    return num
-      .replace(/\D/g, '')
-      .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  };
-
   const availBalance = selectedAcct?.avail_balance;
 
   const requiredFields = Object.entries(SwiftFormSchema.shape.formData.shape)
@@ -147,29 +155,36 @@ export default function SwiftForm({
       ...prevData,
       [name]: parsedValue,
     }));
-    if (name === "transferAmount") {
-      const formatted = formatMoney(value);
-      const money = formatted.replace(/,/g, "");
-      setMoneyFormat(money);
-      const result = convertBuy(Number(money), currCode, selectedAccCurrCode);
-
-      currCode === "MNT" 
-      ? ((availBalance !== undefined && availBalance < Number(money)) 
-        ? setAmountError(true) : setAmountError(false)) 
-      : ((result !== undefined && result > Number(availBalance)) 
-        ? setAmountError(true) : setAmountError(false))
-
-      setFormData(prevData => ({
-        ...prevData,
-        transferAmount: formatted,
-      }));
-    }
     if (requiredFields.includes(name as keyof SwiftFormData["formData"])) {
       setErrors(prevErrors =>
         removeError(name as keyof SwiftFormData["formData"], parsedValue, prevErrors)
       );
     }
   };
+  const handleAmountChange = (eventOrValue: React.ChangeEvent<HTMLInputElement> | number) => {
+    const name = "transferAmount";
+    const value = typeof eventOrValue === "number" ? eventOrValue.toString() : eventOrValue.target.value;
+    if (name === "transferAmount") {
+      setMoneyFormat(Number(value));
+      const result = convertBuy(Number(value), currCode, selectedAccCurrCode);
+
+      currCode === "MNT"
+        ? ((availBalance !== undefined && availBalance < Number(moneyFormat))
+          ? setAmountError(true) : setAmountError(false))
+        : ((result !== undefined && result > Number(availBalance))
+          ? setAmountError(true) : setAmountError(false))
+
+      setFormData(prevData => ({
+        ...prevData,
+        transferAmount: Number(value),
+      }));
+    }
+    setErrors(prevErrors =>
+      removeError(name as keyof SwiftFormData["formData"], value, prevErrors)
+    );
+  };
+
+
   const handleIntermediaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prevData => ({
@@ -177,19 +192,7 @@ export default function SwiftForm({
       [name]: value,
     }));
   }
-  useEffect(() => {
-    getSession().then(session => {
-      if (session?.user) {
-        const { mobile, email } = session.user;
 
-        setFormData((prev) => ({
-          ...prev,
-          ...(mobile && { sendersPhone: mobile }),
-          ...(email && { sendersEmail: email }),
-        }));
-      }
-    });
-  }, []);
 
   useEffect(() => {
     if (purposeSelected) {
@@ -206,7 +209,7 @@ export default function SwiftForm({
       setCurrCode(String(temp_currency));
       const result = convertBuy(Number(moneyFormat), String(temp_currency), selectedAccCurrCode);
       (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
-      
+
       setFormData((prev) => ({
         ...prev,
         fromCurrCode: String(temp_currency),
@@ -226,7 +229,7 @@ export default function SwiftForm({
     else setSelectedAcct(undefined);
 
     const result = convertBuy(Number(moneyFormat), currCode, selectedAccCurrCode);
-      (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
+    (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
 
   }, []);
   const handleCountryChange = useCallback(
@@ -338,7 +341,7 @@ export default function SwiftForm({
       ruser_address: formData.receiversAddress,
       rbank_name: formData.bankName,
       sender_email: formData.sendersEmail,
-      amount: Number(formData.transferAmount),
+      amount: formData.transferAmount,
       ruser_name: formData.receiversName,
       transfer_date: formData.transactionDate,
       rbank_address: formData.bankAddress,
@@ -384,9 +387,9 @@ export default function SwiftForm({
     setIsOpen(false);
   }
 
-   const handleRefreshToken = useCallback(() => {
-     
-    }, []);
+  const handleRefreshToken = useCallback(() => {
+
+  }, []);
 
 
   return (
@@ -699,16 +702,15 @@ export default function SwiftForm({
 
           <h2 className="uppercase">{t("amount-note")}</h2>
           <div className="flex flex-row gap-sm">
-            <Input
+            <NumberInput
               isRequired
+              hideStepper
+              aria-label="Amount"
               name="transferAmount"
-              label={t("ticket.transfer-amount")}
+              onChange={handleAmountChange}
+              value={undefined}
+              className="max-w-xs"
               placeholder="0.00"
-              onChange={handleChange}
-              value={formData.transferAmount}
-              autoComplete="off"
-              // type="number"
-            
               isInvalid={amountError || !!getError('formData', 'transferAmount', errors)}
               errorMessage={
                 amountError
