@@ -17,6 +17,7 @@ import {
   TableCell,
 } from "../ui/table";
 import { toNumber } from "@/lib/utils";
+import { LOCAL_CURR } from "@/global";
 
 type MonthlyPayment = {
   principal: number;
@@ -158,7 +159,7 @@ export default function Calc() {
         onValueChange={handlePrincipalChange}
         endContent={
           <div className="pointer-events-none flex items-center">
-            <span className="text-default-400 text-small">MNT</span>
+            <span className="text-default-400 text-small">{LOCAL_CURR}</span>
           </div>
         }
       />
@@ -215,13 +216,13 @@ export default function Calc() {
             isNaN(toNumber(monthlyPayment))
               ? ""
               : format.number(toNumber(monthlyPayment), {
-                  maximumFractionDigits: 2,
-                })
+                maximumFractionDigits: 2,
+              })
           }
           onValueChange={handleMonthlyPaymentChange}
           endContent={
             <div className="pointer-events-none flex items-center">
-              <span className="text-default-400 text-small">MNT</span>
+              <span className="text-default-400 text-small">{LOCAL_CURR}</span>
             </div>
           }
         />

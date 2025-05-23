@@ -18,6 +18,7 @@ import { TicketFormData, TicketFormSchema } from "@/types/transfer";
 import ConfirmDetail from "./confirm-detail";
 import { Spinner } from "@heroui/react";
 import { FiEdit2 } from "react-icons/fi";
+import { LOCAL_CURR } from "@/global";
 export default function TicketForm(){
     const [fromAccount, setFromAccount] = useState(("" as string));
     const [fromCurrCode, setFromCurrCode] = useState(("" as string));
@@ -69,7 +70,7 @@ export default function TicketForm(){
         setSelectedAcct(accts[0]);
         setFromAccount(accts[0].account_no);
         setFromCurrCode(accts[0].currency);
-        if(accts[0].currency==="MNT"){
+        if(accts[0].currency===LOCAL_CURR){
           setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
           setFromRate("1");
         }
@@ -122,7 +123,7 @@ export default function TicketForm(){
               setToCurrCode(resp.curr_code);
               setToAccount(_iban);
               setToAccountName(resp.customer_name);
-              if (resp.curr_code === "MNT") {
+              if (resp.curr_code === LOCAL_CURR) {
                 setErrors(prevErrors => removeError("toRate", 1, prevErrors));
                 setToRate("1");
               } else {
@@ -199,7 +200,7 @@ export default function TicketForm(){
             set("fromAmount", ((numbertoAmount * toRt) / fromRt), setFromAmount);
           break;
         case "fromRate":
-          if (fromCurrCode !== "MNT") {
+          if (fromCurrCode !== LOCAL_CURR) {
             setFromRate(value);
             const numberfromRate = parseFloat(value);
             setErrors(prev => removeError(type, numberfromRate, prev));
@@ -217,7 +218,7 @@ export default function TicketForm(){
           }
           break;
         case "toRate":
-          if (toCurrCode !== "MNT") {
+          if (toCurrCode !== LOCAL_CURR) {
             setToRate(value);
             const numbertoRate = parseFloat(value);
             setErrors(prev => removeError(type, numbertoRate, prev));
@@ -373,7 +374,7 @@ export default function TicketForm(){
                 />
                 <Input
                   name="fromRate"
-                  label={fromCurrCode!=="MNT" ? <EditableIcon/> : t("ticket.rate")}
+                  label={fromCurrCode!==LOCAL_CURR ? <EditableIcon/> : t("ticket.rate")}
                   classNames={{
                     label:"w-full pr-md"
                   }}
@@ -391,7 +392,7 @@ export default function TicketForm(){
                     ? t("enter-amount")
                     : undefined
                   }
-                  isDisabled={fromCurrCode==="MNT"}
+                  isDisabled={fromCurrCode===LOCAL_CURR}
                 />
               </div>
             </div>
@@ -435,7 +436,7 @@ export default function TicketForm(){
               />
               <Input
                 name="toRate"
-                label={toCurrCode!=="MNT" ? <EditableIcon/> : t("ticket.rate")}
+                label={toCurrCode!==LOCAL_CURR ? <EditableIcon/> : t("ticket.rate")}
                 classNames={{
                   label:"w-full pr-md",
                 }}
@@ -453,8 +454,7 @@ export default function TicketForm(){
                   ? t("enter-amount")
                   : undefined
                 }
-                isDisabled={toCurrCode==="MNT"}
-              />
+                isDisabled={toCurrCode===LOCAL_CURR}              />
             </div>
           </div>
         </div>

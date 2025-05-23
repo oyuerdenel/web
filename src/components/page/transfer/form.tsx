@@ -42,7 +42,7 @@ import ConfirmForm from "./confirm-form";
 import { AuthError, bankCodeToIbanCode, BogdError, calculateIbanChecksum, confirmIban, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
-import { BOGD_BANK_BIC } from "@/global";
+import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
 import ChooseTemplate from "./choose-template";
 import ChooseAccountBook from "./choose-account-book";
 import CollapsibleTriggered, {
@@ -68,7 +68,7 @@ const initialState: BogdResponse<any> = {
 const blankFee: BankFee = {
   fee_value: 0,
   fee_name: "",
-  fee_curr_code: "MNT",
+  fee_curr_code: LOCAL_CURR,
   max_amount: 0,
   min_amount: 0,
 };
@@ -105,7 +105,7 @@ export default function TransactionForm({
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState(0);
   const [description, setDescription] = useState("");
-  const [currency, setCurrency] = useState("MNT");
+  const [currency, setCurrency] = useState(LOCAL_CURR);
 
   const [fee, setFee] = useState(blankFee);
   const [isLoading, setIsLoading] = useState(false);
@@ -301,7 +301,7 @@ export default function TransactionForm({
     setAccountName({ unmasked: "", masked: "" });
     setAmount(0);
     setDescription("");
-    setCurrency("MNT");
+    setCurrency(LOCAL_CURR);
     setFee(blankFee);
     setIsLoading(false);
     setErrors(undefined);

@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SessionProvider } from "next-auth/react";
 import { BanksProvider } from "@/components/context/banks";
 import { ExchangeRateProvider } from "@/components/context/ex-rates";
+import { CurrencyProvider } from "@/components/context/currencies";
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <HeroUIProvider>
@@ -26,10 +27,12 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                   "citizen-dark",
                 ]}
               >
-                <SessionProvider>
-                  <Toaster richColors position="top-right" closeButton />
-                  {children}
-                </SessionProvider>
+                <CurrencyProvider>
+                  <SessionProvider>
+                    <Toaster richColors position="top-right" closeButton />
+                    {children}
+                  </SessionProvider>
+                </CurrencyProvider>
               </NextThemesProvider>
             </ExchangeRateProvider>
           </BanksProvider>

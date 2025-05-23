@@ -6,6 +6,8 @@ import { fetchCurrencies } from "@/actions/public";
 import { processResponse } from "@/lib/utils/client";
 import { type Selection } from "@heroui/react";
 import Select from "@/components/atom/select";
+import { useCurrencies } from "../context/currencies";
+import { LOCAL_CURR } from "@/global";
 
 type TempCurrency = {
   code: string;
@@ -16,9 +18,7 @@ export default function CurrencySelect({
   value,
   ...props
 }: Omit<SelectProps, "children"> & { value?: string }) {
-  const [currencies, setCurrencies] = useState(
-    undefined as TempCurrency[] | undefined
-  );
+  const { currencies, load: loadCurrencies, loading: currenciesLoading } = useCurrencies();
   const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
   const handleSelectionChange = (selectedCurrencies: Selection) => {
@@ -29,19 +29,19 @@ export default function CurrencySelect({
   };
 
   useEffect(() => {
-    fetchCurrencies().then((rsp) => {
-      const resp = (processResponse(rsp) as string[]).map((curr) => ({
-        code: curr,
-      }));
+    loadCurrencies();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (currencies && selectedKeys.size == 0) {
       var selection = new Set<string>();
-      var mnt = resp.find((curr) => curr.code == "MNT");
+      var mnt = currencies.find((curr) => curr.code == LOCAL_CURR);
       if (value) selection.add(value);
       else if (mnt) selection.add(mnt.code);
       handleSelectionChange(selection);
-      setCurrencies(resp);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    }
+  }, [currencies])
 
   useEffect(() => {
     var selection = new Set<string>();

@@ -6,9 +6,9 @@ import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
 import { Input, Tab, Tabs } from "@heroui/react";
-import { toNumber } from "@/lib/utils";
 import MoneySpan from "../atom/money-span";
 import NumberInput from "../atom/number-input";
+import { LOCAL_CURR } from "@/global";
 
 export default function ExchangesRates({
   exrates,
@@ -127,7 +127,6 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
 
 
   const handleChangeMNT = (value: number | undefined) => {
-    console.log("handleChangeMNT", value);
     setSellMNT(value);
     setBuyMNT(value);
     setLastEntered("mnt");
@@ -140,7 +139,6 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
     else setBuyCur(value / buyRate);
   };
   const handleChangeCur = (value: number | undefined) => {
-    console.log("handleChangeCur", value);
     setSellCur(value);
     setBuyCur(value);
     setLastEntered("cur");
@@ -165,7 +163,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             endContent={
               <div className="pointer-events-none flex items-center">
                 <span className="text-default-600 text-small text-nowrap">
-                  MNT
+                  {LOCAL_CURR}
                 </span>
               </div>
             }
@@ -179,7 +177,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
             endContent={
               <div className="pointer-events-none flex items-center">
                 <span className="text-default-600 text-small text-nowrap">
-                  MNT
+                  {LOCAL_CURR}
                 </span>
               </div>
             }
@@ -256,7 +254,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
 
 function NumTd({
   children,
-  curr = "MNT",
+  curr = LOCAL_CURR,
 }: {
   children: number;
   curr?: string;
