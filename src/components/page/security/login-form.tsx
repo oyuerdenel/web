@@ -22,9 +22,11 @@ import { Button } from "@heroui/react";
 export default function LoginForm({
   searchParams,
   isCorpLogin,
+  onFlip,
 }: {
   searchParams: any;
   isCorpLogin: boolean;
+  onFlip?: () => void;
 }) {
   const t = useTranslations("security");
   var [errorMessage, setErrorMessage] = useState("");
@@ -199,11 +201,14 @@ export default function LoginForm({
             />
           </div>
           <div className="p-3 mb-4">
-            <Link href="forgot-password" className="float-right">
+            <button
+              type="button"
+              onClick={onFlip}
+              className="float-right text-sm hover:underline">
               {t("forgot-password")}
-            </Link>
+            </button>
           </div>
-          <div>
+          <div >
             <SubmitButton fullWidth color={"primary"}>
               {t("login")}
             </SubmitButton>

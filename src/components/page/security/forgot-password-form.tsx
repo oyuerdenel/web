@@ -24,7 +24,7 @@ const initialState: BogdResponse<any> = {
   data: null,
 };
 
-export default function ForgotPasswordForm() {
+export default function ForgotPasswordForm({ onFlipBack }: { onFlipBack?: () => void }) {
   const t = useTranslations("security");
   const [response, formAction] = useFormState(
     requestResetPassword,
@@ -38,41 +38,68 @@ export default function ForgotPasswordForm() {
   }, [response?.data, onOpen]);
 
   return (
-    <form action={formAction}>
-      {!!response?.error && <span>{response.message}</span>}
-      <Input
-        isRequired
-        type="text"
-        placeholder={t("username")}
-        name="username"
-      />
-      <Input isRequired type="email" placeholder={t("email")} name="email" />
-      <SendButton type="submit" color="primary" />
-      <CancelButton color="secondary" />
-      <Modal
-        isOpen={isOpen}
-        defaultOpen={!!response?.data}
-        onOpenChange={onOpenChange}
-      >
-        <ModalContent>
-          {(onClose) => (
-            <>
-              <ModalBody>{response?.data?.message}</ModalBody>
-              <ModalFooter>
-                <Button
-                  color="primary"
-                  onPress={() => {
-                    onClose();
-                    router.replace("/");
-                  }}
-                >
-                  {t("login")}
-                </Button>
-              </ModalFooter>
-            </>
-          )}
-        </ModalContent>
-      </Modal>
-    </form>
+    <div>
+      <h2 className="ml-3">{t("reset-password")}</h2>
+
+      <form action={formAction} style={{ width: "100%" }}>
+        <div className="flex w-full flex-wrap md:flex-row  p-3">
+          {!!response?.error && <span>{response.message}</span>}
+          <Input
+            isRequired
+            type="text"
+            label={t("username")}
+            name="username"
+            size="sm"
+            className="mb-3"
+          />
+          <Input
+            isRequired
+            type="email"
+            label={t("email")}
+            size="sm"
+            name="email"
+          />
+
+
+        </div>
+        <div className=" mt-4">
+          <SendButton fullWidth type="submit" className="mt-2" color="primary" />
+        </div>
+        <div>
+          {/* <CancelButton color="secondary" /> */}
+          <CancelButton
+            fullWidth
+            color="secondary"
+            className="mt-2"
+            onClick={onFlipBack}
+          />
+        </div>
+        <Modal
+          isOpen={isOpen}
+          defaultOpen={!!response?.data}
+          onOpenChange={onOpenChange}
+        >
+          <ModalContent>
+            {(onClose) => (
+              <>
+                <ModalBody>{response?.data?.message}</ModalBody>
+                <ModalFooter>
+                  <Button
+                    color="primary"
+                    onPress={() => {
+                      onClose();
+                      router.replace("/");
+                    }}
+                  >
+                    {t("login")}
+                  </Button>
+                </ModalFooter>
+              </>
+            )}
+          </ModalContent>
+        </Modal>
+
+      </form>
+    </div>
   );
 }
