@@ -9,7 +9,7 @@ export default function BackLink({ children, ...props }: LinkProps) {
 
   return (
     <Link onPress={() => router.back()} href="#" {...props}>
-      <LuChevronLeft />
+      {/* <LuChevronLeft /> */}
       {children}
     </Link>
   );

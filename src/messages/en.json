@@ -103,6 +103,9 @@
     "verify-transfer": "Verify Transfer",
     "transfer-history": "Transfer History",
     "pending-transfers": "Pending Transfers",
+    "back": "Back",
+    "home": "Home",
+    "not-found": "Not found",
     "iban": {
       "calculator": "IBAN calculator",
       "choose-bank": "Select bank",

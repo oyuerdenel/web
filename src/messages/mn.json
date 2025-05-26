@@ -100,6 +100,9 @@
     "verify-transfer": "Гүйлгээ Хянах",
     "transfer-history": "Гүйлгээний Түүх",
     "pending-transfers": "Хүлээгдэж буй",
+    "back": "Буцах",
+    "home": "Нүүр хуудас",
+    "not-found": "Хуудас олдсонгүй",
     "iban": {
       "calculator": "IBAN тооцоолуур",
       "choose-bank": "Банк сонгоно уу",
