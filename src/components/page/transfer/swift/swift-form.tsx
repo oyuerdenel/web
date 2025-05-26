@@ -180,7 +180,7 @@ export default function SwiftForm({
       }));
     }
     setErrors(prevErrors =>
-      removeError(name as keyof SwiftFormData["formData"], value, prevErrors)
+      removeError(name as keyof SwiftFormData["formData"], Number(value), prevErrors)
     );
   };
 
@@ -325,6 +325,7 @@ export default function SwiftForm({
     setFeeSelected(undefined);
     setPurposeSelected(undefined);
     setPurposeCodeSelected(undefined);
+    setMoneyFormat(0);
   };
 
 
@@ -708,11 +709,9 @@ export default function SwiftForm({
               size="sm"
               className="max-w-md"
               hideStepper
-              aria-label="Amount"
               name="transferAmount"
               onChange={handleAmountChange}
               value={undefined}
-              className="max-w-xs"
               placeholder="0.00"
               isInvalid={amountError || !!getError('formData', 'transferAmount', errors)}
               errorMessage={
