@@ -17,6 +17,7 @@ import {
   LuArrowDown,
   LuArrowUp
 } from "react-icons/lu";
+import { PiDotsThreeOutlineVerticalFill } from "react-icons/pi";
 import { RiArrowDownDoubleLine, RiArrowUpDoubleFill } from "react-icons/ri";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
 
-export default function AccountCard({ account }: { account: Account }) {
+export default function AccountCard({ account, color }: { account: Account, color: string }) {
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   const TooltipButton = withTooltip(Button);
@@ -49,16 +50,20 @@ export default function AccountCard({ account }: { account: Account }) {
   };
   return (
     <AccountCardBase
+      color={color}
       isPressable
       onPress={handleToggleCollapsible}
-      bodyClassName="justify-between"
       header={
         <>
-          <div className="flex flex-col items-start gap-xxs">
-            <div className="">{account.account_name}</div>
-            <div className="text-lg font-semibold">{formatIban(account.account_no)}</div>
-          </div>
-          <div className="flex items-center invisible group-hover:visible">
+          <div className="font-semibold text-sm">{account.account_name}</div>
+          <div
+            className={cn(
+              "flex flex-row items-center text-content6",
+              "group-hover:text-primary-foreground",
+              "group-focus-within:text-primary-foreground"
+            )}
+          >
+            <div>{formatIban(account.account_no)}</div>
             <TooltipButton
               isIconOnly
               variant="light"
@@ -69,6 +74,7 @@ export default function AccountCard({ account }: { account: Account }) {
               <LuCopy
                 size="1.25rem"
                 className={cn(
+                  "text-content6",
                   "group-hover:text-primary-foreground",
                   "group-focus-within:text-primary-foreground"
                 )}
@@ -86,8 +92,8 @@ export default function AccountCard({ account }: { account: Account }) {
               "group-focus-within:text-primary"
             )}
           >
-            <div className="">{t("balance")}</div>
-            <Span currency={account.currency} decimal="optional" className=" text-lg font-bold" >
+            <div className="text-content6">{t("balance")}</div>
+            <Span currency={account.currency} decimal="optional" className=" text-lg font-semibold" >
               {account.avail_balance}
             </Span>
           </div>
@@ -98,46 +104,52 @@ export default function AccountCard({ account }: { account: Account }) {
                 <RiArrowDownDoubleLine size="1rem" className="text-content6 animate-pulse" />
             }
           </div>
-          <div className="flex flex-1 justify-end flex-row gap-xs invisible group-hover:visible">
-            {account.can_transfer && <TooltipIconButton
-              className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
-              content={t("transfer-from-this-account")}
-              onPress={() => {
-                router.replace("/transfer/?from_account=" + account.account_no);
-              }}
-            >
-              <LuSend size="0.875rem" />
-            </TooltipIconButton>}
-            <TooltipIconButton
-              className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
-              content={t("show-statement")}
-              onPress={() => {
-                router.replace("/statement/?account_no=" + account.account_no);
-              }}
-            >
-              <LuNewspaper size="0.875rem" />
-            </TooltipIconButton>
-            <TooltipIconButton
-              className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
-              content={t("change-account-name")}
-              onPress={() => {
-                onOpen();
-              }}
-            >
-              <LuPencil size="0.875rem" />
-            </TooltipIconButton>
-            <TooltipIconButton
-              className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
-              content={t("see-account-details")}
-              onPress={handleToggleCollapsible}
-            >
-              {
-                isOpenTrigger
-                  ? <LuArrowUp size="0.875rem" />
-                  : <LuArrowDown size="0.875rem" />
-              }
-            </TooltipIconButton>
+          <div className="relative group flex-1">
+            <div className="absolute inset-0 flex justify-end items-center visible group-hover:invisible">
+              <PiDotsThreeOutlineVerticalFill size="1.25rem" className="text-content6" />
+            </div>
+            <div className="absolute inset-0 flex justify-end items-center flex-row gap-xs invisible group-hover:visible">
+              {account.can_transfer && <TooltipIconButton
+                className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
+                content={t("transfer-from-this-account")}
+                onPress={() => {
+                  router.replace("/transfer/?from_account=" + account.account_no);
+                }}
+              >
+                <LuSend size="0.875rem" />
+              </TooltipIconButton>}
+              <TooltipIconButton
+                className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
+                content={t("show-statement")}
+                onPress={() => {
+                  router.replace("/statement/?account_no=" + account.account_no);
+                }}
+              >
+                <LuNewspaper size="0.875rem" />
+              </TooltipIconButton>
+              <TooltipIconButton
+                className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
+                content={t("change-account-name")}
+                onPress={() => {
+                  onOpen();
+                }}
+              >
+                <LuPencil size="0.875rem" />
+              </TooltipIconButton>
+              <TooltipIconButton
+                className="data-[focus=true]:bg-primary data-[focus=true]:text-primary-foreground data-[focus=true]:border-0"
+                content={t("see-account-details")}
+                onPress={handleToggleCollapsible}
+              >
+                {
+                  isOpenTrigger
+                    ? <LuArrowUp size="0.875rem" />
+                    : <LuArrowDown size="0.875rem" />
+                }
+              </TooltipIconButton>
+            </div>
           </div>
+
           <RenameModal account={account} isOpen={isOpen} onClose={onClose} />
         </>
       }

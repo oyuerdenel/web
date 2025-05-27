@@ -1,35 +1,32 @@
 "use client";
 import {
+  Button,
+  CardHeader,
   cn,
 } from "@heroui/react";
 import AccountCardBase from "./account-card-base";
 import { SubmitButton } from "@/components/atom";
 import { ReactNode } from "react";
+import HeaderButton from "@/components/molecules/header-button";
+import { LuPlus } from "react-icons/lu";
 
-export default function CreateAccountCard({ icon=null, title, description, buttonName, onClick  }: { icon:ReactNode, title: String, description: String, buttonName:String, onClick:()=>void }) {
+export default function CreateAccountCard({ icon=null, title, buttonName, color, onClick }: { icon:ReactNode, title: String, buttonName:String, color:string, onClick:()=>void }) {
   return (
-    <AccountCardBase
-      headerClassName="py-xs"
-      bodyClassName="justify-center"
-      header={
-        <>
-          {icon}
-          <div className="flex flex-col items-start gap-1">
-            <div className={cn(
-                "text-lg font-bold text-primary",
-                "group-hover:text-primary-foreground",
-                "group-focus-within:text-primary-foreground"
-            )}>
-              {title}
-            </div>
-            <div className="text-start leading-4">{description}</div>
-          </div>
-        </>
-      }
-      body={
-        <SubmitButton onPress={onClick}>{buttonName}</SubmitButton>
-      }
-    >
-    </AccountCardBase>
+    <CardHeader className={`bg-${color}-400 justify-between`}>
+      <div className="flex flex-row items-center text-content1 font-semibold gap-sm">
+        {icon}
+        {title}
+      </div>
+      <Button
+        radius="full"
+        className={`text-red text-semibold bg-${color}-500`}
+        onPress={onClick}
+        startContent={
+          <LuPlus size="1rem" className="text-background"/>
+        }
+      >
+        <span className="text-background">{buttonName}</span>
+      </Button>
+    </CardHeader>
   );
 }

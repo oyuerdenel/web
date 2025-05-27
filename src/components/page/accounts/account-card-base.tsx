@@ -7,7 +7,26 @@ import {
   cn,
 } from "@heroui/react";
 import { ReactNode } from "react";
-export default function AccountCardBase({ isPressable, className, header, footer, headerClassName, body, bodyClassName, onPress }: { isPressable?:boolean, className?:String, header:ReactNode, footer?:ReactNode, headerClassName?:String, body:ReactNode, bodyClassName?:String, onPress?:()=>void }) {
+const bgColorMap: Record<string, string> = {
+  primary: "bg-primary-400/15",
+  warning: "bg-warning-400/15",
+  danger: "bg-green-500/15",
+}
+export default function AccountCardBase({
+  color,
+  isPressable,
+  header,
+  footer,
+  body,
+  onPress
+} : {
+  color: string,
+  isPressable?:boolean,
+  header:ReactNode,
+  footer?:ReactNode,
+  body:ReactNode,
+  onPress?:()=>void
+}) {
   return (
     <Card
       isPressable={isPressable}
@@ -19,7 +38,6 @@ export default function AccountCardBase({ isPressable, className, header, footer
       className="group"
       classNames={{
         base: cn(
-          className,
           "border-content3 border-1",
           "data-[hover=true]:!border-transparent",
           "data-[hover=true]:!border-b-primary"
@@ -28,9 +46,8 @@ export default function AccountCardBase({ isPressable, className, header, footer
     >
       <CardHeader
         className={cn(
-          headerClassName,
-          "flex flex-row justify-between gap-xs px-md py-ssm",
-          "bg-content2",
+          "flex flex-row justify-between items-center gap-xs px-md py-ssm",
+          `${bgColorMap[color]}`,
           "group-hover:bg-primary group-hover:text-primary-foreground",
           "group-focus-within:bg-primary group-focus-within:text-primary-foreground"
         )}
@@ -39,8 +56,7 @@ export default function AccountCardBase({ isPressable, className, header, footer
       </CardHeader>
       <CardBody
         className={cn(
-          bodyClassName,
-          "flex flex-row items-center gap-xs py-ssm px-md",
+          "flex flex-row items-center justify-between gap-xs py-ssm px-md",
           "gap-xs py-ssm px-md",
           "group-hover:bg-background",
           "group-focus-within:bg-background"
