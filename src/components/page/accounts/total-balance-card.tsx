@@ -18,23 +18,20 @@ export default function BalanceCard({
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   return (
     <Card
-      isHoverable
-      className="group w-[18.75rem] bg-content2 px-lg py-md"
+      className="group bg-[#EEF1EC] px-lg py-md"
       shadow="none"
       classNames={{
         base: cn(
-          "border-1 border-b-content3",
-          "data-[hover=true]:!border-transparent",
-          "data-[hover=true]:!border-primary"
+          "flex-1",
         ),
       }}
     >
-      <CardHeader className="p-0">
+      <CardHeader className="p-0 text-content6">
         {title}
       </CardHeader>
       <CardBody className="flex flex-row items-center p-0 gap-sm">
         {icon}
-        <Span className="text-lg font-bold" currency={currency}>
+        <Span className="text-lg font-semibold" currency={currency}>
           {children}
         </Span>
       </CardBody>

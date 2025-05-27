@@ -18,9 +18,6 @@ import {
 } from "./account-types";
 import BalanceCard from "./total-balance-card";
 import { Card, CardBody, CardHeader } from "@heroui/react";
-import { Button } from "@/components/ui/button";
-import HeaderButton from "@/components/molecules/header-button";
-import { LuPlus } from "react-icons/lu";
 
 export default async function AccountsList({}) {
   const t = await getTranslations("accounts");
@@ -39,31 +36,31 @@ export default async function AccountsList({}) {
   const loan = accounts?.types?.find((type) => type.id == 10);
   const saving = accounts?.types?.find((type) => type.id == 30);
   return (
-    <div className=" my-sm w-full">
+    <div className="-m-sm sm:-m-md p-md w-full bg-[#F6F8F5]">
       <div className="gap-xs px-md">
         <div className="py-sm font-bold">{t_global('greeting')}</div>
-        <div className="flex flex-row gap-md py-sm">
+        <div className="flex flex-col md:flex-row gap-xl py-sm">
           <BalanceCard
-            icon={<LuArrowDownUp size="1.25rem" className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />}
+            icon={<LuArrowDownUp size="1.25rem" className="text-primary"/>}
             title={t("total-balance")}
           >
             {accounts.total_balance}
           </BalanceCard>
           <BalanceCard
-            icon={<LuTrendingUp size="1.25rem" className="group-hover:stroke-success" />}
+            icon={<LuTrendingUp size="1.25rem" className="text-primary"/>}
             title={t("total-payable")}
           >
             {accounts.total_payable}
           </BalanceCard>
           <BalanceCard
-            icon={<LuTrendingDown size="1.25rem" className="group-hover:stroke-danger" />}
+            icon={<LuTrendingDown size="1.25rem" className="text-primary"/>}
             title={t("total-difference")}
           >
             {accounts.total_diff}
           </BalanceCard>
         </div>
       </div>
-      <div className="flex flex-row gap-xl mt-sm mx-md">
+      <div className="flex flex-col md:flex-row gap-xl mt-sm mx-md">
         <AccountListByType listByType={checkin} name={checkin?.name || t("current")} color="primary">
           <TranslationWrapper componentCreateAccount={AccountTypeCheckin} />
         </AccountListByType>
@@ -90,7 +87,7 @@ const AccountListByType = ({
   color: string
 }) => {
   return (
-    <div  className="w-1/3">
+    <div className="md:w-1/3">
       <Card>
         {children}
         <CardBody>
