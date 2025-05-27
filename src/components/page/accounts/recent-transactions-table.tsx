@@ -52,8 +52,8 @@ export default async function RecentTransactionsTable({
                           <span className="font-semibold">{date}</span>
                         </TableCell>
                       </TableRow>
-                      {transactions.map((transaction) => (
-                        <TableRow key={transaction.jrno}>
+                      {transactions.map((transaction,index) => (
+                        <TableRow key={transaction.jrno} className={`${index % 2 === 0 && "bg-content1"}`}>
                           <TableCell className={`${TableWidth.time} text-content6`}>
                             {transaction.time}
                           </TableCell>

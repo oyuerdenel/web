@@ -56,7 +56,7 @@ export function AccountTypeSaving() {
       icon={<Icon
         iconItem={LuPiggyBank}
       />}
-      color="danger"
+      color="tertiary"
     />
   );
 }

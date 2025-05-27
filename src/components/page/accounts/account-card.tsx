@@ -63,7 +63,7 @@ export default function AccountCard({ account, color }: { account: Account, colo
               "group-focus-within:text-primary-foreground"
             )}
           >
-            <div>{formatIban(account.account_no)}</div>
+            <div className="flex flex-1">{formatIban(account.account_no)}</div>
             <TooltipButton
               isIconOnly
               variant="light"

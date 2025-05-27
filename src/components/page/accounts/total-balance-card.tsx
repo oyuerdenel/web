@@ -18,7 +18,7 @@ export default function BalanceCard({
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
   return (
     <Card
-      className="group bg-[#EEF1EC] px-lg py-md"
+      className="group px-lg py-md"
       shadow="none"
       classNames={{
         base: cn(

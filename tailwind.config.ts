@@ -41,6 +41,12 @@ const lightBase = {
       DEFAULT: "#f79855",
       foreground: "#ffffff",
     },
+    tertiary: {
+      400: "#58759D",
+      500: "#3C5475",
+      DEFAULT: "#58759D",
+      foreground: "#ffffff",
+    },
     warning: {
       500: "#BD8235",
       400: "#CD9742",
@@ -91,6 +97,16 @@ const darkBase = {
       100: "#054234",
       foreground: "#ffffff",
       DEFAULT: "#00A075", /// Үндсэн өнгө
+    },
+    tertiary: {
+      50: "#3C5475",
+      100: "#58759D",
+      200: "#71839d",
+      300: "#8c9bb0",
+      400: "#a8b4c4",
+      500: "#e3e7ed",
+      DEFAULT: "#a8b4c4",
+      foreground: "#ffffff",
     },
   },
 };

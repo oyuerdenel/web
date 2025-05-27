@@ -36,7 +36,7 @@ export default async function AccountsList({}) {
   const loan = accounts?.types?.find((type) => type.id == 10);
   const saving = accounts?.types?.find((type) => type.id == 30);
   return (
-    <div className="-m-sm sm:-m-md p-md w-full bg-[#F6F8F5]">
+    <div className="-m-sm sm:-m-md p-md w-full">
       <div className="gap-xs px-md">
         <div className="py-sm font-bold">{t_global('greeting')}</div>
         <div className="flex flex-col md:flex-row gap-xl py-sm">
@@ -67,7 +67,7 @@ export default async function AccountsList({}) {
         <AccountListByType listByType={loan} name={loan?.name || t("loan")} color="warning">
           <TranslationWrapper componentCreateAccount={AccountTypeLoan} />
         </AccountListByType>
-        <AccountListByType listByType={saving} name={saving?.name || t("saving")} color="danger">
+        <AccountListByType listByType={saving} name={saving?.name || t("saving")} color="tertiary">
           <TranslationWrapper componentCreateAccount={AccountTypeSaving} />
         </AccountListByType>
       </div>
