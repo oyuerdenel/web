@@ -3,6 +3,7 @@ import {
   Button,
   CardHeader,
   cn,
+  Link,
 } from "@heroui/react";
 import AccountCardBase from "./account-card-base";
 import { SubmitButton } from "@/components/atom";
@@ -23,7 +24,7 @@ const colorMap = {
     button: "bg-tertiary-500",
   },
 };
-export default function CreateAccountCard({ icon=null, title, buttonName, color, onClick }: { icon:ReactNode, title: String, buttonName:String, color: "primary" | "warning" | "tertiary" , onClick:()=>void }) {
+export default function CreateAccountCard({ icon=null, title, buttonName, color, url }: { icon:ReactNode, title: String, buttonName:String, color: "primary" | "warning" | "tertiary" , url:string }) {
   const selectedColor = colorMap[color] ?? colorMap["primary"];
   return (
     <CardHeader className={`${selectedColor.bg} justify-between`}>
@@ -33,8 +34,10 @@ export default function CreateAccountCard({ icon=null, title, buttonName, color,
       </div>
       <Button
         radius="full"
+        as={Link}
+        target="blank"
         className={`text-red text-semibold ${selectedColor.button}`}
-        onPress={onClick}
+        href={url}
         startContent={
           <LuPlus size="1rem" className="text-background"/>
         }

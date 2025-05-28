@@ -14,9 +14,7 @@ export function AccountTypeCheckin() {
   var router = useRouter();
   return (
     <CreateAccountCard
-      onClick={() => {
-        window.open("https://www.ebogdbank.com/accSall/accSallType", "_blank");
-      }}
+      url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("create-account")}
       title={t("current")}
       icon={<Icon
@@ -31,9 +29,7 @@ export function AccountTypeLoan() {
   var router = useRouter();
   return (
     <CreateAccountCard
-      onClick={ () => {
-        window.open("https://www.ebogdbank.com/loanInfo/page", "_blank");
-      }}
+      url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("get-loan")}
       title={t("loan")}
       icon={<Icon
@@ -48,9 +44,7 @@ export function AccountTypeSaving() {
   var router = useRouter();
   return (
     <CreateAccountCard
-      onClick={() => {
-        window.open("https://www.ebogdbank.com/savings/savingsSallType", "_blank");
-      }}
+      url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("open-saving")}
       title={t("saving")}
       icon={<Icon
