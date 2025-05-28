@@ -15,7 +15,7 @@ export function AccountTypeCheckin() {
   return (
     <CreateAccountCard
       onClick={() => {
-        router.replace("https://www.ebogdbank.com/accSall/accSallType");
+        window.open("https://www.ebogdbank.com/accSall/accSallType", "_blank");
       }}
       buttonName={t("create-account")}
       title={t("current")}
@@ -32,7 +32,7 @@ export function AccountTypeLoan() {
   return (
     <CreateAccountCard
       onClick={ () => {
-        router.replace("https://www.ebogdbank.com/loanInfo/page");
+        window.open("https://www.ebogdbank.com/loanInfo/page", "_blank");
       }}
       buttonName={t("get-loan")}
       title={t("loan")}
@@ -49,7 +49,7 @@ export function AccountTypeSaving() {
   return (
     <CreateAccountCard
       onClick={() => {
-        router.replace("https://www.ebogdbank.com/savings/savingsSallType");
+        window.open("https://www.ebogdbank.com/savings/savingsSallType", "_blank");
       }}
       buttonName={t("open-saving")}
       title={t("saving")}
