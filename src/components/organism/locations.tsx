@@ -26,9 +26,6 @@ const BranchLocations = () => {
   );
 };
 const now = new Date();
-// console.log("now", now)
-// const localTime = now.toLocaleTimeString();
-// console.log("localTime", localTime)
 
 function Loc({ location }: { location: Location }) {
 
@@ -36,13 +33,11 @@ function Loc({ location }: { location: Location }) {
   const address = fullAddress.split(', ').slice(-2).join(', ');
 
   const FullHours = location.bus_hours;
-  // console.log("FullHours", FullHours);
   const lastHours = FullHours.match(/\d{2}:\d{2}-\d{2}:\d{2}/);
   let endTime = '';
   if (lastHours) {
     endTime = lastHours[0].split('-')[1];
   }
-  console.log("endTime", endTime);
 
   const [endHour, endMinute] = endTime.split(':').map(Number);
   const closingTime = new Date();
@@ -62,8 +57,6 @@ function Loc({ location }: { location: Location }) {
   } else {
     status = 'Нээлттэй';
   }
-
-  console.log('Төлөв:', status);
 
   return (
     <Card shadow="sm" className="cursor-pointer">

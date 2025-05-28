@@ -5,11 +5,9 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import SwiftForm from "@/components/page/transfer/swift/swift-form";
+import SwiftForm from "@/components/page/transfer/swift/form";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import { Suspense } from "react";
-import Details from "@/components/page/transfer/details";
 
 export default async function Page() {
   const session = await getServerSession(authOptions);

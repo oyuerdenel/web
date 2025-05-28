@@ -17,9 +17,9 @@ import { SwiftFormData, SwiftFormSchema } from "@/types/transfer";
 import z from 'zod';
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
-import StepOne from "./swift-step-one";
-import StepTwo from "./swift-step-two";
-import StepThree from "./swift-step-three";
+import StepOne from "./step-one";
+import StepTwo from "./step-two";
+import StepThree from "./step-three";
 
 
 
