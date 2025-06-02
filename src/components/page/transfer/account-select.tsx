@@ -4,14 +4,11 @@ import { Account } from "@/lib/data/types";
 import { SelectItem, SelectProps, SelectedItemProps } from "@heroui/react";
 import { Select } from "@heroui/react";
 import { useEffect, useState, ReactNode } from "react";
-
-import { AccountListResponse, AccountTypeResponse } from "@/lib/data/types";
-import { fetchAccounts } from "@/actions/account";
-import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
-import { BogdResponse } from "@/types";
-import { useAuth } from "@/components/context/auth";
+import { AuthError, confirmIban, formatIban } from "@/lib/utils";
 import { type Selection } from "@heroui/react";
 import { LuArrowDown } from "react-icons/lu";
+import { useTranslations } from "next-intl";
+import { useAccounts } from "@/components/context/account";
 export default function AccountSelect({
   defaultAccount,
   onSelectionChange = () => { },
@@ -23,52 +20,44 @@ export default function AccountSelect({
   useFilter?: boolean;
   onSelectionChange?: (accounts: Account[]) => void;
 }) {
-  const [accounts, setData] = useState(undefined as Account[] | undefined);
-  const { onOpenAuthRequiredModal } = useAuth();
-  const [selectedKeys, setSelected] = useState(new Set([] as string[]));
+  const t = useTranslations("transfer");
+  const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
+  const { accounts, load: loadAccounts, loading: loadingAccounts } = useAccounts()
 
   useEffect(() => {
-    (fetchAccounts() as Promise<BogdResponse<AccountListResponse>>)
-      .then((data) => {
-        const accounts_temp = processResponse(data) as AccountListResponse;
-        var accounts;
-        if (useFilter) {
-          accounts = reduceToAccounts(accounts_temp);
-        } else {
-          accounts = accounts_temp.types
-            .map((type: AccountTypeResponse) => type.accounts)
-            .flat();
-        }
-        setData(accounts);
-      })
-      .catch((e) => {
-        if (e instanceof AuthError) {
-          onOpenAuthRequiredModal("/transfer");
-        } else {
-          throw e;
-        }
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    loadAccounts(useFilter ? ((acct) => acct.can_transfer) : undefined);
+  }, [selectedKeys]);
 
+  /**
+   * setting default selected account
+   */
   useEffect(() => {
-    if (Array.isArray(accounts)) {
-      if (defaultAccount) {
-        const selectedAccount = accounts.find(
-          (acct) => acct.account_no == defaultAccount
-        );
-        if (selectedAccount) {
-          var selection = new Set<string>();
-          selection.add(selectedAccount.account_no);
-          handleSelectionChange(selection);
-        }
-      } else if (accounts.length == 1) {
-        var selection = new Set<string>();
-        selection.add(accounts[0].account_no);
-        handleSelectionChange(selection);
+    if (!Array.isArray(accounts) || accounts.length === 0) return;
+    if (selectedKeys && selectedKeys.size > 0) return;
+
+    let selection = new Set<string>();
+
+    if (defaultAccount) {
+      const selectedAccount = accounts.find(
+        (acct) => acct.account_no == defaultAccount
+      );
+      if (selectedAccount) {
+        selection.add(selectedAccount.account_no);
+      }
+    } else if (accounts.length === 1) {
+      selection.add(accounts[0].account_no);
+    } else {
+      const mainAccount = accounts.find((acct) => acct.is_default === true);
+      if (mainAccount) {
+        selection.add(mainAccount.account_no);
       }
     }
-  }, [accounts]);
+
+    if (selection.size > 0) {
+      handleSelectionChange(selection);
+    }
+  }, [accounts, defaultAccount]);
+
 
   const handleSelectionChange = (selectedAccounts: Selection) => {
     if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
@@ -79,7 +68,7 @@ export default function AccountSelect({
               Array.from(
                 (selectedAccounts as Set<React.Key>).values()
               ) as string[]
-            ).indexOf(acct.account_no) > -1
+            ).includes(acct.account_no)
         )
       );
     }
@@ -91,13 +80,15 @@ export default function AccountSelect({
       // @ts-ignore
       items={accounts ?? ([] as Account[])}
       aria-label={`select account`}
-      placeholder=" "
+      // placeholder={t("choose")}
+      placeholder=""
       selectedKeys={selectedKeys}
+
       classNames={{
         trigger: "bg-content2 w-352 min-w-[352px]",
       }}
       onSelectionChange={handleSelectionChange}
-      isLoading={!accounts}
+      isLoading={loadingAccounts}
       selectorIcon={<LuArrowDown size={"1rem"} />}
       renderValue={(items) =>
         items.map((item) => (
@@ -110,7 +101,6 @@ export default function AccountSelect({
       {...props}
     >
       {
-        //@ts-ignore
         (acct: Account) => (
           <SelectItem
             key={acct.account_no}
@@ -140,9 +130,3 @@ function AccountDisplay({ acct }: { acct?: Account | null }) {
   );
 }
 
-function reduceToAccounts(response: AccountListResponse): Account[] {
-  return response.types
-    .map((type: AccountTypeResponse) => type.accounts)
-    .flat()
-    .filter((acct) => acct.can_transfer);
-}

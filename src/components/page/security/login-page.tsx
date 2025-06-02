@@ -30,6 +30,7 @@ import { SiHuawei } from "react-icons/si";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { TELEPHONE_NUMBER } from "@/global";
+import FlipLoginCard from "./FlipLoginCard";
 
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
@@ -71,7 +72,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             >
               <Card>
                 <CardBody>
-                  <LoginForm searchParams={searchParams} isCorpLogin={false} />
+                  <FlipLoginCard searchParams={searchParams} isCorpLogin={false}/>
                 </CardBody>
               </Card>
             </Tab>
@@ -87,7 +88,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             >
               <Card>
                 <CardBody>
-                  <LoginForm searchParams={searchParams} isCorpLogin={true} />
+                  <FlipLoginCard searchParams={searchParams} isCorpLogin={true}/>
                 </CardBody>
               </Card>
             </Tab>
@@ -103,7 +104,7 @@ export default function LoginPage({ searchParams }: { searchParams: object }) {
             startContent={<BiPhoneCall size={30} />}
           ></Button>
           <span className="ml-4 flex-1">
-            <div>{TELEPHONE_NUMBER}</div>
+          <div><Link href={`tel:${TELEPHONE_NUMBER}`}>7577-1199</Link></div>
             <span>{t_global("contact-phone")}</span>
           </span>
           <Button

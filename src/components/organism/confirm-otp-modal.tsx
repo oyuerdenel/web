@@ -33,7 +33,7 @@ export default function ConfirmOtpModal({
 }: {
   children?: ReactNode;
   isOpen: boolean;
-  onClose: Function;
+  onClose?: Function;
   amount?: number;
   header?: ReactNode;
   onSuccess?: (message: string, transId?: number) => void;

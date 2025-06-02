@@ -87,6 +87,14 @@ export default function SidebarMenu({
                     isDisabled={!item.link}
                     isSelected={!!item.link && pathname.indexOf(item.link) == 0}
                     key={item.name}
+                    onClick={(e) => {
+                      if (!item.link) return;
+                      if (e.ctrlKey || e.metaKey) {
+                        window.open(item.link, '_blank');
+                      } else {
+                        router.push(item.link);
+                      }
+                    }}
                     startContent={!!ItemIcon &&
                       <div className="p-xxs">
                         <ItemIcon strokeWidth={1.5} size="1.25rem" />

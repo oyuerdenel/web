@@ -26,12 +26,15 @@ import {
   PendingTransactionUpdateRequest,
   CamIbanResponse,
   CustomerNameResponse,
+  SendMoneySwiftRequestBody,
 } from "@/lib/data/types";
 import { fetchCurrencies } from "../public";
 import {
   TransactionFormSchema,
   type TransactionFormData,
   TransactionConfirmSchema,
+  SwiftFormData,
+  SwiftFormSchema,
 } from "@/types/transfer";
 import { BOGD_BANK_BIC } from "@/global";
 import { revalidatePath } from "next/cache";
@@ -370,3 +373,4 @@ export type ApproveTransactionResponse = {
   success: boolean;
   transactionId?: number;
 } | null;
+

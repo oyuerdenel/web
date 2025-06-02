@@ -32,6 +32,7 @@ import {
   ApiResponse,
   CustomerNameResponse,
   EtaxAssetResponse,
+  SendMoneySwiftRequestBody,
   StatementRequestBody,
   StatementResponse,
   TicketRequestBody,
@@ -41,6 +42,7 @@ import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
 import { InvoicePaymentBody } from "./etax.types";
 import { TicketFormResponse } from "@/actions/ticket/history";
+import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -99,6 +101,14 @@ const Api = {
 
   getAccountDetails: (account_no: string) => {
     return callApi({ path: "/account/details" }, { account_no });
+  },
+
+  getPurposeCode: (code: number) => {
+    return callApi({ path: `/swift/purposelist/${code}`, method: "GET"}, { code });
+  },
+
+  requestSwift: (body: SendMoneySwiftRequestBody) => {
+    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<ApiResponse<SendMoneySwiftResponse>> ;
   },
 
   etax: {
