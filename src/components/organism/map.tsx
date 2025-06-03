@@ -61,8 +61,9 @@ const Map = ({ branches, atms, selected, hovered, onItemClicked = (item: Locatio
 
     branches?.forEach((branch) => {
       const beachFlagImg = document.createElement('img');
-      beachFlagImg.src = '/images/logo-48.png';
+      beachFlagImg.src = '/images/location-pin.png';
       beachFlagImg.classList.add("marker");
+      beachFlagImg.classList.add("pin_image");
       beachFlagImg.id = `marker_${LocationTypes.BRANCH.toLowerCase()}_${branch.loc_code}`;
 
       const marker = new AdvancedMarkerElement({
@@ -151,7 +152,7 @@ const buildAtmContent = (id: string = "") => {
   content.classList.add("marker");
   content.id = `marker_${LocationTypes.ATM.toLowerCase()}_${id}`;
   content.innerHTML = `ATM`
-
+  
   return content;
 }
 

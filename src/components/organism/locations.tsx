@@ -12,20 +12,12 @@ import {
   Tab,
 } from "@heroui/react";
 import { useEffect, useState } from "react";
-import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
-import { TfiLocationPin } from "react-icons/tfi";
-import { LiaPhoneSolid } from "react-icons/lia";
-import { Icon } from "next/dist/lib/metadata/types/metadata-types";
-import { getComponentForName } from "../svg";
 import { Tabs } from "../ui/tabs";
 import { LuClock9, LuMail, LuMapPin, LuPhone } from "react-icons/lu";
 import { cn } from "@/lib/tailwindUtils";
+import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
+import { TfiLocationPin } from "react-icons/tfi";
 import Map from "./map";
-const defaultProps = {
-  center: { lat: 47.9221, lng: 106.9155 },
-  changedCenter: { lat: 47.9221, lng: 106.9156 },
-  zoom: 13,
-};
 const BranchLocations = () => {
   const [branches, setBranches] = useState(undefined as Location[] | undefined);
   const [atm, setAtms] = useState(undefined as Location[] | undefined);
@@ -128,44 +120,11 @@ const BranchLocations = () => {
     </div>
   );
 };
-const now = new Date();
-
-function Loc({ location }: { location: Location }) {
-
-  const fullAddress = location.address;
-  const address = fullAddress.split(', ').slice(-2).join(', ');
-
-  const FullHours = location.bus_hours;
-  const lastHours = FullHours.match(/\d{2}:\d{2}-\d{2}:\d{2}/);
-  let endTime = '';
-  if (lastHours) {
-    endTime = lastHours[0].split('-')[1];
 export const LocationList = forwardRef(({ locations, onChange, onHover = () => { }, selected = "" }: { locations: Location[], onChange: (value: string) => void, onHover?: (value?: Location) => void, selected?: string }, ref) => {
   const onHandleChange = (keys: any) => {
     const value = Array.from(keys)[0] as string;
     onChange(value);
   }
-
-  const [endHour, endMinute] = endTime.split(':').map(Number);
-  const closingTime = new Date();
-  closingTime.setHours(endHour);
-  closingTime.setMinutes(endMinute);
-  closingTime.setSeconds(0);
-
-
-  const diffMs = closingTime.getTime() - now.getTime();
-  const diffMinutes = diffMs / (1000 * 60);
-
-  let status = '';
-  if (diffMinutes <= 60 && diffMinutes > 0) {
-    status = 'Удахгүй хаана';
-  } else if (diffMinutes <= 0) {
-    status = 'Хаалттай';
-  } else {
-    status = 'Нээлттэй';
-  }
-
-export const LocationList = ({ locations }: { locations: Location[] }) => {
   return (
     //@ts-ignore
     <div ref={ref} className="w-full h-screen overflow-y-auto custom-scrollbar">
@@ -208,11 +167,9 @@ export const LocationList = ({ locations }: { locations: Location[] }) => {
         ))}
       </Listbox>
     </div>
-
-
   );
 });
-
+LocationList.displayName = 'LocationList';
 function LocItem({ location }: { location: Location }) {
   return (
     <Card
@@ -232,9 +189,90 @@ function LocItem({ location }: { location: Location }) {
             }}
           />
         </div>
+        <div className="basis-2/3 p-sm pl-sm flex flex-col">
+          <div className="flex flex-row mb-sm items-center">
+            <div className="border-l-2 border-bogdPrimary h-6 mr-sm"></div>
+            <div className="font-semibold text-lg">{location.loc_name}</div>
+            <div className="flex-1 border-b border-gray-300 ml-sm"></div>
+          </div>
+          <Row icon={<LuClock9 size={18} strokeWidth={1.5} />} text={location.bus_hours} />
+          <Row icon={<LuPhone size={18} strokeWidth={1.5} />} text={location.phone} />
+          <Row icon={<LuMail size={18} strokeWidth={1.5} />} text={location.email} />
+          <Row icon={<LuMapPin size={18} strokeWidth={1.5} />} text={location.address} />
+        </div>
+      </CardBody>
+    </Card>
+
+  );
+}
+export const Row = ({
+  icon = undefined,
+  text,
+}: {
+  text?: String;
+  icon?: ReactNode;
+  className?: String;
+}) => {
+  return (
+    <div className={"flex flex-row gap-sm items-center pb-xs"}>
+      {icon && <div className="text-bogdPrimary">{icon}</div>}
+      <div>{text}</div>
+    </div>
+  );
+};
+
+export default BranchLocations;
+
+
+const now = new Date();
+function Loc({ location }: { location: Location }) {
+
+  const fullAddress = location.address;
+  const address = fullAddress.split(', ').slice(-2).join(', ');
+
+  const FullHours = location.bus_hours;
+  const lastHours = FullHours.match(/\d{2}:\d{2}-\d{2}:\d{2}/);
+  let endTime = '';
+  if (lastHours) {
+    endTime = lastHours[0].split('-')[1];
+  }
+
+  const [endHour, endMinute] = endTime.split(':').map(Number);
+  const closingTime = new Date();
+  closingTime.setHours(endHour);
+  closingTime.setMinutes(endMinute);
+  closingTime.setSeconds(0);
+
+
+  const diffMs = closingTime.getTime() - now.getTime();
+  const diffMinutes = diffMs / (1000 * 60);
+
+  let status = '';
+  if (diffMinutes <= 60 && diffMinutes > 0) {
+    status = 'Удахгүй хаана';
+  } else if (diffMinutes <= 0) {
+    status = 'Хаалттай';
+  } else {
+    status = 'Нээлттэй';
+  }
+
+  return (
+    <Card shadow="sm" className="cursor-pointer">
+      <CardBody className="p-0 flex flex-row w-full">
+        {/* <div className="flex-1 w-1/2">
+      <CardBody className="p-0 flex lg:flex-row h-full">
+        <div className="h-full basis-1/3 flex">
+          <Image
+            isZoomed
+            src={location.img_url}
+            alt={location.loc_name}
+            className="w-full h-full object-cover rounded-r-none"
+            classNames={{ wrapper: "rounded-r-none h-full", zoomedWrapper: "rounded-r-none h-full" }}
+          />
+        </div>
         <div className="flex-1 flex w-1/2 p-1 overflow-hidden">
           <h6 className="text-bogdPrimary">{location.loc_name}</h6>
-        </div>
+        </div> */}
 
 
         <div className="flex-[2] flex flex-col p-1 overflow-hidden gap-1">
@@ -260,7 +298,7 @@ function LocItem({ location }: { location: Location }) {
           <div className="flex flex-row mb-sm items-center">
             <div className="border-l-2 border-bogdPrimary h-6 mr-sm"></div>
             <div className="font-semibold text-lg">{location.loc_name}</div>
-            <div className="flex-1 border-b border-gray-300 ml-sm"></div>
+            <div className="flex-1 border-b-1 border-gray-300 ml-sm"></div>
           </div>
           <Row icon={"LuMapPin"} text={location.address} />
           <Row icon={"LuClock9"} text={location.bus_hours} />
@@ -284,24 +322,5 @@ function LocItem({ location }: { location: Location }) {
 
       </CardBody>
     </Card>
-
   );
 }
-export const Row = ({
-  icon = undefined,
-  text,
-}: {
-  text?: String;
-  icon?: ReactNode;
-  className?: String;
-}) => {
-  const ItemIcon = getComponentForName(icon);
-  return(
-    <div className={"flex flex-row gap-sm items-center pb-xs"}>
-      {icon && <div className="text-bogdPrimary">{icon}</div>}
-      <div>{text}</div>
-    </div>
-  );
-};
-
-export default BranchLocations;

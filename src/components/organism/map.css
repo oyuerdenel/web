@@ -4,6 +4,9 @@
   font-size: 10px;
   background-color:  hsl(var(--bogd-background));
   padding: 3px;
+  font-weight: bold;
+  padding: 2px;
+  margin-bottom: 12px;
 }
 
 .marker {
@@ -16,4 +19,9 @@
 
 .selected {
   transform: scale(1.5);
+}
+
+.pin_image{
+  width: 65px;
+  height: 65px;
 }
