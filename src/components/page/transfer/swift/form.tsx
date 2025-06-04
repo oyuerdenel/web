@@ -85,15 +85,12 @@ export default function SwiftForm({
     undefined as Account | undefined
   );
   const [purposeCode, setPurposeCode] = useState([] as PurposeItemCode[]);
-  const [fromRate, setFromRate] = useState(0 as number);
-  const [rates, setRates] = useState([] as ExchangeRate[]);
   const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1" };
 
   const [selectedKeys, setSelected] = useState(new Set([] as number[]));
   const [feeSelected, setFeeSelected] = useState(undefined as SwiftFee | undefined);
   const [countrySelected, setCountrySelected] = useState(undefined as CountryItem | undefined);
   const [purposeSelected, setPurposeSelected] = useState(undefined as PurposeItem | undefined);
-  const [rateSelected, setRateSelected] = useState(undefined as ExchangeRate | undefined);
   const [purposeCodeSelected, setPurposeCodeSelected] = useState(undefined as PurposeItemCode | undefined);
 
   const [amountError, setAmountError] = useState(false);
@@ -388,11 +385,6 @@ export default function SwiftForm({
     setIsOpen(false);
   }
 
-  const handleRefreshToken = useCallback(() => {
-
-  }, []);
-
-
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -593,7 +585,7 @@ export default function SwiftForm({
           <div className="flex w-full flex-wrap md:flex-nowrap mb-6 md:mb-0 gap-4">
             <Input
               classNames={{
-                inputWrapper: "bg-white border-gray-300 border-1 hover:bg-white focus-within:bg-white transition-colors",
+                inputWrapper: "bg-content1 border-content3 border-1 hover:bg-content2 focus-within:bg-content2 transition-colors",
               }}
               name="bankCode"
               label={t("bank-code")}
@@ -604,7 +596,7 @@ export default function SwiftForm({
             />
             <Input
               classNames={{
-                inputWrapper: "bg-white border-gray-300 border-1 hover:bg-white focus-within:bg-white transition-colors",
+                inputWrapper: "bg-content1 border-content3 border-1 hover:bg-content2 focus-within:bg-content2 transition-colors",
               }}
               name="bankBranch"
               label={t("bank-branch")}
