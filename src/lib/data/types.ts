@@ -226,7 +226,7 @@ export type Location = {
   img_url: string;
   loc_code: string;
   latitude: number;
-  loc_type: string;
+  loc_type: LocationType;
   loc_name: string;
   fax: string;
   email: string;
@@ -284,6 +284,13 @@ export type AccountTypeResponse = {
 export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY" | string;
 
 export type AccountType = "CA" | "BP";
+
+export type LocationType = "BR" | "ATM" | string;
+
+export const LocationTypes = {
+  ATM: "ATM",
+  BRANCH: "BR",
+};
 
 /*
 AccountTypeResponse.id:

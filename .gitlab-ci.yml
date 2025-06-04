@@ -37,6 +37,8 @@ Build:Staging:
       BPAY_USERNAME=${BPAY_USERNAME}
       BPAY_PASSWORD=${BPAY_PASSWORD}
       BPAY_HOST=${BPAY_HOST}
+      NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+      NEXT_PUBLIC_GOOGLE_MAP_ID=${GOOGLE_MAP_ID}
       EOF
     - docker build -t $DOCKER_REGISTRY/bb-ib:staging --target production .
     - docker push $DOCKER_REGISTRY/bb-ib:staging
