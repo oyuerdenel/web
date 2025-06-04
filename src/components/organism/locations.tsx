@@ -115,7 +115,7 @@ const BranchLocations = () => {
         </Tabs>
       </div>
       <div className="w-2/3 h-screen">
-        <Map branches={branches} atms={atm} onItemClicked={handleItemClicked} selected={selected || undefined} hovered={hovered || undefined} />
+        {/* <Map branches={branches} atms={atm} onItemClicked={handleItemClicked} selected={selected || undefined} hovered={hovered || undefined} /> */}
       </div>
     </div>
   );
