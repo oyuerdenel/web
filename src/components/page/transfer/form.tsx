@@ -58,8 +58,6 @@ import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
 
-const DEBOUNCE_DELAY = 500;
-
 const initialState: BogdResponse<any> = {
   error: null,
   data: null,
@@ -673,16 +671,8 @@ function getError(name: string, errors: ZodError[] | undefined) {
   return errors.find((error) => error.path.includes(name));
 }
 
-function removeError(name: string, errors: ZodError[] | undefined) {
-  if (!errors) return errors;
-  if (errors.findIndex((error) => error.path.includes(name)) < 0) return errors;
-  var tmpErrors = [...errors];
-  tmpErrors.splice(
-    errors.findIndex((error) => error.path.includes(name)),
-    1
-  );
-
-  return tmpErrors;
+function removeError(name: string, prevErrors: ZodError[] | undefined) {
+  return prevErrors?.filter(error => !error.path.includes(name));
 }
 
 function reduceToAccounts(response: AccountListResponse): Account[] {

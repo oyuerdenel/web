@@ -1,4 +1,4 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { LuArrowDownUp, LuTrendingDown, LuTrendingUp } from "react-icons/lu";
 import withTranslationsProvider from "@/components/atom/with-translations-provider";
 import {
@@ -18,10 +18,9 @@ import {
 } from "./account-types";
 import BalanceCard from "./total-balance-card";
 
-export default async function AccountsList({}) {
+export default async function AccountsList({ }) {
   const t = await getTranslations("accounts");
   const t_global = await getTranslations("global");
-  const format = await getFormatter();
   let accounts: AccountListResponse;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;

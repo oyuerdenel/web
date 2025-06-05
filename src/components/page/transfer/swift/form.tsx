@@ -1,8 +1,7 @@
 "use client";
-import { useFormState } from "react-dom";
-import { fetchAccountName, fetchAccounts } from "@/actions/account";
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { Input, CurrencySelect, SubmitButton, Button } from "@/components/atom";
+import { Input, CurrencySelect } from "@/components/atom";
+import { Button } from "@heroui/react"
 
 import {
   Account,
@@ -19,7 +18,6 @@ import {
   SelectItem,
   Select,
   SelectProps,
-  Tooltip,
   NumberInput,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
@@ -29,9 +27,8 @@ import { getSession } from 'next-auth/react'
 import { fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
 import { BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
-import { LuArrowDown, LuRefreshCw } from "react-icons/lu";
+import { LuArrowDown } from "react-icons/lu";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { ExchangeRate } from "@/lib/data/types";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import Section from "../../transfer-section";
@@ -87,7 +84,6 @@ export default function SwiftForm({
   const [purposeCode, setPurposeCode] = useState([] as PurposeItemCode[]);
   const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1" };
 
-  const [selectedKeys, setSelected] = useState(new Set([] as number[]));
   const [feeSelected, setFeeSelected] = useState(undefined as SwiftFee | undefined);
   const [countrySelected, setCountrySelected] = useState(undefined as CountryItem | undefined);
   const [purposeSelected, setPurposeSelected] = useState(undefined as PurposeItem | undefined);
@@ -245,7 +241,6 @@ export default function SwiftForm({
             removeError(name, foundCountry.name, prevErrors)
           );
         }
-        setSelected(keys as Set<number>);
       }
     },
     [countries]
@@ -267,7 +262,6 @@ export default function SwiftForm({
             removeError(name, foundFee.charge_id, prevErrors)
           );
         }
-        setSelected(keys as Set<number>);
       }
     },
     [fees]
@@ -289,7 +283,6 @@ export default function SwiftForm({
             removeError(name, foundPurpose.name, prevErrors)
           );
         }
-        setSelected(keys as Set<number>);
       }
     },
     [purposes]
@@ -310,7 +303,6 @@ export default function SwiftForm({
             removeError(name, foundPurposeCode.name, prevErrors)
           );
         }
-        setSelected(keys as Set<number>);
       }
     },
     [purposeCode]
@@ -377,9 +369,11 @@ export default function SwiftForm({
         }
       })
   }
+
   const handleConfirmModalClose = () => {
     setIsOpen(false);
   }
+
   const resultModal = () => {
     setIsOpenResultModal(false);
     setIsOpen(false);
@@ -910,6 +904,7 @@ export default function SwiftForm({
     </div>
   )
 }
+
 type ZodError = {
   code: string;
   minimum: number;
@@ -926,6 +921,7 @@ function getError(name: string, subName: string, errors: ZodError[] | undefined)
     JSON.stringify(error.path) === JSON.stringify([name, subName])
   )
 }
+
 function Subtitle({ children }: { children: ReactNode }) {
   return (
     <span className="text-content6 text-sm font-medium">
@@ -933,6 +929,7 @@ function Subtitle({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
 function Panel({
   children,
   className = "",
@@ -953,6 +950,7 @@ function Panel({
     </div>
   );
 }
+
 function Title({ children }: { children: ReactNode }) {
   return <span className="font-semibold">{children || "\u00A0"}</span>;
 }
@@ -960,7 +958,7 @@ function Title({ children }: { children: ReactNode }) {
 function removeError(
   name: keyof SwiftFormData["formData"],
   value: any,
-  errors: ZodError[] | undefined
+  prevErrors: ZodError[] | undefined
 ): ZodError[] | undefined {
   const fieldSchema = z.object({
     formData: z.object({
@@ -969,12 +967,9 @@ function removeError(
   });
   const result = fieldSchema.safeParse({ formData: { [name]: value } });
   if (!result.success) {
-    return errors;
+    return prevErrors;
   }
-  return errors?.filter(
+  return prevErrors?.filter(
     (error) => !(error.path[0] === "formData" && error.path[1] === name)
   );
 }
-
-
-
