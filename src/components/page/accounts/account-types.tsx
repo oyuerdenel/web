@@ -9,14 +9,13 @@ import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";
 import { AiOutlineIdcard } from "react-icons/ai";
 
-export function AccountTypeCheckin() {
+export function AccountTypeCheckin({ name } : { name:string }) {
   const t = useTranslations("accounts");
-  var router = useRouter();
   return (
     <CreateAccountCard
       url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("create-account")}
-      title={t("current")}
+      title={name || t("current")}
       icon={<Icon
         iconItem={AiOutlineIdcard}
       />}
@@ -24,14 +23,13 @@ export function AccountTypeCheckin() {
     />
   );
 }
-export function AccountTypeLoan() {
+export function AccountTypeLoan({ name } : { name:string }) {
   const t = useTranslations("accounts");
-  var router = useRouter();
   return (
     <CreateAccountCard
       url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("get-loan")}
-      title={t("loan")}
+      title={name || t("loan")}
       icon={<Icon
         iconItem={PiHandCoins}
       />}
@@ -39,14 +37,13 @@ export function AccountTypeLoan() {
     />
   );
 }
-export function AccountTypeSaving() {
+export function AccountTypeSaving({ name } : { name:string }) {
   const t = useTranslations("accounts");
-  var router = useRouter();
   return (
     <CreateAccountCard
       url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("open-saving")}
-      title={t("saving")}
+      title={name || t("saving")}
       icon={<Icon
         iconItem={LuPiggyBank}
       />}

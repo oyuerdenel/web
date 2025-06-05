@@ -1,6 +1,5 @@
-import { Card, CardBody, CardHeader, Skeleton } from "@heroui/react";
+import { Card, CardBody, CardFooter, CardHeader, Skeleton } from "@heroui/react";
 import { cn } from "@/lib/tailwindUtils";
-import AccountCardBase from "./account-card-base";
 import { useTranslations } from "next-intl";
 export default function AccountListSkeleton() {
   const t = useTranslations('global')
@@ -38,23 +37,49 @@ export default function AccountListSkeleton() {
         {Array.from({ length: 3 }, (v, i) => (
           <div className="space-y-md flex-1 py-sm" key={i}>
             <Skeleton className="h-mmd w-1/6 rounded-lg" />
-            <ul className="space-y-md" key={i}>
+              <ul className="space-y-md" key={i}>
                 {Array.from({ length: 3 }, (v: number, i: number) => (
-                  <AccountCardBase
+                  <Card
                     key={i}
-                    header={
+                    as="div"
+                    disableRipple
+                    fullWidth
+                    isHoverable
+                    className="group"
+                    classNames={{
+                      base: cn(
+                        "border-content3 border-1",
+                        "data-[hover=true]:!border-transparent",
+                        "data-[hover=true]:!border-b-primary"
+                      ),
+                    }}
+                  >
+                    <CardHeader
+                      className={cn(
+                        "flex flex-row justify-between items-center gap-xs px-md py-ssm",
+                        "group-hover:bg-primary group-hover:text-primary-foreground",
+                        "group-focus-within:bg-primary group-focus-within:text-primary-foreground"
+                      )}
+                    >
                       <div className="w-full flex flex-col gap-2">
                         <Skeleton className="h-3 w-1/3 rounded-lg"/>
                         <Skeleton className="h-3 w-1/4 rounded-lg"/>
                       </div>
-                    }
-                    body={
+                    </CardHeader>
+                    <CardBody
+                      className={cn(
+                        "flex flex-row items-center justify-between gap-xs py-ssm px-md",
+                        "gap-xs py-ssm px-md",
+                        "group-hover:bg-background",
+                        "group-focus-within:bg-background"
+                      )}
+                    >
                       <div className="w-full flex flex-col gap-2">
                         <Skeleton className="h-3 w-1/6 rounded-lg"/>
                         <Skeleton className="h-3 w-1/4 rounded-lg"/>
                       </div>
-                    }
-                  />
+                    </CardBody>
+                  </Card>
                 ))}
             </ul>
           </div>
