@@ -17,13 +17,13 @@ export default function TransactionsList({
   listType: string | "read" | "verify" | "transfer" | "pending";
 }) {
   const { setHeader } = useContext(LayoutContext);
-
   const t = useTranslations("global");
-  const [transactions, setTransactions] = useState(
-    null as unknown as TransactionListResponse
-  );
+
+  const [transactions, setTransactions] = useState<TransactionListResponse | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    setLoading(true);
     setHeader();
     getCorpTransactionsList(listType)
       .then((resp: BogdResponse<TransactionListResponse>) =>
@@ -39,11 +39,18 @@ export default function TransactionsList({
         } else {
           throw e;
         }
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
+  if (loading) {
+    return(<span>Loading..</span>);
+  }
+
   if (!transactions?.list?.length) {
-    return <span>{t("list-empty")}</span>;
+    return <span>empty</span>;
   }
 
   return (
