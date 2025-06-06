@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import { getCorpTransactionsList } from "@/actions/transfer";
 import { BogdResponse } from "@/types";
 import { processResponse } from "@/lib/utils/client";
+import MainSkeleton from "@/components/atom/skeleton";
 
 export default function TransactionsList({
   listType,
@@ -46,11 +47,11 @@ export default function TransactionsList({
   }, []);
 
   if (loading) {
-    return(<span>Loading..</span>);
+    return ( <MainSkeleton /> );
   }
 
   if (!transactions?.list?.length) {
-    return <span>empty</span>;
+    return <span>{t("list-empty")}</span>;
   }
 
   return (

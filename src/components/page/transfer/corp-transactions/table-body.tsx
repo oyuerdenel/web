@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import TransactionRow from "./trans-row";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import { getUnixTime } from "date-fns";
+import TableEmpty from "@/components/atom/table-empty";
 
 const lodash = require("lodash");
 
@@ -43,7 +44,10 @@ export default function TransactionsBody({
 
   return (
     <TableBody>
-      {Object.entries(groupedData).map(
+    {
+      Object.entries(groupedData).length > 0
+      ?
+      (Object.entries(groupedData).map(
         ([date, transactions]: [string, TransactionsByType[]]) => (
           <Fragment key={`group-${date}`}>
             <TableRow className="border-b-1 border-b-content2">
@@ -58,7 +62,10 @@ export default function TransactionsBody({
             ))}
           </Fragment>
         )
-      )}
+      ))
+      :
+      <TableEmpty />
+    }
     </TableBody>
   );
 }
