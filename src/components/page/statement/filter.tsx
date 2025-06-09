@@ -2,7 +2,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { SubmitButton } from "@/components/atom";
-import { StatementRequestBody, Transaction } from "@/lib/data/types";
+import { Account, StatementRequestBody, Transaction } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import {
@@ -54,6 +54,7 @@ export default function StatementFilter({
   const current_locale = useLocale();
   const [editedSearchParams, setSearchParams] = useState(searchParams);
   const formRef = React.useRef<HTMLFormElement | null>(null);
+  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
   const [filters, setFilters] = useState(
     [] as ((txns: Transaction[]) => Transaction[])[]
   );
@@ -81,12 +82,15 @@ export default function StatementFilter({
   function doSearch(form: HTMLFormElement) {
     const formData = new FormData(form);
     const params = new URLSearchParams(editedSearchParams);
+    if(!params.get("account_no")){
+      params.set("account_no", selectedAcct?.account_no.toString() || "")
+    }
     if (
-      formData.get("account_no") != params.get("account_no") ||
+      selectedAcct?.account_no.toString() != params.get("account_no") ||
       formData.get("start_date") != params.get("start_date") ||
       formData.get("end_date") != params.get("end_date")
     ) {
-      params.set("account_no", formData.get("account_no")?.toString() || "");
+      params.set("account_no", selectedAcct?.account_no.toString() || "");
       params.set("start_date", formData.get("start_date")?.toString() || "");
       params.set("end_date", formData.get("end_date")?.toString() || "");
     }
@@ -130,7 +134,9 @@ export default function StatementFilter({
   const handleFilterModalChange = (filter: FilterType) => {
     const params = new URLSearchParams(editedSearchParams);
     const filters = [];
-
+    if(!params.get("account_no")){
+      params.set("account_no", selectedAcct?.account_no.toString() || "")
+    }
     if (filter.description) {
       params.set("description", filter.description);
       filters.push((txns: Transaction[]) =>
@@ -237,6 +243,9 @@ export default function StatementFilter({
     onFilter({ ...editedSearchParams, type: type as string }, filters);
   };
 
+  const handleSelectionAccount = (accts: any) => {
+    setSelectedAcct(accts[0]);
+  }
   return (
     <div className="space-y-md">
       <span className="font-bold ml-xxs">{t("statement")}</span>
@@ -250,8 +259,14 @@ export default function StatementFilter({
           useFilter={false}
           isRequired
           name="account_no"
-          defaultAccount={searchParams?.account_no?.toString()}
           className="w-[22rem]"
+          defaultAccount={searchParams?.account_no?.toString()}
+          onSelectionChange={handleSelectionAccount}
+          selectedKeys={
+            selectedAcct
+              ? new Set([selectedAcct.account_no] as string[])
+              : []
+          }
         />
         <div className="flex flex-row sm:items-end gap-lg">
           <Button onPress={onOpen} className="bg-content2 p-0">

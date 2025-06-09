@@ -3,13 +3,8 @@ import { ModifiedStatementResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils";
 import RecentTransactionsTable from "./recent-transactions-table";
 import { getTranslations } from "next-intl/server";
-
-const lodash = require("lodash");
-
 export default async function RecentTransactions() {
-  const recent = processResponse(
-    await fetchRecentStatements()
-  ) as ModifiedStatementResponse;
+  const recent = processResponse(await fetchRecentStatements()) as ModifiedStatementResponse;
   const t = await getTranslations("accounts");
   return (
     <div className="mt-xs mx-md">
