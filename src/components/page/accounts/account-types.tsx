@@ -4,61 +4,50 @@ import {
   LuPiggyBank,
 } from "react-icons/lu";
 import { PiHandCoins } from "react-icons/pi";
-import { LiaIdCard } from "react-icons/lia";
-import { cn } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import CreateAccountCard from "./account-card-create";
 import { useTranslations } from "next-intl";
 import { AiOutlineIdcard } from "react-icons/ai";
 
-export function AccountTypeCheckin() {
+export function AccountTypeCheckin({ name } : { name:string }) {
   const t = useTranslations("accounts");
-  var router = useRouter();
   return (
     <CreateAccountCard
-      onClick={() => {
-        router.replace("https://www.ebogdbank.com/accSall/accSallType");
-      }}
+      url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("create-account")}
-      title={t("create-account-by-online")}
-      description={t("create-account-description")}
+      title={name || t("current")}
       icon={<Icon
         iconItem={AiOutlineIdcard}
       />}
+      color="primary"
     />
   );
 }
-export function AccountTypeLoan() {
+export function AccountTypeLoan({ name } : { name:string }) {
   const t = useTranslations("accounts");
-  var router = useRouter();
   return (
     <CreateAccountCard
-      onClick={ () => {
-        router.replace("https://www.ebogdbank.com/loanInfo/page");
-      }}
+      url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("get-loan")}
-      title={t("get-loan-by-online")}
-      description={t("get-loan-description")}
+      title={name || t("loan")}
       icon={<Icon
         iconItem={PiHandCoins}
       />}
+      color="warning"
     />
   );
 }
-export function AccountTypeSaving() { 
+export function AccountTypeSaving({ name } : { name:string }) {
   const t = useTranslations("accounts");
-  var router = useRouter();
   return (
     <CreateAccountCard
-      onClick={() => {
-        router.replace("https://www.ebogdbank.com/savings/savingsSallType");
-      }}
+      url="https://www.ebogdbank.com/accSall/accSallType"
       buttonName={t("open-saving")}
-      title={t("open-saving-by-online")}
-      description={t("open-saving-description")}
+      title={name || t("saving")}
       icon={<Icon
         iconItem={LuPiggyBank}
       />}
+      color="tertiary"
     />
   );
 }
@@ -66,13 +55,8 @@ export function AccountTypeSaving() {
 const Icon = ({ iconItem : IconComponent }:{ iconItem : any }) => {
   return (
     <IconComponent
-      size="4rem"
-      strokeWidth={1}
-      className={cn(
-        "mr-sm",
-        "group-hover:text-primary-foreground",
-        "group-focus-within:text-primary-foreground"
-      )}
+      size="1.5rem"
+      strokeWidth={2}
     />
   );
 }

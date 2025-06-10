@@ -7,7 +7,7 @@ import {
   AccountTypeResponse,
 } from "@/lib/data/types";
 import { ReactNode } from "react";
-import AccountCard from "./account-card";
+import AccountCard, { ColorType } from "./account-card";
 import { redirect } from "next/navigation";
 import { AuthError, processResponse } from "@/lib/utils";
 import { fetchAccounts } from "@/actions/account";
@@ -17,6 +17,7 @@ import {
   AccountTypeSaving,
 } from "./account-types";
 import BalanceCard from "./total-balance-card";
+import { Card, CardBody, CardHeader } from "@heroui/react";
 
 export default async function AccountsList({ }) {
   const t = await getTranslations("accounts");
@@ -35,39 +36,39 @@ export default async function AccountsList({ }) {
   const loan = accounts?.types?.find((type) => type.id == 10);
   const saving = accounts?.types?.find((type) => type.id == 30);
   return (
-    <div className=" my-sm w-full">
+    <div className="-m-sm sm:-m-md p-md w-full">
       <div className="gap-xs px-md">
         <div className="py-sm font-bold">{t_global('greeting')}</div>
-        <div className="flex flex-row gap-md py-sm">
+        <div className="flex flex-col md:flex-row gap-xl py-sm">
           <BalanceCard
-            icon={<LuArrowDownUp size="1.25rem" className="group-hover:stroke-success group-hover:[&>*:first-child]:stroke-danger group-hover:[&>*:nth-child(2)]:stroke-danger" />}
+            icon={<LuArrowDownUp size="1.25rem" className="text-primary"/>}
             title={t("total-balance")}
           >
             {accounts.total_balance}
           </BalanceCard>
           <BalanceCard
-            icon={<LuTrendingUp size="1.25rem" className="group-hover:stroke-success" />}
+            icon={<LuTrendingUp size="1.25rem" className="text-primary"/>}
             title={t("total-payable")}
           >
             {accounts.total_payable}
           </BalanceCard>
           <BalanceCard
-            icon={<LuTrendingDown size="1.25rem" className="group-hover:stroke-danger" />}
+            icon={<LuTrendingDown size="1.25rem" className="text-primary"/>}
             title={t("total-difference")}
           >
             {accounts.total_diff}
           </BalanceCard>
         </div>
       </div>
-      <div className="flex flex-row gap-xl mt-sm mx-md">
-        <AccountListByType listByType={checkin} name={checkin?.name || t("current")} >
-          <TranslationWrapper componentCreateAccount={AccountTypeCheckin} />
+      <div className="flex flex-col md:flex-row gap-xl mt-sm mx-md">
+        <AccountListByType listByType={checkin} color="primary">
+          <TranslationWrapper componentCreateAccount={AccountTypeCheckin} name={checkin?.name || t("current")}/>
         </AccountListByType>
-        <AccountListByType listByType={loan} name={loan?.name || t("loan")}>
-          <TranslationWrapper componentCreateAccount={AccountTypeLoan} />
+        <AccountListByType listByType={loan} color="warning">
+          <TranslationWrapper componentCreateAccount={AccountTypeLoan} name={loan?.name || t("loan")} />
         </AccountListByType>
-        <AccountListByType listByType={saving} name={saving?.name || t("saving")} >
-          <TranslationWrapper componentCreateAccount={AccountTypeSaving} />
+        <AccountListByType listByType={saving} color="tertiary">
+          <TranslationWrapper componentCreateAccount={AccountTypeSaving} name={saving?.name || t("saving")} />
         </AccountListByType>
       </div>
     </div>
@@ -76,46 +77,65 @@ export default async function AccountsList({ }) {
 
 const AccountListByType = ({
   listByType,
-  name,
   children,
+  color
 }: {
   listByType?: AccountTypeResponse;
-  name?: string;
   children?: ReactNode;
+  color: ColorType
 }) => {
   return (
-    <div className="space-y-md flex-1 py-sm">
-      <h3 className="font-bold uppercase">{name}</h3>
-      <ul className="space-y-md">
-        {listByType?.accounts
-          ?.sort((a, b) => a.order - b.order)
-          .map((account) => (
-            <AccountListByItem key={account.account_no} account={account} />
-          ))}
-      </ul>
-      {children}
+    <div className="md:w-1/3">
+      <Card>
+        {children}
+        <CardBody>
+          <ul className="space-y-md">
+          {
+            listByType?.accounts?.sort((a, b) => a.order - b.order)
+              .map((account) => (
+                <AccountListByItem key={account.account_no} account={account} color={color}/>
+              )
+            )
+          }
+          </ul>
+        </CardBody>
+      </Card>
     </div>
+
+    // <div className="space-y-md flex-1 py-sm">
+    //   <h3 className="font-bold uppercase">{name}</h3>
+    //   <ul className="space-y-md">
+    //     {listByType?.accounts
+    //       ?.sort((a, b) => a.order - b.order)
+    //       .map((account) => (
+    //         <AccountListByItem key={account.account_no} account={account} />
+    //       ))}
+    //   </ul>
+    //   {children}
+    // </div>
   );
 };
 
-const AccountListByItem = ({ account }: { account: Account }) => {
+const AccountListByItem = ({ account, color }: { account: Account, color?: ColorType}) => {
   const AccountCardWithTranslations = withTranslationsProvider(AccountCard, [
     "accounts",
   ]);
   return (
     <li key={account.account_no}>
-      <AccountCardWithTranslations account={account} />
+      <AccountCardWithTranslations account={account} color={color}/>
     </li>
   );
 };
 const TranslationWrapper = ({
-  componentCreateAccount,
+  componentCreateAccount : Component,
+  name
 }: {
-  componentCreateAccount: any;
+  componentCreateAccount : React.ComponentType<{ name: string }>;
+  name: string;
 }) => {
   const AccountByTypeTranslations = withTranslationsProvider(
-    componentCreateAccount,
+    Component,
     ["accounts"]
   );
-  return <AccountByTypeTranslations />;
+  return <AccountByTypeTranslations name={name}/>
 };
