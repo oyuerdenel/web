@@ -20,7 +20,6 @@ export default function AccountSelect({
   useFilter?: boolean;
   onSelectionChange?: (accounts: Account[]) => void;
 }) {
-  const t = useTranslations("transfer");
   const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
   const { accounts, load: loadAccounts, loading: loadingAccounts } = useAccounts()
 
@@ -74,7 +73,6 @@ export default function AccountSelect({
     }
     setSelected(selectedAccounts as Set<string>);
   };
-
   return (
     <Select
       // @ts-ignore
