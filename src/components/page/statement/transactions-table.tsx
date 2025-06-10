@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import ShortenedSpan from "@/components/atom/shortened-span";
+import TableEmpty from "@/components/atom/table-empty";
 const lodash = require("lodash");
 
 export default function TransactionsTable({
@@ -134,9 +135,7 @@ export default function TransactionsTable({
             )}
           </>
         ) : (
-          <TableRow>
-            <TableCell className="h-48 text-center">{t("empty")}</TableCell>
-          </TableRow>
+          <TableEmpty />
         )}
       </TableBody>
       {filtered && (

@@ -2,7 +2,7 @@
 import { TransactionListResponse } from "@/lib/data/types";
 import { AuthError, setTransactionStatuses } from "@/lib/utils";
 import FilteredTransactions from "@/components/page/transfer/read/filtered-transactions";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { getCorpTransactionsList } from "@/actions/transfer";

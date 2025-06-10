@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { Suspense, useContext, useEffect, useState } from "react";
 import { TransactionsByType } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import CorpTransactionsTable from "../corp-transactions/table";
@@ -8,6 +8,8 @@ import { LayoutContext } from "@/app/[locale]/(secure)/verify/transfer/client-la
 import { useSession } from "next-auth/react";
 import { redirect } from "next/navigation";
 import Filter from "./filter";
+import MainSkeleton from "@/components/atom/skeleton";
+
 export default function FilteredTransactions({
   data,
 }: {
@@ -17,44 +19,52 @@ export default function FilteredTransactions({
   if (!session) redirect("/login?callbackUrl=/verify/transfer/read");
 
   const t = useTranslations("transfer");
-  const [filtered, setFiltered] = useState(data);
-
   const { setHeader } = useContext(LayoutContext);
 
-  const handleFilterChange = useCallback(
-    (filter: string) => {
-      if (data) {
-        switch (filter) {
+  const [filtered, setFiltered] = useState<TransactionsByType[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filterValue, setFilterValue] = useState("all");
+
+  useEffect(() => {
+    const filterData = async () => {
+      if (!data) return;
+      setLoading(true);
+      const result = await new Promise<TransactionsByType[]>((resolve) => {
+        let filteredData = data;
+        switch (filterValue) {
           case "success":
-            setFiltered(
-              data.filter((obj) =>
-                obj.transactions.every((item) => !item.success)
-              )
+            filteredData = data.filter((obj) =>
+              obj.transactions.every((item) => !item.success)
             );
             break;
           case "failure":
-            setFiltered(
-              data.filter((obj) =>
-                obj.transactions.some((item) => item.success)
-              )
+            filteredData = data.filter((obj) =>
+              obj.transactions.some((item) => item.success)
             );
             break;
-          default:
           case "all":
-            setFiltered(data);
-            break;
+          default:
+            filteredData = data;
         }
-      }
-    },
-    [data]
-  );
+        resolve(filteredData);
+      });
+
+      setFiltered(result);
+      setLoading(false);
+    };
+
+    filterData();
+  }, [data, filterValue]);
 
   useEffect(() => {
-    setHeader(<Filter onChange={handleFilterChange} />);
-    setFiltered(data);
-  }, [data, handleFilterChange]);
+    setHeader(<Filter onChange={setFilterValue} />);
+  }, [setHeader]);
 
-  if (!filtered || !filtered?.length) {
+  if (loading) {
+    return( <MainSkeleton /> );
+  }
+
+  if (!filtered.length) {
     return <span>{t("list-empty")}</span>;
   }
 
