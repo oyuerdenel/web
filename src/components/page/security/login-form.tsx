@@ -35,6 +35,7 @@ export default function LoginForm({
   const { theme, setTheme } = useTheme();
 
   const themeColor = theme?.split("-")[1] || "light";
+  const [loading, setLoading] = useState(false);
 
   const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
   useEffect(() => {
@@ -89,6 +90,8 @@ export default function LoginForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
+    setLoading(true);
     try {
       const formData = new FormData(e.target as HTMLFormElement);
       var object = {} as {
@@ -129,13 +132,17 @@ export default function LoginForm({
       }
     } catch (error: any) {
       setErrorMessage(error.message);
+      setLoading(false);
       return false;
     }
 
     const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
 
-    if (!roles) return false;
+    if (!roles) {
+      setLoading(false);
+      return false;
+    }
 
     setCookie("roles", roles, { path: "/", sameSite: "strict" });
     if (roles.indexOf("CORPORATE") > -1) {
@@ -145,10 +152,14 @@ export default function LoginForm({
       setTheme("citizen-" + themeColor);
     }
 
-    if (roles.indexOf("ROLE_RESET_PWD") > -1) router.push("/reset-password");
+    if (roles.indexOf("ROLE_RESET_PWD") > -1) {
+      router.push("/reset-password");
+      setLoading(false);
+    }
     else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
       setCountdownDate(exp * 1000);
       setShow2FA(user as object);
+      setLoading(false);
     } else {
       setCountdownDate(exp * 1000);
       if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
@@ -209,7 +220,7 @@ export default function LoginForm({
             </button>
           </div>
           <div >
-            <SubmitButton fullWidth color={"primary"}>
+            <SubmitButton fullWidth color={"primary"} isLoading={loading}>
               {t("login")}
             </SubmitButton>
           </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { ButtonProps } from "@heroui/react";
-import { Button } from ".";
+import { Button } from "@heroui/react";
 import { useFormStatus } from "react-dom";
 
 export default function SubmitButton({
