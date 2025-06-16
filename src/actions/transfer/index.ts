@@ -152,7 +152,7 @@ export async function doTransaction(
     accountNo: formData.get("iban"),
     accountName: formData.get("accountName"),
     acctUnmaskedName: formData.get("acctUnmaskedName"),
-    amount: +(formData.get("amount") || 0) as number,
+    amount: +(formData.get("amount")?.toString().replace(/[^0-9\.\-+]/g, "") || 0) as number,
     currency: formData.get("currency") as Currency,
     description: formData.get("description"),
     otp: formData.get("otp"),
