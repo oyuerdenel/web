@@ -106,21 +106,13 @@ export default function RegistrationForm() {
               isInvalid={!emailValid}
               errorMessage={t("invalid-email")}
             />
-            {message &&
-              <Alert color="success" endContent={
-                <Button as={Link} color="success" size="sm" variant="flat" href={"/login"}>
+            {(!!message || !!error) &&
+              <Alert color={!!message ? "success" : "danger"} endContent={
+                <Button as={Link} color={!!message ? "success" : "danger"} size="sm" variant="flat" href={"/login"}>
                   {t("login")}
                 </Button>
               }>
-                {message}
-              </Alert>}
-            {error &&
-              <Alert color="danger" endContent={
-                <Button as={Link} color="danger" size="sm" variant="flat" href={"/login"}>
-                  {t("login")}
-                </Button>
-              }>
-                {error}
+                {message || error}
               </Alert>}
             <div className="flex flex-col gap-sm justify-stretch w-full">
               <BackButton className="mt-4">
