@@ -2,9 +2,10 @@
 
 import { register } from "@/actions/public";
 import BackButton from "@/components/atom/back-button";
+import Logo from "@/components/atom/logo";
 import { emailRegex, regNoRegex } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { Alert, Button, Input, Link } from "@heroui/react";
+import { Alert, Button, Card, CardBody, CardHeader, Input, Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";
@@ -69,59 +70,64 @@ export default function RegistrationForm() {
 
 
   return <>
-    <div>{t("registration")}</div>
-    <Input
-      isRequired
-      label={t('username')}
-      name="username"
-      value={username}
-      onValueChange={setUsername}
-    />
-    <Input
-      isRequired
-      label={t('reg-number')}
-      name="regNo"
-      value={regNo}
-      onValueChange={setRegNo}
-      isInvalid={!regNoValid}
-      errorMessage={t("invalid-reg-no")}
-    />
-    <Input
-      isRequired
-      label={t('email')}
-      name="email"
-      value={email}
-      onValueChange={setEmail}
-      isInvalid={!emailValid}
-      errorMessage={t("invalid-email")}
-    />
-    {message &&
-      <Alert color="success" endContent={
-        <Button as={Link} color="success" size="sm" variant="flat" href={"/login"}>
-          {t("login")}
-        </Button>
-      }>
-        {message}
-      </Alert>}
-    {error &&
-      <Alert color="danger" endContent={
-        <Button as={Link} color="danger" size="sm" variant="flat" href={"/login"}>
-          {t("login")}
-        </Button>
-      }>
-        {error}
-      </Alert>}
-    <div className="flex flex-row gap-sm justify-stretch">
-      <BackButton className="flex-1">
-        {t("back")}
-      </BackButton>
-      <Button
-        className="flex-1"
-        isDisabled={!username || !regNo || !email || !emailValid || !regNoValid}
-        color="primary"
-        onPress={handleFormSubmit}
-        isLoading={loading}
-      >{t("continue")}</Button>
+    <div className="flex flex-col justify-center items-center gap-5 mt-10 min-w-min">
+      <Card className="bg-background p-6 rounded-md">
+        <CardHeader className="flex items-center justify-center my-6">
+          <Logo />
+        </CardHeader>
+        <CardBody>
+          <div className="flex w-full flex-wrap md:flex-row  gap-2 shadow-medium rounded-md p-8">
+            <div className="m-2">{t("registration")}</div>
+            <Input
+              isRequired
+              label={t('username')}
+              size="sm"
+              name="username"
+              value={username}
+              onValueChange={setUsername}
+            />
+            <Input
+              isRequired
+              label={t('reg-number')}
+              size="sm"
+              name="regNo"
+              value={regNo}
+              onValueChange={setRegNo}
+              isInvalid={!regNoValid}
+              errorMessage={t("invalid-reg-no")}
+            />
+            <Input
+              isRequired
+              label={t('email')}
+              size="sm"
+              name="email"
+              value={email}
+              onValueChange={setEmail}
+              isInvalid={!emailValid}
+              errorMessage={t("invalid-email")}
+            />
+            {(!!message || !!error) &&
+              <Alert color={!!message ? "success" : "danger"} endContent={
+                <Button as={Link} color={!!message ? "success" : "danger"} size="sm" variant="flat" href={"/login"}>
+                  {t("login")}
+                </Button>
+              }>
+                {message || error}
+              </Alert>}
+            <div className="flex flex-col gap-sm justify-stretch w-full">
+              <BackButton className="mt-4">
+                {t("back")}
+              </BackButton>
+              <Button
+                isDisabled={!username || !regNo || !email || !emailValid || !regNoValid}
+                color="primary"
+                onPress={handleFormSubmit}
+                isLoading={loading}
+              >{t("continue")}</Button>
+            </div>
+          </div>
+        </CardBody>
+      </Card>
     </div>
   </>;
 }
