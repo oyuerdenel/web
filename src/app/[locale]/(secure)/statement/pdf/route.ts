@@ -6,18 +6,22 @@ import { formatDate } from "date-fns";
 import { isCorporateSession } from "@/lib/utils/server";
 import { BRAND_COLOR } from "@/global";
 import { redirect } from "next/navigation";
-import { arrayBufferToBase64, formatNumber, getLocaleNow } from "@/lib/utils";
+import { formatNumber, getLocaleNow } from "@/lib/utils";
 
 import { getTranslations } from "next-intl/server";
 import { prepExportData } from "@/lib/utils/export";
 // Utility function to get colors from Tailwind config
+
+import fs from "fs";
+import path from "path";
 
 applyPlugin(jsPDF);
 
 const A4 = { w: 210, h: 297 };
 const MARGIN_X = 12; //mm
 const MARGIN_Y = MARGIN_X;
-const LOGO_NAME = {
+type Locale = "mn" | "en";
+const LOGO_NAME: Record<Locale, string> = {
   mn: "bb_logo_mongolian.png",
   en: "bb_logo_english.png",
 };
@@ -28,7 +32,14 @@ const LOGO_DIMENSIONS = {
 
 const LOGO_HEIGHT_PDF = 9;
 
-export async function GET(req: NextRequest) {
+function bufferToBase64(buffer: Buffer): string {
+  return buffer.toString("base64");
+}
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { locale: string } }
+) {
   const {
     redirect: redirectPath,
     statementResponse,
@@ -40,6 +51,8 @@ export async function GET(req: NextRequest) {
     account_no,
     tz,
   } = await prepExportData(req);
+
+  const locale = params.locale.toLowerCase() as Locale;
   if (redirectPath) {
     redirect(redirectPath);
   }
@@ -51,30 +64,32 @@ export async function GET(req: NextRequest) {
 
   var offset = 0;
   const doc = new jsPDF();
-  const protocol = req.headers.get("x-forwarded-proto") || "http";
-  const host = req.headers.get("host") || "127.0.0.1";
-  const baseUrl = `${protocol}://${host}`;
-  // console.log("process.cwd(): ", process.cwd());
+
+  const publicDir = path.join(process.cwd(), "public");
+
+  const calibriPath = path.join(publicDir, "fonts", "calibri.ttf");
+  const calibriBoldPath = path.join(publicDir, "fonts", "calibrib.ttf");
+  const robotoPath = path.join(publicDir, "fonts", "Roboto-Regular.ttf");
+  const robotoBoldPath = path.join(publicDir, "fonts", "Roboto-Bold.ttf");
+  const imagePath = path.join(publicDir, "images", `${LOGO_NAME[locale]}`); // if LOGO_NAME = "logo", then "logo.mn"
 
   const [calibri, calibriBold, roboto, robotoBold, image] = await Promise.all([
-    fetch(`${baseUrl}/fonts/calibri.ttf`).then((res) => res.arrayBuffer()),
-    fetch(`${baseUrl}/fonts/calibrib.ttf`).then((res) => res.arrayBuffer()),
-    fetch(`${baseUrl}/fonts/Roboto-Regular.ttf`).then((res) =>
-      res.arrayBuffer()
-    ),
-    fetch(`${baseUrl}/fonts/Roboto-Bold.ttf`).then((res) => res.arrayBuffer()),
-    fetch(`${baseUrl}/images/${LOGO_NAME.mn}`).then((res) => res.arrayBuffer()),
+    fs.promises.readFile(calibriPath),
+    fs.promises.readFile(calibriBoldPath),
+    fs.promises.readFile(robotoPath),
+    fs.promises.readFile(robotoBoldPath),
+    fs.promises.readFile(imagePath),
   ]);
 
-  doc.addFileToVFS("Calibri-Bold.ttf", arrayBufferToBase64(calibriBold));
-  doc.addFileToVFS("Calibri.ttf", arrayBufferToBase64(calibri));
-  doc.addFileToVFS("Roboto.ttf", arrayBufferToBase64(roboto));
-  doc.addFileToVFS("Roboto-Bold.ttf", arrayBufferToBase64(robotoBold));
+  doc.addFileToVFS("Calibri-Bold.ttf", bufferToBase64(calibriBold));
+  doc.addFileToVFS("Calibri.ttf", bufferToBase64(calibri));
+  doc.addFileToVFS("Roboto.ttf", bufferToBase64(roboto));
+  doc.addFileToVFS("Roboto-Bold.ttf", bufferToBase64(robotoBold));
+
   doc.addFont("Calibri.ttf", "Calibri", "regular", "normal");
   doc.addFont("Calibri-Bold.ttf", "Calibri", "", "bold");
   doc.addFont("Roboto.ttf", "Roboto", "regular", "normal");
   doc.addFont("Roboto-Bold.ttf", "Roboto", "", "bold");
-
   doc.setFont("Roboto");
 
   // console.log("bogdLogo", bogdLogo);
@@ -185,7 +200,7 @@ ${t("opening-balance")}: ${formatNumber(
   autoTable(doc, {
     head: head,
     body: data,
-    styles: { font: "Roboto", fontSize: 8 },
+    styles: { font: "Roboto", fontSize: 7 },
     startY: offset,
     margin: {
       top: MARGIN_Y + 6,
