@@ -127,7 +127,8 @@ export default function LoginForm({
             // @TODO in case not json error
           } else {
           }
-        }
+        } 
+        setLoading(false);
         return false;
       }
     } catch (error: any) {
