@@ -36,7 +36,9 @@ tfoot > tr > td {
 .backface-hidden {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
 }
 .rotate-y-180 {
   transform: rotateY(180deg);
 }
+
