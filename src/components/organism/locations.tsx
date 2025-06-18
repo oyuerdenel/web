@@ -1,7 +1,7 @@
 "use client";
 import React, { MutableRefObject, ReactNode, useEffect, useRef, } from "react";
 import { Location, } from "@/lib/data/types";
-import { cn, Image} from "@heroui/react";
+import { cn, Image } from "@heroui/react";
 import { useState } from "react";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
@@ -13,22 +13,16 @@ const BranchLocations = () => {
   const [selectedLocation, setSelectedLocation] = useState<Location | undefined>(undefined);
   const parentRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    return () => {
-      document.body.style.overflow = originalOverflow || 'auto';
-    };
-  }, []);
-
   return (
-    <div className="h-lvh overflow-hidden">
-      <div className="flex items-start h-[calc(100%-20%)] overflow-y-auto" ref={parentRef}>
-        <BranchLocationMenu onSelectLocation={setSelectedLocation} />
-      </div>
-      <LocationDetails selectedLocation={selectedLocation} parentRef={parentRef} className="absolute" />
-      {/* <Map branches={branches} atms={atm} onItemClicked={handleItemClicked} selected={selected || undefined} hovered={hovered || undefined} /> */}
+    <div className="h-screen">
+        <div className="flex h-full overflow-y-auto scrollbar-hide p-4" ref={parentRef}>
+          <BranchLocationMenu onSelectLocation={setSelectedLocation} />
+        </div>
+        <LocationDetails
+          selectedLocation={selectedLocation}
+          parentRef={parentRef}
+          className="absolute ml-[28rem] mt-6"
+        />
     </div>
   );
 };
@@ -42,9 +36,10 @@ const LocationDetails = ({ parentRef, selectedLocation, className, ...props }: {
     const updatePosition = () => {
       if (!parentRef.current) return;
       const rect = parentRef.current.getBoundingClientRect();
+
       setPosition({
         top: rect.top + window.scrollY,
-        left: 400 + 8 + rect.left + window.scrollX
+        left: rect.left + window.scrollX
       });
     };
 
@@ -75,11 +70,11 @@ const LocationDetails = ({ parentRef, selectedLocation, className, ...props }: {
         />
         <div className="p-md">
           <div className="font-bold text-lg mb-2 ">{selectedLocation.loc_name}</div>
-          <Row icon={<TfiLocationPin size={16}/>} text={selectedLocation.address}/>
-          <Row icon={<LuClock4 size={14}/>} text={selectedLocation.bus_hours} />
-          <Row icon={<LuPhoneIncoming size={14}/>} text={selectedLocation.phone} />
-          <Row icon={<LiaFaxSolid size={14}/>} text={selectedLocation.fax} />
-          <Row icon={<MdOutlineEmail size={14}/>} text={selectedLocation.email} />
+          <Row icon={<TfiLocationPin size={16} />} text={selectedLocation.address} />
+          <Row icon={<LuClock4 size={14} />} text={selectedLocation.bus_hours} />
+          <Row icon={<LuPhoneIncoming size={14} />} text={selectedLocation.phone} />
+          <Row icon={<LiaFaxSolid size={14} />} text={selectedLocation.fax} />
+          <Row icon={<MdOutlineEmail size={14} />} text={selectedLocation.email} />
         </div>
       </div>
     </div>
