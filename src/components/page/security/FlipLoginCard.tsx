@@ -16,19 +16,19 @@ export default function FlipLoginCard({
 
 
   return (
-    <div className="w-full md:w-[400px] h-[280px] relative perspective mx-auto overflow-hidden">
+    <div className="w-full md:w-[25rem] relative perspective mx-auto overflow-hidden">
       <div
-        className={`relative w-full h-full transition-transform duration-700 transform-style preserve-3d ${flipped ? 'rotate-y-180' : ''
+        className={`relative transition-transform duration-300 transform-style preserve-3d ${flipped ? 'rotate-y-180' : ''
           }`}
       >
-        <div className="absolute w-full h-full backface-hidden">
+        <div className="backface-hidden">
           <LoginForm
             searchParams={searchParams}
             isCorpLogin={isCorpLogin}
             onFlip={() => setFlipped(true)}
           />
         </div>
-        <div className="absolute w-full h-full backface-hidden rotate-y-180">
+        <div className="absolute top-0 left-0 w-full backface-hidden rotate-y-180">
           <ForgotPasswordForm onFlipBack={() => setFlipped(false)} />
         </div>
       </div>
