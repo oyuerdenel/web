@@ -5,11 +5,10 @@ default brand color is: #248B45
 ## default primary
 
 ### light
-    $`\textcolor{#00674f}{\text{#00674f}}`$ 
-    `#00674f` 500
-    `#008060` 400
-    `#00A075` 300
-    `#05C48E` 200
+    #00674f 500
+    #008060 400
+    #00A075 300
+    #05C48E 200
     #29DEA5 100
 
 ### dark (experiment)
