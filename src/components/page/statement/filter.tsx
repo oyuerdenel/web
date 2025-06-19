@@ -90,13 +90,12 @@ export default function StatementFilter({
       formData.get("start_date") != params.get("start_date") ||
       formData.get("end_date") != params.get("end_date")
     ) {
-      params.set("account_no", selectedAcct?.account_no.toString() || "");
-      params.set("start_date", formData.get("start_date")?.toString() || "");
-      params.set("end_date", formData.get("end_date")?.toString() || "");
+      params.set("account_no", selectedAcct?.account_no.toString() || "")
+      params.set("start_date", formData.get("start_date")?.toString() || "")
+      params.set("end_date", formData.get("end_date")?.toString() || "")
     }
     params.delete("total_page");
     params.delete("page");
-
     replace(`${pathname}?${params.toString()}`);
   }
 
@@ -122,7 +121,7 @@ export default function StatementFilter({
       doSearch(formRef.current);
     }
     //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedAcct]);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const {
@@ -251,7 +250,7 @@ export default function StatementFilter({
       <span className="font-bold ml-xxs">{t("statement")}</span>
       <form
         onSubmit={handleSearch}
-        className="flex flex-col sm:flex-row items-start gap-lg sm:items-end"
+        className="flex md:flex-row flex-col items-start gap-lg"
         ref={formRef}
       >
         <AccountSelect
@@ -336,7 +335,7 @@ export default function StatementFilter({
         </div>
       </form>
       <Separator/>
-      <div className="flex flex-row justify-between items-center">
+      <div className="flex md:flex-row flex-col justify-between items-start gap-md ">
         <Tabs
           onSelectionChange={handleFilterByType}
           selectedKey={editedSearchParams.type}
