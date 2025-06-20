@@ -37,13 +37,10 @@ export type TransactionConfirm = z.infer<typeof TransactionConfirmSchema>;
 export const TicketFormSchema = (
   availableBalance?: number) =>
   z.object({
-    fromAmount: availableBalance !== undefined
-      ? z.number()
-          .positive({ message: "Amount must be greater than 0" })
-          .refine(val => val <= availableBalance, {
-            message: "Урьдчилсан үлдэгдэл хүрэлцэхгүй байна",
-          })
-      : z.number().positive({ message: "Amount must be greater than 0" }),
+    fromAmount: z.number().positive(),
+    balance: availableBalance !== undefined
+      ? z.number().refine(val => val <= availableBalance)
+      : z.number(),
     toAmount: z.number().positive(),
     fromRate: z.number().positive(),
     toRate: z.number().positive(),

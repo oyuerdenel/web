@@ -106,33 +106,28 @@ export default function TicketForm() {
       });
     }
   }
-  // const checkBalance = (value: number, avail_balance: number) => {
-  //   console.log("value",value);
-  //   console.log("avail_balance",avail_balance);
-  //   const fieldSchema = z.number().refine(
-  //     (value) => value > avail_balance,
-  //     { message: "Insufficient balance" }
-  //   );
-
-  //   const result = fieldSchema.safeParse(value);
-  //   if (!result.success) {
-  //     console.log("result",result.error)
-  //     setErrors(prev => {
-  //       return [
-  //         {
-  //           code: "custom",
-  //           path: ["fromAmount"],
-  //           message:"uldegdel hureltsehgui"
-  //         } as ZodError,
-  //       ];
-  //     });
-  //   }
-  //   else {
-  //     setErrors(prev => {
-  //       return prev?.filter(error => error.path[0] !== "fromAmount") ?? [];
-  //     });
-  //   }
-  // }
+  const checkBalance = (value: number) => {
+    const schema = TicketFormSchema(availBalance);
+    const fieldSchema = z.object({ balance: schema.shape.balance });
+    const result = fieldSchema.safeParse({ balance: value });
+    if (!result.success) {
+      setErrors(prev => {
+        const filtered = removeError("balance", value, prev, availBalance) ?? [];
+        return [
+          ...filtered,
+          {
+            code: "custom",
+            path: ["balance"],
+          } as ZodError,
+        ];
+      });
+    }
+    else {
+      setErrors(prev => {
+        return prev?.filter(error => error.path[0] !== "balance") ?? [];
+      });
+    }
+  }
   const handleToAccountChange = (value: string) => {
     setToAccountName("");
     checkBank(value);
@@ -194,10 +189,7 @@ export default function TicketForm() {
   const handleChange = (type: ChangeType, value: number) => {
     switch (type) {
       case "fromAmount":
-        // if(selectedAcct?.avail_balance !== undefined && value > selectedAcct?.avail_balance){
-        //   toast.error(t('insufficient balance'));
-        // }
-        // checkBalance(value, selectedAcct?.avail_balance || 0)
+        checkBalance(value);
         setFromAmount(value);
         setErrors(prev => removeError(type, value, prev, availBalance));
         if (isNaN(value) || value === 0) return;
@@ -270,6 +262,7 @@ export default function TicketForm() {
       toRate,
       description,
       custPhone,
+      balance: fromAmount,
       bank: toAccount
     });
     if (!parse.success) {
@@ -295,7 +288,7 @@ export default function TicketForm() {
       cust_phone: custPhone,
     };
     // @ts-ignore
-    (requestTicket(body) as Promise<BogdResponse<TicketFormResponse>>)
+    (requestTicket({...body,balance: availBalance}) as Promise<BogdResponse<TicketFormResponse>>)
       .then((data) => {
         const temp = processResponse(data) as TicketFormResponse;
         if (temp.deal_code) {
@@ -348,10 +341,10 @@ export default function TicketForm() {
       <div className="pb-sm font-bold text-lg">
         {t("ticket.foreign-exchange")}
       </div>
-      <div className="grid grid-cols-6 gap-4">
-        <div className="col-span-3">{t("sender")}</div>
-        <div  className="col-span-3">{t("receiver")}</div>
-        <div className="col-span-2">
+      <div className="grid grid-cols-12 gap-4">
+        <div className="col-span-6">{t("sender")}</div>
+        <div  className="col-span-6">{t("receiver")}</div>
+        <div className="col-span-4">
           <AccountSelect
             classNames={{ trigger: "min-h-[3rem]" }}
             isRequired
@@ -378,13 +371,13 @@ export default function TicketForm() {
             ` ${selectedAcct?.currency ?? ""}`
           }
           classNames={{
-            base: "h-full",
+            base: "h-full col-span-2",
           }}
         />
         <div className="col-span-3">
           <IbanInput
             classNames={{
-              base: "grow col-span-2 mb-xs",
+              base: "grow mb-xs",
               inputWrapper: "py-sm px-md h-12",
               innerWrapper: "pb-0"
             }}
@@ -396,9 +389,17 @@ export default function TicketForm() {
             errorMessage={
               getError("bank", errors) ? t("ticket.invalid-bank") : t("invalid-iban")
             }
-            endContent={isLoading ? <Spinner /> : toAccountName.toString()}
+            endContent={isLoading && <Spinner />}
           />
         </div>
+        <Input
+          isDisabled
+          label={t("receivers-name")}
+          value={toAccountName.toString()}
+          classNames={{
+            base: "h-full col-span-3",
+          }}
+        />
         <NumberInput
           name="fromAmount"
           label={t("ticket.transfer-amount")}
@@ -407,17 +408,20 @@ export default function TicketForm() {
           endContent={fromCurrCode}
           onValueChange={(val) => handleChange("fromAmount", val ?? 0)}
           classNames={{
-            base: "grow col-span-2",
+            base: "grow col-span-4",
             inputWrapper: "py-sm px-md h-12",
             innerWrapper: "pb-0"
           }}
-          isInvalid={!!getError("fromAmount", errors)}
-          errorMessage={getError("fromAmount", errors)?.message}
+          isInvalid={!!getError("fromAmount", errors) || !!getError("balance", errors)}
+          errorMessage={
+            getError("fromAmount", errors) ? t("greater-than-0-amount") : t("insufficient balance")
+          }
         />
         <NumberInput
           name="fromRate"
           label={fromCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
           classNames={{
+            base:"col-span-2",
             label: "w-full pr-md",
             inputWrapper: "py-sm px-md h-12",
             innerWrapper: "pb-0"
@@ -442,7 +446,7 @@ export default function TicketForm() {
           onValueChange={(val) => handleChange("toAmount", val ?? 0)}
           endContent={toCurrCode}
           classNames={{
-            base: "grow col-span-2",
+            base: "grow col-span-4",
             inputWrapper: "py-sm px-md h-12",
             innerWrapper: "pb-0"
           }}
@@ -457,6 +461,7 @@ export default function TicketForm() {
           name="toRate"
           label={toCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
           classNames={{
+            base:"col-span-2",
             label: "w-full pr-md",
             inputWrapper: "py-sm px-md h-12",
             innerWrapper: "pb-0"
@@ -473,7 +478,7 @@ export default function TicketForm() {
           isDisabled={toCurrCode === LOCAL_CURR}
         />
         <Input
-          className="col-span-6"
+          className="col-span-12"
           name="custPhone"
           label={t("ticket.contact-number")}
           placeholder=" "
@@ -490,7 +495,7 @@ export default function TicketForm() {
           }
         />
         <Input
-          className="col-span-6"
+          className="col-span-12"
           name="description"
           label={t("transaction-description")}
           placeholder=" "
