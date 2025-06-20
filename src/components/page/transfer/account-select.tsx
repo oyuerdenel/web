@@ -83,7 +83,7 @@ export default function AccountSelect({
       selectedKeys={selectedKeys}
 
       classNames={{
-        trigger: "bg-content2 w-352 min-w-[352px]",
+        trigger: "bg-content2",
       }}
       onSelectionChange={handleSelectionChange}
       isLoading={loadingAccounts}
