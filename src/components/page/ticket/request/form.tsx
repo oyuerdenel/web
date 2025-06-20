@@ -5,7 +5,7 @@ import { Input, SubmitButton } from "@/components/atom";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { AccountSelect } from "@/components/page/transfer";
 import { Account, CustomerNameResponse, ExchangeRate } from "@/lib/data/types";
-import { BogdError, confirmIban, ErrorCode, toNumber } from "@/lib/utils";
+import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -25,6 +25,7 @@ export default function TicketForm() {
   const [fromCurrCode, setFromCurrCode] = useState(("" as string));
   const [fromAmount, setFromAmount] = useState(0);
   const [fromRate, setFromRate] = useState(0);
+  const [availBalance, setAvailBalance] = useState(0);
   const [toAccount, setToAccount] = useState(("" as string));
   const [toCurrCode, setToCurrCode] = useState(("" as string));
   const [toAmount, setToAmount] = useState(0);
@@ -47,12 +48,6 @@ export default function TicketForm() {
   const t = useTranslations("transfer");
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const format = useFormatter();
-  const updateFormatted = (val: number) => {
-    return new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: 10,
-      maximumFractionDigits: 10,
-    }).format(val);
-  }
   useEffect(() => {
     fetchExchangeRates().then((rsp) => {
       setRates(processResponse(rsp));
@@ -71,6 +66,7 @@ export default function TicketForm() {
       setSelectedAcct(accts[0]);
       setFromAccount(accts[0].account_no);
       setFromCurrCode(accts[0].currency);
+      setAvailBalance(accts[0].avail_balance)
       if (accts[0].currency === LOCAL_CURR) {
         setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
         setFromRate(1);
@@ -89,7 +85,8 @@ export default function TicketForm() {
   }
   const checkBank = (value: string) => {
     const raw = value.replace(/\s/g, "");
-    const fieldSchema = z.object({ bank: TicketFormSchema.shape.bank });
+    const schema = TicketFormSchema(availBalance);
+    const fieldSchema = z.object({ bank: schema.shape.bank });
     const result = fieldSchema.safeParse({ bank: value });
     if (!result.success && raw.length > 7) {
       setErrors(prev => {
@@ -106,6 +103,28 @@ export default function TicketForm() {
     else {
       setErrors(prev => {
         return prev?.filter(error => error.path[0] !== "bank") ?? [];
+      });
+    }
+  }
+  const checkBalance = (value: number) => {
+    const schema = TicketFormSchema(availBalance);
+    const fieldSchema = z.object({ balance: schema.shape.balance });
+    const result = fieldSchema.safeParse({ balance: value });
+    if (!result.success) {
+      setErrors(prev => {
+        const filtered = removeError("balance", value, prev, availBalance) ?? [];
+        return [
+          ...filtered,
+          {
+            code: "custom",
+            path: ["balance"],
+          } as ZodError,
+        ];
+      });
+    }
+    else {
+      setErrors(prev => {
+        return prev?.filter(error => error.path[0] !== "balance") ?? [];
       });
     }
   }
@@ -153,32 +172,39 @@ export default function TicketForm() {
   const set = (
     type: ChangeType,
     value: number,
-    setFn: (val: number) => void
+    setFn: (val: number) => void,
+    availBalance?: number,
   ) => {
     if (isFinite(value)) {
       setFn(value);
-      setErrors(prev => removeError(type, value, prev));
+      if(type=="toAmount"){
+        setErrors(prev => removeError(type, value, prev, availBalance));
+      }
+      else{
+        setErrors(prev => removeError(type, value, prev));
+      }
     }
   };
   type ChangeType = "fromAmount" | "toAmount" | "fromRate" | "toRate";
   const handleChange = (type: ChangeType, value: number) => {
     switch (type) {
       case "fromAmount":
+        checkBalance(value);
         setFromAmount(value);
-        setErrors(prev => removeError(type, value, prev));
+        setErrors(prev => removeError(type, value, prev, availBalance));
         if (isNaN(value) || value === 0) return;
         if (fromRate === 0 && toAmount > 0 && toRate > 0)
           set("fromRate", ((toRate * toAmount) / value), setFromRate);
         else if (toRate === 0 && fromRate > 0 && toAmount > 0)
           set("toRate", ((value * fromRate) / toAmount), setToRate);
         else if (toAmount === 0 && fromRate > 0 && toRate > 0)
-          set("toAmount", ((value * fromRate) / toRate), setToAmount);
+          set("toAmount", ((value * fromRate) / toRate), setToAmount, availBalance);
         else if (toAmount > 0 && fromRate > 0 && toRate > 0)
-          set("toAmount", ((value * fromRate) / toRate), setToAmount);
+          set("toAmount", ((value * fromRate) / toRate), setToAmount, availBalance);
         break;
       case "toAmount":
         setToAmount(value);
-        setErrors(prev => removeError(type, value, prev));
+        setErrors(prev => removeError(type, value, prev, availBalance));
         if (isNaN(value) || value === 0) return;
         if (fromRate === 0 && fromAmount > 0 && toRate > 0)
           set("fromRate", ((toRate * value) / fromAmount), setFromRate);
@@ -195,7 +221,7 @@ export default function TicketForm() {
           setFromRate(value);
           setErrors(prev => removeError(type, value, prev));
           if (toAmount === 0 && fromAmount > 0 && toRate > 0)
-            set("toAmount", ((fromAmount * value) / toRate), setToAmount);
+            set("toAmount", ((fromAmount * value) / toRate), setToAmount, availBalance);
           else if (toRate === 0 && fromAmount > 0 && toAmount > 0)
             set("toRate", ((fromAmount * value) / toAmount), setToRate);
           else if (fromAmount === 0 && toAmount > 0 && toRate > 0)
@@ -210,15 +236,15 @@ export default function TicketForm() {
       case "toRate":
         if (toCurrCode !== LOCAL_CURR) {
           setToRate(value);
-          setErrors(prev => removeError(type, value, prev));
+          setErrors(prev => removeError(type, value, prev, availBalance));
           if (fromAmount === 0 && toAmount !== 0 && fromRate !== 0)
             set("fromAmount", ((toAmount * value) / fromRate), setFromAmount);
           else if (fromRate === 0 && fromAmount !== 0 && toAmount !== 0)
             set("fromRate", ((value * toAmount) / fromAmount), setFromRate);
           else if (toAmount === 0 && fromAmount !== 0 && fromRate !== 0)
-            set("toAmount", ((fromRate * fromAmount) / value), setToAmount);
+            set("toAmount", ((fromRate * fromAmount) / value), setToAmount, availBalance);
           else if (toAmount !== 0 && fromAmount !== 0 && fromRate !== 0 && value !== 0)
-            set("toAmount", ((fromRate * fromAmount) / value), setToAmount);
+            set("toAmount", ((fromRate * fromAmount) / value), setToAmount, availBalance);
         }
         else {
           toast.error(t('ticket.editable-MNT'));
@@ -227,7 +253,7 @@ export default function TicketForm() {
     }
   };
   const handleOnPress = () => {
-    const parse = TicketFormSchema.safeParse({
+    const parse = TicketFormSchema(availBalance).safeParse({
       fromAccount,
       fromAmount,
       fromRate,
@@ -236,6 +262,7 @@ export default function TicketForm() {
       toRate,
       description,
       custPhone,
+      balance: fromAmount,
       bank: toAccount
     });
     if (!parse.success) {
@@ -261,7 +288,7 @@ export default function TicketForm() {
       cust_phone: custPhone,
     };
     // @ts-ignore
-    (requestTicket(body) as Promise<BogdResponse<TicketFormResponse>>)
+    (requestTicket({...body,balance: availBalance}) as Promise<BogdResponse<TicketFormResponse>>)
       .then((data) => {
         const temp = processResponse(data) as TicketFormResponse;
         if (temp.deal_code) {
@@ -314,74 +341,46 @@ export default function TicketForm() {
       <div className="pb-sm font-bold text-lg">
         {t("ticket.foreign-exchange")}
       </div>
-      <div className="flex flex-row gap-md">
-        <div className="flex flex-col gap-xs basis-1/2">
-          <div>{t("sender")}</div>
-          <div className="flex-1 gap-xs flex flex-col justify-between">
-            <AccountSelect
-              classNames={{
-                trigger: "min-h-[3.5rem]"
-              }}
-              isRequired
-              aria-label={t("outgoing-account")}
-              name="send_account_no"
-              onSelectionChange={handleSelectionAccount}
-              selectedKeys={
-                selectedAcct
-                  ? new Set([selectedAcct.account_no] as string[])
-                  : []
-              }
-              useFilter={false}
-              isInvalid={!!getError("fromAccount", errors)}
-              errorMessage={
-                getError("fromAccount", errors)
-                  ? t("please-enter-account-no")
-                  : undefined
-              }
-            />
-            <div className="flex flex-row gap-md">
-              <NumberInput
-                name="fromAmount"
-                label={t("ticket.transfer-amount")}
-                placeholder="0.00"
-                value={fromAmount}
-                endContent={fromCurrCode}
-                onValueChange={(val) => handleChange("fromAmount", val ?? 0)}
-                classNames={{
-                  base: "grow",
-                }}
-                isInvalid={!!getError("fromAmount", errors)}
-                errorMessage={
-                  getError("fromAmount", errors)
-                    ? t("greater-than-0-amount")
-                    : undefined
-                }
-              />
-              <NumberInput
-                name="fromRate"
-                label={fromCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
-                classNames={{
-                  label: "w-full pr-md"
-                }}
-                placeholder="0.00"
-                value={fromRate}
-                onValueChange={(val) => handleChange("fromRate", val ?? 0)}
-                className="w-[100px]"
-                isInvalid={!!getError("fromRate", errors)}
-                errorMessage={
-                  getError("fromRate", errors)
-                    ? t("enter-amount")
-                    : undefined
-                }
-                isDisabled={fromCurrCode === LOCAL_CURR}
-              />
-            </div>
-          </div>
+      <div className="grid grid-cols-12 gap-4">
+        <div className="col-span-6">{t("sender")}</div>
+        <div  className="col-span-6">{t("receiver")}</div>
+        <div className="col-span-4">
+          <AccountSelect
+            classNames={{ trigger: "min-h-[3rem]" }}
+            isRequired
+            aria-label={t("outgoing-account")}
+            name="send_account_no"
+            onSelectionChange={handleSelectionAccount}
+            selectedKeys={
+              selectedAcct ? new Set([selectedAcct.account_no]) : []
+            }
+            useFilter={false}
+            isInvalid={!!getError("fromAccount", errors)}
+            errorMessage={
+              getError("fromAccount", errors)
+                ? t("please-enter-account-no")
+                : undefined
+            }
+          />
         </div>
-        <div className="flex flex-col gap-xs basis-1/2">
-          <div>{t("receiver")}</div>
+        <Input
+          isDisabled
+          label={t("available-balance")}
+          value={
+            formatNumber(selectedAcct?.avail_balance ?? 0) +
+            ` ${selectedAcct?.currency ?? ""}`
+          }
+          classNames={{
+            base: "h-full col-span-2",
+          }}
+        />
+        <div className="col-span-3">
           <IbanInput
-            className="mb-xs"
+            classNames={{
+              base: "grow mb-xs",
+              inputWrapper: "py-sm px-md h-12",
+              innerWrapper: "pb-0"
+            }}
             name="iban"
             label={t("receivers-account")}
             value={iban}
@@ -390,72 +389,122 @@ export default function TicketForm() {
             errorMessage={
               getError("bank", errors) ? t("ticket.invalid-bank") : t("invalid-iban")
             }
-            endContent={isLoading ? <Spinner /> : toAccountName.toString()}
+            endContent={isLoading && <Spinner />}
           />
-          <div className="flex flex-row items-start gap-md">
-            <NumberInput
-              isRequired
-              name="toAmount"
-              label={t("ticket.receivers-amount")}
-              placeholder="0.00"
-              value={toAmount}
-              onValueChange={(val) => handleChange("toAmount", val ?? 0)}
-              endContent={toCurrCode}
-              classNames={{
-                base: "grow",
-              }}
-              isInvalid={!!getError("toAmount", errors)}
-              errorMessage={
-                getError("toAmount", errors)
-                  ? t("greater-than-0-amount")
-                  : undefined
-              }
-            />
-            <NumberInput
-              name="toRate"
-              label={toCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
-              classNames={{
-                label: "w-full pr-md",
-              }}
-              placeholder="0.00"
-              value={toRate}
-              onValueChange={(val) => handleChange("toRate", val ?? 0)}
-              className="w-[100px]"
-              isInvalid={!!getError("toRate", errors)}
-              errorMessage={
-                getError("toRate", errors)
-                  ? t("enter-amount")
-                  : undefined
-              }
-              isDisabled={toCurrCode === LOCAL_CURR} />
-          </div>
         </div>
+        <Input
+          isDisabled
+          label={t("receivers-name")}
+          value={toAccountName.toString()}
+          classNames={{
+            base: "h-full col-span-3",
+          }}
+        />
+        <NumberInput
+          name="fromAmount"
+          label={t("ticket.transfer-amount")}
+          placeholder="0.00"
+          value={fromAmount}
+          endContent={fromCurrCode}
+          onValueChange={(val) => handleChange("fromAmount", val ?? 0)}
+          classNames={{
+            base: "grow col-span-4",
+            inputWrapper: "py-sm px-md h-12",
+            innerWrapper: "pb-0"
+          }}
+          isInvalid={!!getError("fromAmount", errors) || !!getError("balance", errors)}
+          errorMessage={
+            getError("fromAmount", errors) ? t("greater-than-0-amount") : t("insufficient balance")
+          }
+        />
+        <NumberInput
+          name="fromRate"
+          label={fromCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
+          classNames={{
+            base:"col-span-2",
+            label: "w-full pr-md",
+            inputWrapper: "py-sm px-md h-12",
+            innerWrapper: "pb-0"
+          }}
+          placeholder="0.00"
+          value={fromRate}
+          onValueChange={(val) => handleChange("fromRate", val ?? 0)}
+          isInvalid={!!getError("fromRate", errors)}
+          errorMessage={
+            getError("fromRate", errors)
+              ? t("enter-amount")
+              : undefined
+          }
+          isDisabled={fromCurrCode === LOCAL_CURR}
+        />
+        <NumberInput
+          isRequired
+          name="toAmount"
+          label={t("ticket.receivers-amount")}
+          placeholder="0.00"
+          value={toAmount}
+          onValueChange={(val) => handleChange("toAmount", val ?? 0)}
+          endContent={toCurrCode}
+          classNames={{
+            base: "grow col-span-4",
+            inputWrapper: "py-sm px-md h-12",
+            innerWrapper: "pb-0"
+          }}
+          isInvalid={!!getError("toAmount", errors)}
+          errorMessage={
+            getError("toAmount", errors)
+              ? t("greater-than-0-amount")
+              : undefined
+          }
+        />
+        <NumberInput
+          name="toRate"
+          label={toCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
+          classNames={{
+            base:"col-span-2",
+            label: "w-full pr-md",
+            inputWrapper: "py-sm px-md h-12",
+            innerWrapper: "pb-0"
+          }}
+          placeholder="0.00"
+          value={toRate}
+          onValueChange={(val) => handleChange("toRate", val ?? 0)}
+          isInvalid={!!getError("toRate", errors)}
+          errorMessage={
+            getError("toRate", errors)
+              ? t("enter-amount")
+              : undefined
+          }
+          isDisabled={toCurrCode === LOCAL_CURR}
+        />
+        <Input
+          className="col-span-12"
+          name="custPhone"
+          label={t("ticket.contact-number")}
+          placeholder=" "
+          onValueChange={(value) => {
+            setErrors(prevErrors => removeError("custPhone", value, prevErrors));
+            setCustPhone(value);
+          }}
+          value={custPhone}
+          isInvalid={!!getError("custPhone", errors)}
+          errorMessage={
+            getError("custPhone", errors)
+              ? t("please-enter-valid-phone")
+              : undefined
+          }
+        />
+        <Input
+          className="col-span-12"
+          name="description"
+          label={t("transaction-description")}
+          placeholder=" "
+          onValueChange={(value) => {
+            setDescription(value);
+          }}
+          value={description}
+        />
       </div>
-      <Input
-        name="custPhone"
-        label={t("ticket.contact-number")}
-        placeholder=" "
-        onValueChange={(value) => {
-          setErrors(prevErrors => removeError("custPhone", value, prevErrors));
-          setCustPhone(value);
-        }}
-        value={custPhone}
-        isInvalid={!!getError("custPhone", errors)}
-        errorMessage={
-          getError("custPhone", errors)
-            ? t("please-enter-valid-phone")
-            : undefined
-        }
-      />
-      <Input
-        name="description"
-        label={t("transaction-description")}
-        placeholder=" "
-        onValueChange={(value) => {
-          setDescription(value);
-        }}
-        value={description}
-      />
       <SubmitButton
         color="primary"
         onPress={handleOnPress}
@@ -518,21 +567,33 @@ type ZodError = {
   message: string;
   path: string[];
 };
+type FormError = {
+  code: string;
+  path: string[];
+  message?: string;
+};
 
 
-function getError(name: string, errors: ZodError[] | undefined) {
-  if (!errors) return undefined;
-  return errors.find((error) => error.path.includes(name));
-}
+const getError = (name: string, errors: FormError[] | undefined) => {
+  return errors?.find(err => err.path.includes(name));
+};
 
-function removeError(name: keyof TicketFormData, value: any, prevErrors: ZodError[] | undefined): ZodError[] | undefined {
-  const fieldSchema = z.object({ [name]: TicketFormSchema.shape[name] });
+function removeError(
+  name: keyof TicketFormData,
+  value: any,
+  prevErrors: ZodError[] | undefined,
+  availableBalance?: number
+): ZodError[] | undefined {
+  const fieldSchema = z.object({
+    [name]: TicketFormSchema(availableBalance).shape[name],
+  });
+
   const result = fieldSchema.safeParse({ [name]: value });
-  if (!result.success) {
-    return prevErrors;
-  }
+  if (!result.success) return prevErrors;
+
   return prevErrors?.filter(error => !error.path.includes(name));
 }
+
 function EditableIcon() {
   const t = useTranslations("transfer");
   return (

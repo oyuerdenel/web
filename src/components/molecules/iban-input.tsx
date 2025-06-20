@@ -39,7 +39,7 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   };
 
   const handleIbanChange = (value: string) => {
-    const _iban = "MN" + value.replace(/[\sa-zA-Z]+/g, '');
+    const _iban = "MN" + value.replace(/[\sa-zA-Z]+/g, '').replace(/[^\dA-Za-z]/g, '');
 
     onValueChange(_iban.toUpperCase());
     setIban(_iban.toUpperCase());
@@ -83,7 +83,7 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   let currentStatus = 0;
   if (cleanIban.length >= 2) currentStatus = 1;
   if (cleanIban.length >= 6) currentStatus = 2;
-  return <>
+  return(<div>
     <Input
       ref={inputRef}
       startContent={<div className="pointer-events-none flex items-center">
@@ -111,5 +111,5 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
         <span className={`${!confirmIban(iban) ? 'text-danger' : ''}`} id="completionCheck">{progress < 100 ? "\u00A0\u00A0\u00A0\u00A0" : confirmIban(iban) ? '✓' : '✗'}</span>
       </div>
     </div>
-  </>
+  </div>)
 }
