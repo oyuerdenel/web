@@ -17,7 +17,7 @@ import { cn } from "@/lib/tailwindUtils";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
 
-const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => { } }: { onSelectLocation?: (loc: Location | undefined) => void }) => {
+const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => { }, className}: { onSelectLocation?: (loc: Location | undefined) => void, className?: string }) => {
   const [branches, setBranches] = useState(undefined as Location[] | undefined);
   const [atm, setAtms] = useState(undefined as Location[] | undefined);
   const [tab, setTab] = useState("branch");
@@ -48,33 +48,13 @@ const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => 
       setLoad(true);
     });
   }, []);
-
-  const scrollToItem = (ref: MutableRefObject<any>, index: number) => {
-    if (ref?.current) {
-      const items = ref.current.querySelectorAll("[role='option']");
-      if (items[index]) {
-        items[index].scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        });
-      }
-    }
-  };
-  useEffect(() => {
-    if (tab === "branch" && selected && branches) {
-      scrollToItem(branchRef, branches.indexOf(selected));
-    } else if (tab === "atm" && selected && atm) {
-      scrollToItem(atmRef, atm.indexOf(selected));
-    }
-  }, [tab, selected]);
-
   const handleItemHover = (item?: Location) => {
     setHovered(item || null);
   }
 
   return (
-    <div className="flex flex-row">
-      <div className="w-[400px]">
+    <div className={cn("flex flex-row p-4 pr-0 h-full", className)}>
+      <div className="w-[400px] h-full">
         <Tabs
           fullWidth
           onSelectionChange={(key: Key) => setTab(key as string)}
@@ -203,7 +183,7 @@ function LocItem({ location }: { location: Location }) {
           <Image
             src={location.img_url}
             alt={location.loc_name}
-            className="h-auto rounded-r-none w-[100px] p-2"
+            className="h-auto rounded-r-sm w-[100px] p-2"
           />
         </div>
       </CardBody>

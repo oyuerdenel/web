@@ -7,7 +7,7 @@ import { Suspense } from "react";
 export default function Page() {
   const t = useTranslations("global");
   return( 
-    <div className="-m-sm sm:-m-md bg-content2">  
+    <div>  
       <div className="pt-md px-lg justify-center">
         <PageTitle>{t("branches")}</PageTitle>
       </div>

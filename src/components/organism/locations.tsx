@@ -8,65 +8,65 @@ import { TfiLocationPin } from "react-icons/tfi";
 import { MdOutlineEmail } from "react-icons/md";
 import { LiaFaxSolid } from "react-icons/lia";
 import BranchLocationMenu from "./branch-menu";
+import { useResizeDetector } from 'react-resize-detector';
+import MapView from "./map-view";
 
 const BranchLocations = () => {
   const [selectedLocation, setSelectedLocation] = useState<Location | undefined>(undefined);
-  const parentRef = useRef<HTMLDivElement | null>(null);
+
+  const branchLocationRef = useRef<HTMLDivElement | null>(null);
+  const [listHeight, setListHeight] = useState(0);
+  useEffect(() => {
+    function updateListHeight() {
+      if (branchLocationRef.current) {
+        const rect = branchLocationRef.current.getBoundingClientRect();
+        const offsetTop = rect.top + window.scrollY;
+        const height = window.innerHeight - offsetTop - 40;
+         
+        setListHeight(height);
+      }
+    }
+    updateListHeight();
+    window.addEventListener("resize", updateListHeight);
+    return () => {
+      window.removeEventListener("resize", updateListHeight);
+    };
+  }, []);
 
   return (
-    <div className="h-screen">
-        <div className="flex h-full overflow-y-auto scrollbar-hide p-4" ref={parentRef}>
-          <BranchLocationMenu onSelectLocation={setSelectedLocation} />
-        </div>
-        <LocationDetails
-          selectedLocation={selectedLocation}
-          parentRef={parentRef}
-          className="absolute ml-[28rem] mt-6"
-        />
+    <div className="flex h-100vh overflow-hidden" ref={branchLocationRef} >
+      <div className="flex flex-col p-4 overflow-y-auto custom-scroll" style={{ height: `${listHeight}px`}}>
+        <BranchLocationMenu onSelectLocation={setSelectedLocation} />
+      </div>
+      
+      <div className="flex-1 relative bg-gray-50 min-h-0">
+        <MapView location={selectedLocation}/>
+        {/* <MapView locations={selectedLocation ? [selectedLocation] : []} /> */}
+        {selectedLocation && (
+          <div
+            className="absolute top-6 left-6 z-50 p-6 max-w-xs"
+            
+          >
+            <LocationDetails className="overflow-y-auto custom-scroll" selectedLocation={selectedLocation} />
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
-const LocationDetails = ({ parentRef, selectedLocation, className, ...props }: { className?: string, parentRef: MutableRefObject<HTMLElement | null>, selectedLocation?: Location | null }) => {
-  const [position, setPosition] = useState({ top: 0, left: 0 });
-
-  useEffect(() => {
-    if (!parentRef.current) return;
-
-    const updatePosition = () => {
-      if (!parentRef.current) return;
-      const rect = parentRef.current.getBoundingClientRect();
-
-      setPosition({
-        top: rect.top + window.scrollY,
-        left: rect.left + window.scrollX
-      });
-    };
-
-    updatePosition();
-    window.addEventListener('scroll', updatePosition);
-    window.addEventListener('resize', updatePosition);
-
-    return () => {
-      window.removeEventListener('scroll', updatePosition);
-      window.removeEventListener('resize', updatePosition);
-    };
-  }, [parentRef]);
+const LocationDetails = ({selectedLocation, className, ...props }: { className?: string, selectedLocation?: Location | null }) => {
 
   if (!selectedLocation) return null;
   return (
-    <div className={cn("rounded-xl bg-white shadow-md w-[20rem] lg:w-48 md:w-40 xl:w-60 2xl:w-80", className)}
-      style={{
-        top: position.top,
-        left: position.left,
-      }}
+    <div className={cn("rounded-xl bg-white shadow-md w-[20rem]", className)}
       {...props}
     >
       <div className="flex flex-col ">
         <Image
           src={selectedLocation.img_url}
           alt={selectedLocation.loc_name}
-          className="w-full h-auto xl:w-40 rounded-t-xl 2xl:w-full xl:ml-10 2xl:ml-0 xl:rounded-none 2xl:rounded-t-xl xl:mt-3 2xl:mt-0  object-cover "
+          className="w-full h-auto rounded-t-xl object-cover "
         />
         <div className="p-md">
           <div className="font-bold text-lg mb-2 ">{selectedLocation.loc_name}</div>
