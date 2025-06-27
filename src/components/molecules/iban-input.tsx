@@ -32,14 +32,14 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     const pasted = e.clipboardData.getData("text");
-    const cleanIban = pasted.replace(/\s+/g, '').replace(/^[a-zA-Z]{2}/g, ''); // Remove first 2 chars
+    const cleanIban = pasted.replace(/\D/g, '');
     const _iban = /^[a-zA-Z]{2}/.test(pasted) ? pasted.replace(/\s+/g, '') : "MN" + cleanIban.replace(/[\sa-zA-Z]+/g, '');
     onValueChange(_iban.replace(/\s+/g, ''));
     setIban(_iban.replace(/\s+/g, '').toUpperCase());
   };
 
   const handleIbanChange = (value: string) => {
-    const _iban = "MN" + value.replace(/[\sa-zA-Z]+/g, '').replace(/[^\dA-Za-z]/g, '');
+    const _iban = "MN" + value.replace(/\D/g, '');
 
     onValueChange(_iban.toUpperCase());
     setIban(_iban.toUpperCase());
