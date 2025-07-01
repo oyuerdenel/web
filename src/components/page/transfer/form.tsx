@@ -57,6 +57,7 @@ import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
+import TitleSection from "@/components/atom/title-section";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -363,7 +364,7 @@ export default function TransactionForm({
         </div>
         <form action={formAction}>
           <div className="flex flex-col gap-sm">
-            <h2 className="uppercase">{t("outgoing-account")}</h2>
+            <TitleSection>{t("outgoing-account")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <AccountSelect
                 isRequired
@@ -399,7 +400,7 @@ export default function TransactionForm({
               />
             </div>
             <Separator className="my-xs" />
-            <h2 className="uppercase">{t("receiver")}</h2>
+            <TitleSection>{t("receiver")}</TitleSection>
             <CollapsibleTriggered
               className={(isOpen) => `p1 flex flex-col${isOpen ? " gap-xxs" : ""}`}
               trigger={(handleOpenChange: OnOpenChanged) => (
@@ -486,7 +487,7 @@ export default function TransactionForm({
               </CollapsibleTriggered>
             ) || <div className="sr-only" ><button /></div>}
             <Separator className="my-xs" />
-            <h2 className="uppercase">{t("transfer-info")}</h2>
+            <TitleSection>{t("transfer-info")}</TitleSection>
             <NumberInput
               isRequired
               hideStepper
