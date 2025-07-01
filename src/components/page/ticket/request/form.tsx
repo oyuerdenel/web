@@ -67,6 +67,8 @@ export default function TicketForm() {
       setFromAccount(accts[0].account_no);
       setFromCurrCode(accts[0].currency);
       setAvailBalance(accts[0].avail_balance)
+      checkBalance(fromAmount, accts[0].avail_balance);
+      setErrors(prev => removeError("fromAmount", fromAmount, prev, accts[0].avail_balance));
       if (accts[0].currency === LOCAL_CURR) {
         setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
         setFromRate(1);
@@ -106,13 +108,13 @@ export default function TicketForm() {
       });
     }
   }
-  const checkBalance = (value: number) => {
-    const schema = TicketFormSchema(availBalance);
+  const checkBalance = (value: number, balance: number) => {
+    const schema = TicketFormSchema(balance);
     const fieldSchema = z.object({ balance: schema.shape.balance });
     const result = fieldSchema.safeParse({ balance: value });
     if (!result.success) {
       setErrors(prev => {
-        const filtered = removeError("balance", value, prev, availBalance) ?? [];
+        const filtered = removeError("balance", value, prev, balance) ?? [];
         return [
           ...filtered,
           {
@@ -189,7 +191,7 @@ export default function TicketForm() {
   const handleChange = (type: ChangeType, value: number) => {
     switch (type) {
       case "fromAmount":
-        checkBalance(value);
+        checkBalance(value, availBalance);
         setFromAmount(value);
         setErrors(prev => removeError(type, value, prev, availBalance));
         if (isNaN(value) || value === 0) return;
@@ -587,6 +589,7 @@ function removeError(
   const fieldSchema = z.object({
     [name]: TicketFormSchema(availableBalance).shape[name],
   });
+
 
   const result = fieldSchema.safeParse({ [name]: value });
   if (!result.success) return prevErrors;
