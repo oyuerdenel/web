@@ -1,5 +1,5 @@
 "use client";
-import React, { forwardRef, Key, MutableRefObject, ReactNode, useRef } from "react";
+import React, { forwardRef, Key, MutableRefObject, ReactNode, useMemo, useRef } from "react";
 import { fetchLocations } from "@/actions/location";
 import { Location, LocationResponse, LocationTypes } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
@@ -17,9 +17,23 @@ import { cn } from "@/lib/tailwindUtils";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
 
-const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => { }, className}: { onSelectLocation?: (loc: Location | undefined) => void, className?: string }) => {
-  const [branches, setBranches] = useState(undefined as Location[] | undefined);
-  const [atm, setAtms] = useState(undefined as Location[] | undefined);
+const BranchLocationMenu = ({
+  onSelectLocation = (loc: Location | undefined) => { },
+  className,
+  setBranches,
+  setAtms,
+  onTabChange = () => {},
+  selectedLocation,
+}: {
+  onSelectLocation?: (loc: Location | undefined) => void,
+  className?: string,
+  setBranches?: (locs: Location[]) => void;
+  setAtms?: (locs: Location[]) => void;
+  onTabChange?: (tab: "branch" | "atm") => void;
+  selectedLocation?: Location | null;
+}) => {
+  const [branchesData, setBranchesData] = useState<Location[]>([]);
+  const [atmsData, setAtmsData] = useState<Location[]>([]);
   const [tab, setTab] = useState("branch");
   const [load, setLoad] = useState(false);
   const [selected, setSelected] = useState(null as Location | null | undefined)
@@ -30,7 +44,12 @@ const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => 
   const atmRef = useRef(null);
 
   useEffect(() => {
+    setSelected(selectedLocation);
+  }, [selectedLocation]);
+
+  useEffect(() => {
     tabRef.current = tab;
+    onTabChange(tab as "branch" | "atm"); 
   }, [tab]);
 
   const handleSelectionChange = (loc: Location | undefined) => {
@@ -40,11 +59,16 @@ const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => 
   useEffect(() => {
     fetchLocations().then((rsp) => {
       var response = processResponse(rsp) as LocationResponse;
-      const branchData = response.loc_list.filter(
+      const branches = response.loc_list.filter(
         (loc) => loc.loc_type === LocationTypes.BRANCH
       );
-      setBranches(branchData);
-      setAtms(response.loc_list.filter((loc) => loc.loc_type == LocationTypes.ATM));
+      const atms = response.loc_list.filter(
+        (loc) => loc.loc_type === LocationTypes.ATM
+      );
+      setBranchesData(branches);
+      setAtmsData(atms);
+      setBranches?.(branches);
+      setAtms?.(atms);
       setLoad(true);
     });
   }, []);
@@ -62,10 +86,10 @@ const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => 
           className="px-md"
         >
           <Tab key="branch" title="Branch" >
-            {Array.isArray(branches) && <LocationList ref={branchRef} locations={branches} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined}/>}
+            {Array.isArray(branchesData) && <LocationList ref={branchRef} locations={branchesData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
           <Tab key="atm" title="ATM">
-            {Array.isArray(atm) && <LocationList ref={atmRef} locations={atm} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined}/>}
+            {Array.isArray(atmsData) && <LocationList ref={atmRef} locations={atmsData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
         </Tabs>
       </div>
@@ -73,6 +97,14 @@ const BranchLocationMenu = ({ onSelectLocation = (loc: Location | undefined) => 
   );
 };
 export const LocationList = forwardRef(({ locations, onChange, onHover = () => { }, selected = "" }: { locations: Location[], onChange: (value: Location | undefined) => void, onHover?: (value?: Location) => void, selected?: string }, ref) => {
+  const item_refs = useMemo(() => new Map<string, HTMLDivElement | null>(), []);
+
+  useEffect(() => {
+    const selectedItem = item_refs.get(selected);
+    if (selectedItem) {
+      selectedItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [selected]);
   const onHandleChange = (keys: any) => {
     const value = Array.from(keys)[0] as string;
     const selectedLoc = locations.find(loc => `${loc.loc_type}_${loc.loc_code}` === value);
@@ -80,7 +112,7 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
   }
   return (
     //@ts-ignore
-    <div ref={ref} className="flex gap-4">
+    <div ref={ref} className="flex gap-4 overflow-y-auto">
       <Listbox
         hideSelectedIcon={true}
         aria-label="Multiple selection example"
@@ -99,22 +131,28 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
           ),
         }}
       >
-        {locations.map((loc) => (
+        {locations.map((loc) =>{ 
+          const key = `${loc.loc_type}_${loc.loc_code}`;
+          return (
           <ListboxItem
+            key={key}
+            textValue={loc.loc_name}
             classNames={{
               base: cn(
                 "bg-transparent",
                 "rounded-md p-0 gap-0",
+                `${selected === key ? 'ring ring-primary-400' : ''}`
               ),
             }}
-            key={`${loc.loc_type}_${loc.loc_code}`}
-            textValue={loc.loc_name}
             onMouseEnter={() => onHover(loc)}
             onMouseLeave={() => onHover()}
           >
-            <LocItem key={loc.loc_code} location={loc} />
+            <div ref = {(element) => {item_refs.set(key, element)}}>
+              <LocItem key={loc.loc_code} location={loc} isSelected={selected === `${loc.loc_type}_${loc.loc_code}`} />
+            </div>
+
           </ListboxItem >
-        ))}
+        )})}
 
       </Listbox>
     </div>
@@ -123,7 +161,7 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
 
 LocationList.displayName = 'LocationList';
 const now = new Date();
-function LocItem({ location }: { location: Location }) {
+function LocItem({ location, isSelected = false }: { location: Location, isSelected?: boolean }) {
   const fullAddress = location.address;
   const address = fullAddress.split(', ').slice(-2).join(', ');
 
@@ -158,7 +196,7 @@ function LocItem({ location }: { location: Location }) {
   return (
     <Card
       shadow="sm"
-      className="cursor-pointer"
+      className={cn("cursor-pointer", isSelected && "bg-primary-40")}
     >
       <CardBody className="p-0 flex flex-row w-full">
         <div className="flex-[2] flex flex-col p-1 overflow-hidden gap-1 p-ssm">
@@ -168,7 +206,7 @@ function LocItem({ location }: { location: Location }) {
             icon={<LuClock4 size={14} />}
             text={
               status === 'Нээлттэй' ? (
-                <> 
+                <>
                   <span className={statusClass}>{status}</span> - Хаах 18:00
                 </>
               ) : (

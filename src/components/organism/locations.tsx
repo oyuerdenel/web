@@ -13,9 +13,12 @@ import MapView from "./map-view";
 
 const BranchLocations = () => {
   const [selectedLocation, setSelectedLocation] = useState<Location | undefined>(undefined);
-
+  const [branches, setBranches] = useState<Location[]>([]);
+  const [atms, setAtms] = useState<Location[]>([]);
   const branchLocationRef = useRef<HTMLDivElement | null>(null);
   const [listHeight, setListHeight] = useState(0);
+  const [activeTab, setActiveTab] = useState<"branch" | "atm">("branch");
+
   useEffect(() => {
     function updateListHeight() {
       if (branchLocationRef.current) {
@@ -36,19 +39,23 @@ const BranchLocations = () => {
   return (
     <div className="flex h-100vh overflow-hidden" ref={branchLocationRef} >
       <div className="flex flex-col p-4 overflow-y-auto custom-scroll" style={{ height: `${listHeight}px`}}>
-        <BranchLocationMenu onSelectLocation={setSelectedLocation} />
+        <BranchLocationMenu onSelectLocation={setSelectedLocation} selectedLocation={selectedLocation} setBranches={setBranches} setAtms={setAtms} onTabChange={setActiveTab}/>
       </div>
       
-      <div className="flex-1 relative bg-gray-50 min-h-0">
-        <MapView location={selectedLocation}/>
-        {/* <MapView locations={selectedLocation ? [selectedLocation] : []} /> */}
+      <div className="flex-1 relative bg-gray-50">
+        <MapView
+          locations={activeTab === "branch" ? branches : atms}
+          selectedLocation={selectedLocation}
+          onSelectLocation={setSelectedLocation}
+        />
         {selectedLocation && (
           <div
-            className="absolute top-6 left-6 z-50 p-6 max-w-xs"
-            
+            className="absolute top-6 left-6 z-50 p-6 overflow-y-auto custom-scroll"
           >
-            <LocationDetails className="overflow-y-auto custom-scroll" selectedLocation={selectedLocation} />
+            <LocationDetails className="" selectedLocation={selectedLocation}/>
+            <p>selectedLocation</p>
           </div>
+          
         )}
       </div>
     </div>
