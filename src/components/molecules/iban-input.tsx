@@ -99,7 +99,7 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
       onKeyUp={handleKeyUp}
       {...props}
     />
-    <div className="-mt-2">
+    <div>
       {
         !isInvalid && ((progress < 100 || confirmIban(iban))) && <div className="text-tiny p-1" id="statusIndicator">{statusNames[currentStatus]}</div>
       }

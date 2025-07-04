@@ -512,6 +512,7 @@ export default function TransactionForm({
               classNames={{ inputWrapper: "py-sm px-md h-12" }}
             />
             <Input
+              disabled
               isReadOnly
               type="number"
               value={fee?.fee_value.toString() || "0"}
