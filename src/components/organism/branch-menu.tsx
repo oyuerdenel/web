@@ -17,6 +17,7 @@ import { cn } from "@/lib/tailwindUtils";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
 
+
 const BranchLocationMenu = ({
   onSelectLocation = (loc: Location | undefined) => { },
   className,
@@ -42,6 +43,8 @@ const BranchLocationMenu = ({
   const tabRef = useRef(tab);
   const branchRef = useRef(null);
   const atmRef = useRef(null);
+
+  const now = new Date();
 
   useEffect(() => {
     setSelected(selectedLocation);
@@ -86,30 +89,55 @@ const BranchLocationMenu = ({
           className="px-md"
         >
           <Tab key="branch" title="Branch" >
-            {Array.isArray(branchesData) && <LocationList ref={branchRef} locations={branchesData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
+            {Array.isArray(branchesData) && <LocationList ref={branchRef} now={now} locations={branchesData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
           <Tab key="atm" title="ATM">
-            {Array.isArray(atmsData) && <LocationList ref={atmRef} locations={atmsData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
+            {Array.isArray(atmsData) && <LocationList ref={atmRef} now={now} locations={atmsData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'atm' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
         </Tabs>
       </div>
     </div>
   );
 };
-export const LocationList = forwardRef(({ locations, onChange, onHover = () => { }, selected = "" }: { locations: Location[], onChange: (value: Location | undefined) => void, onHover?: (value?: Location) => void, selected?: string }, ref) => {
-  const item_refs = useMemo(() => new Map<string, HTMLDivElement | null>(), []);
+export const LocationList = forwardRef(({ locations, onChange, onHover = () => { }, selected = "", now }: { locations: Location[], onChange: (value: Location | undefined) => void, onHover?: (value?: Location) => void, selected?: string, now: Date }, ref) => {
+  const item_refs = useRef<Map<string, HTMLDivElement | null>>(new Map());
 
   useEffect(() => {
-    const selectedItem = item_refs.get(selected);
+    const selectedItem = item_refs.current.get(selected);
     if (selectedItem) {
       selectedItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }, [selected]);
+
+  const sortedLocations = useMemo(() => {
+      return [...locations].sort((a, b) => {
+        const getStatusWeight = (loc: Location): number => {
+          const match = loc.bus_hours?.match(/\d{2}:\d{2}-\d{2}:\d{2}/);
+          if (!match) return 2;
+
+          const [_, end] = match[0].split("-");
+          const [endHour, endMinute] = end.split(":").map(Number);
+          const closingTime = new Date(now);
+          closingTime.setHours(endHour);
+          closingTime.setMinutes(endMinute);
+          closingTime.setSeconds(0);
+
+          const diffMin = (closingTime.getTime() - now.getTime()) / (1000 * 60);
+          if (diffMin > 60) return 0;
+          if (diffMin > 0) return 1; 
+          return 2;
+        };
+
+        return getStatusWeight(a) - getStatusWeight(b);
+      });
+    }, [locations, now]);
+
   const onHandleChange = (keys: any) => {
     const value = Array.from(keys)[0] as string;
     const selectedLoc = locations.find(loc => `${loc.loc_type}_${loc.loc_code}` === value);
     onChange(selectedLoc);
   }
+
   return (
     //@ts-ignore
     <div ref={ref} className="flex gap-4 overflow-y-auto">
@@ -131,7 +159,7 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
           ),
         }}
       >
-        {locations.map((loc) =>{ 
+        {sortedLocations.map((loc) =>{ 
           const key = `${loc.loc_type}_${loc.loc_code}`;
           return (
           <ListboxItem
@@ -141,14 +169,15 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
               base: cn(
                 "bg-transparent",
                 "rounded-md p-0 gap-0",
+                "hover:bg-primary-50",
                 `${selected === key ? 'ring ring-primary-400' : ''}`
               ),
             }}
             onMouseEnter={() => onHover(loc)}
             onMouseLeave={() => onHover()}
           >
-            <div ref = {(element) => {item_refs.set(key, element)}}>
-              <LocItem key={loc.loc_code} location={loc} isSelected={selected === `${loc.loc_type}_${loc.loc_code}`} />
+            <div ref = {(element) => {item_refs.current.set(key, element)}}>
+              <LocItem key={loc.loc_code} location={loc} isSelected={selected === key} now={now}/>
             </div>
 
           </ListboxItem >
@@ -160,13 +189,12 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
 });
 
 LocationList.displayName = 'LocationList';
-const now = new Date();
-function LocItem({ location, isSelected = false }: { location: Location, isSelected?: boolean }) {
+function LocItem({ location, isSelected = false, now }: { location: Location, isSelected?: boolean, now: Date}) {
   const fullAddress = location.address;
   const address = fullAddress.split(', ').slice(-2).join(', ');
 
-  const FullHours = location.bus_hours;
-  const lastHours = FullHours.match(/\d{2}:\d{2}-\d{2}:\d{2}/);
+  const fullHours = location.bus_hours;
+  const lastHours = fullHours.match(/\d{2}:\d{2}-\d{2}:\d{2}/);
   let endTime = '';
   if (lastHours) {
     endTime = lastHours[0].split('-')[1];
@@ -207,11 +235,11 @@ function LocItem({ location, isSelected = false }: { location: Location, isSelec
             text={
               status === 'Нээлттэй' ? (
                 <>
-                  <span className={statusClass}>{status}</span> - Хаах 18:00
+                  <span className={statusClass}>{status}</span> - Хаах {endTime}
                 </>
               ) : (
                 <>
-                  <span className={statusClass}>{status}</span> - 18:00
+                  <span className={statusClass}>{status}</span> - {endTime}
                 </>
               )
             } />

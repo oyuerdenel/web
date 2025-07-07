@@ -36,7 +36,6 @@ function RecenterMap({ location }: { location?: Location }) {
 
 export default function MapView({ locations, selectedLocation, onSelectLocation }: { locations: Location[], selectedLocation?: Location, onSelectLocation?: (loc:Location) => void; }) {
   const defaultLocation = selectedLocation || locations[0];
-  console.log("locations::", locations)
   if (!defaultLocation) return null;
   return (
     <MapContainer
