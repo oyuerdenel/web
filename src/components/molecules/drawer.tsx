@@ -16,6 +16,7 @@ import { type Selection } from "@heroui/react";
 import Calc from "../organism/calc";
 import IbanCalculator from "../organism/iban-calculator";
 import { toast } from "sonner";
+import BranchLocationMenu from "../organism/branch-menu";
 
 export default function Drawer({
   children,
@@ -147,7 +148,7 @@ export default function Drawer({
               aria-label={t("branches")}
               title={t("branches")}
             >
-              <BranchLocations />
+              <BranchLocationMenu />
             </AccordionItem>
             <AccordionItem
               key="calc"

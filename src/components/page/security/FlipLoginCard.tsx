@@ -9,11 +9,10 @@ export default function FlipLoginCard({
   searchParams,
   isCorpLogin,
 }: {
-  searchParams: any
+  searchParams: object
   isCorpLogin: boolean
 }) {
   const [flipped, setFlipped] = useState(false);
-
 
   return (
     <div className="w-full md:w-[25rem] relative perspective mx-auto overflow-hidden">
