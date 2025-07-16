@@ -514,6 +514,7 @@ export default function TransactionForm({
             <Input
               disabled
               isReadOnly
+              variant="flat"
               type="number"
               value={fee?.fee_value.toString() || "0"}
               label={fee.fee_name || t("fee")}
@@ -538,11 +539,11 @@ export default function TransactionForm({
                 </Checkbox>
               )}
             >
-              <Input
-                name="template_name"
-                label={t("transaction-template-name")}
-                placeholder={t("name")}
-              />
+            <Input
+              name="template_name"
+              label={t("transaction-template-name")}
+              placeholder={t("name")}
+            />
             </CollapsibleTriggered>
             <div className="flex flex-row gap-sm">
               <Button onPress={handleReset} className="self-start">

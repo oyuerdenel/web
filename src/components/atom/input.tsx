@@ -8,23 +8,32 @@ const Input = extendVariants(NextUIInput, {
     variant: {
       bordered: {
         inputWrapper: [
-          "border-1",
+          "!h-[46px] border-1 border-content3",
+          "hover:border-1 hover:border-content6",
+          "group-data-[focus=true]:border-content3 border-1",
         ],
-        input: [
-          "disabled:cursor-not-allowed",
-        ],
+        input: "disabled:cursor-not-allowed font-semibold text-sm",
+        label: "text-sm text-content6",
       },
+      flat: {
+        inputWrapper: [
+          "bg-content2 !h-[46px]",
+          "hover:bg-content3",
+          "focus-within:bg-content6",
+        ],
+        input: "disabled:cursor-not-allowed font-semibold text-sm hover:bg-content1",
+        label: "text-sm text-content6",
+      }
     },
     size: {
       md: {
-        inputWrapper: "py-sm px-md h-md min-h-[2.5rem]",
-        innerWrapper: "pb-0"
+        inputWrapper: "px-md min-h-[2.5rem] h-[50px]",
       },
     },
   },
   defaultVariants: {
     size: "md",
-    variant: "bordered",
+    variant: "flat",
   },
   compoundVariants: [],
 });
