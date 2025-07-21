@@ -33,7 +33,7 @@ const Input = extendVariants(NextUIInput, {
   },
   defaultVariants: {
     size: "md",
-    variant: "flat",
+    variant: "bordered",
   },
   compoundVariants: [],
 });
