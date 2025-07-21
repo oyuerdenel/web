@@ -20,6 +20,7 @@ import ModalBodySkeleton from "./transfer-template-skeleton";
 import { useTranslations } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
+import { LuBookMarked } from "react-icons/lu";
 
 export default function ChooseAccountBook({
   onChoosePayee = (acct: Payee) => { },
@@ -66,7 +67,10 @@ export default function ChooseAccountBook({
 
   return (
     <>
-      <Button onPress={handleOpenModal}>{t("from-account-book")}</Button>
+      <Button onPress={handleOpenModal}  className="w-full bg-content2  font-semibold">
+        <LuBookMarked className="text-base" />
+        {t("from-account-book")}
+      </Button>
       <Modal
         isOpen={visible}
         onOpenChange={onOpenChange}

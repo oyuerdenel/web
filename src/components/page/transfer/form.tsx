@@ -1,7 +1,8 @@
 "use client";
 
 import {
-  LuArrowUp
+  LuArrowUp,
+  LuRefreshCcw
 } from "react-icons/lu";
 
 import {
@@ -25,7 +26,7 @@ import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
 import { Input, SubmitButton } from "@/components/atom";
 import {
-  Button,
+  Button as ClearButton,
   Checkbox,
   cn,
   Modal,
@@ -59,6 +60,7 @@ import IbanCalculator from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
 import DataInput from "@/components/atom/data-input";
+import Button from "@/components/atom/tab-button";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -357,12 +359,21 @@ export default function TransactionForm({
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-row">
           <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
           {!cookies.isCorporate && (
             <ChooseAccountBook onChoosePayee={handleChoosePayee} />
           )}
+          <Button
+            onPress={() => {
+              router.replace("/transfer/self");
+            }}
+          >
+            <LuRefreshCcw className="text-base" />
+            Өөрийн данс хооронд
+          </Button>
         </div>
+        <Separator className="my-sm mt-md" />
         <form action={formAction}>
           <div className="flex flex-col gap-sm">
             <TitleSection>{t("outgoing-account")}</TitleSection>
@@ -604,9 +615,9 @@ export default function TransactionForm({
               />
             </CollapsibleTriggered>
             <div className="flex flex-row gap-sm">
-              <Button onPress={handleReset} className="self-start">
+              <ClearButton onPress={handleReset} className="self-start">
                 {t("clear")}
-              </Button>
+              </ClearButton>
               <SubmitButton
                 className="flex-1"
                 color="primary"
