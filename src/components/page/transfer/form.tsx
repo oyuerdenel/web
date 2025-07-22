@@ -24,7 +24,7 @@ import {
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
-import { Input, SubmitButton } from "@/components/atom";
+import { SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
   Checkbox,
@@ -61,6 +61,7 @@ import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
 import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
+import Input from "@/components/atom/input-transaction";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -399,15 +400,15 @@ export default function TransactionForm({
                 }}
               />
               <DataInput
-                isDisabled
                 label={t("available-balance")}
                 value={
                   formatNumber(selectedAcct?.avail_balance ?? 0) +
                   ` ${selectedAcct?.currency ?? ""}`
                 }
                 classNames={{
+                  inputWrapper: "text-content6",
                   base: "flex-none w-40",
-                  input: "text-end",
+                  input: "text-end !text-content6",
                   label: "text-end w-full pr-sm"
                 }}
               />
@@ -448,7 +449,6 @@ export default function TransactionForm({
               errorMessage={t("invalid-iban")}
             />
             <DataInput
-              isReadOnly
               classNames={{
                 input: "hidden",
                 inputWrapper: "flex items-center",
@@ -502,10 +502,10 @@ export default function TransactionForm({
                 label={t("receivers-account")}
               />
               <DataInput
-                isDisabled
                 classNames={{
+                  inputWrapper: "text-content6",
                   base: "flex-none w-40",
-                  input: "text-end",
+                  input: "text-end !text-content6",
                   label: "text-end w-full pr-sm"
                 }}
                 value={currency}
@@ -532,6 +532,9 @@ export default function TransactionForm({
                     name="savePayee"
                     onValueChange={handleOpenChange}
                     color="default"
+                    classNames={{
+                    label:"text-content6 text-sm"
+                  }}
                   >
                     {t("save-in-account-book")}
                   </Checkbox>
@@ -578,11 +581,11 @@ export default function TransactionForm({
                 }}
               />
               <DataInput
-                isDisabled
                 classNames={{
                   base: "flex-none w-40",
-                  input: "text-end",
-                  label: "text-end w-full pr-sm"
+                  input: "text-end !text-content6",
+                  label: "text-end w-full pr-sm",
+                  inputWrapper: "text-content6"
                 }}
                 value={fee?.fee_value.toString() || "0"}
                 label={fee.fee_name || t("fee")}
@@ -603,6 +606,9 @@ export default function TransactionForm({
                   name="saveTemplate"
                   onValueChange={handleOpenChange}
                   color="default"
+                  classNames={{
+                    label:"text-content6 text-sm"
+                  }}
                 >
                   {t("save-transaction-template")}
                 </Checkbox>
