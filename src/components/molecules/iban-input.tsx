@@ -1,4 +1,4 @@
-import { confirmIban, formatIban } from "@/lib/utils";
+import { addMNreplaceSpace, confirmIban, formatIban } from "@/lib/utils";
 import { Input, InputProps } from "@heroui/react";
 import { Noto_Serif_Tibetan } from "next/font/google";
 import { useRef, useState, KeyboardEvent, ChangeEvent, useEffect } from "react";
@@ -39,7 +39,7 @@ export default function IbanInput({ onValueChange = (value: string) => { }, valu
   };
 
   const handleIbanChange = (value: string) => {
-    const _iban = "MN" + value.replace(/\D/g, '');
+    const _iban = addMNreplaceSpace(value);
 
     onValueChange(_iban.toUpperCase());
     setIban(_iban.toUpperCase());
