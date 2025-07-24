@@ -511,10 +511,8 @@ export default function TransactionForm({
                 value={currency}
                 label={t("currency")}
               />
-              {/* <SubtitledData reversed classNames={subData1Style} subtitle={t("receivers-account")}>{accountNo}</SubtitledData>
               <input type="hidden" name="accountNo" value={accountNo} />
-              <SubtitledData reversed classNames={subData0Style} subtitle={t("currency")}>{currency}</SubtitledData>
-              <input type="hidden" name="currency" value={currency} /> */}
+              <input type="hidden" name="currency" value={currency} />
             </div>
             <DataInput
               name="accountName"
