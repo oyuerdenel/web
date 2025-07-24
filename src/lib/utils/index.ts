@@ -131,6 +131,10 @@ export function confirmIban(value: string | undefined) {
   const remainder = BigInt(numericIBAN) % 97n;
   return remainder === 1n;
 }
+export const addMNreplaceSpace = (value: string | undefined) => {
+  const _iban = "MN" + value?.replace(/[\sa-zA-Z]+/g, '');
+  return _iban;
+};
 
 function calculateIbanChecksum(countryCode: string, bban: string): string {
   // Step 1: Move country code + "00" to the end

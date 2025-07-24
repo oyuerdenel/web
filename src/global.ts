@@ -1,4 +1,5 @@
 export const BOGD_BANK_BIC = "BOGDMNUB";
+export const BOGD_BANK_ID = "380000";
 export const UUID_COOKIE_NAME ="bogd_uuid";
 export const DEFAULT_STATE_FUND_BANK = {
   bank_code: "900000",

@@ -7,6 +7,7 @@ import {
   ErrorCode,
   processResponse,
   BogdError,
+  addMNreplaceSpace,
 } from "@/lib/utils";
 import { isCorporateSession } from "@/lib/utils/server";
 import { BogdResponse } from "@/types";
@@ -36,7 +37,7 @@ import {
   SwiftFormData,
   SwiftFormSchema,
 } from "@/types/transfer";
-import { BOGD_BANK_BIC } from "@/global";
+import { BOGD_BANK_BIC, BOGD_BANK_ID } from "@/global";
 import { revalidatePath } from "next/cache";
 
 export async function signTransaction(transId: string) {
@@ -130,6 +131,7 @@ export async function doTransaction(
   prevState: BogdResponse<any>,
   formData: FormData
 ) {
+
   const session = await getServerSession(authOptions);
 
   if (!session)
@@ -287,14 +289,16 @@ export async function approveTransaction(
     otp: confirmFormData.otp || undefined,
   };
 
-  if (transactionFormData.bank !== BOGD_BANK_BIC) {
+  if (transactionFormData.bankId !== BOGD_BANK_ID) {
     (body as TransactionDifferentBankRequestBody).to_bank =
       transactionFormData.bankId;
     (body as TransactionDifferentBankRequestBody).to_cust_name =
       transactionFormData.acctUnmaskedName;
   }
-
-  return transfer(body, transactionFormData.bank == BOGD_BANK_BIC);
+  else{
+    (body as TransactionRequestBody).to_acc = addMNreplaceSpace(body.to_acc)
+  }
+  return transfer(body, transactionFormData.bankId == BOGD_BANK_ID);
 }
 
 export async function camIban(iban: string) {

@@ -597,7 +597,7 @@ export default function TransactionForm({
           setFinishedModalVisible(false);
           handleReset();
           if (finishSuccess) {
-            router.push(`/statement?account_no=${selectedAcct?.account_no}`);
+            router.push(`/transfer`);
           }
         }}
       >
@@ -642,7 +642,7 @@ export default function TransactionForm({
                 handleReset();
                 if (finishSuccess) {
                   router.push(
-                    `/statement?account_no=${selectedAcct?.account_no}`
+                    `/transfer`
                   );
                 }
               }}
