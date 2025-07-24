@@ -379,7 +379,7 @@ export default function TicketForm() {
         <div className="col-span-3">
           <IbanInput
             classNames={{
-              base: "grow mb-xs",
+              base: "grow",
               inputWrapper: "py-sm px-md h-12",
               innerWrapper: "pb-0"
             }}

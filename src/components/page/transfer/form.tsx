@@ -1,7 +1,8 @@
 "use client";
 
 import {
-  LuArrowUp
+  LuArrowUp,
+  LuRefreshCcw
 } from "react-icons/lu";
 
 import {
@@ -23,9 +24,9 @@ import {
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
-import { Input, SubmitButton } from "@/components/atom";
+import { SubmitButton } from "@/components/atom";
 import {
-  Button,
+  Button as ClearButton,
   Checkbox,
   cn,
   Modal,
@@ -57,6 +58,10 @@ import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
+import TitleSection from "@/components/atom/title-section";
+import DataInput from "@/components/atom/data-input";
+import Button from "@/components/atom/tab-button";
+import Input from "@/components/atom/input-transaction";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -355,15 +360,24 @@ export default function TransactionForm({
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-row">
           <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
           {!cookies.isCorporate && (
             <ChooseAccountBook onChoosePayee={handleChoosePayee} />
           )}
+          <Button
+            onPress={() => {
+              router.replace("/transfer/self");
+            }}
+          >
+            <LuRefreshCcw className="text-base" />
+            Өөрийн данс хооронд
+          </Button>
         </div>
+        <Separator className="my-sm mt-md" />
         <form action={formAction}>
           <div className="flex flex-col gap-sm">
-            <h2 className="uppercase">{t("outgoing-account")}</h2>
+            <TitleSection>{t("outgoing-account")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <AccountSelect
                 isRequired
@@ -382,24 +396,25 @@ export default function TransactionForm({
                 }
                 classNames={{
                   base: "grow",
+                  trigger: "min-h-[2.875rem]"
                 }}
               />
-              <Input
-                isDisabled
+              <DataInput
                 label={t("available-balance")}
                 value={
                   formatNumber(selectedAcct?.avail_balance ?? 0) +
                   ` ${selectedAcct?.currency ?? ""}`
                 }
                 classNames={{
+                  inputWrapper: "text-content6",
                   base: "flex-none w-40",
-                  input: "text-end",
-                  label: "origin-top-right ps-2.5"
+                  input: "text-end !text-content6",
+                  label: "text-end w-full pr-sm"
                 }}
               />
             </div>
             <Separator className="my-xs" />
-            <h2 className="uppercase">{t("receiver")}</h2>
+            <TitleSection>{t("receiver")}</TitleSection>
             <CollapsibleTriggered
               className={(isOpen) => `p1 flex flex-col${isOpen ? " gap-xxs" : ""}`}
               trigger={(handleOpenChange: OnOpenChanged) => (
@@ -433,12 +448,37 @@ export default function TransactionForm({
               isRequired={false}
               errorMessage={t("invalid-iban")}
             />
-            <SubtitledData reversed classNames={subData0Style} subtitle={t("bank")} icon={!!selectedBank && !isIbanLoading &&
+            <DataInput
+              classNames={{
+                input: "hidden",
+                inputWrapper: "flex items-center",
+                innerWrapper: "gap-sm"
+              }}
+              startContent={
+                !!selectedBank && !isIbanLoading &&
+                <Image
+                  alt={selectedBank.bank_name}
+                  className="w-6 h-6 object-contain"
+                  src={selectedBank.logo_url}
+                /> || isIbanLoading && <Spinner /> || undefined
+              }
+              endContent={
+                <div className="flex flex-col items-start">
+                  <span className={`text-content6 ${selectedBank ? "text-xs" : "text-sm"}`}>
+                    {t("bank")}
+                  </span>
+                  <span className="font-semibold">
+                    {selectedBank?.bank_name || ""}
+                  </span>
+                </div>
+              }
+            />
+            {/* <SubtitledData reversed classNames={subData0Style} subtitle={t("bank")} icon={!!selectedBank && !isIbanLoading &&
               <Image
                 alt={selectedBank.bank_name}
                 className="w-6 h-6 object-contain"
                 src={selectedBank.logo_url}
-              /> || isIbanLoading && <Spinner /> || undefined}>{selectedBank?.bank_name || ""}</SubtitledData>
+              /> || isIbanLoading && <Spinner /> || undefined}>{selectedBank?.bank_name || ""}</SubtitledData> */}
             <input type="hidden" name="bank" value={accountNo} />
             <input
               type="hidden"
@@ -457,12 +497,31 @@ export default function TransactionForm({
             />
             <input type="hidden" name="fee" value={JSON.stringify(fee)} />
             <div className="flex flex-col sm:flex-row items-start gap-sm">
-              <SubtitledData reversed classNames={subData1Style} subtitle={t("receivers-account")}>{accountNo}</SubtitledData>
+              <DataInput
+                value={accountNo}
+                label={t("receivers-account")}
+              />
+              <DataInput
+                classNames={{
+                  inputWrapper: "text-content6",
+                  base: "flex-none w-40",
+                  input: "text-end !text-content6",
+                  label: "text-end w-full pr-sm"
+                }}
+                value={currency}
+                label={t("currency")}
+              />
+              {/* <SubtitledData reversed classNames={subData1Style} subtitle={t("receivers-account")}>{accountNo}</SubtitledData>
               <input type="hidden" name="accountNo" value={accountNo} />
               <SubtitledData reversed classNames={subData0Style} subtitle={t("currency")}>{currency}</SubtitledData>
-              <input type="hidden" name="currency" value={currency} />
+              <input type="hidden" name="currency" value={currency} /> */}
             </div>
-            <SubtitledData reversed classNames={subData1Style} subtitle={t("receivers-account-name")}>{accountName.masked}</SubtitledData>
+            <DataInput
+              name="accountName"
+              value={accountName.masked}
+              label={t("receivers-account-name")}
+            />
+            {/* <SubtitledData reversed classNames={subData1Style} subtitle={t("receivers-account-name")}>{accountName.masked}</SubtitledData> */}
             <input type="hidden" name="accountName" value={accountName.masked} />
             <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked} />
             {!cookies.isCorporate && (
@@ -473,6 +532,9 @@ export default function TransactionForm({
                     name="savePayee"
                     onValueChange={handleOpenChange}
                     color="default"
+                    classNames={{
+                    label:"text-content6 text-sm"
+                  }}
                   >
                     {t("save-in-account-book")}
                   </Checkbox>
@@ -486,36 +548,49 @@ export default function TransactionForm({
               </CollapsibleTriggered>
             ) || <div className="sr-only" ><button /></div>}
             <Separator className="my-xs" />
-            <h2 className="uppercase">{t("transfer-info")}</h2>
-            <NumberInput
-              isRequired
-              hideStepper
-              name="amount"
-              label={t("amount")}
-              placeholder="0.00"
-              value={amount}
-              onValueChange={handleAmountChange}
-              formatOptions={{
-                currency: selectedAcct?.currency,
-                currencyDisplay: "code",
-                currencySign: "accounting",
-                style: selectedAcct ? "currency" : undefined,
-                maximumFractionDigits: 2,
-              }}
-              errorMessage={
-                getError("amount", errors)
-                  ? t("greater-than-0-amount")
-                  : undefined
-              }
-              isInvalid={!!getError("amount", errors)}
-              classNames={{ inputWrapper: "py-sm px-md h-12" }}
-            />
-            <Input
-              isReadOnly
-              type="number"
-              value={fee?.fee_value.toString() || "0"}
-              label={fee.fee_name || t("fee")}
-            />
+            <TitleSection>{t("transfer-info")}</TitleSection>
+            <div className="flex flex-row gap-sm">
+              <NumberInput
+                variant="bordered"
+                isRequired
+                hideStepper
+                name="amount"
+                label={t("amount")}
+                placeholder="0.00"
+                value={amount}
+                onValueChange={handleAmountChange}
+                formatOptions={{
+                  currency: selectedAcct?.currency,
+                  currencyDisplay: "code",
+                  currencySign: "accounting",
+                  style: selectedAcct ? "currency" : undefined,
+                  maximumFractionDigits: 2,
+                }}
+                errorMessage={
+                  getError("amount", errors)
+                    ? t("greater-than-0-amount")
+                    : undefined
+                }
+                isInvalid={!!getError("amount", errors)}
+                classNames={{
+                  inputWrapper: [
+                    "py-sm px-md border-1 border-content3 !h-[46px]",
+                    "hover:border-1 hover:border-content6",
+                    "group-data-[focus=true]:border-content3 border-1"
+                  ]
+                }}
+              />
+              <DataInput
+                classNames={{
+                  base: "flex-none w-40",
+                  input: "text-end !text-content6",
+                  label: "text-end w-full pr-sm",
+                  inputWrapper: "text-content6"
+                }}
+                value={fee?.fee_value.toString() || "0"}
+                label={fee.fee_name || t("fee")}
+              />
+            </div>
             <Input
               name="description"
               label={t("transaction-description")}
@@ -531,6 +606,9 @@ export default function TransactionForm({
                   name="saveTemplate"
                   onValueChange={handleOpenChange}
                   color="default"
+                  classNames={{
+                    label:"text-content6 text-sm"
+                  }}
                 >
                   {t("save-transaction-template")}
                 </Checkbox>
@@ -543,9 +621,9 @@ export default function TransactionForm({
               />
             </CollapsibleTriggered>
             <div className="flex flex-row gap-sm">
-              <Button onPress={handleReset} className="self-start">
+              <ClearButton onPress={handleReset} className="self-start">
                 {t("clear")}
-              </Button>
+              </ClearButton>
               <SubmitButton
                 className="flex-1"
                 color="primary"

@@ -20,6 +20,8 @@ import ModalBodySkeleton from "./transfer-template-skeleton";
 import { useTranslations, useFormatter } from "next-intl";
 import AccountData from "@/components/molecules/account-data";
 import SubtitledData from "@/components/atom/subtitle-data";
+import { CiLight } from "react-icons/ci";
+import { LuNotebookTabs } from "react-icons/lu";
 
 export default function ChooseTemplate({
   onChooseTemplate = () => { },
@@ -66,7 +68,8 @@ export default function ChooseTemplate({
 
   return (
     <>
-      <Button onPress={handleOpenModal}>
+      <Button onPress={handleOpenModal} className="w-full bg-content2 font-semibold">
+        <LuNotebookTabs className="text-base" />
         {t("from-transaction-template")}
       </Button>
       <Modal

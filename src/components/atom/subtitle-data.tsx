@@ -29,7 +29,7 @@ export default function SubtitledData({
   </span>
 
   return (
-    <div className={`flex flex-row items-center gap-sm  ${classNames?.container ? classNames?.container : ""}`}>
+    <div className={`flex flex-row items-center gap-sm bg-content1 py-sm px-md ${classNames?.container ? classNames?.container : ""}`}>
       {icon}
       <div className="flex flex-col items-start w-full">
         {reversed && _subtitle}
