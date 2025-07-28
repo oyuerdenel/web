@@ -76,8 +76,6 @@ const blankFee: BankFee = {
   min_amount: 0,
 };
 
-const subData1Style = { container: "border rounded-md border-default py-sm px-md flex-1" };
-const subData0Style = { container: "border rounded-md border-default py-sm px-md" };
 
 export default function TransactionForm({
   defaultAccount,
@@ -473,13 +471,7 @@ export default function TransactionForm({
                 </div>
               }
             />
-            {/* <SubtitledData reversed classNames={subData0Style} subtitle={t("bank")} icon={!!selectedBank && !isIbanLoading &&
-              <Image
-                alt={selectedBank.bank_name}
-                className="w-6 h-6 object-contain"
-                src={selectedBank.logo_url}
-              /> || isIbanLoading && <Spinner /> || undefined}>{selectedBank?.bank_name || ""}</SubtitledData> */}
-            <input type="hidden" name="bank" value={accountNo} />
+            <input type="hidden" name="bank" value={selectedBank?.bic_code} />
             <input
               type="hidden"
               name="bankId"
@@ -519,7 +511,6 @@ export default function TransactionForm({
               value={accountName.masked}
               label={t("receivers-account-name")}
             />
-            {/* <SubtitledData reversed classNames={subData1Style} subtitle={t("receivers-account-name")}>{accountName.masked}</SubtitledData> */}
             <input type="hidden" name="accountName" value={accountName.masked} />
             <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked} />
             {!cookies.isCorporate && (

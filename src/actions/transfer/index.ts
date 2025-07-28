@@ -172,6 +172,9 @@ export async function doTransaction(
   }
 
   const { data } = parse;
+
+  // console.log("form data: ", data);
+
   var rsp;
   const isCorporate = isCorporateSession(session);
 
