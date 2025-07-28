@@ -1,6 +1,7 @@
 import { BogdResponse } from "@/types";
-import { TransactionsByType, TransactionStatus } from "../data/types";
+import { Bank, TransactionsByType, TransactionStatus } from "../data/types";
 import { formatInTimeZone } from "date-fns-tz";
+import { BANK_LOGOS } from "@/global";
 
 export const urlSearchParamsToObject = (
   params: URLSearchParams
@@ -132,7 +133,7 @@ export function confirmIban(value: string | undefined) {
   return remainder === 1n;
 }
 export const addMNreplaceSpace = (value: string | undefined) => {
-  const _iban = "MN" + value?.replace(/[\sa-zA-Z]+/g, '');
+  const _iban = "MN" + value?.replace(/[\sa-zA-Z]+/g, "");
   return _iban;
 };
 
@@ -206,6 +207,15 @@ function getLocaleNow(tz: string | undefined | null) {
   return formatInTimeZone(new Date(), tzName, "yyyy-MM-dd HH:mm:ss XXX");
 }
 
+function getBankLogo(bank: Bank) {
+  var logo = BANK_LOGOS.find((logo) => logo.bank_code == bank.bank_code);
+  if (logo) {
+    return logo.logo_url;
+  }
+
+  return "/images/logos/banks/OTHER.png";
+}
+
 export {
   regNoRegex,
   emailRegex,
@@ -215,6 +225,7 @@ export {
   calculateIbanChecksum,
   bankCodeToIbanCode,
   bogdRegex,
+  getBankLogo,
 };
 
 export enum ErrorCode {

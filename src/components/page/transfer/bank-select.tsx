@@ -12,6 +12,7 @@ import Select from "@/components/atom/select";
 
 import { type Selection } from "@heroui/react";
 import { useBanks } from "@/components/context/banks";
+import { getBankLogo } from "@/lib/utils";
 
 export default function BankSelect({
   defaultBankCode,
@@ -95,7 +96,7 @@ export default function BankSelect({
               <Image
                 alt={bank.bank_name}
                 className="w-6 h-6 object-contain"
-                src={bank.logo_url}
+                src={getBankLogo(bank)}
               />
             }
           >

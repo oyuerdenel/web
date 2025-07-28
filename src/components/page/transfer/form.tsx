@@ -40,7 +40,7 @@ import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import ConfirmForm from "./confirm-form";
-import { AuthError, bankCodeToIbanCode, BogdError, calculateIbanChecksum, confirmIban, ErrorCode, formatNumber } from "@/lib/utils";
+import { AuthError, bankCodeToIbanCode, BogdError, calculateIbanChecksum, confirmIban, ErrorCode, formatNumber, getBankLogo } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
@@ -457,7 +457,7 @@ export default function TransactionForm({
                 <Image
                   alt={selectedBank.bank_name}
                   className="w-6 h-6 object-contain"
-                  src={selectedBank.logo_url}
+                  src={getBankLogo(selectedBank)}
                 /> || isIbanLoading && <Spinner /> || undefined
               }
               endContent={
@@ -522,8 +522,8 @@ export default function TransactionForm({
                     onValueChange={handleOpenChange}
                     color="default"
                     classNames={{
-                    label:"text-content6 text-sm"
-                  }}
+                      label: "text-content6 text-sm"
+                    }}
                   >
                     {t("save-in-account-book")}
                   </Checkbox>
@@ -596,7 +596,7 @@ export default function TransactionForm({
                   onValueChange={handleOpenChange}
                   color="default"
                   classNames={{
-                    label:"text-content6 text-sm"
+                    label: "text-content6 text-sm"
                   }}
                 >
                   {t("save-transaction-template")}
