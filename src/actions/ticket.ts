@@ -8,8 +8,12 @@ import { BogdResponse } from "@/types"
 import { TicketFormSchema } from "@/types/transfer"
 import { getServerSession } from "next-auth"
 
-export async function requestTicket(body: TicketRequestBody & { balance: number }) {
-    const parse = TicketFormSchema(body.balance).safeParse({
+export async function requestTicket(body: TicketRequestBody) {
+    /**
+     * balance шалгах бол api дуудаж одоо байгаа balance-ыг татаж шалгана
+     */
+
+    const parse = TicketFormSchema().safeParse({
         fromAccount: body.from_acc,
         fromCurrCode: body.from_curr_code,
         fromAmount: body.from_amount,

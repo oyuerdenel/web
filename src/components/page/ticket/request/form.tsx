@@ -11,7 +11,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import IbanInput from "@/components/molecules/iban-input";
 import z from 'zod';
-import { requestTicket, TicketFormResponse } from "@/actions/ticket/history";
+import { requestTicket, TicketFormResponse } from "@/actions/ticket";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { TicketFormData, TicketFormSchema } from "@/types/transfer";
@@ -179,10 +179,10 @@ export default function TicketForm() {
   ) => {
     if (isFinite(value)) {
       setFn(value);
-      if(type=="toAmount"){
+      if (type == "toAmount") {
         setErrors(prev => removeError(type, value, prev, availBalance));
       }
-      else{
+      else {
         setErrors(prev => removeError(type, value, prev));
       }
     }
@@ -287,10 +287,10 @@ export default function TicketForm() {
       to_amount: toAmount,
       to_rate: toRate,
       description: description,
-      cust_phone: custPhone,
+      cust_phone: custPhone
     };
     // @ts-ignore
-    (requestTicket({...body,balance: availBalance}) as Promise<BogdResponse<TicketFormResponse>>)
+    (requestTicket(body) as Promise<BogdResponse<TicketFormResponse>>)
       .then((data) => {
         const temp = processResponse(data) as TicketFormResponse;
         if (temp.deal_code) {
@@ -345,7 +345,7 @@ export default function TicketForm() {
       </div>
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-6">{t("sender")}</div>
-        <div  className="col-span-6">{t("receiver")}</div>
+        <div className="col-span-6">{t("receiver")}</div>
         <div className="col-span-4">
           <AccountSelect
             classNames={{ trigger: "min-h-[3rem]" }}
@@ -423,7 +423,7 @@ export default function TicketForm() {
           name="fromRate"
           label={fromCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
           classNames={{
-            base:"col-span-2",
+            base: "col-span-2",
             label: "w-full pr-md",
             inputWrapper: "py-sm px-md h-12",
             innerWrapper: "pb-0"
@@ -463,7 +463,7 @@ export default function TicketForm() {
           name="toRate"
           label={toCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
           classNames={{
-            base:"col-span-2",
+            base: "col-span-2",
             label: "w-full pr-md",
             inputWrapper: "py-sm px-md h-12",
             innerWrapper: "pb-0"

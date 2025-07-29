@@ -41,7 +41,7 @@ import {
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
 import { InvoicePaymentBody } from "./etax.types";
-import { TicketFormResponse } from "@/actions/ticket/history";
+import { TicketFormResponse } from "@/actions/ticket";
 import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
 
 export type { CustomRequestInit };

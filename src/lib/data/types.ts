@@ -233,38 +233,38 @@ export type Location = {
   longitude: number;
 };
 export type TicketRequestBody = {
-  password? : string,
-  from_acc : string,
-  from_curr_code : string,
-  from_amount : number,
-  from_rate : number,
-  to_acc : string,
-  to_curr_code : string,
-  to_amount : number,
-  to_rate : number,
-  description : string,
-  cust_phone : string
+  password?: string;
+  from_acc: string;
+  from_curr_code: string;
+  from_amount: number;
+  from_rate: number;
+  to_acc: string;
+  to_curr_code: string;
+  to_amount: number;
+  to_rate: number;
+  description: string;
+  cust_phone: string;
 };
 export type TicketHistoryResponse = {
-  history : TicketHistory[];
-}
-export type TicketHistory ={
-  deal_date : string;
-  deal_code : string;
-  status_name : string;
-  description : string;
-  buy_curr_code : string;
-  buy_amount : number;
-  buy_rate : number;
-  expire_date : string;
-  sell_curr_code : string;
-  buy_acnt_code : string;
-  sell_amount : number;
-  sell_acnt_code : string;
-  buy_sell : TicketHistoryBuySellType;
-  sell_rate : number;
-  status : TicketHistoryStatusType;
-}
+  history: TicketHistory[];
+};
+export type TicketHistory = {
+  deal_date: string;
+  deal_code: string;
+  status_name: string;
+  description: string;
+  buy_curr_code: string;
+  buy_amount: number;
+  buy_rate: number;
+  expire_date: string;
+  sell_curr_code: string;
+  buy_acnt_code: string;
+  sell_amount: number;
+  sell_acnt_code: string;
+  buy_sell: TicketHistoryBuySellType;
+  sell_rate: number;
+  status: TicketHistoryStatusType;
+};
 
 export type AccountListResponse = {
   total_balance: number;
@@ -436,7 +436,7 @@ export type EtaxInvoice = {
 
 export type EtaxDetail = { label: string; value: string };
 
-export type CountryResponse ={
+export type CountryResponse = {
   country_list: CountryItem[];
 };
 
@@ -447,10 +447,10 @@ export type CountryItem = {
   id: number;
 };
 
-export type SwiftPurposeResponse ={
+export type SwiftPurposeResponse = {
   purpose_list: PurposeItem[];
 };
-export type SwiftPurposeCodeResponse ={
+export type SwiftPurposeCodeResponse = {
   purpose_list: PurposeItemCode[];
 };
 export type PurposeItem = {
@@ -461,7 +461,7 @@ export type PurposeItemCode = {
   name: string;
   id: number;
 };
-export type SwiftFeeResponse ={
+export type SwiftFeeResponse = {
   charge_types: SwiftFee[];
 };
 
@@ -498,4 +498,3 @@ export type SendMoneySwiftRequestBody = {
   rbank_code?: string;
   sub_purpose?: string;
 };
-

@@ -1,4 +1,4 @@
-import { fetchTicketHistory } from "@/actions/ticket/history"
+import { fetchTicketHistory } from "@/actions/ticket"
 import { TicketHistoryResponse } from "@/lib/data/types"
 import { AuthError, processResponse } from "@/lib/utils"
 import { redirect } from "next/navigation";
