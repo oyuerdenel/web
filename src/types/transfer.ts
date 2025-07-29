@@ -5,7 +5,10 @@ import { z } from "zod";
 export const TransactionFormSchema = z.object({
   account: z.string().min(1),
   bankId: z.string().min(5),
-  accountNo: z.string().min(8),
+  accountNo: z
+    .string()
+    .min(3, { message: "required-iban" })
+    .refine((val) => confirmIban(val), { message: "invalid-iban" }),
   accountName: z.string().min(4),
   acctUnmaskedName: z.string().min(4),
   amount: z.number().gt(0),

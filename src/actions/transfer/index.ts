@@ -8,6 +8,7 @@ import {
   processResponse,
   BogdError,
   addMNreplaceSpace,
+  confirmIban,
 } from "@/lib/utils";
 import { isCorporateSession } from "@/lib/utils/server";
 import { BogdResponse } from "@/types";
@@ -139,7 +140,7 @@ export async function doTransaction(
       new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
     );
 
-  // console.log("transaction.formData: ", formData);
+    // console.log("transaction.formData: ", formData);
 
   const currencies = processResponse(await fetchCurrencies()) as Currency[];
   // console.log("transaction.currencies: ", currencies);
@@ -151,7 +152,7 @@ export async function doTransaction(
     bankLogoUrl: formData.get("bankLogoUrl"),
     bankName: formData.get("bankName"),
     fee: formData.get("fee"),
-    accountNo: formData.get("iban"),
+    accountNo: addMNreplaceSpace(formData.get("iban") as string),
     accountName: formData.get("accountName"),
     acctUnmaskedName: formData.get("acctUnmaskedName"),
     amount: +(formData.get("amount")?.toString().replace(/[^0-9\.\-+]/g, "") || 0) as number,

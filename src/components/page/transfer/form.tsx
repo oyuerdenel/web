@@ -320,6 +320,7 @@ export default function TransactionForm({
 
   const handleIbanChange = (value: string) => {
     const _iban = value;
+    setErrors(prevErrors => removeError("accountNo", prevErrors));
     if (iban !== _iban) {
       resetToAcct();
       setIban(_iban.toUpperCase());
@@ -378,7 +379,6 @@ export default function TransactionForm({
             <TitleSection>{t("outgoing-account")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <AccountSelect
-                isRequired
                 aria-label={t("account")}
                 name="account"
                 defaultAccount={defaultAccount}
@@ -443,8 +443,12 @@ export default function TransactionForm({
               label="IBAN"
               value={iban}
               onValueChange={handleIbanChange}
-              isRequired={false}
-              errorMessage={t("invalid-iban")}
+              isInvalid={!!getError("accountNo", errors)}
+               errorMessage={
+                getError("accountNo", errors)
+                  ? t(getError("accountNo", errors)?.message as string)
+                  : t("invalid-iban")
+              }
             />
             <input
               name="iban"
