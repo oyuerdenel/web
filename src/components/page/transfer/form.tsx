@@ -439,12 +439,17 @@ export default function TransactionForm({
               </div>
             </CollapsibleTriggered>
             <IbanInput
-              name="iban"
+              name="uxIban"
               label="IBAN"
               value={iban}
               onValueChange={handleIbanChange}
               isRequired={false}
               errorMessage={t("invalid-iban")}
+            />
+            <input
+              name="iban"
+              type="hidden"
+              value={iban}
             />
             <DataInput
               classNames={{
