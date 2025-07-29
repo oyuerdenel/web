@@ -144,7 +144,6 @@ export async function doTransaction(
 
   const currencies = processResponse(await fetchCurrencies()) as Currency[];
   // console.log("transaction.currencies: ", currencies);
-
   const parse = TransactionFormSchema.safeParse({
     account: formData.get("account"),
     bankId: formData.get("bankId"),
@@ -152,7 +151,7 @@ export async function doTransaction(
     bankLogoUrl: formData.get("bankLogoUrl"),
     bankName: formData.get("bankName"),
     fee: formData.get("fee"),
-    accountNo: addMNreplaceSpace(formData.get("iban") as string),
+    accountNo: formData.get("iban"),
     accountName: formData.get("accountName"),
     acctUnmaskedName: formData.get("acctUnmaskedName"),
     amount: +(formData.get("amount")?.toString().replace(/[^0-9\.\-+]/g, "") || 0) as number,

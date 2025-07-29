@@ -450,7 +450,7 @@ export default function TransactionForm({
                   : t("invalid-iban")
               }
             />
-            <input
+             <input
               name="iban"
               type="hidden"
               value={iban}
