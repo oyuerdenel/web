@@ -15,9 +15,6 @@ export const TransactionFormSchema = z.object({
   currency: z.string().min(3).max(3),
   description: z.optional(z.string().nullable()),
 
-  bank: z.string(),
-  bankLogoUrl: z.optional(z.string().nullable()),
-  bankName: z.optional(z.string().nullable()),
   fee: z.optional(z.string().nullable()),
 
   savePayee: z.boolean().nullable(),
