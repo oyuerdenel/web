@@ -40,7 +40,7 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
     <Input
       label={t("iban.account")}
       onValueChange={(value) => {
-        setAccountNo(value);
+        setAccountNo(value.replaceAll(/\D/g, ""));
       }}
       value={accountNo}
     />
