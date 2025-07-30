@@ -8,6 +8,7 @@ import {
   processResponse,
   BogdError,
   addMNreplaceSpace,
+  confirmIban,
 } from "@/lib/utils";
 import { isCorporateSession } from "@/lib/utils/server";
 import { BogdResponse } from "@/types";
@@ -139,17 +140,13 @@ export async function doTransaction(
       new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
     );
 
-  // console.log("transaction.formData: ", formData);
+    // console.log("transaction.formData: ", formData);
 
   const currencies = processResponse(await fetchCurrencies()) as Currency[];
   // console.log("transaction.currencies: ", currencies);
-
   const parse = TransactionFormSchema.safeParse({
     account: formData.get("account"),
     bankId: formData.get("bankId"),
-    bank: formData.get("bank"),
-    bankLogoUrl: formData.get("bankLogoUrl"),
-    bankName: formData.get("bankName"),
     fee: formData.get("fee"),
     accountNo: formData.get("iban"),
     accountName: formData.get("accountName"),
@@ -230,7 +227,8 @@ export async function approveTransaction(
 
   // console.log("confirmFormData", confirmFormData);
 
-  if (transactionFormData.savePayee) {
+  if (transactionFormData.savePayee && (transactionFormData as any).bank) {
+    const bank = (transactionFormData as any).bank;
     const editPayeeBody = {
       is_del: 0,
       payee_name: transactionFormData.payeeName,
@@ -238,7 +236,7 @@ export async function approveTransaction(
       to_cust_name: transactionFormData.acctUnmaskedName,
       to_acc: transactionFormData.accountNo,
       to_bank: transactionFormData.bankId,
-      is_bankin: transactionFormData.bank === BOGD_BANK_BIC ? 1 : 0,
+      is_bankin: bank === BOGD_BANK_BIC ? 1 : 0,
     } as EditPayeeRequestBody;
 
     try {
