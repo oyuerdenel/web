@@ -71,7 +71,7 @@ export default function ForgotPasswordForm({ onFlipBack }: { onFlipBack?: () => 
             fullWidth
             color="secondary"
             className="mt-2"
-            onClick={onFlipBack}
+            onPress={onFlipBack}
           />
         </div>
         <Modal
