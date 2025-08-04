@@ -36,13 +36,18 @@ import {
 import { CancelButton } from "@/components/atom";
 import PromptModal from "@/components/molecules/prompt-modal";
 import ShortenedSpan from "@/components/atom/shortened-span";
+import { promise } from "zod";
 
 export default function TransactionRow({
   children,
   isVerify = false,
+  approve,
+  cancel
 }: {
   children: TransactionsByType;
   isVerify?: boolean;
+  approve: (transactionId: string) => Promise<void>;
+  cancel: (transactionId: string) => Promise<void>;
 }) {
   const txn = children;
   const cancelTransactionWithId = cancelTransaction.bind(null, txn.trans_id);
@@ -80,40 +85,14 @@ export default function TransactionRow({
 
   const handleCancel = async () => {
     setPending(true);
-    try {
-      const response = (await cancelTransactionWithId()) as BogdResponse<any>;
-      const processedResponse = processResponse(response);
-      toast.success(t("success-cancel"));
-    } catch (e) {
-      // console.log("handleApprove.catch: ", e);
-      if (e instanceof AuthError) {
-        onOpenAuthRequiredModal("/verify/transfer");
-      } else if (e instanceof BogdError) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
-      }
-    }
+    cancel(txn.trans_id)
     setPending(false);
     setCancelVisible(false);
   };
 
-  const handleApprove = async () => {
+  const handleApprove = () => {
     setPending(true);
-    try {
-      const response = (await signTransactionWithId()) as BogdResponse<any>;
-      const processedResponse = processResponse(response);
-      toast.success(t("success"));
-    } catch (e) {
-      // console.log("handleApprove.catch: ", e);
-      if (e instanceof AuthError) {
-        onOpenAuthRequiredModal("/verify/transfer");
-      } else if (e instanceof BogdError) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
-      }
-    }
+    approve(txn.trans_id)
     setPending(false);
     setApproveVisible(false);
   };
@@ -143,7 +122,6 @@ export default function TransactionRow({
     txn.approved_date_2 ||
     txn.approved_date_1 ||
     txn.created_date;
-
   return (
     <TableRow key={txn.trans_id} className=" group">
       <TableCell

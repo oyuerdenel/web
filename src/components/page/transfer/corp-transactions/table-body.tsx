@@ -12,10 +12,14 @@ export default function TransactionsBody({
   children,
   isVerify = false,
   skipIntlWrap = false,
+  approve,
+  cancel
 }: {
   children: TransactionsByType[];
   isVerify?: boolean;
   skipIntlWrap?: boolean;
+  approve: (transactionId: string) => Promise<void>;
+  cancel: (transactionId: string) => Promise<void>;
 }) {
   children.forEach((txn) => {
     const date =
@@ -56,7 +60,7 @@ export default function TransactionsBody({
               </TableCell>
             </TableRow>
             {transactions.map((txn) => (
-              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify}>
+              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify} approve={approve} cancel={cancel}>
                 {txn}
               </TransactionRowTranslated>
             ))}
