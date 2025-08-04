@@ -25,76 +25,7 @@ export default function TransactionsList({
   const [transactions, setTransactions] = useState<TransactionListResponse | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // const removeTransaction = (id: string) => {
-  //   const updated = {
-  //     ...transactions!,
-  //     list: transactions!.list.filter(txn => txn.trans_id !== id),
-  //   };
-  //   setTransactions(updated);
-  //   getCorpTransactionsList(listType)
-  //     .then((resp: BogdResponse<TransactionListResponse>) =>
-  //       Promise.resolve(processResponse(resp))
-  //     )
-  //     .then((resp: TransactionListResponse) => {
-  //       setTransactionStatuses(resp.list, listType);
-  //       setTransactions(resp);
-  //     })
-  //     .catch((e) => {
-  //       if (e instanceof AuthError) {
-  //         redirect("/login?callbackUrl=/verify/transfer");
-  //       } else {
-  //         throw e;
-  //       }
-  //     })
-  //     .finally(() => {
-  //       setLoading(false);
-  //     });
-  // };
-
-  const { onOpenAuthRequiredModal } = useAuth();
-  const approve = async (transactionId:string) => {
-    try {
-      const response = await signTransaction(transactionId) as BogdResponse<any>;
-
-      const listResponse = await getCorpTransactionsList(listType);
-      const processedList = processResponse(listResponse);
-      setTransactionStatuses(processedList.list, listType);
-      setTimeout(() => {
-        setTransactions(processedList);
-      }, 100000);
-
-    } catch (e) {
-      // console.log("handleApprove.catch: ", e);
-      if (e instanceof AuthError) {
-        onOpenAuthRequiredModal("/verify/transfer");
-      } else if (e instanceof BogdError) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
-      }
-    }
-  };
-
-  const cancel = async (transactionId:string) => {
-    try {
-      const response = (await cancelTransaction(transactionId)) as BogdResponse<any>;
-      const processedResponse = processResponse(response);
-      toast.success(t("success-cancel"));
-    } catch (e) {
-      // console.log("handleApprove.catch: ", e);
-      if (e instanceof AuthError) {
-        onOpenAuthRequiredModal("/verify/transfer");
-      } else if (e instanceof BogdError) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
-      }
-    }
-  };
-
-  useEffect(() => {
-    setLoading(true);
-    setHeader();
+  const fetchTransaction = () => {
     getCorpTransactionsList(listType)
       .then((resp: BogdResponse<TransactionListResponse>) =>
         Promise.resolve(processResponse(resp))
@@ -113,6 +44,12 @@ export default function TransactionsList({
       .finally(() => {
         setLoading(false);
       });
+  }
+
+  useEffect(() => {
+    setHeader();
+    setLoading(true);
+    fetchTransaction()
   }, []);
 
   if (loading) {
@@ -128,10 +65,9 @@ export default function TransactionsList({
       hasActions={listType == "verify" || listType == "transfer"}
     >
       <TransactionsBody
+        fetchTransaction={fetchTransaction}
         isVerify={listType == "verify" || listType == "transfer"}
         skipIntlWrap
-        approve={approve}
-        cancel={cancel}
       >
         {transactions.list}
       </TransactionsBody>
