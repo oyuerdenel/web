@@ -39,9 +39,9 @@ export default function TransactionsBody({
   children,
   isVerify = false,
   skipIntlWrap = false,
-  handleApproveButton,
-  handleCancelButton,
-  handleProcessButton,
+  handleApproveButton = (txn: TransactionsByType) => {},
+  handleCancelButton = (txn: TransactionsByType) => {},
+  handleProcessButton = (txn: TransactionsByType) => {},
   pendingRow
 }: {
   children: TransactionsByType[];

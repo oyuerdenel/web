@@ -136,10 +136,13 @@ export default function TransactionsList({
   const handleProcessTxn = async (transactionId?:string) => {
     if(transactionId){
       setPending(true);
+      setPendingRow(transactionId)
       try {
         const response = (await processTransaction(transactionId)) as BogdResponse<any>;
         const processedResponse = processResponse(response);
         toast.success(t("success"));
+        setApproveVisible(false)
+        await fetchTransactionList();
       } catch (e) {
         // console.log("handleApprove.catch: ", e);
         if (e instanceof AuthError) {
@@ -149,6 +152,9 @@ export default function TransactionsList({
         } else {
           toast.error(e as string);
         }
+      } finally {
+        setPendingRow(null);
+        setLoading(false)
       }
       setPending(false);
       setProcessTxnVisible(false);

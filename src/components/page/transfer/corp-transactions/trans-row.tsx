@@ -102,7 +102,7 @@ export default function TransactionRow({
           <Button
             size="sm"
             onPress={() => {
-              handleProcessButton(txn);
+              handleCancelButton(txn);
             }}
             isDisabled={disabled}
           >
@@ -113,8 +113,8 @@ export default function TransactionRow({
             color="primary"
             onPress={() => {
               txn.status === TransactionStatus.PENDING_SEND_APPROVAL
-                ? handleApproveButton(txn)
-                : handleCancelButton(txn);
+                ? handleProcessButton(txn)
+                : handleApproveButton(txn);
             }}
             size="sm"
             className="ml-xs"
