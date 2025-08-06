@@ -81,8 +81,8 @@ export default function TransactionsList({
     setProcessTxnVisible(false);
   };
   const handleApprove = async (transactionId?:string) => {
-    setPending(true);
     if(transactionId){
+      setPending(true);
       setPendingRow(transactionId)
       try {
         const response = await signTransaction(transactionId) as BogdResponse<any>
@@ -103,13 +103,13 @@ export default function TransactionsList({
         setPendingRow(null);
         setLoading(false)
       }
+      setPending(false);
+      setApproveVisible(false);
     }
-    setPending(false);
-    setApproveVisible(false);
   };
   const handleCancel = async (transactionId?:string) => {
-    setPending(true);
     if(transactionId){
+      setPending(true);
       setPendingRow(transactionId)
       try {
         const response = (await cancelTransaction(transactionId)) as BogdResponse<any>;
@@ -129,13 +129,13 @@ export default function TransactionsList({
         setPendingRow(null);
         setLoading(false)
       }
+      setPending(false);
+      setCancelVisible(false);
     }
-    setPending(false);
-    setCancelVisible(false);
   };
   const handleProcessTxn = async (transactionId?:string) => {
-    setPending(true);
     if(transactionId){
+      setPending(true);
       try {
         const response = (await processTransaction(transactionId)) as BogdResponse<any>;
         const processedResponse = processResponse(response);
@@ -150,9 +150,9 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       }
+      setPending(false);
+      setProcessTxnVisible(false);
     }
-    setPending(false);
-    setProcessTxnVisible(false);
   };
   const t = useTranslations("transfer");
   const { onOpenAuthRequiredModal } = useAuth();
@@ -179,36 +179,30 @@ export default function TransactionsList({
       >
         {transactions.list}
       </TransactionsBody>
-      {
-        (
-          <>
-            <PromptModal
-              isOpen={cancelModalIsOpen}
-              onClose={handleCancelModalClose}
-              onApprove={()=>{handleCancel(selectedTxn?.trans_id)}}
-              pending={pending}
-              title={t("cancel-transfer")}
-              prompt={t("cancel-this-transfer")}
-              positiveText={t("cancel-transfer")}
-            />
-            <PromptModal
-              isOpen={processTxnModalIsOpen}
-              onClose={handleProcessTxnModalClose}
-              onApprove={()=>{handleProcessTxn(selectedTxn?.trans_id)}}
-              pending={pending}
-              title={t("send-transfer")}
-              prompt={t("process-txn-prompt")}
-              positiveText={t("send-transfer")}
-            />
-            <ApproveTransferModal
-              isOpen={approveModalIsOpen}
-              onClose={handleApproveModalClose}
-              onApprove={()=>{handleApprove(selectedTxn?.trans_id)}}
-              pending={pending}
-            />
-          </>
-        )
-      }
+      <PromptModal
+        isOpen={cancelModalIsOpen}
+        onClose={handleCancelModalClose}
+        onApprove={()=>{handleCancel(selectedTxn?.trans_id)}}
+        pending={pending}
+        title={t("cancel-transfer")}
+        prompt={t("cancel-this-transfer")}
+        positiveText={t("cancel-transfer")}
+      />
+      <PromptModal
+        isOpen={processTxnModalIsOpen}
+        onClose={handleProcessTxnModalClose}
+        onApprove={()=>{handleProcessTxn(selectedTxn?.trans_id)}}
+        pending={pending}
+        title={t("send-transfer")}
+        prompt={t("process-txn-prompt")}
+        positiveText={t("send-transfer")}
+      />
+      <ApproveTransferModal
+        isOpen={approveModalIsOpen}
+        onClose={handleApproveModalClose}
+        onApprove={()=>{handleApprove(selectedTxn?.trans_id)}}
+        pending={pending}
+      />
     </CorpTransactionsTable>
   );
 }

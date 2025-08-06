@@ -6,12 +6,7 @@ import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import BulkTransactionCell from "./bulk-transactions-cell";
 import TransactionStatusIcon from "../read/transaction-status-icon";
 import { format } from "date-fns";
-import {
-  Popover,
-  PopoverTrigger,
-  Button,
-  PopoverContent
-} from "@heroui/react";
+import { Popover, PopoverTrigger, Button, PopoverContent } from "@heroui/react";
 import TransactionProgress from "./transaction-progress";
 import { useTranslations } from "next-intl";
 import ShortenedSpan from "@/components/atom/shortened-span";
@@ -20,16 +15,16 @@ export default function TransactionRow({
   children,
   isVerify = false,
   disabled,
-  handleApproveButton,
-  handleCancelButton,
-  handleProcessButton
+  handleApproveButton = (txn: TransactionsByType) => {},
+  handleCancelButton = (txn: TransactionsByType) => {},
+  handleProcessButton = (txn: TransactionsByType) => {},
 }: {
   children: TransactionsByType;
   isVerify?: boolean;
   disabled?: boolean;
-  handleApproveButton?: (txn:TransactionsByType) => void;
-  handleCancelButton?: (txn:TransactionsByType) => void;
-  handleProcessButton?: (txn:TransactionsByType) => void;
+  handleApproveButton?: (txn: TransactionsByType) => void;
+  handleCancelButton?: (txn: TransactionsByType) => void;
+  handleProcessButton?: (txn: TransactionsByType) => void;
 }) {
   const txn = children;
   const t = useTranslations("transfer");
@@ -104,18 +99,22 @@ export default function TransactionRow({
       </TableCell>
       {isVerify && (
         <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary h-full">
-          <Button size="sm" onPress={()=>handleCancelButton && handleCancelButton(txn)} isDisabled={disabled}>
+          <Button
+            size="sm"
+            onPress={() => {
+              handleProcessButton(txn);
+            }}
+            isDisabled={disabled}
+          >
             {t && t("cancel-transfer")}
           </Button>
           <Button
             isDisabled={disabled}
             color="primary"
             onPress={() => {
-              if (txn.status === TransactionStatus.PENDING_SEND_APPROVAL) {
-                handleProcessButton && handleProcessButton(txn);
-              } else {
-                handleApproveButton && handleApproveButton(txn);
-              }
+              txn.status === TransactionStatus.PENDING_SEND_APPROVAL
+                ? handleApproveButton(txn)
+                : handleCancelButton(txn);
             }}
             size="sm"
             className="ml-xs"
