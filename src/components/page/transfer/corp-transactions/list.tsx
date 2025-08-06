@@ -88,7 +88,6 @@ export default function TransactionsList({
         const response = await signTransaction(transactionId) as BogdResponse<any>
         const processedResponse = processResponse(response);
         toast.success(t("success"));
-        setApproveVisible(false)
         await fetchTransactionList();
       } catch (e) {
         // console.log("handleApprove.catch: ", e);
@@ -100,6 +99,7 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       } finally {
+        setApproveVisible(false)
         setPendingRow(null);
         setLoading(false)
       }
@@ -115,7 +115,6 @@ export default function TransactionsList({
         const response = (await cancelTransaction(transactionId)) as BogdResponse<any>;
         const processedResponse = processResponse(response);
         toast.success(t("success-cancel"));
-        setApproveVisible(false)
         await fetchTransactionList();
       } catch (e) {
         if (e instanceof AuthError) {
@@ -126,6 +125,7 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       } finally {
+        setApproveVisible(false)
         setPendingRow(null);
         setLoading(false)
       }
@@ -141,7 +141,6 @@ export default function TransactionsList({
         const response = (await processTransaction(transactionId)) as BogdResponse<any>;
         const processedResponse = processResponse(response);
         toast.success(t("success"));
-        setApproveVisible(false)
         await fetchTransactionList();
       } catch (e) {
         // console.log("handleApprove.catch: ", e);
@@ -153,6 +152,7 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       } finally {
+        setApproveVisible(false)
         setPendingRow(null);
         setLoading(false)
       }
