@@ -26,10 +26,10 @@ export default function TransactionRow({
 }: {
   children: TransactionsByType;
   isVerify?: boolean;
-  disabled: boolean;
-  handleApproveButton: (txn:TransactionsByType) => void;
-  handleCancelButton: (txn:TransactionsByType) => void;
-  handleProcessButton: (txn:TransactionsByType) => void;
+  disabled?: boolean;
+  handleApproveButton?: (txn:TransactionsByType) => void;
+  handleCancelButton?: (txn:TransactionsByType) => void;
+  handleProcessButton?: (txn:TransactionsByType) => void;
 }) {
   const txn = children;
   const t = useTranslations("transfer");
@@ -104,17 +104,19 @@ export default function TransactionRow({
       </TableCell>
       {isVerify && (
         <TableCell className="group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary h-full">
-          <Button size="sm" onPress={()=>handleCancelButton(txn)} isDisabled={disabled}>
+          <Button size="sm" onPress={()=>handleCancelButton && handleCancelButton(txn)} isDisabled={disabled}>
             {t && t("cancel-transfer")}
           </Button>
           <Button
             isDisabled={disabled}
             color="primary"
-            onPress={
-              txn.status == TransactionStatus.PENDING_SEND_APPROVAL
-                ? ()=>handleProcessButton(txn)
-                : ()=>handleApproveButton(txn)
-            }
+            onPress={() => {
+              if (txn.status === TransactionStatus.PENDING_SEND_APPROVAL) {
+                handleProcessButton && handleProcessButton(txn);
+              } else {
+                handleApproveButton && handleApproveButton(txn);
+              }
+            }}
             size="sm"
             className="ml-xs"
           >

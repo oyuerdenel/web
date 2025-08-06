@@ -39,12 +39,18 @@ export default function TransactionsBody({
   children,
   isVerify = false,
   skipIntlWrap = false,
-  fetchTransaction
+  handleApproveButton,
+  handleCancelButton,
+  handleProcessButton,
+  pendingRow
 }: {
   children: TransactionsByType[];
   isVerify?: boolean;
   skipIntlWrap?: boolean;
-  fetchTransaction?: () => void;
+  handleApproveButton?: (txn:TransactionsByType) => void;
+  handleCancelButton?: (txn:TransactionsByType) => void;
+  handleProcessButton?: (txn:TransactionsByType) => void;
+  pendingRow?: string | null;
 }) {
   children.forEach((txn) => {
     const date =
@@ -70,101 +76,7 @@ export default function TransactionsBody({
       "global",
     ]);
   }
-  const [selectedTxn, setSelectedTxn] = useState<TransactionsByType | null>(null);
-  const [approveModalIsOpen, setApproveVisible] = useState(false);
-  const [cancelModalIsOpen, setCancelVisible] = useState(false);
-  const [processTxnModalIsOpen, setProcessTxnVisible] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [pendingRow, setPendingRow] = useState<string | null>(null)
-  const handleCancelButton = (txn:TransactionsByType) => {
-    setSelectedTxn(txn)
-    setCancelVisible(true);
-  };
-  const handleApproveButton = (txn:TransactionsByType) => {
-    setSelectedTxn(txn)
-    setApproveVisible(true);
-  };
-  const handleProcessButton = (txn:TransactionsByType) => {
-    setSelectedTxn(txn)
-    setProcessTxnVisible(true);
-  };
 
-  const handleApproveModalClose = () => {
-    setApproveVisible(false);
-  };
-
-  const handleProcessTxnModalClose = () => {
-    setProcessTxnVisible(false);
-  };
-
-  const handleCancelModalClose = () => {
-    setCancelVisible(false);
-  };
-  const t = useTranslations("transfer");
-  const { onOpenAuthRequiredModal } = useAuth();
-  const handleCancel = async (transactionId:string) => {
-    setPendingRow(transactionId)
-    setPending(true);
-    try {
-    const response = (await cancelTransaction(transactionId)) as BogdResponse<any>;
-    const processedResponse = processResponse(response);
-    toast.success(t("success-cancel"));
-    setApproveVisible(false)
-    fetchTransaction?.();
-  } catch (e) {
-    // console.log("handleApprove.catch: ", e);
-    if (e instanceof AuthError) {
-      onOpenAuthRequiredModal("/verify/transfer");
-    } else if (e instanceof BogdError) {
-      toast.error(e.message);
-    } else {
-      toast.error(e as string);
-    }
-  }
-    setPending(false);
-    setCancelVisible(false);
-  };
-  const handleApprove = async (transactionId:string) => {
-    setPendingRow(transactionId)
-    setPending(true);
-    try {
-      const response = (await signTransaction(transactionId)) as BogdResponse<any>;
-      const processedResponse = processResponse(response);
-      toast.success(t("success"));
-      setApproveVisible(false)
-      fetchTransaction?.();
-    } catch (e) {
-      // console.log("handleApprove.catch: ", e);
-      if (e instanceof AuthError) {
-        onOpenAuthRequiredModal("/verify/transfer");
-      } else if (e instanceof BogdError) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
-      }
-    }
-    setPending(false);
-    setApproveVisible(false);
-  };
-  const handleProcessTxn = async (transactionId:string) => {
-    setPending(true);
-    try {
-      const response = (await processTransaction(transactionId)) as BogdResponse<any>;
-      const processedResponse = processResponse(response);
-      toast.success(t("success"));
-    } catch (e) {
-      // console.log("handleApprove.catch: ", e);
-      if (e instanceof AuthError) {
-        onOpenAuthRequiredModal("/verify/transfer");
-      } else if (e instanceof BogdError) {
-        toast.error(e.message);
-      } else {
-        toast.error(e as string);
-      }
-    }
-    setPending(false);
-    setProcessTxnVisible(false);
-  };
   return (
     <TableBody>
     {
@@ -179,7 +91,7 @@ export default function TransactionsBody({
               </TableCell>
             </TableRow>
             {transactions.map((txn) => (
-              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify} disabled={pendingRow === txn.trans_id} handleApproveButton={handleApproveButton} handleCancelButton={handleCancelButton} handleProcessButton={handleProcessButton}>
+              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify} disabled={pendingRow?.toString() === txn.trans_id} handleApproveButton={handleApproveButton} handleCancelButton={handleCancelButton} handleProcessButton={handleProcessButton}>
                 {txn}
               </TransactionRowTranslated>
 
@@ -190,63 +102,6 @@ export default function TransactionsBody({
       :
       <TableEmpty />
     }
-    {selectedTxn && (<><PromptModal
-      isOpen={cancelModalIsOpen}
-      onClose={handleCancelModalClose}
-      onApprove={()=>handleCancel(selectedTxn.trans_id)}
-      pending={pending}
-      title={t("cancel-transfer")}
-      prompt={t("cancel-this-transfer")}
-      positiveText={t("cancel-transfer")}
-    />
-    <PromptModal
-      isOpen={processTxnModalIsOpen}
-      onClose={handleProcessTxnModalClose}
-      onApprove={()=>handleProcessTxn(selectedTxn.trans_id)}
-      pending={pending}
-      title={t("send-transfer")}
-      prompt={t("process-txn-prompt")}
-      positiveText={t("send-transfer")}
-    />
-    <ApproveTransferModal
-      isOpen={approveModalIsOpen}
-      onClose={handleApproveModalClose}
-      onApprove={()=>handleApprove(selectedTxn.trans_id)}
-      pending={pending}
-    /></>)}
     </TableBody>
-  );
-}
-
-function ApproveTransferModal({
-  pending,
-  isOpen,
-  onClose,
-  onApprove,
-}: {
-  pending: boolean;
-  isOpen: boolean;
-  onClose: () => void;
-  onApprove: () => void;
-}) {
-  const t = useTranslations("global");
-  return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <ModalContent>
-        <ModalHeader></ModalHeader>
-        <ModalBody>{t("are-you-sure")}</ModalBody>
-        <ModalFooter>
-          <CancelButton onPress={onClose} />
-          <Button
-            isLoading={pending}
-            isDisabled={pending}
-            color="primary"
-            onPress={onApprove}
-          >
-            {t("approve")}
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
   );
 }
