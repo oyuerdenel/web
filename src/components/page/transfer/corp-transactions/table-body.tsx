@@ -42,7 +42,6 @@ export default function TransactionsBody({
   handleApproveButton = (txn: TransactionsByType) => {},
   handleCancelButton = (txn: TransactionsByType) => {},
   handleProcessButton = (txn: TransactionsByType) => {},
-  pendingRow
 }: {
   children: TransactionsByType[];
   isVerify?: boolean;
@@ -50,7 +49,6 @@ export default function TransactionsBody({
   handleApproveButton?: (txn:TransactionsByType) => void;
   handleCancelButton?: (txn:TransactionsByType) => void;
   handleProcessButton?: (txn:TransactionsByType) => void;
-  pendingRow?: string | null;
 }) {
   children.forEach((txn) => {
     const date =
@@ -91,7 +89,7 @@ export default function TransactionsBody({
               </TableCell>
             </TableRow>
             {transactions.map((txn) => (
-              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify} disabled={pendingRow?.toString() === txn.trans_id} handleApproveButton={handleApproveButton} handleCancelButton={handleCancelButton} handleProcessButton={handleProcessButton}>
+              <TransactionRowTranslated key={txn.trans_id} isVerify={isVerify} handleApproveButton={handleApproveButton} handleCancelButton={handleCancelButton} handleProcessButton={handleProcessButton}>
                 {txn}
               </TransactionRowTranslated>
 

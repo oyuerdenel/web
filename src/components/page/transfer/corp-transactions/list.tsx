@@ -34,7 +34,6 @@ export default function TransactionsList({
   const [loading, setLoading] = useState(false);
   const [selectedTxn, setSelectedTxn] = useState<TransactionsByType | null>(null);
   const [pending, setPending] = useState(false);
-  const [pendingRow, setPendingRow] = useState<string | null>(null)
   const [approveModalIsOpen, setApproveVisible] = useState(false);
   const [cancelModalIsOpen, setCancelVisible] = useState(false);
   const [processTxnModalIsOpen, setProcessTxnVisible] = useState(false);
@@ -83,12 +82,10 @@ export default function TransactionsList({
   const handleApprove = async (transactionId?:string) => {
     if(transactionId){
       setPending(true);
-      setPendingRow(transactionId)
       try {
         const response = await signTransaction(transactionId) as BogdResponse<any>
         const processedResponse = processResponse(response);
         toast.success(t("success"));
-        setApproveVisible(false)
         await fetchTransactionList();
       } catch (e) {
         // console.log("handleApprove.catch: ", e);
@@ -100,7 +97,7 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       } finally {
-        setPendingRow(null);
+        setApproveVisible(false)
         setLoading(false)
       }
       setPending(false);
@@ -110,12 +107,10 @@ export default function TransactionsList({
   const handleCancel = async (transactionId?:string) => {
     if(transactionId){
       setPending(true);
-      setPendingRow(transactionId)
       try {
         const response = (await cancelTransaction(transactionId)) as BogdResponse<any>;
         const processedResponse = processResponse(response);
         toast.success(t("success-cancel"));
-        setApproveVisible(false)
         await fetchTransactionList();
       } catch (e) {
         if (e instanceof AuthError) {
@@ -126,7 +121,7 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       } finally {
-        setPendingRow(null);
+        setApproveVisible(false)
         setLoading(false)
       }
       setPending(false);
@@ -136,12 +131,10 @@ export default function TransactionsList({
   const handleProcessTxn = async (transactionId?:string) => {
     if(transactionId){
       setPending(true);
-      setPendingRow(transactionId)
       try {
         const response = (await processTransaction(transactionId)) as BogdResponse<any>;
         const processedResponse = processResponse(response);
         toast.success(t("success"));
-        setApproveVisible(false)
         await fetchTransactionList();
       } catch (e) {
         // console.log("handleApprove.catch: ", e);
@@ -153,7 +146,7 @@ export default function TransactionsList({
           toast.error(e as string);
         }
       } finally {
-        setPendingRow(null);
+        setApproveVisible(false)
         setLoading(false)
       }
       setPending(false);
@@ -176,7 +169,6 @@ export default function TransactionsList({
       hasActions={listType == "verify" || listType == "transfer"}
     >
       <TransactionsBody
-        pendingRow={pendingRow}
         handleApproveButton={handleApproveButton}
         handleCancelButton={handleCancelButton}
         handleProcessButton={handleProcessButton}

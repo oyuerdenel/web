@@ -14,14 +14,12 @@ import ShortenedSpan from "@/components/atom/shortened-span";
 export default function TransactionRow({
   children,
   isVerify = false,
-  disabled,
   handleApproveButton = (txn: TransactionsByType) => {},
   handleCancelButton = (txn: TransactionsByType) => {},
   handleProcessButton = (txn: TransactionsByType) => {},
 }: {
   children: TransactionsByType;
   isVerify?: boolean;
-  disabled?: boolean;
   handleApproveButton?: (txn: TransactionsByType) => void;
   handleCancelButton?: (txn: TransactionsByType) => void;
   handleProcessButton?: (txn: TransactionsByType) => void;
@@ -104,12 +102,10 @@ export default function TransactionRow({
             onPress={() => {
               handleCancelButton(txn);
             }}
-            isDisabled={disabled}
           >
             {t && t("cancel-transfer")}
           </Button>
           <Button
-            isDisabled={disabled}
             color="primary"
             onPress={() => {
               txn.status === TransactionStatus.PENDING_SEND_APPROVAL
