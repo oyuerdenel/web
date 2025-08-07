@@ -132,7 +132,6 @@ export async function doTransaction(
   prevState: BogdResponse<any>,
   formData: FormData
 ) {
-
   const session = await getServerSession(authOptions);
 
   if (!session)
@@ -140,18 +139,26 @@ export async function doTransaction(
       new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
     );
 
-    // console.log("transaction.formData: ", formData);
+  // console.log("transaction.formData: ", formData);
 
   const currencies = processResponse(await fetchCurrencies()) as Currency[];
   // console.log("transaction.currencies: ", currencies);
   const parse = TransactionFormSchema.safeParse({
     account: formData.get("account"),
     bankId: formData.get("bankId"),
+    bank: formData.get("bank"),
+    bankLogoUrl: formData.get("bankLogoUrl"),
+    bankName: formData.get("bankName"),
     fee: formData.get("fee"),
     accountNo: formData.get("iban"),
     accountName: formData.get("accountName"),
     acctUnmaskedName: formData.get("acctUnmaskedName"),
-    amount: +(formData.get("amount")?.toString().replace(/[^0-9\.\-+]/g, "") || 0) as number,
+    amount: +(
+      formData
+        .get("amount")
+        ?.toString()
+        .replace(/[^0-9\.\-+]/g, "") || 0
+    ) as number,
     currency: formData.get("currency") as Currency,
     description: formData.get("description"),
     otp: formData.get("otp"),
@@ -227,8 +234,7 @@ export async function approveTransaction(
 
   // console.log("confirmFormData", confirmFormData);
 
-  if (transactionFormData.savePayee && (transactionFormData as any).bank) {
-    const bank = (transactionFormData as any).bank;
+  if (transactionFormData.savePayee) {
     const editPayeeBody = {
       is_del: 0,
       payee_name: transactionFormData.payeeName,
@@ -236,7 +242,7 @@ export async function approveTransaction(
       to_cust_name: transactionFormData.acctUnmaskedName,
       to_acc: transactionFormData.accountNo,
       to_bank: transactionFormData.bankId,
-      is_bankin: bank === BOGD_BANK_BIC ? 1 : 0,
+      is_bankin: transactionFormData.bank === BOGD_BANK_BIC ? 1 : 0,
     } as EditPayeeRequestBody;
 
     try {
@@ -295,9 +301,10 @@ export async function approveTransaction(
       transactionFormData.bankId;
     (body as TransactionDifferentBankRequestBody).to_cust_name =
       transactionFormData.acctUnmaskedName;
-  }
-  else{
-    (body as TransactionRequestBody).to_acc = addMNreplaceSpace(body.to_acc)
+    (body as TransactionRequestBody).is_bankin = 0;
+  } else {
+    (body as TransactionRequestBody).to_acc = addMNreplaceSpace(body.to_acc);
+    (body as TransactionRequestBody).is_bankin = 1;
   }
   return transfer(body, transactionFormData.bankId == BOGD_BANK_ID);
 }
@@ -311,15 +318,18 @@ export async function camIban(iban: string) {
 }
 
 export async function customerName(iban: string) {
-  try{
+  try {
     const customerNameResponse = await Api.getCustomerName(iban);
     if (customerNameResponse.success) {
-      return dataResponse(customerNameResponse.data) as BogdResponse<CustomerNameResponse>;
+      return dataResponse(
+        customerNameResponse.data
+      ) as BogdResponse<CustomerNameResponse>;
     }
-    return dataResponse(customerNameResponse.data) as BogdResponse<CustomerNameResponse>;
-  }
-  catch(e){
-    return errorResponse(e)
+    return dataResponse(
+      customerNameResponse.data
+    ) as BogdResponse<CustomerNameResponse>;
+  } catch (e) {
+    return errorResponse(e);
   }
 }
 
@@ -349,6 +359,8 @@ export async function transfer(
       if (internal) {
         transactionResp = await callApi(APIS.TRANSFER_INTERNAL_CORPORATE, body);
       } else {
+        (body as TransactionDifferentBankRequestBody).purpose = "OTHR";
+        (body as TransactionDifferentBankRequestBody).type = "OTHR";
         transactionResp = await callApi(APIS.TRANSFER_EXTERNAL_CORPORATE, body);
       }
     }

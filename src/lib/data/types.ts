@@ -170,11 +170,14 @@ export type TransactionRequestBody = {
   description: string;
   template_name?: string;
   save_payee?: 0 | 1;
+  is_bankin?: 0 | 1;
 };
 
 export type TransactionDifferentBankRequestBody = TransactionRequestBody & {
   to_bank: string;
   to_cust_name: string;
+  purpose?: string;
+  type?: string;
 };
 
 export type InfoCategoryResponse = {

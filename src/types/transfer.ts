@@ -4,6 +4,9 @@ import { z } from "zod";
 
 export const TransactionFormSchema = z.object({
   account: z.string().min(1),
+  bank: z.string(),
+  bankLogoUrl: z.optional(z.string().nullable()),
+  bankName: z.optional(z.string().nullable()),
   bankId: z.string().min(5),
   accountNo: z
     .string()
