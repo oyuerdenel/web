@@ -26,6 +26,7 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
   const subData0Style = { container: "border rounded-md border-default py-sm px-md" };
 
   return <>
+  <div className="flex flex-col gap-sm border-1 border-default-300 p-md">
     <BankSelect
       name="iban_bank"
       label={t("iban.choose-bank")}
@@ -55,5 +56,6 @@ export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUs
       </Button>
     }>{`MN ${checksum} ${bankCodeToIbanCode(selectedBank?.bank_code)} ${accountNo.padStart(12, '0')}`}
     </SubtitledData>
+    </div>
   </>
 }
