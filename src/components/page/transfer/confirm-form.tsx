@@ -31,7 +31,7 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 
 export default function ConfirmForm({
   visible = false,
-  confirm = "domestic",
+  confirm = true,
   onClose = () => { },
   transactionFormData,
   transfer,
@@ -41,7 +41,7 @@ export default function ConfirmForm({
   ...props
 }: {
   visible: boolean;
-  confirm: string;
+  confirm: boolean;
   onClose: Function;
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
@@ -125,7 +125,7 @@ export default function ConfirmForm({
                 name="transactionFormData"
               />
               <div>{ }</div>
-              {confirm === "domestic" ? (
+              {confirm === true ? (
                 <Input
                   isRequired
                   variant="bordered"

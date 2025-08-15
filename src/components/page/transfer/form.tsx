@@ -93,24 +93,14 @@ export default function TransactionForm({
   const { data: session } = useSession();
   const [response, formAction] = useFormState(doTransaction, initialState);
   const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
-
-  const [selectedBank, setSelectedBank] = useState(
-    undefined as Bank | undefined
-  );
-  const [selectedAcct, setSelectedAcct] = useState(
-    undefined as Account | undefined
-  );
-  const [selectedAcctBetween, setSelectedAcctBetween] = useState(
-    undefined as Account | undefined
-  );
-  const [accountNo, setAccountNo] = useState(
-    defaultToAccountNo || ("" as string)
-  );
+  const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
+  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
+  const [selectedAcctBetween, setSelectedAcctBetween] = useState(undefined as Account | undefined);
+  const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState(0);
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
-
   const [fee, setFee] = useState(blankFee);
   const [isLoading, setIsLoading] = useState(false);
   const [isIbanLoading, setIsIbanLoading] = useState(false);
@@ -120,13 +110,11 @@ export default function TransactionForm({
   const [finishSuccess, setFinishSuccess] = useState(false);
   const [finishMessage, setFinishMessage] = useState("");
   const { banks } = useBanks();
-
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
-  const [replace, setReplace] = useState("domestic");
 
-
+  // domestic false байвал accountBetween гэсэн үг.
+  const [domestic, setDomestic] = useState(true);
   const { onOpenAuthRequiredModal } = useAuth();
-
   const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
 
   var router = useRouter();
@@ -142,7 +130,6 @@ export default function TransactionForm({
         setAccountNo(defaultToAccountNo);
         setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
       }
-
       if (_iban)
         fetchIbanInfo(defaultToAccountNo)
     }
@@ -154,12 +141,10 @@ export default function TransactionForm({
       recipientBank: selectedBank?.bank_name,
       recipientAccountNumber: accountNo,
       recipientAccountName: accountName.masked,
-
       senderBank: "Богд банк",
       senderAccountNumber: selectedAcct?.account_no,
       senderAccountName: selectedAcct?.account_name,
       senderCurrency: currency,
-
       description,
       amount,
     });
@@ -210,7 +195,6 @@ export default function TransactionForm({
     if (selectedBank?.bic_code == BOGD_BANK_BIC) {
       key = "bogd_fees";
     }
-
     var fee = (selectedAcct[key] as BankFee[]).find(
       (bankFee) =>
         bankFee.max_amount >= (amount || 0) &&
@@ -230,7 +214,7 @@ export default function TransactionForm({
   );
 
   useEffect(() => {
-    if (replace === "domestic") {
+    if (domestic === true) {
       setSelectedAcctBetween(undefined);
       setAccountNo("");
       setIban("");
@@ -238,7 +222,7 @@ export default function TransactionForm({
       setSelectedBank(undefined);
     }
 
-  }, [replace]);
+  }, [domestic]);
 
   const handleChooseTemplate = useCallback((template: Template) => {
     fetchAccounts()
@@ -262,7 +246,6 @@ export default function TransactionForm({
         }
         fetchIbanInfo(iban);
         setIban(iban);
-
         setAccountName({
           unmasked: template.to_cust_name,
           masked: template.to_cust_name,
@@ -293,7 +276,6 @@ export default function TransactionForm({
     }
     fetchIbanInfo(iban);
     setIban(iban);
-
     setAccountName({
       unmasked: payee.to_cust_name,
       masked: payee.to_cust_name,
@@ -314,11 +296,11 @@ export default function TransactionForm({
   const handleAccountBetweenChange = useCallback((accts: Account[]) => {
     if (accts.length > 0) {
       setSelectedAcctBetween(accts[0]);
-      replace === "accountBetween" ? handleIbanChange(accts[0].account_iban) : undefined
+      domestic === false ? handleIbanChange(accts[0].account_iban) : undefined
     }
 
     else setSelectedAcctBetween(undefined);
-  }, [replace]);
+  }, [domestic]);
 
   const handleReset = () => {
     setSelectedBank(undefined);
@@ -381,11 +363,9 @@ export default function TransactionForm({
     }
   }
 
-
   const toggleTransaction = () => {
-    setReplace(replace === 'domestic' ? 'accountBetween' : 'domestic');
+    setDomestic(domestic === true ? false : true);
   };
-
 
   return (
     <div className="flex flex-row gap-md justify-center">
@@ -445,7 +425,7 @@ export default function TransactionForm({
               <div className="w-1/2">
                 <Button onClick={toggleTransaction}>
                   <LuRefreshCcw className="text-base" />
-                  {replace === "domestic" ? "Өөрийн данс хооронд" : " Гүйлгээ "}
+                  {domestic === true ? "Өөрийн данс хооронд" : " Гүйлгээ "}
                 </Button>
               </div>
             </div>
@@ -454,7 +434,7 @@ export default function TransactionForm({
               handleIbanChange(iban);
             }} />}
 
-            <div className={replace === 'domestic' ? 'flex flex-col gap-sm' : 'hidden'}>
+            <div className={domestic === true ? 'flex flex-col gap-sm' : 'hidden'}>
               <IbanInput
                 name="uxIban"
                 label="IBAN"
@@ -563,16 +543,17 @@ export default function TransactionForm({
                 </CollapsibleTriggered>
               ) || <div className="sr-only" ><button /></div>}
             </div>
-            <div className={replace === 'accountBetween' ? 'flex flex-row gap-sm' : 'hidden'}>
+            <div className={domestic === false ? 'flex flex-row gap-sm' : 'hidden'}>
               <AccountSelect
+                isRequired={domestic === false}
                 name="acnt_between"
                 placeholder="Данс сонгох"
                 defaultAccount={defaultAccount}
                 onSelectionChange={handleAccountBetweenChange}
                 selectedKeys={
-                  selectedAcctBetween
-                    ? new Set([selectedAcctBetween.account_no] as string[])
-                    : []
+                  selectedAcctBetween?.account_no
+                    ? new Set([selectedAcctBetween.account_no])
+                    : new Set()
                 }
                 classNames={{
                   base: "grow",
@@ -580,6 +561,7 @@ export default function TransactionForm({
                 }}
               />
             </div>
+            {selectedAcct?.account_no === selectedAcctBetween?.account_no ? <p className="text-tiny text-danger">Ижил данс байна!</p> : undefined}
 
             <Separator className="my-xs" />
             <TitleSection>{t("transfer-info")}</TitleSection>
@@ -677,7 +659,7 @@ export default function TransactionForm({
         <ConfirmForm
           onClose={handleConfirmClose}
           visible={approveVisible}
-          confirm={replace}
+          confirm={domestic}
           transactionFormData={formResponse?.sanitizedFormData}
           transfer={{
             recipientBank: selectedBank?.bank_name,
@@ -686,7 +668,6 @@ export default function TransactionForm({
             recipientCurrency: currency,
             recipientBankObj: selectedBank,
             recipientIban: iban,
-
             senderBank: "Богд банк",
             senderAccountNumber: selectedAcct?.account_no,
             senderAccountName: !!cookies.isCorporate
@@ -731,7 +712,6 @@ export default function TransactionForm({
                 recipientAccountName: accountName.masked,
                 recipientCurrency: currency,
                 recipientIban: iban,
-
                 senderBank: "Богд банк",
                 senderAccountNumber: selectedAcct?.account_no,
                 senderAccountName: !!cookies.isCorporate
