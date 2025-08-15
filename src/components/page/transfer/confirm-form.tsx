@@ -125,7 +125,7 @@ export default function ConfirmForm({
                 name="transactionFormData"
               />
               <div>{ }</div>
-              {confirm === true ? (
+              {confirm ? (
                 <Input
                   isRequired
                   variant="bordered"

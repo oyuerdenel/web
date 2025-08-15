@@ -214,7 +214,7 @@ export default function TransactionForm({
   );
 
   useEffect(() => {
-    if (domestic === true) {
+    if (domestic) {
       setSelectedAcctBetween(undefined);
       setAccountNo("");
       setIban("");
@@ -296,7 +296,7 @@ export default function TransactionForm({
   const handleAccountBetweenChange = useCallback((accts: Account[]) => {
     if (accts.length > 0) {
       setSelectedAcctBetween(accts[0]);
-      domestic === false ? handleIbanChange(accts[0].account_iban) : undefined
+      domestic ? undefined : handleIbanChange(accts[0].account_iban)
     }
 
     else setSelectedAcctBetween(undefined);
@@ -364,7 +364,7 @@ export default function TransactionForm({
   }
 
   const toggleTransaction = () => {
-    setDomestic(domestic === true ? false : true);
+    setDomestic(domestic ? false : true);
   };
 
   return (
@@ -425,7 +425,7 @@ export default function TransactionForm({
               <div className="w-1/2">
                 <Button onClick={toggleTransaction}>
                   <LuRefreshCcw className="text-base" />
-                  {domestic === true ? "Өөрийн данс хооронд" : " Гүйлгээ "}
+                  {domestic ? "Өөрийн данс хооронд" : " Гүйлгээ "}
                 </Button>
               </div>
             </div>
@@ -434,7 +434,7 @@ export default function TransactionForm({
               handleIbanChange(iban);
             }} />}
 
-            <div className={domestic === true ? 'flex flex-col gap-sm' : 'hidden'}>
+            <div className={domestic ? 'flex flex-col gap-sm' : 'hidden'}>
               <IbanInput
                 name="uxIban"
                 label="IBAN"
@@ -543,7 +543,7 @@ export default function TransactionForm({
                 </CollapsibleTriggered>
               ) || <div className="sr-only" ><button /></div>}
             </div>
-            <div className={domestic === false ? 'flex flex-row gap-sm' : 'hidden'}>
+            <div className={domestic ? 'hidden' : 'flex flex-row gap-sm'}>
               <AccountSelect
                 isRequired={domestic === false}
                 name="acnt_between"
