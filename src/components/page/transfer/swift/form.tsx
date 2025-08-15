@@ -691,7 +691,7 @@ export default function SwiftForm({
           <div className="flex flex-row gap-sm">
             <NumberInput
               isRequired
-              label="Amount"
+              label={t("amount")}
               size="sm"
               className="max-w-md"
               hideStepper

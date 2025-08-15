@@ -263,6 +263,9 @@
     "pursose-sub-required" : "Sub purpose is required!",
     "next": "Next",
     "back-step": "Back",
+    "iban-convert": "convert iban",
+
+
     "errors": {
       "transfer-type": "Use 1 for intra-bank transfer (Bogd Bank) or 2 for others",
       "transfer-important-amount": "1 for senders's currency, 2 for receiver's currency",

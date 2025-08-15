@@ -93,21 +93,14 @@ export default function TransactionForm({
   const { data: session } = useSession();
   const [response, formAction] = useFormState(doTransaction, initialState);
   const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
-
-  const [selectedBank, setSelectedBank] = useState(
-    undefined as Bank | undefined
-  );
-  const [selectedAcct, setSelectedAcct] = useState(
-    undefined as Account | undefined
-  );
-  const [accountNo, setAccountNo] = useState(
-    defaultToAccountNo || ("" as string)
-  );
+  const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
+  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
+  const [selectedAcctBetween, setSelectedAcctBetween] = useState(undefined as Account | undefined);
+  const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState(0);
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
-
   const [fee, setFee] = useState(blankFee);
   const [isLoading, setIsLoading] = useState(false);
   const [isIbanLoading, setIsIbanLoading] = useState(false);
@@ -117,11 +110,11 @@ export default function TransactionForm({
   const [finishSuccess, setFinishSuccess] = useState(false);
   const [finishMessage, setFinishMessage] = useState("");
   const { banks } = useBanks();
-
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
 
+  // domestic false байвал accountBetween гэсэн үг.
+  const [domestic, setDomestic] = useState(true);
   const { onOpenAuthRequiredModal } = useAuth();
-
   const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
 
   var router = useRouter();
@@ -137,7 +130,6 @@ export default function TransactionForm({
         setAccountNo(defaultToAccountNo);
         setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
       }
-
       if (_iban)
         fetchIbanInfo(defaultToAccountNo)
     }
@@ -149,12 +141,10 @@ export default function TransactionForm({
       recipientBank: selectedBank?.bank_name,
       recipientAccountNumber: accountNo,
       recipientAccountName: accountName.masked,
-
       senderBank: "Богд банк",
       senderAccountNumber: selectedAcct?.account_no,
       senderAccountName: selectedAcct?.account_name,
       senderCurrency: currency,
-
       description,
       amount,
     });
@@ -205,7 +195,6 @@ export default function TransactionForm({
     if (selectedBank?.bic_code == BOGD_BANK_BIC) {
       key = "bogd_fees";
     }
-
     var fee = (selectedAcct[key] as BankFee[]).find(
       (bankFee) =>
         bankFee.max_amount >= (amount || 0) &&
@@ -223,6 +212,17 @@ export default function TransactionForm({
     },
     []
   );
+
+  useEffect(() => {
+    if (domestic) {
+      setSelectedAcctBetween(undefined);
+      setAccountNo("");
+      setIban("");
+      setAccountName({ unmasked: "", masked: "" });
+      setSelectedBank(undefined);
+    }
+
+  }, [domestic]);
 
   const handleChooseTemplate = useCallback((template: Template) => {
     fetchAccounts()
@@ -246,7 +246,6 @@ export default function TransactionForm({
         }
         fetchIbanInfo(iban);
         setIban(iban);
-
         setAccountName({
           unmasked: template.to_cust_name,
           masked: template.to_cust_name,
@@ -277,7 +276,6 @@ export default function TransactionForm({
     }
     fetchIbanInfo(iban);
     setIban(iban);
-
     setAccountName({
       unmasked: payee.to_cust_name,
       masked: payee.to_cust_name,
@@ -294,6 +292,15 @@ export default function TransactionForm({
     if (accts.length > 0) setSelectedAcct(accts[0]);
     else setSelectedAcct(undefined);
   }, []);
+
+  const handleAccountBetweenChange = useCallback((accts: Account[]) => {
+    if (accts.length > 0) {
+      setSelectedAcctBetween(accts[0]);
+      domestic ? undefined : handleIbanChange(accts[0].account_iban)
+    }
+
+    else setSelectedAcctBetween(undefined);
+  }, [domestic]);
 
   const handleReset = () => {
     setSelectedBank(undefined);
@@ -356,6 +363,10 @@ export default function TransactionForm({
     }
   }
 
+  const toggleTransaction = () => {
+    setDomestic(!domestic);
+  };
+
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -364,14 +375,6 @@ export default function TransactionForm({
           {!cookies.isCorporate && (
             <ChooseAccountBook onChoosePayee={handleChoosePayee} />
           )}
-          <Button
-            onPress={() => {
-              router.replace("/transfer/self");
-            }}
-          >
-            <LuRefreshCcw className="text-base" />
-            Өөрийн данс хооронд
-          </Button>
         </div>
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
@@ -413,138 +416,153 @@ export default function TransactionForm({
             </div>
             <Separator className="my-xs" />
             <TitleSection>{t("receiver")}</TitleSection>
-            <CollapsibleTriggered
-              className={(isOpen) => `p1 flex flex-col${isOpen ? " gap-xxs" : ""}`}
-              trigger={(handleOpenChange: OnOpenChanged) => (
-                <div
-                  onClick={() => {
-                    setIbanInfoOpen(!ibanInfoOpen);
-                    handleOpenChange(!ibanInfoOpen);
-                  }}
-                >
-                  <Button
-                    className="p-xxs mr-sm w-lg h-lg text-success"
-                    variant="flat"
-                    onPress={() => {
-                      setIbanInfoOpen(!ibanInfoOpen);
-                      handleOpenChange(!ibanInfoOpen);
-                    }} isIconOnly>{ibanInfoOpen ? <LuArrowUp /> : "?"}</Button>Шинэчлэгдсэн олон улсын стандарт IBAN дансны гүйлгээ
-                </div>
-              )}>
-              <div className="flex flex-col gap-sm border-1 border-default-300 p-md">
-                <span>IBAN шалгах</span>
-                <IbanCalculator onUse={(iban) => {
-                  handleIbanChange(iban);
-                }} />
+            <div className="flex flex-row gap-2">
+              <div className="w-1/2">
+                <Button onClick={() => setIbanInfoOpen(!ibanInfoOpen)}>
+                  {ibanInfoOpen ? <LuArrowUp /> : "?"} IBAN хөрвүүлэх
+                </Button>
               </div>
-            </CollapsibleTriggered>
-            <IbanInput
-              name="uxIban"
-              label="IBAN"
-              value={iban}
-              onValueChange={handleIbanChange}
-              isInvalid={!!getError("accountNo", errors)}
-               errorMessage={
-                getError("accountNo", errors)
-                  ? t(getError("accountNo", errors)?.message as string)
-                  : t("invalid-iban")
-              }
-            />
-             <input
-              name="iban"
-              type="hidden"
-              value={iban}
-            />
-            <DataInput
-              classNames={{
-                input: "hidden",
-                inputWrapper: "flex items-center",
-                innerWrapper: "gap-sm"
-              }}
-              startContent={
-                !!selectedBank && !isIbanLoading &&
-                <Image
-                  alt={selectedBank.bank_name}
-                  className="w-6 h-6 object-contain"
-                  src={getBankLogo(selectedBank)}
-                /> || isIbanLoading && <Spinner /> || undefined
-              }
-              endContent={
-                <div className="flex flex-col items-start">
-                  <span className={`text-content6 ${selectedBank ? "text-xs" : "text-sm"}`}>
-                    {t("bank")}
-                  </span>
-                  <span className="font-semibold">
-                    {selectedBank?.bank_name || ""}
-                  </span>
-                </div>
-              }
-            />
-            <input type="hidden" name="bank" value={selectedBank?.bic_code} />
-            <input
-              type="hidden"
-              name="bankId"
-              value={selectedBank?.bank_code || ""}
-            />
-            <input
-              type="hidden"
-              name="bankLogoUrl"
-              value={selectedBank?.logo_url || ""}
-            />
-            <input
-              type="hidden"
-              name="bankName"
-              value={selectedBank?.bank_name || ""}
-            />
-            <input type="hidden" name="fee" value={JSON.stringify(fee)} />
-            <div className="flex flex-col sm:flex-row items-start gap-sm">
-              <DataInput
-                value={accountNo}
-                label={t("receivers-account")}
+              <div className="w-1/2">
+                <Button onClick={toggleTransaction}>
+                  <LuRefreshCcw className="text-base" />
+                  {domestic ? "Өөрийн данс хооронд" : " Гүйлгээ "}
+                </Button>
+              </div>
+            </div>
+
+            {ibanInfoOpen && <IbanCalculator onUse={(iban) => {
+              handleIbanChange(iban);
+            }} />}
+
+            <div className={domestic ? 'flex flex-col gap-sm' : 'hidden'}>
+              <IbanInput
+                name="uxIban"
+                label="IBAN"
+                value={iban}
+                onValueChange={handleIbanChange}
+                isInvalid={!!getError("accountNo", errors)}
+                errorMessage={
+                  getError("accountNo", errors)
+                    ? t(getError("accountNo", errors)?.message as string)
+                    : t("invalid-iban")
+                }
+              />
+              <input
+                name="iban"
+                type="hidden"
+                value={iban}
               />
               <DataInput
                 classNames={{
-                  inputWrapper: "text-content6",
-                  base: "flex-none w-40",
-                  input: "text-end !text-content6",
-                  label: "text-end w-full pr-sm"
+                  input: "hidden",
+                  inputWrapper: "flex items-center",
+                  innerWrapper: "gap-sm"
                 }}
-                value={currency}
-                label={t("currency")}
+                startContent={
+                  !!selectedBank && !isIbanLoading &&
+                  <Image
+                    alt={selectedBank.bank_name}
+                    className="w-6 h-6 object-contain"
+                    src={getBankLogo(selectedBank)}
+                  /> || isIbanLoading && <Spinner /> || undefined
+                }
+                endContent={
+                  <div className="flex flex-col items-start">
+                    <span className={`text-content6 ${selectedBank ? "text-xs" : "text-sm"}`}>
+                      {t("bank")}
+                    </span>
+                    <span className="font-semibold">
+                      {selectedBank?.bank_name || ""}
+                    </span>
+                  </div>
+                }
               />
-              <input type="hidden" name="accountNo" value={accountNo} />
-              <input type="hidden" name="currency" value={currency} />
-            </div>
-            <DataInput
-              name="accountName"
-              value={accountName.masked}
-              label={t("receivers-account-name")}
-            />
-            <input type="hidden" name="accountName" value={accountName.masked} />
-            <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked} />
-            {!cookies.isCorporate && (
-              <CollapsibleTriggered
-                trigger={(handleOpenChange: OnOpenChanged) => (
-                  <Checkbox
-                    value="1"
-                    name="savePayee"
-                    onValueChange={handleOpenChange}
-                    color="default"
-                    classNames={{
-                      label: "text-content6 text-sm"
-                    }}
-                  >
-                    {t("save-in-account-book")}
-                  </Checkbox>
-                )}
-              >
-                <Input
-                  name="payee_name"
-                  label={t("account-book-name")}
-                  placeholder={t("name")}
+              <input type="hidden" name="bank" value={selectedBank?.bic_code} />
+              <input
+                type="hidden"
+                name="bankId"
+                value={selectedBank?.bank_code || ""}
+              />
+              <input
+                type="hidden"
+                name="bankLogoUrl"
+                value={selectedBank?.logo_url || ""}
+              />
+              <input
+                type="hidden"
+                name="bankName"
+                value={selectedBank?.bank_name || ""}
+              />
+              <input type="hidden" name="fee" value={JSON.stringify(fee)} />
+              <div className="flex flex-col sm:flex-row items-start gap-sm">
+                <DataInput
+                  value={accountNo}
+                  label={t("receivers-account")}
                 />
-              </CollapsibleTriggered>
-            ) || <div className="sr-only" ><button /></div>}
+                <DataInput
+                  classNames={{
+                    inputWrapper: "text-content6",
+                    base: "flex-none w-40",
+                    input: "text-end !text-content6",
+                    label: "text-end w-full pr-sm"
+                  }}
+                  value={currency}
+                  label={t("currency")}
+                />
+                <input type="hidden" name="accountNo" value={accountNo} />
+                <input type="hidden" name="currency" value={currency} />
+              </div>
+              <DataInput
+                name="accountName"
+                value={accountName.masked}
+                label={t("receivers-account-name")}
+              />
+              <input type="hidden" name="accountName" value={accountName.masked} />
+              <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked} />
+              {!cookies.isCorporate && (
+                <CollapsibleTriggered
+                  trigger={(handleOpenChange: OnOpenChanged) => (
+                    <Checkbox
+                      value="1"
+                      name="savePayee"
+                      onValueChange={handleOpenChange}
+                      color="default"
+                      classNames={{
+                        label: "text-content6 text-sm"
+                      }}
+                    >
+                      {t("save-in-account-book")}
+                    </Checkbox>
+                  )}
+                >
+                  <Input
+                    name="payee_name"
+                    label={t("account-book-name")}
+                    placeholder={t("name")}
+                  />
+                </CollapsibleTriggered>
+              ) || <div className="sr-only" ><button /></div>}
+            </div>
+            <div className={domestic ? 'hidden' : 'flex flex-row gap-sm'}>
+              <AccountSelect
+                isRequired={!domestic}
+                name="acnt_between"
+                placeholder="Данс сонгох"
+                defaultAccount={defaultAccount}
+                onSelectionChange={handleAccountBetweenChange}
+                selectedKeys={
+                  selectedAcctBetween?.account_no
+                    ? new Set([selectedAcctBetween.account_no])
+                    : new Set()
+                }
+                classNames={{
+                  base: "grow",
+                  trigger: "min-h-[2.875rem]"
+                }}
+              />
+            </div>
+            {selectedAcct?.account_no === selectedAcctBetween?.account_no ? <p className="text-tiny text-danger">Ижил данс байна!</p> : undefined}
+
             <Separator className="my-xs" />
             <TitleSection>{t("transfer-info")}</TitleSection>
             <div className="flex flex-row gap-sm">
@@ -641,6 +659,7 @@ export default function TransactionForm({
         <ConfirmForm
           onClose={handleConfirmClose}
           visible={approveVisible}
+          confirm={domestic}
           transactionFormData={formResponse?.sanitizedFormData}
           transfer={{
             recipientBank: selectedBank?.bank_name,
@@ -649,7 +668,6 @@ export default function TransactionForm({
             recipientCurrency: currency,
             recipientBankObj: selectedBank,
             recipientIban: iban,
-
             senderBank: "Богд банк",
             senderAccountNumber: selectedAcct?.account_no,
             senderAccountName: !!cookies.isCorporate
@@ -694,7 +712,6 @@ export default function TransactionForm({
                 recipientAccountName: accountName.masked,
                 recipientCurrency: currency,
                 recipientIban: iban,
-
                 senderBank: "Богд банк",
                 senderAccountNumber: selectedAcct?.account_no,
                 senderAccountName: !!cookies.isCorporate

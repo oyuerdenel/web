@@ -31,6 +31,7 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 
 export default function ConfirmForm({
   visible = false,
+  confirm = true,
   onClose = () => { },
   transactionFormData,
   transfer,
@@ -40,6 +41,7 @@ export default function ConfirmForm({
   ...props
 }: {
   visible: boolean;
+  confirm: boolean;
   onClose: Function;
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
@@ -122,16 +124,22 @@ export default function ConfirmForm({
                 value={JSON.stringify(transactionFormData)}
                 name="transactionFormData"
               />
-              <Input
-                isRequired
-                variant="bordered"
-                color="primary"
-                type="password"
-                name="password"
-                label={
-                  otpMessage && isCorporate ? t("otp") : t("transfer-password")
-                }
-              />
+              <div>{ }</div>
+              {confirm ? (
+                <Input
+                  isRequired
+                  variant="bordered"
+                  color="primary"
+                  type="password"
+                  name="password"
+                  label={
+                    otpMessage && isCorporate ? t("otp") : t("transfer-password")
+                  }
+                />
+              ) : (
+                <input type="hidden" name="password" value=""/>
+              )}
+
             </Section>
             {!!errorMessage && (
               <span className="text-warning">{errorMessage}</span>
