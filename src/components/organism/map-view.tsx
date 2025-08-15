@@ -8,13 +8,13 @@ import "leaflet/dist/leaflet.css";
 
 const greenIcon = new L.Icon({
   iconUrl: "/images/location-pin.png",
-  iconSize: [40, 40],
+  iconSize: [45, 45],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
 });
 
 const grayIcon = new L.Icon({
-  iconUrl: "/images/location-pin-gray.svg",
+  iconUrl: "/images/location-pin-green1.svg",
   iconSize: [40, 40],
   iconAnchor: [12, 41],
   popupAnchor: [1, -34],
@@ -34,7 +34,7 @@ function RecenterMap({ location }: { location?: Location }) {
   return null;
 }
 
-export default function MapView({ locations, selectedLocation, onSelectLocation }: { locations: Location[], selectedLocation?: Location, onSelectLocation?: (loc:Location) => void; }) {
+export default function MapView({ locations, selectedLocation, onSelectLocation }: { locations: Location[], selectedLocation?: Location, onSelectLocation?: (loc: Location) => void; }) {
   const defaultLocation = selectedLocation || locations[0];
   if (!defaultLocation) return null;
   return (
@@ -47,7 +47,9 @@ export default function MapView({ locations, selectedLocation, onSelectLocation 
       <TileLayer
         attribution="OpenStreetMap contributors"
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        className="tinted-map"
       />
+
       {locations.map((loc) => (
         <Marker
           key={`${loc.loc_type}_${loc.loc_code}`}

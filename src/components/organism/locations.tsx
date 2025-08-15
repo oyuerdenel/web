@@ -9,7 +9,11 @@ import { MdOutlineEmail } from "react-icons/md";
 import { LiaFaxSolid } from "react-icons/lia";
 import BranchLocationMenu from "./branch-menu";
 import { useResizeDetector } from 'react-resize-detector';
-import MapView from "./map-view";
+import dynamic from "next/dynamic";
+
+const MapView = dynamic(() => import("./map-view"), {
+  ssr: false,
+});
 
 const BranchLocations = () => {
   const [selectedLocation, setSelectedLocation] = useState<Location | undefined>(undefined);
