@@ -364,7 +364,7 @@ export default function TransactionForm({
   }
 
   const toggleTransaction = () => {
-    setDomestic(domestic ? false : true);
+    setDomestic(!domestic);
   };
 
   return (
@@ -545,7 +545,7 @@ export default function TransactionForm({
             </div>
             <div className={domestic ? 'hidden' : 'flex flex-row gap-sm'}>
               <AccountSelect
-                isRequired={domestic === false}
+                isRequired={!domestic}
                 name="acnt_between"
                 placeholder="Данс сонгох"
                 defaultAccount={defaultAccount}
