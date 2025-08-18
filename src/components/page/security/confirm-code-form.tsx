@@ -12,9 +12,9 @@ import { BogdError } from "@/lib/utils";
 
 export default function ConfirmCodeForm({
   vId = "",
-  onSuccess = () => {},
-  onError = () => {},
-  onCancel = (e: any) => {},
+  onSuccess = () => { },
+  onError = () => { },
+  onCancel = (e: any) => { },
 }: {
   vId: string | number;
   onSuccess?: Function;
@@ -43,9 +43,9 @@ export default function ConfirmCodeForm({
 
   return (
     <div>
-      <h3>{t("confirm-code-sent-title")}</h3>
+      <h3 className={vId === "" ? "invisible" : undefined}>{t("confirm-code-sent-title")}</h3>
       <form onSubmit={handleSubmit}>
-        <TwoFactAuth value={code} onChange={(val) => {setCode(val); setErrorMessage("");}} />
+        <TwoFactAuth value={code} onChange={(val) => { setCode(val); setErrorMessage(""); }} />
         <input type="hidden" name="code" value={code} />
         <input type="hidden" name="v_id" value={vId} />
 
@@ -56,10 +56,10 @@ export default function ConfirmCodeForm({
         </div>
         {errorMessage && <span className="text-danger">{errorMessage}</span>}
         <div className="flex gap-1">
-          <Button type="submit" color="primary">
+          <Button type="submit" color="primary" isDisabled={vId === ""}>
             {t("verify")}
           </Button>
-          <CancelButton onPress={onCancel} />
+          <CancelButton onPress={onCancel} isDisabled={vId === ""} />
         </div>
       </form>
     </div>

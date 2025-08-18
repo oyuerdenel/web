@@ -30,7 +30,7 @@ import { SiHuawei } from "react-icons/si";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { TELEPHONE_NUMBER } from "@/global";
-import FlipLoginCard from "./FlipLoginCard";
+import FlipLoginCard from "./flip-login-card";
 
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
