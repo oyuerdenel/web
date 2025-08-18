@@ -143,11 +143,26 @@ export default function SwiftForm({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type } = e.target;
-    const parsedValue = type === "number" ? (value === "" ? undefined : Number(value)) : value;
+
+    const latinOnlyFields = ["bankName", "bankAddress"];
+    const isLatinOnly = latinOnlyFields.includes(name);
+
+    const cleanedValue = isLatinOnly
+      ? value.replace(/[^A-Za-z0-9 ]/g, "")
+      : value;
+
+    const parsedValue =
+    type === "number"
+      ? cleanedValue === ""
+        ? undefined
+        : Number(cleanedValue)
+      : cleanedValue;
+
     setFormData(prevData => ({
       ...prevData,
       [name]: parsedValue,
     }));
+
     if (requiredFields.includes(name as keyof SwiftFormData["formData"])) {
       setErrors(prevErrors =>
         removeError(name as keyof SwiftFormData["formData"], parsedValue, prevErrors)
