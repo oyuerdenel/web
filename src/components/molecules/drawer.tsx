@@ -129,7 +129,7 @@ export default function Drawer({
               aria-label={t("exrates.exchange-rates")}
               title={t("exrates.exchange-rates")}
             >
-              <ExchangesRates />
+              <ExchangesRates sidebar={true}/>
             </AccordionItem>
             <AccordionItem
               key="iban"

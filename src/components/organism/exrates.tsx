@@ -5,62 +5,114 @@ import { useFormatter, useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
-import { Input, Tab, Tabs } from "@heroui/react";
+import { Image, Input, Tab, Tabs } from "@heroui/react";
 import MoneySpan from "../atom/money-span";
 import NumberInput from "../atom/number-input";
 import { LOCAL_CURR } from "@/global";
+import CurrencyFlag from "../atom/curr-flag";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 
 export default function ExchangesRates({
   exrates,
+  sidebar = false,
 }: {
   exrates?: Array<ExchangeRate>;
+  sidebar?: boolean;
 }) {
+  const [loader, setLoader] = useState(false);
   const [rates, setRates] = useState([] as ExchangeRate[]);
   const [tab, setTab] = useState("cash");
   const [selectedCurrency, setSelectedCurrency] = useState(
     null as ExchangeRate | null
   );
-
-  useEffect(() => {
-    if (!exrates) {
-      fetchExchangeRates()
-        .then((rsp) => {
-          setRates(processResponse(rsp));
-        })
-        .catch(e => {
-          // console.log("fetchExchangeRates error: ", e);
-        });
-    } else {
-      setRates(exrates);
-    }
-    // eslint-disable-next-line
-  }, []);
+  // useEffect(() => {
+  //   setLoader(true);
+  //   if (!exrates) {
+  //     fetchExchangeRates()
+  //       .then((rsp) => {
+  //         setRates(processResponse(rsp));
+  //       })
+  //       .catch((e) => {
+  //         // console.log("fetchExchangeRates error: ", e);
+  //       })
+  //       .finally(() => setLoader(false));
+  //   } else {
+  //     setRates(exrates);
+  //     setLoader(false);
+  //   }
+  //   // eslint-disable-next-line
+  // }, []);
   const t = useTranslations("global.exrates");
   return (
-    <>
-      <Tabs
-        onSelectionChange={(key: Key) => {
-          setTab(key as string);
-        }}
+    <div className={`${ !sidebar && "pr-lg" }`}>
+      {sidebar && (
+        <Tabs
+          onSelectionChange={(key: Key) => {
+            setTab(key as string);
+          }}
+        >
+          <Tab key="cash" title={t("cash")} />
+          <Tab key="non-cash" title={t("non-cash")} />
+        </Tabs>
+      )}
+      <Table
+        className={`border-collapse mb-lg ${
+          !sidebar && "w-full border-1 pr-lg"
+        }`}
       >
-        <Tab key="cash" title={t("cash")} />
-        <Tab key="non-cash" title={t("non-cash")} />
-      </Tabs>
-      <table className="border-separate">
-        <thead>
-          <tr>
-            <th className="p-2">{t("currency")}</th>
-            <th className="p-2">{t("mongol-bank")}</th>
-            <th className="p-2">{t("buy")}</th>
-            <th className="p-2">{t("sell")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rates.map((rate) => (
-            <tr
+        {sidebar ? (
+          <thead className={`${!sidebar && "border-1"}`}>
+            <tr>
+              <th className="p-2" rowSpan={2}>
+                {t("currency")}
+              </th>
+              <th className="p-2">{t("mongol-bank")}</th>
+              <th className="p-2">{t("buy")}</th>
+              <th className="p-2">{t("sell")}</th>
+            </tr>
+          </thead>
+        ) : (
+          <TableHeader>
+            <TableRow>
+              <TableCell className="border-r-1" rowSpan={2}>
+                {t("currency")}
+              </TableCell>
+              <TableCell className="p-2 border-r-1 text-center" rowSpan={2}>
+                {t("mongol-bank")}
+              </TableCell>
+              <TableCell className="p-2 border-r-1 text-center" colSpan={2}>
+                {t("cash")}
+              </TableCell>
+              <TableCell className="p-2 text-center" colSpan={2}>
+                {t("non-cash")}
+              </TableCell>
+            </TableRow>
+            <TableRow>
+              <TableCell className="p-2 border-r-1 text-end">
+                {t("buy")}
+              </TableCell>
+              <TableCell className="p-2 border-r-1 text-end">
+                {t("sell")}
+              </TableCell>
+              <TableCell className="p-2 border-r-1 text-end">
+                {t("buy")}
+              </TableCell>
+              <TableCell className="p-2 text-end">{t("sell")}</TableCell>
+            </TableRow>
+          </TableHeader>
+        )}
+        <TableBody>
+          {exrates?.map((rate) => (
+            <TableRow
               key={rate.curr_code}
               onClick={() => setSelectedCurrency(rate)}
-              className="group"
+              className={`group ${sidebar && "border-0"}`}
               style={{
                 backgroundColor:
                   selectedCurrency?.curr_code === rate.curr_code
@@ -73,20 +125,61 @@ export default function ExchangesRates({
                 cursor: "pointer",
               }}
             >
-              <td className="p-2 group-hover:bg-content3 group-hover:text-default-900">{rate.curr_code}</td>
-              <NumTd>{rate.mongolbank}</NumTd>
-              <NumTd>{tab === "cash" ? rate.cash_buy : rate.trans_buy}</NumTd>
-              <NumTd>{tab === "cash" ? rate.cash_sell : rate.trans_sell}</NumTd>
-            </tr>
+              <TableCell
+                className={`p-2 group-hover:bg-content3 group-hover:text-default-900 flex felx-row items-center gap-sm  ${
+                  !sidebar ? "border-r-1" : ""
+                }`}
+              >
+                <CurrencyFlag currCode={rate.curr_code} />
+                <p>{rate.curr_code}</p>
+              </TableCell>
+              <NumTd className={`${!sidebar ? "border-r-1" : ""}`}>
+                {rate.mongolbank}
+              </NumTd>
+              {sidebar ? (
+                <>
+                <TableCell>kdjf</TableCell>
+                kdjf
+                  <NumTd>
+                    {tab === "cash" ? rate.cash_buy : rate.trans_buy}
+                  </NumTd>
+                  <NumTd>
+                    {tab === "cash" ? rate.cash_sell : rate.trans_sell}
+                  </NumTd>
+                </>
+              ) : (
+                <>
+                  <NumTd className="border-r-1">{rate.cash_buy}</NumTd>
+                  <NumTd className="border-r-1">{rate.cash_sell}</NumTd>
+                  <NumTd className="border-r-1">{rate.trans_buy}</NumTd>
+                  <NumTd>{rate.trans_sell}</NumTd>
+                </>
+              )}
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-      <Calc tab={tab} rate={selectedCurrency} />
-    </>
+        </TableBody>
+      </Table>
+      <Calc
+        tab={tab}
+        rate={selectedCurrency}
+        sidebar={sidebar}
+        setTab={setTab}
+      />
+    </div>
   );
 }
 
-function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
+function Calc({
+  tab,
+  rate,
+  sidebar,
+  setTab,
+}: {
+  tab: string;
+  rate: ExchangeRate | null;
+  sidebar: boolean;
+  setTab: (t: "cash" | "non-cash") => void;
+}) {
   const t = useTranslations("global.exrates");
   const format = useFormatter();
   const formatter = new Intl.NumberFormat("en-US", {
@@ -125,7 +218,6 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
 
   const [lastEntered, setLastEntered] = useState(null as string | null);
 
-
   const handleChangeMNT = (value: number | undefined) => {
     setSellMNT(value);
     setBuyMNT(value);
@@ -147,123 +239,156 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | null }) {
     setSellMNT(value * sellRate);
     setBuyMNT(value * buyRate);
   };
-
   return (
-    <div className="flex flex-row items-stretch">
-      <div className="flex flex-col self-stretch justify-stretch">
-        <div className="flex items-center h-1/2">{t("buy")}</div>
-        <div className="flex items-center h-1/2">{t("sell")}</div>
-      </div>
-      <div className="flex flex-col">
-        <div>
-          <NumberInput
-            classNames={{ input: "text-end" }}
-            value={sellMNT}
-            onValueChange={handleChangeMNT}
-            endContent={
-              <div className="pointer-events-none flex items-center">
-                <span className="text-default-600 text-small text-nowrap">
-                  {LOCAL_CURR}
-                </span>
-              </div>
-            }
-          />
+    <div className="flex flex-col gap-sm">
+      {!sidebar && (
+        <Tabs
+          selectedKey={tab}
+          onSelectionChange={(key) => setTab(key as "cash" | "non-cash")}
+        >
+          <Tab key="cash" title={t("cash")} />
+          <Tab key="non-cash" title={t("non-cash")} />
+        </Tabs>
+      )}
+      <div className={`flex flex-row items-stretch gap-sm`}>
+        <div className="flex flex-col self-stretch justify-stretch gap-sm">
+          <div className="flex items-center h-1/2 justify-end">{t("buy")}</div>
+          <div className="flex items-center h-1/2 justify-end">{t("sell")}</div>
         </div>
-        <div>
-          <NumberInput
-            classNames={{ input: "text-end" }}
-            value={buyMNT}
-            onValueChange={handleChangeMNT}
-            endContent={
-              <div className="pointer-events-none flex items-center">
-                <span className="text-default-600 text-small text-nowrap">
-                  {LOCAL_CURR}
-                </span>
-              </div>
-            }
-          />
-        </div>
-      </div>
-      <div className="flex flex-col">
-        <div className="h-full flex items-center">÷</div>
-      </div>
-      <div className="flex flex-col">
-        <Input
-          classNames={{ input: "text-end w-[3.1rem]" }}
-          isDisabled
-          value={
-            rate
-              ? formatter.format(
-                tab === "cash" ? rate.cash_buy : rate.trans_buy
-              )
-              : ""
-          }
-        />
-        <Input
-          classNames={{ input: "text-end w-[3.1rem]" }}
-          isDisabled
-          value={
-            rate
-              ? formatter.format(
-                tab === "cash" ? rate.cash_sell : rate.trans_sell
-              )
-              : ""
-          }
-        />
-      </div>
-      <div className="flex flex-col">
-        <div className="h-full flex items-center">=</div>
-      </div>
-      <div className="flex flex-col">
-        <div>
-          <NumberInput
-            classNames={{ input: "text-end" }}
-            value={sellCur}
-            onValueChange={handleChangeCur}
-            endContent={
-              rate?.curr_code && (
+        <div className="flex flex-col gap-sm">
+          <div>
+            <NumberInput
+              startContent={
+                <CurrencyFlag currCode={"MNT"} />
+              }
+              classNames={{ input: "text-end" }}
+              value={sellMNT}
+              onValueChange={handleChangeMNT}
+              endContent={
                 <div className="pointer-events-none flex items-center">
                   <span className="text-default-600 text-small text-nowrap">
-                    {rate?.curr_code}
+                    {LOCAL_CURR}
                   </span>
                 </div>
-              )
+              }
+            />
+          </div>
+          <div>
+            <NumberInput
+              startContent={
+                <CurrencyFlag currCode={"MNT"} />
+              }
+              classNames={{ input: "text-end" }}
+              value={buyMNT}
+              onValueChange={handleChangeMNT}
+              endContent={
+                <div className="pointer-events-none flex items-center">
+                  <span className="text-default-600 text-small text-nowrap">
+                    {LOCAL_CURR}
+                  </span>
+                </div>
+              }
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-sm">
+          <div className="h-full flex items-center">÷</div>
+        </div>
+        <div className="flex flex-col gap-sm">
+          <Input
+            classNames={{ input: "text-end w-[3.1rem]" }}
+            isDisabled
+            value={
+              rate
+                ? formatter.format(
+                    tab === "cash" ? rate.cash_buy : rate.trans_buy
+                  )
+                : ""
+            }
+          />
+          <Input
+            classNames={{ input: "text-end w-[3.1rem]" }}
+            isDisabled
+            value={
+              rate
+                ? formatter.format(
+                    tab === "cash" ? rate.cash_sell : rate.trans_sell
+                  )
+                : ""
             }
           />
         </div>
-        <div>
-          <NumberInput
-            classNames={{ input: "text-end" }}
-            value={buyCur}
-            onValueChange={handleChangeCur}
-            endContent={
-              rate?.curr_code && (
-                <div className="pointer-events-none flex items-center">
-                  <span className="text-default-600 text-small text-nowrap">
-                    {rate?.curr_code}
-                  </span>
-                </div>
-              )
-            }
-          />
+        <div className="flex flex-col">
+          <div className="h-full flex items-center">=</div>
+        </div>
+        <div className="flex flex-col gap-sm">
+          <div>
+            <NumberInput
+              startContent={
+                <CurrencyFlag currCode={rate?.curr_code} />
+              }
+              classNames={{ input: "text-end" }}
+              value={sellCur}
+              onValueChange={handleChangeCur}
+              endContent={
+                rate?.curr_code && (
+                  <div className="pointer-events-none flex items-center">
+                    <span className="text-default-600 text-small text-nowrap">
+                      {rate?.curr_code}
+                    </span>
+                  </div>
+                )
+              }
+            />
+          </div>
+          <div>
+            <NumberInput
+              startContent={
+                <CurrencyFlag currCode={rate?.curr_code} />
+              }
+              classNames={{ input: "text-end" }}
+              value={buyCur}
+              onValueChange={handleChangeCur}
+              endContent={
+                rate?.curr_code && (
+                  <div className="pointer-events-none flex items-center">
+                    <span className="text-default-600 text-small text-nowrap">
+                      {rate?.curr_code}
+                    </span>
+                  </div>
+                )
+              }
+            />
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function NumTd({
+function
+NumTd({
+  className,
   children,
   curr = LOCAL_CURR,
 }: {
+  className?: string;
   children: number;
   curr?: string;
 }) {
   if (children === 0)
-    return <td className="text-right group-hover:bg-content3 group-hover:text-default-900">-</td>;
+    return (
+      <td
+        className={`text-right group-hover:bg-content3 group-hover:text-default-900 ${className}`}
+      >
+        -
+      </td>
+    );
   return (
-    <td className="text-right p-2 group-hover:bg-content3 group-hover:text-default-900">
+    <TableCell
+      className={`text-right p-2 group-hover:bg-content3 group-hover:text-default-900 ${className}`}
+    >
       <MoneySpan currency="₮">{children}</MoneySpan>
-    </td>
+    </TableCell>
   );
 }
