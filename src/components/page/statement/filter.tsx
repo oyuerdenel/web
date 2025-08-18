@@ -19,7 +19,7 @@ import { useLocale } from "next-intl";
 import { mn, enUS } from "date-fns/locale";
 import { AccountSelect } from "../transfer";
 import { LuCalendarDays, LuMoveRight, LuCalendarClock, LuArrowUpDown, LuArrowDownToLine, LuArrowUpToLine } from "react-icons/lu";
-import { CiFilter,  } from "react-icons/ci";
+import { CiFilter, } from "react-icons/ci";
 import {
   Modal,
   ModalContent,
@@ -41,13 +41,15 @@ import Separator from "@/components/atom/separator";
 
 export default function StatementFilter({
   searchParams,
-  onFilter = (searchParams: StatementRequestBody) => {},
+  onFilter = (searchParams: StatementRequestBody) => { },
+  numRows = 0,
 }: {
   searchParams: StatementRequestBody;
   onFilter?: (
     searchParams: StatementRequestBody,
-    filters?: ((txns: Transaction[]) => Transaction[])[]
+    filters?: ((txns: Transaction[]) => Transaction[])[],
   ) => void;
+  numRows?: number;
 }) {
   const pathname = usePathname();
   const { replace } = useRouter();
@@ -82,7 +84,7 @@ export default function StatementFilter({
   function doSearch(form: HTMLFormElement) {
     const formData = new FormData(form);
     const params = new URLSearchParams(editedSearchParams);
-    if(!params.get("account_no")){
+    if (!params.get("account_no")) {
       params.set("account_no", selectedAcct?.account_no.toString() || "")
     }
     if (
@@ -133,7 +135,7 @@ export default function StatementFilter({
   const handleFilterModalChange = (filter: FilterType) => {
     const params = new URLSearchParams(editedSearchParams);
     const filters = [];
-    if(!params.get("account_no")){
+    if (!params.get("account_no")) {
       params.set("account_no", selectedAcct?.account_no.toString() || "")
     }
     if (filter.description) {
@@ -323,7 +325,7 @@ export default function StatementFilter({
             name="end_date"
           />
           <Button onPress={onOpenFilter} isIconOnly className="bg-content2 w-xlm h-xlm">
-            <CiFilter className="text-content6" size={"1.5rem"}/>
+            <CiFilter className="text-content6" size={"1.5rem"} />
           </Button>
           <FilterModal
             isOpen={isOpenFilter}
@@ -334,7 +336,7 @@ export default function StatementFilter({
           <SubmitButton type="submit">{t("filter")}</SubmitButton>
         </div>
       </form>
-      <Separator/>
+      <Separator />
       <div className="flex md:flex-row flex-col justify-between items-start gap-md ">
         <Tabs
           onSelectionChange={handleFilterByType}
@@ -352,7 +354,7 @@ export default function StatementFilter({
           <Tab key={"income"}
             title={
               <>
-                <LuArrowDownToLine size={"1.25rem"}/>
+                <LuArrowDownToLine size={"1.25rem"} />
                 <span>{t("income")}</span>
               </>
             }
@@ -361,7 +363,7 @@ export default function StatementFilter({
             key={"expense"}
             title={
               <>
-                <LuArrowUpToLine size={"1.25rem"}/>
+                <LuArrowUpToLine size={"1.25rem"} />
                 <span>{t("expense")}</span>
               </>
             }
@@ -369,11 +371,13 @@ export default function StatementFilter({
         </Tabs>
         <div className="space-x-sm">
           <ExcelButton
+            isDisabled={!numRows}
             products={"Bogdbank"}
             productExports={"sheet"}
             searchParams={editedSearchParams}
           />
           <PdfButton
+            isDisabled={!numRows}
             products={"Bogdbank"}
             productExports={"sheet"}
             searchParams={editedSearchParams}
@@ -399,12 +403,12 @@ function DisplayDate({
         <span className="font-semibold">{formatDate(fromDate, "yyyy-MM-dd")}</span>
         <span className="text-sm text-content6">{t("start-date")}</span>
       </div>
-      <LuMoveRight size="1rem" strokeWidth={1} className="text-content6"/>
+      <LuMoveRight size="1rem" strokeWidth={1} className="text-content6" />
       <div className="flex flex-col mx-xs">
         <span className="font-semibold">{formatDate(toDate, "yyyy-MM-dd")}</span>
         <span className="text-sm text-content6">{t("end-date")}</span>
       </div>
-      <LuCalendarClock size="1.25rem" strokeWidth={1} className="ml-ssm text-content6"/>
+      <LuCalendarClock size="1.25rem" strokeWidth={1} className="ml-ssm text-content6" />
     </div>
   );
 }

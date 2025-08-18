@@ -2,6 +2,7 @@
 import React, { ReactNode, useCallback } from "react";
 import { fetchStatements } from "@/actions/statement";
 import {
+  ModifiedStatementResponse,
   StatementRequestBody,
   StatementResponse,
   Transaction,
@@ -16,7 +17,6 @@ import { toast } from "sonner";
 import StatementFilter from "./filter";
 import StatementSkeleton from "./statement-skeleton";
 
-type ModifiedStatementResponse = StatementResponse & { groupedData: [] };
 const initialValues: StatementRequestBody = {
   account_no: "",
   start_date: new Date(Date.now()).toISOString().substring(0, 10),
@@ -96,6 +96,7 @@ export default function StatementTable({
       <StatementFilter
         searchParams={clientSearchParams}
         onFilter={handleFilter}
+        numRows={statementList?.rows}
       />
       <div className="min-h-32 flex shrink-0 border rounded border-content3 mt-sm whitespace-nowrap overflow-x-auto">
         {!statementList && <StatementSkeleton className="w-full" />}

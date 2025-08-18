@@ -1,19 +1,21 @@
 "use client";
 
 import { StatementRequestBody } from "@/lib/data/types";
-import { Button, Link } from "@heroui/react";
+import { Link, Button, ButtonProps } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import ExcelIcon from "@/components/svg/excel";
 import { format } from "date-fns";
+
 export default function ExcelButton({
   products,
   productExports,
   searchParams,
+  ...props
 }: {
   products: String;
   productExports: String;
   searchParams: StatementRequestBody;
-}) {
+} & ButtonProps) {
   const t = useTranslations("statement");
   return (
     <Button
@@ -25,8 +27,9 @@ export default function ExcelButton({
         window.open(url, '_blank');
       }}
       className="gap-sm px-md py-sm bg-content2"
+      {...props}
     >
-      <ExcelIcon size="1.5rem"/>
+      <ExcelIcon size="1.5rem" />
       {t('download-excel')}
     </Button>
   );
