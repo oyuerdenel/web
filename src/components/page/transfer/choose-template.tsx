@@ -77,7 +77,7 @@ export default function ChooseTemplate({
         onOpenChange={onOpenChange}
         scrollBehavior="inside"
         backdrop="blur"
-        size="2xl"
+        size="3xl"
       >
         <ModalContent>
           {(onClose) => (
