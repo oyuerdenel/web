@@ -111,10 +111,12 @@ export default function SwiftForm({
 
     getSession().then(session => {
       if (session?.user) {
-        const { mobile, email } = session.user;
+        const { name, mobile, email, } = session.user;
+
 
         setFormData((prev) => ({
           ...prev,
+          ...(name && { sendersName: name }),
           ...(mobile && { sendersPhone: mobile }),
           ...(email && { sendersEmail: email }),
         }));
@@ -146,17 +148,17 @@ export default function SwiftForm({
 
     const latinOnlyFields = ["bankName", "bankAddress"];
     const isLatinOnly = latinOnlyFields.includes(name);
-
     const cleanedValue = isLatinOnly
-      ? value.replace(/[^A-Za-z0-9 ]/g, "")
+      ? value.replace(currCode === "RUB" ? /[^А-Яа-я0-9 ]/g : /[^A-Za-z0-9 ]/g, "")
       : value;
 
+
     const parsedValue =
-    type === "number"
-      ? cleanedValue === ""
-        ? undefined
-        : Number(cleanedValue)
-      : cleanedValue;
+      type === "number"
+        ? cleanedValue === ""
+          ? undefined
+          : Number(cleanedValue)
+        : cleanedValue;
 
     setFormData(prevData => ({
       ...prevData,
@@ -430,22 +432,10 @@ export default function SwiftForm({
           </div>
           <Separator className="my-xs" />
           <h2 className="uppercase">{t("senders-information")}</h2>
-          <Input
-            isRequired
-            name="sendersName"
-            label={t("senders-name")}
-            placeholder=" "
-            onChange={handleChange}
-            value={formData.sendersName}
-            autoComplete="off"
-            isInvalid={!!getError('formData', 'sendersName', errors)}
-            errorMessage={
-              getError('formData', 'sendersName', errors)
-                ? t("sender-name-required")
-                : undefined
-            }
-          />
+
           <div className="flex flex-col sm:flex-row items-start gap-sm">
+            <SubtitledData reversed classNames={subData1Style} subtitle={t("senders-name")}>{formData.sendersName}</SubtitledData>
+            <input type="hidden" name="sendersName" value={formData.sendersName} />
             <SubtitledData reversed classNames={subData1Style} subtitle={t("senders-phone")}>{formData.sendersPhone}</SubtitledData>
             <input type="hidden" name="sendersPhone" value={formData.sendersPhone} />
             <SubtitledData reversed classNames={subData1Style} subtitle={t("senders-email")}>{formData.sendersEmail}</SubtitledData>
@@ -463,6 +453,69 @@ export default function SwiftForm({
             errorMessage={
               getError('formData', 'sendersAddress', errors)
                 ? t("sender-address-required")
+                : undefined
+            }
+          />
+          <Separator className="my-xs" />
+
+          <h2 className="uppercase">{t("amount-note")}</h2>
+          <div className="flex flex-row gap-sm">
+            <NumberInput
+              isRequired
+              label={t("amount")}
+              size="sm"
+              className="max-w-md"
+              hideStepper
+              name="transferAmount"
+              onChange={handleAmountChange}
+              value={undefined}
+              placeholder="0.00"
+              isInvalid={amountError || !!getError('formData', 'transferAmount', errors)}
+              errorMessage={
+                amountError
+                  ? t("insufficient balance")
+                  : getError('formData', 'transferAmount', errors)
+                    ? t("transfer-amount-required")
+                    : undefined
+              }
+            />
+            <CurrencySelect
+              onSelectionChange={handleSelectionFromCurrency}
+              name="fromCurrCode"
+              classNames={{
+                base: "flex-none w-32",
+              }}
+            />
+          </div>
+          <Input
+            isRequired
+            name="transactionDate"
+            label={t("transaction-date")}
+            placeholder=" "
+            onChange={handleChange}
+            value={formData.transactionDate}
+            autoComplete="off"
+            type="date"
+            min={new Date().toISOString().split("T")[0]}
+            isInvalid={!!getError('formData', 'transactionDate', errors)}
+            errorMessage={
+              getError('formData', 'transactionDate', errors)
+                ? t("transaction-date-required")
+                : undefined
+            }
+          />
+
+          <Input
+            name="transactionNote"
+            label={t("transaction-note")}
+            placeholder=" "
+            onChange={handleChange}
+            value={formData.transactionNote}
+            autoComplete="off"
+            isInvalid={!!getError('formData', 'transactionNote', errors)}
+            errorMessage={
+              getError('formData', 'transactionNote', errors)
+                ? t("transaction-note-required")
                 : undefined
             }
           />
@@ -702,68 +755,6 @@ export default function SwiftForm({
             </div>
           </CollapsibleTriggered>
 
-          <h2 className="uppercase">{t("amount-note")}</h2>
-          <div className="flex flex-row gap-sm">
-            <NumberInput
-              isRequired
-              label={t("amount")}
-              size="sm"
-              className="max-w-md"
-              hideStepper
-              name="transferAmount"
-              onChange={handleAmountChange}
-              value={undefined}
-              placeholder="0.00"
-              isInvalid={amountError || !!getError('formData', 'transferAmount', errors)}
-              errorMessage={
-                amountError
-                  ? t("insufficient balance")
-                  : getError('formData', 'transferAmount', errors)
-                    ? t("transfer-amount-required")
-                    : undefined
-              }
-            />
-            <CurrencySelect
-              onSelectionChange={handleSelectionFromCurrency}
-              name="fromCurrCode"
-              classNames={{
-                base: "flex-none w-32",
-              }}
-            />
-          </div>
-          <Input
-            isRequired
-            name="transactionDate"
-            label={t("transaction-date")}
-            placeholder=" "
-            onChange={handleChange}
-            value={formData.transactionDate}
-            autoComplete="off"
-            type="date"
-            min={new Date().toISOString().split("T")[0]}
-            isInvalid={!!getError('formData', 'transactionDate', errors)}
-            errorMessage={
-              getError('formData', 'transactionDate', errors)
-                ? t("transaction-date-required")
-                : undefined
-            }
-          />
-
-          <Input
-            name="transactionNote"
-            label={t("transaction-note")}
-            placeholder=" "
-            onChange={handleChange}
-            value={formData.transactionNote}
-            autoComplete="off"
-            isInvalid={!!getError('formData', 'transactionNote', errors)}
-            errorMessage={
-              getError('formData', 'transactionNote', errors)
-                ? t("transaction-note-required")
-                : undefined
-            }
-          />
-          <Separator className="my-xs" />
           <h2 className="uppercase">{t("purpose")}</h2>
           <Select
             isRequired
