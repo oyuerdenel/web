@@ -108,14 +108,18 @@ export default function TransactionRow({
           <Button
             color="primary"
             onPress={() => {
-              txn.status === TransactionStatus.PENDING_SEND_APPROVAL
+              txn.status === TransactionStatus.PENDING_APPROVAL
                 ? handleProcessButton(txn)
                 : handleApproveButton(txn);
             }}
             size="sm"
             className="ml-xs"
           >
-            {t && t("approve-transfer")}
+            {
+              txn.status === TransactionStatus.PENDING_APPROVAL
+                ? t("send-transfer")
+                : t("approve-transfer")
+            }
           </Button>
         </TableCell>
       )}
