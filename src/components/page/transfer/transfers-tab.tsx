@@ -24,7 +24,7 @@ export default function TransfersTab({
   return (
     <Tabs
       aria-label="Options"
-      selectedKey={pathname}
+      selectedKey={links.find((link) => pathname.startsWith(link.href))?.href}
       color="secondary"
       onSelectionChange={(key: Key) => {
         router.push(key as string);
