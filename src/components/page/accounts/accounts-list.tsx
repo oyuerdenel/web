@@ -18,6 +18,7 @@ import {
 } from "./account-types";
 import BalanceCard from "./total-balance-card";
 import { Card, CardBody, CardHeader } from "@heroui/react";
+import { getServerSession } from "next-auth";
 
 export default async function AccountsList({ }) {
   const t = await getTranslations("accounts");
@@ -35,10 +36,13 @@ export default async function AccountsList({ }) {
   const checkin = accounts?.types?.find((type) => type.id == 20);
   const loan = accounts?.types?.find((type) => type.id == 10);
   const saving = accounts?.types?.find((type) => type.id == 30);
+
+  const session = await getServerSession();
+  const user = session?.user
   return (
     <div className="-m-sm sm:-m-md p-md w-full">
       <div className="gap-xs px-md">
-        <div className="py-sm font-bold">{t_global('greeting')}</div>
+        <div className="py-sm font-bold">{user?.name} {t_global('welcome')}</div>
         <div className="flex flex-col md:flex-row gap-xl py-sm">
           <BalanceCard
             icon={<LuArrowDownUp size="1.25rem" className="text-primary"/>}
