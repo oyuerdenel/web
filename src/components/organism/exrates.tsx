@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
-import { Image, Input, Tab, Tabs } from "@heroui/react";
+import { Image, Input, Skeleton, Tab, Tabs } from "@heroui/react";
 import MoneySpan from "../atom/money-span";
 import NumberInput from "../atom/number-input";
 import { LOCAL_CURR } from "@/global";
@@ -31,26 +31,26 @@ export default function ExchangesRates({
   const [selectedCurrency, setSelectedCurrency] = useState(
     null as ExchangeRate | null
   );
-  // useEffect(() => {
-  //   setLoader(true);
-  //   if (!exrates) {
-  //     fetchExchangeRates()
-  //       .then((rsp) => {
-  //         setRates(processResponse(rsp));
-  //       })
-  //       .catch((e) => {
-  //         // console.log("fetchExchangeRates error: ", e);
-  //       })
-  //       .finally(() => setLoader(false));
-  //   } else {
-  //     setRates(exrates);
-  //     setLoader(false);
-  //   }
-  //   // eslint-disable-next-line
-  // }, []);
+  useEffect(() => {
+    setLoader(true);
+    if (!exrates) {
+      fetchExchangeRates()
+        .then((rsp) => {
+          setRates(processResponse(rsp));
+        })
+        .catch((e) => {
+          // console.log("fetchExchangeRates error: ", e);
+        })
+        .finally(() => setLoader(false));
+    } else {
+      setRates(exrates);
+      setLoader(false);
+    }
+    // eslint-disable-next-line
+  }, []);
   const t = useTranslations("global.exrates");
   return (
-    <div className={`${ !sidebar && "pr-lg" }`}>
+    <div className={`${!sidebar && "pr-lg"}`}>
       {sidebar && (
         <Tabs
           onSelectionChange={(key: Key) => {
@@ -107,57 +107,59 @@ export default function ExchangesRates({
             </TableRow>
           </TableHeader>
         )}
-        <TableBody>
-          {exrates?.map((rate) => (
-            <TableRow
-              key={rate.curr_code}
-              onClick={() => setSelectedCurrency(rate)}
-              className={`group ${sidebar && "border-0"}`}
-              style={{
-                backgroundColor:
-                  selectedCurrency?.curr_code === rate.curr_code
-                    ? "hsl(var(--bogd-primary))"
-                    : "transparent",
-                color:
-                  selectedCurrency?.curr_code === rate.curr_code
-                    ? "hsl(var(--bogd-background))"
-                    : "",
-                cursor: "pointer",
-              }}
-            >
-              <TableCell
-                className={`p-2 group-hover:bg-content3 group-hover:text-default-900 flex felx-row items-center gap-sm  ${
-                  !sidebar ? "border-r-1" : ""
-                }`}
+        {loader ?
+          <TableSkeleton sidebar={sidebar}/>
+          :
+          <TableBody>
+            {rates?.map((rate) => (
+              <TableRow
+                key={rate.curr_code}
+                onClick={() => setSelectedCurrency(rate)}
+                className={`group ${sidebar && "border-0"}`}
+                style={{
+                  backgroundColor:
+                    selectedCurrency?.curr_code === rate.curr_code
+                      ? "hsl(var(--bogd-primary))"
+                      : "transparent",
+                  color:
+                    selectedCurrency?.curr_code === rate.curr_code
+                      ? "hsl(var(--bogd-background))"
+                      : "",
+                  cursor: "pointer",
+                }}
               >
-                <CurrencyFlag currCode={rate.curr_code} />
-                <p>{rate.curr_code}</p>
-              </TableCell>
-              <NumTd className={`${!sidebar ? "border-r-1" : ""}`}>
-                {rate.mongolbank}
-              </NumTd>
-              {sidebar ? (
-                <>
-                <TableCell>kdjf</TableCell>
-                kdjf
-                  <NumTd>
-                    {tab === "cash" ? rate.cash_buy : rate.trans_buy}
-                  </NumTd>
-                  <NumTd>
-                    {tab === "cash" ? rate.cash_sell : rate.trans_sell}
-                  </NumTd>
-                </>
-              ) : (
-                <>
-                  <NumTd className="border-r-1">{rate.cash_buy}</NumTd>
-                  <NumTd className="border-r-1">{rate.cash_sell}</NumTd>
-                  <NumTd className="border-r-1">{rate.trans_buy}</NumTd>
-                  <NumTd>{rate.trans_sell}</NumTd>
-                </>
-              )}
-            </TableRow>
-          ))}
-        </TableBody>
+                <TableCell
+                  className={`p-2 group-hover:bg-content3 group-hover:text-default-900 flex felx-row items-center gap-sm  ${
+                    !sidebar ? "border-r-1" : ""
+                  }`}
+                >
+                  <CurrencyFlag currCode={rate.curr_code} />
+                  <p>{rate.curr_code}</p>
+                </TableCell>
+                <NumTd className={`${!sidebar ? "border-r-1" : ""}`}>
+                  {rate.mongolbank}
+                </NumTd>
+                {sidebar ? (
+                  <>
+                    <NumTd>
+                      {tab === "cash" ? rate.cash_buy : rate.trans_buy}
+                    </NumTd>
+                    <NumTd>
+                      {tab === "cash" ? rate.cash_sell : rate.trans_sell}
+                    </NumTd>
+                  </>
+                ) : (
+                  <>
+                    <NumTd className="border-r-1">{rate.cash_buy}</NumTd>
+                    <NumTd className="border-r-1">{rate.cash_sell}</NumTd>
+                    <NumTd className="border-r-1">{rate.trans_buy}</NumTd>
+                    <NumTd>{rate.trans_sell}</NumTd>
+                  </>
+                )}
+              </TableRow>
+            ))}
+          </TableBody>
+        }
       </Table>
       <Calc
         tab={tab}
@@ -258,9 +260,7 @@ function Calc({
         <div className="flex flex-col gap-sm">
           <div>
             <NumberInput
-              startContent={
-                <CurrencyFlag currCode={"MNT"} />
-              }
+              startContent={<CurrencyFlag currCode={"MNT"} />}
               classNames={{ input: "text-end" }}
               value={sellMNT}
               onValueChange={handleChangeMNT}
@@ -275,9 +275,7 @@ function Calc({
           </div>
           <div>
             <NumberInput
-              startContent={
-                <CurrencyFlag currCode={"MNT"} />
-              }
+              startContent={<CurrencyFlag currCode={"MNT"} />}
               classNames={{ input: "text-end" }}
               value={buyMNT}
               onValueChange={handleChangeMNT}
@@ -325,7 +323,9 @@ function Calc({
           <div>
             <NumberInput
               startContent={
-                <CurrencyFlag currCode={rate?.curr_code} />
+                rate?.curr_code ? (
+                  <CurrencyFlag currCode={rate?.curr_code} />
+                ) : null
               }
               classNames={{ input: "text-end" }}
               value={sellCur}
@@ -344,7 +344,9 @@ function Calc({
           <div>
             <NumberInput
               startContent={
-                <CurrencyFlag currCode={rate?.curr_code} />
+                rate?.curr_code ? (
+                  <CurrencyFlag currCode={rate?.curr_code} />
+                ) : null
               }
               classNames={{ input: "text-end" }}
               value={buyCur}
@@ -366,8 +368,7 @@ function Calc({
   );
 }
 
-function
-NumTd({
+function NumTd({
   className,
   children,
   curr = LOCAL_CURR,
@@ -391,4 +392,17 @@ NumTd({
       <MoneySpan currency="₮">{children}</MoneySpan>
     </TableCell>
   );
+}
+function TableSkeleton({sidebar}:{sidebar:boolean}){
+  return(
+    Array.from({ length: 6 }).map((v, i) => (
+      <TableRow key={i}>
+        {Array.from({ length: sidebar ? 4  :6 }).map((v, j) => (
+          <TableCell key={j}>
+            <Skeleton className="h-4 rounded before:border-t-0 w-5/6" />
+          </TableCell>
+        ))}
+      </TableRow>
+    ))
+  )
 }
