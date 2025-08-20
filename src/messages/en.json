@@ -156,7 +156,7 @@
     "change-theme": "Change theme",
     "change-locale": "Switch language",
     "copied": "copied",
-    "greeting": "Hello, welcome",
+    "welcome": "welcome",
     "emongolia-invoice": "E-Mongolia invoices"
   },
   "devices": {
