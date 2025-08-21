@@ -5,18 +5,12 @@ import { useFormatter, useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
-import { Image, Input, Skeleton, Tab, Tabs } from "@heroui/react";
-import MoneySpan from "../atom/money-span";
+import { Input, Tab, Tabs } from "@heroui/react";
 import NumberInput from "../atom/number-input";
 import { LOCAL_CURR } from "@/global";
 import CurrencyFlag from "../atom/curr-flag";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
+import SidebarRateTable from "../atom/sidebar-rate-table";
+import ExchangeRateTable from "../atom/exchange-rate-table";
 
 export default function ExchangesRates({
   exrates,
@@ -25,15 +19,15 @@ export default function ExchangesRates({
   exrates?: Array<ExchangeRate>;
   sidebar?: boolean;
 }) {
-  const [loader, setLoader] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [rates, setRates] = useState([] as ExchangeRate[]);
   const [tab, setTab] = useState("cash");
-  const [selectedCurrency, setSelectedCurrency] = useState(
-    null as ExchangeRate | null
-  );
+  const [selectedCurrency, setSelectedCurrency] = useState<
+    ExchangeRate | undefined
+  >(undefined);
   useEffect(() => {
     if (!exrates) {
-      setLoader(true);
+      setLoading(true);
       fetchExchangeRates()
         .then((rsp) => {
           setRates(processResponse(rsp));
@@ -41,7 +35,7 @@ export default function ExchangesRates({
         .catch((e) => {
           // console.log("fetchExchangeRates error: ", e);
         })
-        .finally(() => setLoader(false));
+        .finally(() => setLoading(false));
     } else {
       setRates(exrates);
     }
@@ -50,7 +44,7 @@ export default function ExchangesRates({
   const t = useTranslations("global.exrates");
   return (
     <div>
-      {sidebar ?
+      {sidebar ? (
         <>
           <Tabs
             onSelectionChange={(key: Key) => {
@@ -60,20 +54,20 @@ export default function ExchangesRates({
             <Tab key="cash" title={t("cash")} />
             <Tab key="non-cash" title={t("non-cash")} />
           </Tabs>
-          <TableSideBar
-            loader={loader}
+          <SidebarRateTable
+            loading={loading}
             rates={rates}
             setSelectedCurrency={setSelectedCurrency}
             selectedCurrency={selectedCurrency}
             tab={tab}
           />
         </>
-        :
+      ) : (
         <>
-          <TableCurr
+          <ExchangeRateTable
             rates={rates}
             selectedCurrency={selectedCurrency}
-            loading={loader}
+            loading={loading}
             setSelectedCurrency={setSelectedCurrency}
           />
           <Tabs
@@ -86,22 +80,13 @@ export default function ExchangesRates({
             <Tab key="non-cash" title={t("non-cash")} />
           </Tabs>
         </>
-      }
-      <Calc
-        tab={tab}
-        rate={selectedCurrency}
-      />
+      )}
+      <Calc tab={tab} rate={selectedCurrency} />
     </div>
   );
 }
 
-function Calc({
-  tab,
-  rate,
-}: {
-  tab: string;
-  rate: ExchangeRate | null;
-}) {
+function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
   const t = useTranslations("global.exrates");
   const format = useFormatter();
   const formatter = new Intl.NumberFormat("en-US", {
@@ -276,184 +261,5 @@ function Calc({
         </div>
       </div>
     </div>
-  );
-}
-
-function NumTd({
-  className,
-  children,
-  curr = LOCAL_CURR,
-}: {
-  className?: string;
-  children: number;
-  curr?: string;
-}) {
-  if (children === 0)
-    return (
-      <td
-        className={`text-right group-hover:bg-content3 group-hover:text-default-900 ${className}`}
-      >
-        -
-      </td>
-    );
-  return (
-    <TableCell
-      className={`text-right p-2 group-hover:bg-content3 group-hover:text-default-900 ${className}`}
-    >
-      <MoneySpan currency="₮">{children}</MoneySpan>
-    </TableCell>
-  );
-}
-function TableSkeleton({ sidebar }: { sidebar?: boolean }) {
-  return Array.from({ length: 6 }).map((v, i) => (
-    <TableRow key={i}>
-      {Array.from({ length: sidebar ? 4 : 6 }).map((v, j) => (
-        <TableCell key={j}>
-          <Skeleton className="h-4 rounded before:border-t-0 w-5/6" />
-        </TableCell>
-      ))}
-    </TableRow>
-  ));
-}
-function TableCurr({
-  rates,
-  loading,
-  setSelectedCurrency,
-  selectedCurrency,
-}: {
-  rates?: ExchangeRate[];
-  loading?: boolean;
-  setSelectedCurrency: (rate: ExchangeRate) => void;
-  selectedCurrency?: ExchangeRate | null;
-}) {
-  const t = useTranslations("global.exrates");
-  return (
-    <div className="pr-lg">
-      <Table className={"border-collapse mb-lg w-full border-1"}>
-        <TableHeader>
-          <TableRow>
-            <TableCell className="border-r-1" rowSpan={2}>
-              {t("currency")}
-            </TableCell>
-            <TableCell className="p-2 border-r-1 text-center" rowSpan={2}>
-              {t("mongol-bank")}
-            </TableCell>
-            <TableCell className="p-2 border-r-1 text-center" colSpan={2}>
-              {t("cash")}
-            </TableCell>
-            <TableCell className="p-2 text-center" colSpan={2}>
-              {t("non-cash")}
-            </TableCell>
-          </TableRow>
-          <TableRow>
-            <TableCell className="p-2 border-r-1 text-end">{t("buy")}</TableCell>
-            <TableCell className="p-2 border-r-1 text-end">{t("sell")}</TableCell>
-            <TableCell className="p-2 border-r-1 text-end">{t("buy")}</TableCell>
-            <TableCell className="p-2 text-end">{t("sell")}</TableCell>
-          </TableRow>
-        </TableHeader>
-        {loading ? (
-          <TableSkeleton />
-        ) : (
-          <TableBody>
-            {rates?.map((rate) => (
-              <TableRow
-                key={rate.curr_code}
-                onClick={() => setSelectedCurrency(rate)}
-                className={`group`}
-                style={{
-                  backgroundColor:
-                    selectedCurrency?.curr_code === rate.curr_code
-                      ? "hsl(var(--bogd-primary))"
-                      : "transparent",
-                  color:
-                    selectedCurrency?.curr_code === rate.curr_code
-                      ? "hsl(var(--bogd-background))"
-                      : "",
-                  cursor: "pointer",
-                }}
-              >
-                <TableCell
-                  className={
-                    "p-2 group-hover:bg-content3 group-hover:text-default-900 flex felx-row items-center gap-sm border-r-1"
-                  }
-                >
-                  <CurrencyFlag currCode={rate.curr_code} />
-                  <p>{rate.curr_code}</p>
-                </TableCell>
-                <NumTd className="border-r-1">{rate.mongolbank}</NumTd>
-                <NumTd className="border-r-1">{rate.cash_buy}</NumTd>
-                <NumTd className="border-r-1">{rate.cash_sell}</NumTd>
-                <NumTd className="border-r-1">{rate.trans_buy}</NumTd>
-                <NumTd>{rate.trans_sell}</NumTd>
-              </TableRow>
-            ))}
-          </TableBody>
-        )}
-      </Table>
-    </div>
-  );
-}
-function TableSideBar({
-  loader,
-  rates,
-  setSelectedCurrency,
-  selectedCurrency,
-  tab,
-}: {
-  loader: boolean;
-  rates: ExchangeRate[];
-  setSelectedCurrency: (rate: ExchangeRate) => void;
-  selectedCurrency?: ExchangeRate | null;
-  tab: string;
-}) {
-  const t = useTranslations("global.exrates");
-  return (
-    <Table className={"border-collapse mb-lg"}>
-      <thead>
-        <tr>
-          <th className="p-2" rowSpan={2}>
-            {t("currency")}
-          </th>
-          <th className="p-2">{t("mongol-bank")}</th>
-          <th className="p-2">{t("buy")}</th>
-          <th className="p-2">{t("sell")}</th>
-        </tr>
-      </thead>
-      {loader ? (
-        <TableSkeleton sidebar={true} />
-      ) : (
-        <TableBody>
-          {rates?.map((rate) => (
-            <TableRow
-              key={rate.curr_code}
-              onClick={() => setSelectedCurrency(rate)}
-              className={`group border-0`}
-              style={{
-                backgroundColor:
-                  selectedCurrency?.curr_code === rate.curr_code
-                    ? "hsl(var(--bogd-primary))"
-                    : "transparent",
-                color:
-                  selectedCurrency?.curr_code === rate.curr_code
-                    ? "hsl(var(--bogd-background))"
-                    : "",
-                cursor: "pointer",
-              }}
-            >
-              <TableCell
-                className={`p-2 group-hover:bg-content3 group-hover:text-default-900 flex felx-row items-center gap-sm`}
-              >
-                <CurrencyFlag currCode={rate.curr_code} />
-                <p>{rate.curr_code}</p>
-              </TableCell>
-              <NumTd>{rate.mongolbank}</NumTd>
-              <NumTd>{tab === "cash" ? rate.cash_buy : rate.trans_buy}</NumTd>
-              <NumTd>{tab === "cash" ? rate.cash_sell : rate.trans_sell}</NumTd>
-            </TableRow>
-          ))}
-        </TableBody>
-      )}
-    </Table>
   );
 }

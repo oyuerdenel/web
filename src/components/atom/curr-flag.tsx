@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 export default function CurrencyFlag({ currCode }: { currCode?: string }) {
+  if (!currCode) return null;
   return (
     <Image
       src={`/images/logos/flag_currencies/${currCode}.svg`}
