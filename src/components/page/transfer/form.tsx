@@ -111,6 +111,7 @@ export default function TransactionForm({
   const [finishMessage, setFinishMessage] = useState("");
   const { banks } = useBanks();
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
+  const [sameAccount, setSameAccount] = useState(false);
 
   // domestic false байвал accountBetween гэсэн үг.
   const [domestic, setDomestic] = useState(true);
@@ -220,6 +221,7 @@ export default function TransactionForm({
       setIban("");
       setAccountName({ unmasked: "", masked: "" });
       setSelectedBank(undefined);
+      setSameAccount(false)
     }
 
   }, [domestic]);
@@ -289,18 +291,22 @@ export default function TransactionForm({
 
   const handleAccountChange = useCallback((accts: Account[]) => {
     setErrors(prevErrors => removeError("account", prevErrors));
-    if (accts.length > 0) setSelectedAcct(accts[0]);
+    if (accts.length > 0) {
+      setSelectedAcct(accts[0]);
+      accts[0].account_no === selectedAcctBetween?.account_no ? setSameAccount(true) : setSameAccount(false);
+    }
     else setSelectedAcct(undefined);
-  }, []);
+  }, [selectedAcctBetween]);
 
   const handleAccountBetweenChange = useCallback((accts: Account[]) => {
     if (accts.length > 0) {
       setSelectedAcctBetween(accts[0]);
       domestic ? undefined : handleIbanChange(accts[0].account_iban)
+      accts[0].account_no === selectedAcct?.account_no ? setSameAccount(true) : setSameAccount(false);
     }
 
     else setSelectedAcctBetween(undefined);
-  }, [domestic]);
+  }, [domestic, selectedAcct]);
 
   const handleReset = () => {
     setSelectedBank(undefined);
@@ -543,7 +549,7 @@ export default function TransactionForm({
                 </CollapsibleTriggered>
               ) || <div className="sr-only" ><button /></div>}
             </div>
-            <div className={domestic ? 'hidden' : 'flex flex-row gap-sm'}>
+            <div className={domestic ? 'hidden' : 'flex flex-col gap-sm'}>
               <AccountSelect
                 isRequired={!domestic}
                 name="acnt_between"
@@ -560,9 +566,10 @@ export default function TransactionForm({
                   trigger: "min-h-[2.875rem]"
                 }}
               />
+              {sameAccount && (
+                <p className="text-tiny text-danger">Ижил данс байна!</p>
+              )}
             </div>
-            {selectedAcct?.account_no === selectedAcctBetween?.account_no ? <p className="text-tiny text-danger">Ижил данс байна!</p> : undefined}
-
             <Separator className="my-xs" />
             <TitleSection>{t("transfer-info")}</TitleSection>
             <div className="flex flex-row gap-sm">
