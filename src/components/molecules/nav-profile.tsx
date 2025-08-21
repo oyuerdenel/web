@@ -24,9 +24,6 @@ export default function NavProfile({ user }: { user: User }) {
       case "changePassword":
         push("/changePassword");
         break;
-      case "signout":
-        signOut();
-        break;
     }
   };
 
@@ -47,12 +44,9 @@ export default function NavProfile({ user }: { user: User }) {
       </DropdownTrigger>
       <DropdownMenu aria-label="profile actions" onAction={handleAction}>
         <DropdownItem key="changePassword">{t("change-password")}</DropdownItem>
-        <DropdownItem key="devices" showDivider>
+        {/* <DropdownItem key="devices" showDivider>
           {t("my-devices")}
-        </DropdownItem>
-        <DropdownItem key="signout" className="text-danger" color="danger">
-          {t("sign-out")}
-        </DropdownItem>
+        </DropdownItem> */}
       </DropdownMenu>
     </Dropdown>
   );

@@ -33,6 +33,7 @@ import { MdCurrencyExchange } from "react-icons/md";
 import { semanticColors } from "@heroui/theme";
 import { TbLocation } from "react-icons/tb";
 import { getComponentForName } from "../svg";
+import Logout from "../molecules/logout";
 
 export default function Nav({
   navBarHeight,
@@ -150,6 +151,9 @@ export default function Nav({
             </NavbarItem>
             <NavbarItem>
               <LocaleSwitcher />
+            </NavbarItem>
+            <NavbarItem>
+              <Logout />
             </NavbarItem>
           </ul>
         </NavbarItem>
