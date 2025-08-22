@@ -13,7 +13,7 @@ import {
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
 import { type Selection } from "@heroui/react";
-import Calc from "../organism/calc";
+import Calc from "../organism/loan-calc";
 import IbanCalculator from "../organism/iban-calculator";
 import { toast } from "sonner";
 import BranchLocationMenu from "../organism/branch-menu";
