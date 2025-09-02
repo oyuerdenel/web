@@ -118,11 +118,20 @@
       "months": "Months",
       "years": "Years",
       "monthly-payment": "Monthly payment",
+      "first-payment": "First-month payment",
+      "final-payment": "Final payment",
       "details": "Details",
       "total-interest-paid": "Total interest paid",
+      "total-payment": "Total of payments",
       "interest": "Interest",
       "principal": "Principal",
-      "balance": "Balance"
+      "balance": "Balance",
+      "start-date": "Loan start date",
+      "total": "Total",
+      "days": "Days",
+      "annuity-loan":"Annuity",
+      "principal-loan":"Principal",
+      "clear":"clear"
     },
     "exrates": {
       "exchange-rates": "Exchange Rates",

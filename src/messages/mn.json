@@ -114,12 +114,21 @@
       "annual-interest": "Жилийн хүү",
       "months": "Сар",
       "years": "Жил",
-      "monthly-payment": "Сарын төлбөр",
+      "monthly-payment": "Сарын төлөлт",
+      "first-payment": "Эхний сарын төлөлт",
+      "final-payment": "Сүүлийн сарын төлөлт",
       "details": "Дэлгэрэнгүй",
       "total-interest-paid": "Нийт төлөх хүү",
+      "total-payment": "Нийт төлбөр",
       "interest": "Хүү",
       "principal": "Үндсэн",
-      "balance": "Үлдэгдэл"
+      "balance": "Үлдэгдэл",
+      "start-date":"Зээл авах өдөр",
+      "total": "Нийт",
+      "days": "Хоног",
+      "annuity-loan":"Нийт төлөлт тэнцүү",
+      "principal-loan":"Үндсэн зээл төлөлт тэнцүү",
+      "clear":"Цэвэрлэх"
     },
     "exrates": {
       "exchange-rates": "Валютын ханш",

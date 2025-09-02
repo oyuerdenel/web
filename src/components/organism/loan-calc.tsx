@@ -1,237 +1,228 @@
-"use client"
-import {
-  Button,
-  Input,
-  Modal,
-  ModalBody,
-  ModalContent,
-  Radio,
-  RadioGroup,
-  Tab,
-} from "@heroui/react";
-import { Key, useEffect, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
-import {
-  Table,
-  TableHead,
-  TableBody,
-  TableHeader,
-  TableRow,
-  TableCell,
-} from "../ui/table";
-import { toNumber } from "@/lib/utils";
-import { LOCAL_CURR } from "@/global";
-import { Tabs } from "../ui/tabs";
+"use client";
 
-type MonthlyPayment = {
-  principal: number;
+import { Input, Radio, RadioGroup } from "@heroui/react";
+import { useMemo, useState } from "react";
+import {
+  Table, TableHead, TableBody, TableHeader, TableRow, TableCell,
+} from "../ui/table";
+import { LOCAL_CURR } from "@/global";
+import { useFormatter, useTranslations } from "next-intl";
+import { toNumber } from "@/lib/utils";
+
+type Row = {
+  idx: number;
+  days: number;
   interest: number;
+  principal: number;
+  payment: number;
   balance: number;
 };
 
-export default function LoanCalc() {
-  const t = useTranslations("global.calc");
+const fmtMoney = (n: number) =>
+  new Intl.NumberFormat("mn-MN", { maximumFractionDigits: 0 }).format(Math.round(n));
+
+const toNumberMN = (s: string) =>
+  Number((s || "").toString().replace(/\s|,/g, "") || "0");
+
+// yyyy-mm-dd (local)
+const todayISO = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+};
+
+const addMonthsKeepDay = (isoDate: string, months: number) => {
+  const d = new Date(isoDate + "T00:00:00");
+  const day = d.getUTCDate();
+  const m = d.getUTCMonth() + months;
+  const y = d.getUTCFullYear();
+  const target = new Date(Date.UTC(y, m, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  return target;
+};
+
+const daysBetweenUTC = (a: Date, b: Date) =>
+  Math.round((b.getTime() - a.getTime()) / (1000 * 60 * 60 * 24));
+
+function pmt(monthlyRate: number, nper: number, pv: number) {
+  if (monthlyRate === 0) return -(pv / nper);
+  const r = monthlyRate;
+  return -(pv * r) / (1 - Math.pow(1 + r, -nper));
+}
+
+export default function LoanCalcDaily() {
   const format = useFormatter();
+  const t = useTranslations("global.calc");
+  // ---- Inputs ----
+  const [startDate, setStartDate] = useState<string>(todayISO()); // өнөөдөр
+  const [principal, setPrincipal] = useState<string>("");         // анхны утгагүй
+  // Хүү синк
+  const [annualRate, setAnnualRate] = useState<string>("");       // %
+  const [monthlyRatePct, setMonthlyRatePct] = useState<string>(""); // %
+  // Хугацаа синк
+  const [monthsStr, setMonthsStr] = useState<string>("");         // сар
+  const [yearsStr, setYearsStr] = useState<string>("");           // жил
 
-  const [principal, setPrincipal] = useState("");
-  const [monthlyInterest, setMonthlyInterest] = useState("");
-  const [annualInterest, setAnnualInterest] = useState("");
-  const [months, setMonths] = useState("");
-  const [years, setYears] = useState("");
-  const [monthlyPayment, setMonthlyPayment] = useState("");
-  const [displayDetails, toggleDetails] = useState(false);
-  const [monthlyPayments, setMonthlyPayments] = useState(
-    [] as MonthlyPayment[]
+  const [method, setMethod] = useState<"annuity" | "equalPrincipal">("annuity");
+
+  // ---- Derived ----
+  const numP = toNumberMN(principal);
+
+  // months ← years*12 (хоосон бол 0)
+  const n = Math.max(
+    0,
+    Math.round(toNumberMN(monthsStr) || (toNumberMN(yearsStr) * 12) || 0)
   );
-  const [totalInterest, setTotalInterest] = useState(0);
 
-  const [method, setMethod] = useState<"annuityLoan" | "principalLoan">("annuityLoan");
-  useEffect(() => {
-    if (displayDetails) {
-      recomputeAll();
+  // annual% ← monthly%*12 (хоёулаа хоосон бол 0)
+  const annualPct = toNumberMN(annualRate) || (toNumberMN(monthlyRatePct) * 12);
+  const monthlyPct = toNumberMN(monthlyRatePct) || (toNumberMN(annualRate) / 12);
+
+  const dailyRate = annualPct / 100 / 365;
+  const monthlyRate = annualPct / 100 / 12;
+
+  // ---- Sync handlers ----
+  const onMonthsChange = (v: string) => {
+    setMonthsStr(v);
+    const m = toNumberMN(v);
+    if (m > 0) setYearsStr(String(m / 12));
+    if (!v) setYearsStr(""); // хоослохдоо талыг нь хоослоно
+  };
+
+  const onYearsChange = (v: string) => {
+    setYearsStr(v);
+    const y = toNumberMN(v);
+    if (y > 0) setMonthsStr(String(y * 12));
+    if (!v) setMonthsStr("");
+  };
+
+  const onAnnualChange = (v: string) => {
+    setAnnualRate(v);
+    const a = toNumberMN(v);
+    if (a >= 0) setMonthlyRatePct(a ? String(a / 12) : "");
+  };
+
+  const onMonthlyRateChange = (v: string) => {
+    setMonthlyRatePct(v);
+    const m = toNumberMN(v);
+    if (m >= 0) setAnnualRate(m ? String(m * 12) : "");
+  };
+
+  // ---- Schedule ----
+  const schedule = useMemo<Row[]>(() => {
+    if (!startDate || !numP || !annualPct || !n) return [];
+
+    const rows: Row[] = [];
+    let balance = numP;
+    let prevDate = addMonthsKeepDay(startDate, 0);
+
+    const annuityPayment = Math.round(-pmt(monthlyRate, n, numP));
+    const rawFixedPrincipal = n ? numP / n : 0;
+
+    for (let i = 1; i <= n; i++) {
+      const due = addMonthsKeepDay(startDate, i);
+      const days = Math.max(1, daysBetweenUTC(prevDate, due));
+      const interest = Math.round(balance * dailyRate * days);
+
+      let principalPart = 0;
+      let payment = 0;
+
+      if (method === "annuity") {
+        if (i < n) {
+          payment = annuityPayment;
+          principalPart = Math.max(0, payment - interest);
+        } else {
+          principalPart = balance;
+          payment = principalPart + interest;
+        }
+      } else {
+        principalPart = i < n ? Math.round(rawFixedPrincipal) : balance;
+        principalPart = Math.min(principalPart, balance);
+        payment = principalPart + interest;
+      }
+
+      const nextBalance = Math.max(0, balance - principalPart);
+
+      rows.push({ idx: i, days, interest, principal: principalPart, payment, balance: nextBalance });
+
+      balance = nextBalance;
+      prevDate = due;
     }
-    // eslint-disable-next-line
-  }, [displayDetails, method, principal, annualInterest, years, months]);
+    return rows;
+  }, [startDate, numP, annualPct, n, method, dailyRate, monthlyRate]);
 
-  const handleSetMonthlyPayment = (value: number) => {
-    setMonthlyPayment("" + value);
-    setTotalInterest(0);
-  };
+   const totals = useMemo(() => {
+    let ti = 0, tp = 0, tpay = 0;
+    schedule.forEach(r => { ti += r.interest; tp += r.principal; tpay += r.payment; });
+    return { ti, tp, tpay };
+  }, [schedule]);
 
-  const handleYearlyInterestChange = (value: string) => {
-    const _annual = isNaN(toNumber(value)) ? 0 : toNumber(value);
-    setAnnualInterest(value);
-    setMonthlyInterest("" + _annual / 12);
-    recomputeAll(principal, value, years, method);
-  };
+  // Аннуитын сарын тогтмол, Үндсэн тэнцүүний эхний/сүүлийн сарын төлбөр
+  const annuityMonthlyRaw = numP && annualPct && n ? Math.round(-pmt(monthlyRate, n, numP)) : 0;
+  const firstPayment  = schedule.length ? schedule[0].payment : 0;
+  const lastPayment   = schedule.length ? schedule[schedule.length - 1].payment : 0;
+  const displayValue =
+    method === "annuity"
+      ? (annuityMonthlyRaw ? fmtMoney(annuityMonthlyRaw) : "")
+      : (firstPayment ? fmtMoney(firstPayment) : "");
 
-  const handleMonthlyInterestChange = (value: string) => {
-    const _monthly = isNaN(toNumber(value)) ? 0 : toNumber(value);
-    setAnnualInterest("" + _monthly * 12);
-    setMonthlyInterest(value);
-    recomputeAll(principal, "" + (_monthly * 12), years, method);
-  };
-
-  const handleMonthsChange = (value: string) => {
-    const _months = isNaN(toNumber(value)) ? 0 : toNumber(value);
-    setMonths(value);
-    setYears("" + _months / 12);
-    recomputeAll(principal, annualInterest, "" + (_months / 12), method);
-  };
-
-  const handleYearsChange = (value: string) => {
-    const _years = isNaN(toNumber(value)) ? 0 : toNumber(value);
-    setMonths("" + _years * 12);
-    setYears(value);
-    recomputeAll(principal, annualInterest, value, method);
-  };
-
-  const handleMonthlyPaymentChange = (value: string) => {
-    const _monthly = isNaN(toNumber(value)) ? 0 : toNumber(value);
-    handleSetMonthlyPayment(_monthly);
-
-    if (method === "annuityLoan") {
-      const { years, months } = calculateLoanDuration(
-        toNumber(principal),
-        _monthly,
-        toNumber(annualInterest)
-      );
-      setYears("" + years);
-      setMonths("" + months);
-    }
-    // For principalLoan, we don't reverse-calc; the field is just display/override.
-  };
-  function buildAnnuitySchedule(principal: number, monthlyRate: number, months: number) {
-    const mp = calculateMonthlyPayment(principal, monthlyRate * 12 * 100, months / 12); // reuse your function signature
-    let balance = principal;
-    let totalInterestPaid = 0;
-    const payments: MonthlyPayment[] = [];
-    for (let i = 0; i < months; i++) {
-      const interest = balance * monthlyRate;
-      const principalPart = mp - interest;
-      payments.push({ principal: principalPart, interest, balance });
-      balance = Math.max(0, balance - principalPart);
-      totalInterestPaid += interest;
-    }
-    return { payments, totalInterestPaid, representativeMonthlyPayment: mp };
-  }
-
-  function buildPrincipalSchedule(principal: number, monthlyRate: number, months: number) {
-    if (months <= 0) return { payments: [], totalInterestPaid: 0, representativeMonthlyPayment: 0 };
-
-    const fixedPrincipal = principal / months;
-    let balance = principal;
-    let totalInterestPaid = 0;
-    const payments: MonthlyPayment[] = [];
-
-    for (let i = 0; i < months; i++) {
-      const interest = balance * monthlyRate;
-      const monthlyPayment = fixedPrincipal + interest; // declines over time
-      payments.push({ principal: fixedPrincipal, interest, balance });
-      balance = Math.max(0, balance - fixedPrincipal);
-      totalInterestPaid += interest;
-    }
-
-    // For display in your single “Monthly payment” input, show month 1 (highest).
-    const firstMonthPayment = payments.length
-      ? payments[0].principal + payments[0].interest
-      : 0;
-
-    return {
-      payments,
-      totalInterestPaid,
-      representativeMonthlyPayment: firstMonthPayment,
-    };
-  }
-  function recomputeAll(
-    principalStr = principal,
-    annualStr = annualInterest,
-    yearsStr = years,
-    methodSel = method
-  ) {
-    const P = toNumber(principalStr) || 0;
-    const y = toNumber(yearsStr) || 0;
-    const m = Math.round((toNumber(months) || (y * 12)) ?? 0);
-    const annual = toNumber(annualStr) || 0;
-    const monthlyRate = annual / 100 / 12;
-    const n = m || Math.round(y * 12);
-
-    if (!P || !n || !isFinite(monthlyRate)) {
-      setMonthlyPayments([]);
-      setTotalInterest(0);
-      setMonthlyPayment("");
-      return;
-    }
-
-    const { payments, totalInterestPaid, representativeMonthlyPayment } =
-      methodSel === "principalLoan"
-        ? buildPrincipalSchedule(P, monthlyRate, n)
-        : buildAnnuitySchedule(P, monthlyRate, n);
-
-    setMonthlyPayments(payments);
-    setTotalInterest(totalInterestPaid);
-    // keep your single field meaningful:
-    handleSetMonthlyPayment(representativeMonthlyPayment);
-  }
-  const handlePrincipalChange = (value: string) => {
-    setPrincipal(value);
-    recomputeAll(value, annualInterest, years, method);
-  };
+  // Үндсэн тэнцүү үед тайлбар (range)
+  const displayHint =
+    method === "equalPrincipal" && firstPayment && lastPayment
+      ? `${t("final-payment")} ${fmtMoney(lastPayment)}`
+      : undefined;
 
   return (
-    <div className="gap-2 flex flex-col">
+    <div className="flex flex-col gap-3">
       <RadioGroup
         orientation="horizontal"
-        onValueChange={(v) => {
-          const m = v as "annuityLoan" | "principalLoan";
-          setMethod(m);
-          recomputeAll(principal, annualInterest, years, m);
-        }}
-        classNames={{ wrapper: "bg-content2 rounded-lg p-sm flex flex-row gap-sm" }}
+        value={method}
+        onValueChange={(v) => setMethod(v as any)}
+        classNames={{ wrapper: "bg-content2 rounded-lg p-sm inline-flex gap-sm w-fit" }}
       >
-        <Radio value="annuityLoan" className="py-sm px-lg m-0">
-          {t("AnnuityLoan")}
-        </Radio>
-        <Radio value="principalLoan" className="py-sm px-lg m-0">
-          {t("PrincipalLoan")}
-        </Radio>
+        <Radio value="annuity">{t("annuity-loan")}</Radio>
+        <Radio value="equalPrincipal">{t("principal-loan")}</Radio>
       </RadioGroup>
-      <Input
-        label={t("loan-amount")}
-        value={
-          format.number(toNumber(principal), { maximumFractionDigits: 2 }) +
-          (principal.endsWith(".") ? "." : "")
-        }
-        onValueChange={handlePrincipalChange}
-        endContent={
-          <div className="pointer-events-none flex items-center">
-            <span className="text-default-400 text-small">{LOCAL_CURR}</span>
-          </div>
-        }
-      />
-      <div className="flex-row flex gap-2">
+      <div className="flex gap-2">
+        <Input
+          label={t("loan-amount")}
+          value={
+            format.number(toNumber(principal), { maximumFractionDigits: 2 }) +
+            (principal.endsWith(".") ? "." : "")
+          }
+          onValueChange={setPrincipal}
+          endContent={<span className="text-default-400 text-small">{LOCAL_CURR}</span>}
+        />
+
+        <Input
+          label="Зээл авах өдөр"
+          type="date"
+          value={startDate}
+          onValueChange={setStartDate}
+        />
+      </div>
+      <div className="flex gap-2">
         <Input
           label={t("monthly-interest")}
           value={
-            format.number(toNumber(monthlyInterest), {
+            format.number(toNumber(monthlyRatePct), {
               maximumFractionDigits: 2,
-            }) + (monthlyInterest.endsWith(".") ? "." : "")
+            }) + (monthlyRatePct.endsWith(".") ? "." : "")
           }
-          onValueChange={handleMonthlyInterestChange}
-          endContent={
-            <div className="pointer-events-none flex items-center">
-              <span className="text-default-400 text-small">%</span>
-            </div>
-          }
+          onValueChange={onMonthlyRateChange}
+          endContent={<span className="text-default-400 text-small">%</span>}
         />
         <Input
           label={t("annual-interest")}
           value={
-            format.number(toNumber(annualInterest), {
+            format.number(toNumber(annualRate), {
               maximumFractionDigits: 2,
-            }) + (annualInterest.endsWith(".") ? "." : "")
+            }) + (annualRate.endsWith(".") ? "." : "")
           }
-          onValueChange={handleYearlyInterestChange}
+          onValueChange={onAnnualChange}
           endContent={
             <div className="pointer-events-none flex items-center">
               <span className="text-default-400 text-small">%</span>
@@ -239,134 +230,86 @@ export default function LoanCalc() {
           }
         />
       </div>
-      <div className="flex-row flex gap-2">
+      <div className="flex gap-2">
         <Input
           label={t("months")}
-          value={isFinite(toNumber(months)) ? months : ""}
-          onValueChange={handleMonthsChange}
-        />
+          value={isFinite(toNumber(monthsStr)) ? monthsStr : ""}
+          onValueChange={onMonthsChange} />
         <Input
           label={t("years")}
           value={
-            isFinite(toNumber(years))
-              ? format.number(toNumber(years), { maximumFractionDigits: 2 })
+            isFinite(toNumber(yearsStr))
+              ? format.number(toNumber(yearsStr), { maximumFractionDigits: 2 })
               : ""
           }
-          onValueChange={handleYearsChange}
-        />
+          onValueChange={onYearsChange}  />
       </div>
-      <div>
-        <Input
-          label={t("monthly-payment")}
-          value={
-            isNaN(toNumber(monthlyPayment))
-              ? ""
-              : format.number(toNumber(monthlyPayment), {
-                maximumFractionDigits: 2,
-              })
-          }
-          onValueChange={handleMonthlyPaymentChange}
-          endContent={
-            <div className="pointer-events-none flex items-center">
-              <span className="text-default-400 text-small">{LOCAL_CURR}</span>
+      <div className="flex gap-2">
+        <div className="basis-1/2">
+          <Input
+            isReadOnly
+            label={
+              method === "annuity"
+                ? t("monthly-payment")
+                : t("first-payment")
+            }
+            value={displayValue as any}
+            description={displayHint}
+            endContent={<span className="text-default-400 text-small">₮</span>}
+          />
+        </div>
+        {
+          !!schedule.length && (
+            <div className="flex gap-2 basis-1/2">
+              <Input
+                isReadOnly
+                label={t("total-interest-paid")}
+                value={fmtMoney(totals.ti)}
+              />
+              <Input
+                isReadOnly
+                label={t("total-payment")}
+                value={fmtMoney(totals.tpay)}
+              />
             </div>
-          }
-        />
-        <Button
-          onPress={() => {
-            toggleDetails(true);
-          }}
-        >
-          {t("details")}
-        </Button>
+          )
+        }
       </div>
-      <Modal
-        isOpen={displayDetails}
-        onOpenChange={toggleDetails}
-        backdrop="opaque"
-        scrollBehavior="outside"
-      >
-        <ModalContent>
-          <ModalBody>
-            <div>
-              {t("total-interest-paid")}:{" "}
-              {format.number(totalInterest, { maximumFractionDigits: 0 })}
-            </div>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-center">{t("years")}</TableHead>
-                  <TableHead className="text-center">{t("months")}</TableHead>
-                  <TableHead className="text-end">{t("interest")}</TableHead>
-                  <TableHead className="text-end">{t("principal")}</TableHead>
-                  <TableHead className="text-end">{t("balance")}</TableHead>
+      {!!schedule.length && (
+        <>
+          <Table className="mt-sm border-1">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-center">{t("months")}</TableHead>
+                <TableHead className="text-center">{t("days")}</TableHead>
+                <TableHead className="text-end">{t("interest")}</TableHead>
+                <TableHead className="text-end">{t("principal")}</TableHead>
+                <TableHead className="text-end">{t("total")}</TableHead>
+                <TableHead className="text-end">{t("balance")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {schedule.map((r) => (
+                <TableRow key={r.idx}>
+                  <TableCell className="text-center">{r.idx}</TableCell>
+                  <TableCell className="text-center">{r.days}</TableCell>
+                  <TableCell className="text-end">{fmtMoney(r.interest)}</TableCell>
+                  <TableCell className="text-end">{fmtMoney(r.principal)}</TableCell>
+                  <TableCell className="text-end">{fmtMoney(r.payment)}</TableCell>
+                  <TableCell className="text-end">{fmtMoney(r.balance)}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {monthlyPayments.map((p, i) => (
-                  <TableRow key={`month${i}`}>
-                    {i % 12 == 0 && (
-                      <TableCell
-                        rowSpan={
-                          toNumber(months) - i > 12 ? 12 : toNumber(months) - i
-                        }
-                      >
-                        {Math.floor(i / 12) + 1}
-                      </TableCell>
-                    )}
-                    <TableCell className="p-1 text-center">{i + 1}</TableCell>
-                    <TableCell className="p-1 text-end">
-                      {format.number(p.interest, { maximumFractionDigits: 0 })}
-                    </TableCell>
-                    <TableCell className="p-1 text-end">
-                      {format.number(p.principal, { maximumFractionDigits: 0 })}
-                    </TableCell>
-                    <TableCell className="p-1 text-end">
-                      {format.number(
-                        p.balance - p.principal < 0
-                          ? 0
-                          : p.balance - p.principal,
-                        {
-                          maximumFractionDigits: 0,
-                        }
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+              ))}
+              <TableRow>
+                <TableCell colSpan={2} className="text-right font-medium uppercase">{t("days")}</TableCell>
+                <TableCell className="text-end font-medium">{fmtMoney(totals.ti)}</TableCell>
+                <TableCell className="text-end font-medium">{fmtMoney(totals.tp)}</TableCell>
+                <TableCell className="text-end font-medium">{fmtMoney(totals.tpay)}</TableCell>
+                <TableCell />
+              </TableRow>
+            </TableBody>
+          </Table>
+        </>
+      )}
     </div>
   );
-}
-
-function calculateMonthlyPayment(principal: number, annualInterestRate: number, years: number) {
-  const numberOfPayments = Math.max(1, Math.round(years * 12));
-  if (!isFinite(numberOfPayments) || numberOfPayments <= 0) return 0;
-
-  if (annualInterestRate === 0) {
-    return principal / numberOfPayments;
-  }
-  const r = annualInterestRate / 100 / 12;
-  return (principal * r) / (1 - Math.pow(1 + r, -numberOfPayments));
-}
-
-function calculateLoanDuration(principal: number, monthlyPayment: number, annualInterestRate: number) {
-  const r = annualInterestRate / 100 / 12;
-
-  if (monthlyPayment <= 0 || principal <= 0) return { years: 0, months: 0 };
-
-  // 0% interest: n = P / A
-  if (r === 0) {
-    const n = principal / monthlyPayment;
-    return { years: n / 12, months: Math.round(n) };
-  }
-
-  // Payment must exceed monthly interest on principal
-  if (monthlyPayment <= principal * r) return { years: 0, months: 0 };
-
-  const n = Math.log(monthlyPayment / (monthlyPayment - principal * r)) / Math.log(1 + r);
-  return { years: n / 12, months: Math.round(n) };
 }

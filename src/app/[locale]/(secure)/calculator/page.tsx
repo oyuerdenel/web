@@ -22,7 +22,7 @@ export default function Page() {
           <LoanCalc />
         </Tab>
         <Tab key="saving" title={t("saving")}>
-          "saving"
+          <SavingCalc />
         </Tab>
       </Tabs>
     </div>
