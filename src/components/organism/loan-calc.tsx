@@ -1,13 +1,17 @@
 "use client";
 
-import { Input, Radio, RadioGroup } from "@heroui/react";
+import { Button, cn, Input, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Popover, PopoverContent, PopoverTrigger, Radio, RadioGroup, useDisclosure } from "@heroui/react";
 import { useMemo, useState } from "react";
 import {
   Table, TableHead, TableBody, TableHeader, TableRow, TableCell,
 } from "../ui/table";
 import { LOCAL_CURR } from "@/global";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { toNumber } from "@/lib/utils";
+import { Calendar } from "../ui/calendar";
+import { mn, enUS } from "date-fns/locale";
+import { DayPickerSingleProps } from "react-day-picker";
+
 
 type Row = {
   idx: number;
@@ -54,6 +58,13 @@ function pmt(monthlyRate: number, nper: number, pv: number) {
 }
 
 export default function LoanCalcDaily() {
+  const current_locale = useLocale();
+  var locales = mn;
+  if (current_locale == "mn") {
+    locales = mn;
+  } else {
+    locales = enUS;
+  }
   const format = useFormatter();
   const t = useTranslations("global.calc");
   // ---- Inputs ----
@@ -175,6 +186,27 @@ export default function LoanCalcDaily() {
       ? `${t("final-payment")} ${fmtMoney(lastPayment)}`
       : undefined;
 
+  // Date -> 'yyyy-mm-dd' (local)
+  const toLocalISO = (d: Date) => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  // 'yyyy-mm-dd' -> Date (local 00:00)
+  const fromLocalISO = (iso: string) => new Date(`${iso}T00:00:00`);
+  const selectedDateObj = startDate ? fromLocalISO(startDate) : undefined;
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const onDateChanged: DayPickerSingleProps["onSelect"] = (date) => {
+    if (date) {
+      setStartDate(toLocalISO(date));
+      onClose();
+    }
+  };
+  const handleModalClose = () => {
+    onClose();
+  };
   return (
     <div className="flex flex-col gap-3">
       <RadioGroup
@@ -186,8 +218,9 @@ export default function LoanCalcDaily() {
         <Radio value="annuity">{t("annuity-loan")}</Radio>
         <Radio value="equalPrincipal">{t("principal-loan")}</Radio>
       </RadioGroup>
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-row items-stretch">
         <Input
+          className="basis-1/2"
           label={t("loan-amount")}
           value={
             format.number(toNumber(principal), { maximumFractionDigits: 2 }) +
@@ -196,13 +229,88 @@ export default function LoanCalcDaily() {
           onValueChange={setPrincipal}
           endContent={<span className="text-default-400 text-small">{LOCAL_CURR}</span>}
         />
-
-        <Input
+        <Popover className="basis-1/2 bg-content2" classNames={{trigger:cn("basis-1/2")}} placement="bottom" isOpen={isOpen} onOpenChange={onOpen} onClose={handleModalClose}>
+          <PopoverTrigger>
+            <button
+              type="button"
+              onClick={onOpen}
+              className="
+                w-full h-[56px] min-h-[56px]
+                bg-content2 rounded-large px-3 py-0
+              "
+            >
+              <div className="flex flex-col text-left gap-xs">
+                <span className="text-xs text-content6">{t('start-date')}</span>
+                <span className="text-sm">{startDate}</span>
+              </div>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent>
+            {(titleProps) => (
+              <>
+                <Calendar
+                  locale={locales}
+                  mode="single"
+                  selected={selectedDateObj}
+                  showOutsideDays
+                  defaultMonth={selectedDateObj ?? new Date()}
+                  initialFocus
+                  onSelect={onDateChanged}
+                />
+                <Button variant="flat" onPress={onClose}>
+                  {t("close")}
+                </Button>
+              </>
+            )}
+          </PopoverContent>
+        </Popover>
+        {/* <div className="basis-1/2" onClick={onOpen}>
+          <Input
+            label="Зээл авах өдөр"
+            value={startDate}
+            isReadOnly
+          />
+        </div>
+        <Modal
+          isOpen={isOpen}
+          onOpenChange={onOpen}
+          onClose={handleModalClose}
+          size="md"
+          placement="top"
+          hideCloseButton
+        >
+          <ModalContent>
+            {(onClose) => (
+              <>
+                <ModalHeader className="flex flex-col gap-1">
+                  {t("select-date")}
+                </ModalHeader>
+                <ModalBody>
+                  <Calendar
+                    locale={locales}
+                    mode="single"
+                    selected={selectedDateObj}
+                    showOutsideDays
+                    defaultMonth={selectedDateObj ?? new Date()}
+                    initialFocus
+                    onSelect={onDateChanged}
+                  />
+                </ModalBody>
+                <ModalFooter>
+                  <Button variant="flat" onPress={onClose}>
+                    {t("close")}
+                  </Button>
+                </ModalFooter>
+              </>
+            )}
+          </ModalContent>
+        </Modal> */}
+        {/* <Input
           label="Зээл авах өдөр"
           type="date"
           value={startDate}
           onValueChange={setStartDate}
-        />
+        /> */}
       </div>
       <div className="flex gap-2">
         <Input
