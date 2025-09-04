@@ -109,6 +109,8 @@
       "account": "Данс"
     },
     "calc": {
+      "loan":"Зээл",
+      "saving": "Хадгаламж",
       "loan-amount": "Үндсэн зээл",
       "monthly-interest": "Сарын хүү",
       "annual-interest": "Жилийн хүү",
@@ -128,6 +130,11 @@
       "days": "Хоног",
       "annuity-loan":"Нийт төлөлт тэнцүү",
       "principal-loan":"Үндсэн зээл төлөлт тэнцүү",
+      "simple-saving":"Энгийн",
+      "compound-saving":"Хүүгээс хүү",
+      "initial-deposit":"Эхний орлого",
+      "monthly-contribution":"Сар бүр нэмэх дүн",
+      "contribution":"Нийт орлого",
       "clear":"Цэвэрлэх"
     },
     "exrates": {

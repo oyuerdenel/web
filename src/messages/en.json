@@ -112,6 +112,8 @@
       "account": "Account"
     },
     "calc": {
+      "loan":"Loan",
+      "saving": "Saving",
       "loan-amount": "Loan amount",
       "monthly-interest": "Monthly interest",
       "annual-interest": "Annual interest",
@@ -131,6 +133,11 @@
       "days": "Days",
       "annuity-loan":"Annuity",
       "principal-loan":"Principal",
+      "simple-saving":"Simple",
+      "compound-saving":"Compound",
+      "initial-deposit":"Initial deposit",
+      "monthly-contribution":"Monthly contribution",
+      "contribution":"Contribution",
       "clear":"clear"
     },
     "exrates": {

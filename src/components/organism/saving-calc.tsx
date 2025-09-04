@@ -2,17 +2,16 @@
 
 import {
   Button,
+  cn,
   Input,
-  Modal,
-  ModalBody,
-  ModalContent,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Radio,
   RadioGroup,
-  Select,
-  SelectItem,
+  useDisclosure,
 } from "@heroui/react";
 import { useMemo, useState } from "react";
-import { useFormatter, useTranslations } from "next-intl";
 import {
   Table,
   TableHead,
@@ -21,303 +20,402 @@ import {
   TableRow,
   TableCell,
 } from "../ui/table";
-import { toNumber } from "@/lib/utils";
 import { LOCAL_CURR } from "@/global";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { toNumber } from "@/lib/utils";
+import { Calendar } from "../ui/calendar";
+import { mn, enUS } from "date-fns/locale";
+import { DayPickerSingleProps } from "react-day-picker";
 
+/** --------- Туслах төрлүүд --------- */
 type Row = {
-  period: number;       // 1..N months
-  contribution: number; // сарын нэмэгдэл
-  interest: number;     // тухайн сарын хүү (rounded)
-  balance: number;      // сарын эцсийн үлдэгдэл (rounded)
+  idx: number;
+  days: number;
+  interest: number;
+  contribution: number;
+  balance: number;
 };
 
-const COMPOUND_OPTIONS = [
-  { key: "12", label: "Monthly (12)" },
-  { key: "4", label: "Quarterly (4)" },
-  { key: "2", label: "Semiannual (2)" },
-  { key: "1", label: "Annual (1)" },
-] as const;
+/** --------- Туслах функцууд --------- */
+const fmtMoney = (n: number) =>
+  new Intl.NumberFormat("mn-MN", { maximumFractionDigits: 0 }).format(
+    Math.round(n)
+  );
 
-type Mode = "simple" | "compound"; // Энгийн vs Хүүнээс-хүү
+const toNumberMN = (s: string) =>
+  Number((s || "").toString().replace(/\s|,/g, "") || "0");
 
-export default function SavingCalc() {
-  const t = useTranslations("global.saving");
+// yyyy-mm-dd (local)
+const todayISO = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${dd}`;
+};
+
+const addMonthsKeepDay = (isoDate: string, months: number) => {
+  const d = new Date(isoDate + "T00:00:00");
+  const day = d.getUTCDate();
+  const m = d.getUTCMonth() + months;
+  const y = d.getUTCFullYear();
+  const target = new Date(Date.UTC(y, m, 1));
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)
+  ).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  // Local date руу хөрвүүлж буцаана
+  return new Date(
+    target.getUTCFullYear(),
+    target.getUTCMonth(),
+    target.getUTCDate()
+  );
+};
+
+const daysBetweenUTC = (a: Date, b: Date) =>
+  Math.round((b.getTime() - a.getTime()) / (1000 * 60 * 60 * 24));
+
+/** --------- Компонент --------- */
+export default function SavingCalc({ sidebar = false }: { sidebar?: boolean }) {
+  const current_locale = useLocale();
+  const locales = current_locale === "mn" ? mn : enUS;
   const format = useFormatter();
+  const t = useTranslations("global.calc");
 
-  // Оролтууд
-  const [initial, setInitial] = useState("");
-  const [monthly, setMonthly] = useState("");
-  const [annualRate, setAnnualRate] = useState("");
-  const [years, setYears] = useState("");
-  const [compPerYear, setCompPerYear] =
-    useState<"12" | "4" | "2" | "1">("12");
+  // ---- Орцууд ----
+  const [startDate, setStartDate] = useState<string>(todayISO());
+  const [initialDeposit, setInitialDeposit] = useState<string>("");
+  const [monthlyContribution, setMonthlyContribution] = useState<string>("");
 
-  // Горим: "simple" (Энгийн) эсвэл "compound" (Хүүнээс-хүү)
-  const [mode, setMode] = useState<Mode>("simple");
+  // Хүү синк
+  const [annualRate, setAnnualRate] = useState<string>(""); // %
+  const [monthlyRatePct, setMonthlyRatePct] = useState<string>(""); // %
 
-  // Дэлгэрэнгүй
-  const [showDetails, setShowDetails] = useState(false);
+  // Хугацаа синк
+  const [monthsStr, setMonthsStr] = useState<string>("");
+  const [yearsStr, setYearsStr] = useState<string>("");
 
-  // Parse
-  const P0 = toNumber(initial) || 0;
-  const PMT = toNumber(monthly) || 0;
-  const rAnnual = (toNumber(annualRate) || 0) / 100;
-  const Y = toNumber(years) || 0;
-  const n = Number(compPerYear);
-  const totalMonths = Math.max(0, Math.round(Y * 12));
+  // Режим: simple | compound
+  const [method, setMethod] = useState<"simple" | "compound">("simple");
 
-  // Туслах
-  const r0 = (x: number) => Math.round(x);                     // ₮-д дугуйлалт (хүснэгт)
-  const roundToK = (x: number) => Math.round(x / 1000) * 1000; // мянгад
+  // ---- Derived ----
+  const numInitial = toNumberMN(initialDeposit);
+  const numMonthly = toNumberMN(monthlyContribution);
 
-  // COMPOUND горимын сараар үр дүнтэй хүү:
-  // r_month = (1 + rAnnual / n)^(n/12) - 1
-  const rMonth = useMemo(() => {
-    if (rAnnual <= 0) return 0;
-    return Math.pow(1 + rAnnual / n, n / 12) - 1;
-  }, [rAnnual, n]);
+  const n = Math.max(
+    0,
+    Math.round(toNumberMN(monthsStr) || toNumberMN(yearsStr) * 12 || 0)
+  );
 
-  // ---------------- ЭНГИЙН (Simple, хүүгээс хүү бодохгүй) ----------------
-  // Топлайн (алгебр): Interest = P0*r + PMT*r*((M-1)*M)/(2*12), PMT сар бүрийн төгсгөлд орно
-  const simpleTopline = useMemo(() => {
-    const M = totalMonths;
-    const contributed = P0 + PMT * M;
-    if (M <= 0 || rAnnual <= 0) {
-      return { contributed, interest: 0, final: contributed };
-    }
-    const interestP0 = P0 * rAnnual;
-    const monthsEarnedStream = (M * (M - 1)) / 2; // 11+10+...+0
-    const interestPMT = PMT * rAnnual * (monthsEarnedStream / 12);
-    const interest = interestP0 + interestPMT;
-    const final = contributed + interest;
-    return { contributed, interest, final };
-  }, [P0, PMT, rAnnual, totalMonths]);
+  const annualPct = toNumberMN(annualRate) || toNumberMN(monthlyRatePct) * 12;
+  const monthlyPct = toNumberMN(monthlyRatePct) || toNumberMN(annualRate) / 12;
 
-  // Simple горимын хүснэгт: сар бүрийн хүү = (P0 + PMT*(m-1)) * (rAnnual/12)
-  const simpleSchedule = useMemo(() => {
-    const M = totalMonths;
-    const out: Row[] = [];
-    if (M === 0) return { rows: out, totals: { contributed: P0, interest: 0, final: P0 } };
+  const dailyRate = annualPct / 100 / 365;
 
-    let balance = r0(P0);
-    let totalContrib = r0(P0);
-    let totalInt = 0;
+  // ---- Sync handlers ----
+  const onMonthsChange = (v: string) => {
+    setMonthsStr(v);
+    const m = toNumberMN(v);
+    if (m > 0) setYearsStr(String(m / 12));
+    if (!v) setYearsStr("");
+  };
+  const onYearsChange = (v: string) => {
+    setYearsStr(v);
+    const y = toNumberMN(v);
+    if (y > 0) setMonthsStr(String(y * 12));
+    if (!v) setMonthsStr("");
+  };
+  const onAnnualChange = (v: string) => {
+    setAnnualRate(v);
+    const a = toNumberMN(v);
+    if (a >= 0) setMonthlyRatePct(a ? String(a / 12) : "");
+  };
+  const onMonthlyRateChange = (v: string) => {
+    setMonthlyRatePct(v);
+    const m = toNumberMN(v);
+    if (m >= 0) setAnnualRate(m ? String(m * 12) : "");
+  };
 
-    for (let m = 1; m <= M; m++) {
-      const base = P0 + PMT * (m - 1);            // хүү дээр “хүү хуримтлуулахгүй”
-      const interest = r0(base * (rAnnual / 12)); // тухайн сарын хүү
-      balance = r0(balance + interest);           // балансаа хүүгээр өсгөнө (үзүүлэхийн тулд)
-      totalInt = r0(totalInt + interest);
+  // ---- Schedule ----
+  const schedule = useMemo<Row[]>(() => {
+    if (!startDate || !annualPct || !n) return [];
 
-      if (PMT > 0) {
-        balance = r0(balance + PMT);              // сарын төгсгөлд PMT нэмнэ
-        totalContrib = r0(totalContrib + PMT);
+    const rows: Row[] = [];
+
+    let principalBalance = numInitial; // зөвхөн хийсэн орлого (simple-д хүү бодох суурь)
+    let totalBalance = numInitial; // нийт үлдэгдэл (compound-д хүү нэмж өсгөнө)
+    let prevDate = addMonthsKeepDay(startDate, 0);
+
+    for (let i = 1; i <= n; i++) {
+      const due = addMonthsKeepDay(startDate, i);
+      const days = Math.max(1, daysBetweenUTC(prevDate, due));
+
+      // Хүүд тооцох суурь:
+      const base = method === "compound" ? totalBalance : principalBalance;
+
+      // Хонгийн хүү (сар бүрийн цикл)
+      const interest = Math.round(base * dailyRate * days);
+
+      // Эхлээд тухайн сарын хүүг бодоод:
+      if (method === "compound") {
+        totalBalance += interest; // хүүгээ нэмж нийлмэл болгоно
       }
+      // Сарын тогтмол орлого due өдөр орно (дарах сар хүртэл хүү бодолтод оролцоно)
+      principalBalance += numMonthly;
+      totalBalance += numMonthly;
 
-      out.push({
-        period: m,
-        contribution: PMT,
+      rows.push({
+        idx: i,
+        days,
         interest,
-        balance,
+        contribution: numMonthly,
+        balance: method === "compound" ? totalBalance : principalBalance,
       });
-    }
-    const final = r0(totalContrib + totalInt);
-    return { rows: out, totals: { contributed: totalContrib, interest: totalInt, final } };
-  }, [P0, PMT, rAnnual, totalMonths]);
 
-  // ---------------- ХҮҮНЭЭС ХҮҮ (Compound) ----------------
-  const compoundSchedule = useMemo(() => {
-    const M = totalMonths;
-    const out: Row[] = [];
-    if (M === 0) return { rows: out, totals: { contributed: P0, interest: 0, final: P0 } };
-
-    let balance = r0(P0);
-    let totalContrib = r0(P0);
-    let totalInt = 0;
-
-    for (let m = 1; m <= M; m++) {
-      const interest = r0(balance * rMonth);  // хүүгээс хүү
-      balance = r0(balance + interest);
-      totalInt = r0(totalInt + interest);
-
-      if (PMT > 0) {
-        balance = r0(balance + PMT);          // сарын төгсгөлд PMT орно
-        totalContrib = r0(totalContrib + PMT);
-      }
-
-      out.push({
-        period: m,
-        contribution: PMT,
-        interest,
-        balance,
-      });
+      prevDate = due;
     }
 
-    return { rows: out, totals: { contributed: totalContrib, interest: totalInt, final: balance } };
-  }, [P0, PMT, rMonth, totalMonths]);
+    return rows;
+  }, [startDate, numInitial, numMonthly, annualPct, n, method, dailyRate]);
 
-  // Идэвхтэй горим
-  const active = mode === "simple" ? simpleSchedule : compoundSchedule;
+  const totals = useMemo(() => {
+    let ti = 0,
+      tc = numInitial,
+      fb = method === "compound" ? numInitial : numInitial;
+    schedule.forEach((r) => {
+      ti += r.interest;
+      tc += r.contribution;
+      fb = r.balance;
+    });
+    const finalBalance = method === "compound" ? fb : tc + ti;
+    return { ti, tc, finalBalance };
+  }, [schedule, numInitial, method]);
 
-  // Толгой дүн (тавиулт)
-  const contributedExact = active.totals.contributed;
-  const interestExact = mode === "simple" ? simpleTopline.interest : active.totals.interest;
-  const finalExact = mode === "simple" ? simpleTopline.final : active.totals.final;
+  // Тайлбар/харагдацад хэрэгтэй жижиг тоонууд
+  const firstMonthInterest = schedule.length ? schedule[0].interest : 0;
 
-  // Банкинд харуулах тойм: мянгад ойрлуулж харуулъя
-  const interestRoundedK = roundToK(interestExact);
-  const finalRoundedK = roundToK(finalExact);
-
+  // Date helpers
+  const toLocalISO = (d: Date) => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+  const fromLocalISO = (iso: string) => new Date(`${iso}T00:00:00`);
+  const selectedDateObj = startDate ? fromLocalISO(startDate) : undefined;
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const onDateChanged: DayPickerSingleProps["onSelect"] = (date) => {
+    if (date) {
+      setStartDate(toLocalISO(date));
+      onClose();
+    }
+  };
+  const handleModalClose = () => onClose();
   return (
-    <div className="gap-3 flex flex-col">
-
-      {/* Горимын сонголт — “Энгийн” / “Хүүнээс хүү” */}
+    <div className="flex flex-col gap-3">
       <RadioGroup
         orientation="horizontal"
-        value={mode}
-        onValueChange={(v) => setMode(v as Mode)}
-        classNames={{ wrapper: "bg-content2 rounded-lg p-sm flex flex-row gap-sm" }}
-        label="Тооцоо хийх горим"
+        value={method}
+        onValueChange={(v) => setMethod(v as any)}
+        classNames={{
+          wrapper: "bg-content2 rounded-lg p-sm inline-flex gap-sm w-fit",
+        }}
       >
-        <div className="flex gap-4">
-          <Radio value="simple">Энгийн тооцоолуур</Radio>
-          <Radio value="compound">Хүүнээс хүү тооцох тооцоолуур</Radio>
-        </div>
+        <Radio value="simple">
+          {t("simple-saving") /* Энгийн тооцоолуур */}
+        </Radio>
+        <Radio value="compound">{t("compound-saving") /* Хүүнээс хүү */}</Radio>
       </RadioGroup>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div className="flex gap-2 flex-row items-stretch">
         <Input
-          label={t("initial")}
+          className="basis-1/2"
+          label={t("initial-deposit")}
           value={
-            format.number(toNumber(initial), { maximumFractionDigits: 2 }) +
-            (initial.endsWith(".") ? "." : "")
+            format.number(toNumber(initialDeposit), {
+              maximumFractionDigits: 2,
+            }) + (initialDeposit.endsWith(".") ? "." : "")
           }
-          onValueChange={setInitial}
-          endContent={<div className="pointer-events-none flex items-center">
+          onValueChange={setInitialDeposit}
+          endContent={
             <span className="text-default-400 text-small">{LOCAL_CURR}</span>
-          </div>}
+          }
+        />
+        <Popover
+          className="basis-1/2 bg-content2"
+          classNames={{ trigger: cn("basis-1/2") }}
+          placement="bottom"
+          isOpen={isOpen}
+          onOpenChange={onOpen}
+          onClose={handleModalClose}
+        >
+          <PopoverTrigger>
+            <button
+              type="button"
+              onClick={onOpen}
+              className="w-full h-[56px] min-h-[56px] bg-content2 rounded-large px-3 py-0"
+            >
+              <div className="flex flex-col text-left gap-xs">
+                <span className="text-xs text-content6">{t("start-date")}</span>
+                <span className="text-sm">{startDate}</span>
+              </div>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent>
+            <>
+              <Calendar
+                locale={locales}
+                mode="single"
+                selected={selectedDateObj}
+                showOutsideDays
+                defaultMonth={selectedDateObj ?? new Date()}
+                initialFocus
+                onSelect={onDateChanged}
+              />
+              <Button variant="flat" onPress={onClose}>
+                {t("close")}
+              </Button>
+            </>
+          </PopoverContent>
+        </Popover>
+      </div>
+      <div className="flex gap-2">
+        <Input
+          label={t("monthly-interest")}
+          value={
+            format.number(toNumber(monthlyRatePct), {
+              maximumFractionDigits: 2,
+            }) + (monthlyRatePct.endsWith(".") ? "." : "")
+          }
+          onValueChange={onMonthlyRateChange}
+          endContent={<span className="text-default-400 text-small">%</span>}
         />
         <Input
-          label={t("monthly-contrib")}
-          value={
-            format.number(toNumber(monthly), { maximumFractionDigits: 2 }) +
-            (monthly.endsWith(".") ? "." : "")
-          }
-          onValueChange={setMonthly}
-          endContent={<div className="pointer-events-none flex items-center">
-            <span className="text-default-400 text-small">{LOCAL_CURR}</span>
-          </div>}
-        />
-        <Input
-          label={t("annual-rate")}
+          label={t("annual-interest")}
           value={
             format.number(toNumber(annualRate), { maximumFractionDigits: 2 }) +
             (annualRate.endsWith(".") ? "." : "")
           }
-          onValueChange={setAnnualRate}
-          endContent={<div className="pointer-events-none flex items-center">
-            <span className="text-default-400 text-small">%</span>
-          </div>}
+          onValueChange={onAnnualChange}
+          endContent={<span className="text-default-400 text-small">%</span>}
+        />
+      </div>
+      <div className="flex gap-2">
+        <Input
+          label={t("months")}
+          value={isFinite(toNumber(monthsStr)) ? monthsStr : ""}
+          onValueChange={onMonthsChange}
         />
         <Input
           label={t("years")}
           value={
-            Number.isFinite(toNumber(years))
-              ? format.number(toNumber(years), { maximumFractionDigits: 2 })
+            isFinite(toNumber(yearsStr))
+              ? format.number(toNumber(yearsStr), { maximumFractionDigits: 2 })
               : ""
           }
-          onValueChange={setYears}
+          onValueChange={onYearsChange}
         />
-        <Select
-          label={t("compounding")}
-          selectedKeys={[compPerYear]}
-          isDisabled={mode === "simple"} // энгийн үед comp сонголт хэрэггүй
-          onSelectionChange={(k) => {
-            const val = Array.from(k as Set<string>)[0] as "12" | "4" | "2" | "1";
-            setCompPerYear(val);
-          }}
-        >
-          {COMPOUND_OPTIONS.map((o) => (
-            <SelectItem key={o.key}>{o.label}</SelectItem>
-          ))}
-        </Select>
       </div>
-
-      {/* Толгой дүн */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div className="text-sm">
-          {t("future-value")}:{" "}
-          <b>{format.number(finalExact, { maximumFractionDigits: 0 })} {LOCAL_CURR}</b>
+      <div className="flex gap-2">
+        <div className="basis-1/2">
+          <Input
+            label={t("monthly-contribution")}
+            value={
+              format.number(toNumber(monthlyContribution), {
+                maximumFractionDigits: 2,
+              }) + (monthlyContribution.endsWith(".") ? "." : "")
+            }
+            onValueChange={setMonthlyContribution}
+            endContent={
+              <span className="text-default-400 text-small">{LOCAL_CURR}</span>
+            }
+          />
         </div>
-        <Button onPress={() => setShowDetails(true)}>{t("details")}</Button>
+        {!!schedule.length && (
+          <div className="flex basis-1/2 gap-2">
+            {!sidebar && (
+              <Input
+                isReadOnly
+                label={t("contribution")}
+                value={fmtMoney(totals.tc)}
+                endContent={
+                  <span className="text-default-400 text-small">₮</span>
+                }
+              />
+            )}
+            <Input
+              isReadOnly
+              label={t("interest")}
+              value={fmtMoney(totals.ti)}
+              endContent={
+                <span className="text-default-400 text-small">₮</span>
+              }
+            />
+            <Input
+              isReadOnly
+              label={t("total")}
+              value={fmtMoney(totals.finalBalance)}
+              endContent={
+                <span className="text-default-400 text-small">₮</span>
+              }
+            />
+          </div>
+        )}
       </div>
-
-      {/* Банкинд үзүүлэх тойм (мянгад ойрлуулсан) */}
-      <div className="mt-2 p-3 rounded bg-content2 text-sm">
-        <div className="flex justify-between">
-          <span>Хуримтлуулах мөнгө</span>
-          <b>₮{format.number(contributedExact, { maximumFractionDigits: 0 })}</b>
-        </div>
-        <div className="flex justify-between">
-          <span>Хүүгийн орлого</span>
-          <b>₮{format.number(interestRoundedK, { maximumFractionDigits: 0 })}</b>
-        </div>
-        <div className="flex justify-between">
-          <span>Гүйлгээний дүн</span>
-          <b>₮{format.number(finalRoundedK, { maximumFractionDigits: 0 })}</b>
-        </div>
-      </div>
-
-      {/* Дэлгэрэнгүй хүснэгт */}
-      <Modal
-        isOpen={showDetails}
-        onOpenChange={setShowDetails}
-        backdrop="opaque"
-        scrollBehavior="outside"
-      >
-        <ModalContent>
-          <ModalBody>
-            <div className="space-y-1 text-sm">
-              <div>{t("total-contributed")}: {format.number(active.totals.contributed, { maximumFractionDigits: 0 })}</div>
-              <div>{t("total-interest")}: {format.number(
-                mode === "simple" ? simpleTopline.interest : active.totals.interest,
-                { maximumFractionDigits: 0 }
-              )}</div>
-              <div>{t("final-balance")}: <b>{format.number(
-                mode === "simple" ? simpleTopline.final : active.totals.final,
-                { maximumFractionDigits: 0 }
-              )}</b></div>
-            </div>
-
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="text-center">{t("month")}</TableHead>
-                  <TableHead className="text-end">{t("contrib")}</TableHead>
-                  <TableHead className="text-end">{t("interest")}</TableHead>
-                  <TableHead className="text-end">{t("balance")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {active.rows.map((r) => (
-                  <TableRow key={`m${r.period}`}>
-                    <TableCell className="text-center">{r.period}</TableCell>
-                    <TableCell className="text-end">
-                      {format.number(r.contribution, { maximumFractionDigits: 0 })}
+      {!!schedule.length && !sidebar && (
+        <>
+          <div className="mt-sm border-1 rounded-large overflow-hidden">
+            <div className="max-h-[50vh] overflow-auto w-full">
+              <Table className="mt-sm border-1 w-full">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="text-center">{t("months")}</TableHead>
+                    <TableHead className="text-center">{t("days")}</TableHead>
+                    <TableHead className="text-end">{t("interest")}</TableHead>
+                    <TableHead className="text-end">
+                      {t("monthly-contribution")}
+                    </TableHead>
+                    <TableHead className="text-end">{t("balance")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {schedule.map((r) => (
+                    <TableRow key={r.idx}>
+                      <TableCell className="text-center">{r.idx}</TableCell>
+                      <TableCell className="text-center">{r.days}</TableCell>
+                      <TableCell className="text-end">
+                        {fmtMoney(r.interest)}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {fmtMoney(r.contribution)}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {fmtMoney(r.balance)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  <TableRow>
+                    <TableCell
+                      colSpan={2}
+                      className="text-right font-medium uppercase"
+                    >
+                      {t("total")}
                     </TableCell>
-                    <TableCell className="text-end">
-                      {format.number(r.interest, { maximumFractionDigits: 0 })}
+                    <TableCell className="text-end font-medium">
+                      {fmtMoney(totals.ti)}
                     </TableCell>
-                    <TableCell className="text-end">
-                      {format.number(r.balance, { maximumFractionDigits: 0 })}
+                    <TableCell className="text-end font-medium">
+                      {fmtMoney(totals.tc - 0)}
+                    </TableCell>
+                    <TableCell className="text-end font-medium">
+                      {fmtMoney(totals.finalBalance)}
                     </TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </ModalBody>
-        </ModalContent>
-      </Modal>
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

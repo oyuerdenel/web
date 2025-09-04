@@ -4,19 +4,14 @@ import { ReactNode, useEffect, useState } from "react";
 import _styles from "./drawer.module.css";
 import ExchangesRates from "../organism/exrates";
 import { TbChevronLeft, TbLocation, TbCalculator } from "react-icons/tb";
-import {
-  Accordion,
-  AccordionItem,
-  Button,
-  ButtonProps
-} from "@heroui/react";
+import { Accordion, AccordionItem, Button, ButtonProps } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import BranchLocations from "../organism/locations";
 import { type Selection } from "@heroui/react";
-import Calc from "../organism/loan-calc";
 import IbanCalculator from "../organism/iban-calculator";
 import { toast } from "sonner";
 import BranchLocationMenu from "../organism/branch-menu";
+import { Calc } from "@/app/[locale]/(secure)/calculator/page";
 
 export default function Drawer({
   children,
@@ -71,8 +66,9 @@ export default function Drawer({
       }}
     >
       <div
-        className={`${_styles.drawer} ${isOpen ? _styles.open : ""
-          } drop-shadow-lg hidden sm:block`}
+        className={`${_styles.drawer} ${
+          isOpen ? _styles.open : ""
+        } drop-shadow-lg hidden sm:block`}
         style={{
           height: `calc(100vh - ${heightOffset})`,
         }}
@@ -129,7 +125,7 @@ export default function Drawer({
               aria-label={t("exrates.exchange-rates")}
               title={t("exrates.exchange-rates")}
             >
-              <ExchangesRates sidebar={true}/>
+              <ExchangesRates sidebar={true} />
             </AccordionItem>
             <AccordionItem
               key="iban"
@@ -137,10 +133,14 @@ export default function Drawer({
               title={t("iban.calculator")}
             >
               <div className="flex flex-col gap-sm">
-                <IbanCalculator onUse={(iban) => {
-                  try { navigator?.clipboard?.writeText(iban); } catch (e) { }
-                  toast.info(`${iban} ${t("copied")}`);
-                }} />
+                <IbanCalculator
+                  onUse={(iban) => {
+                    try {
+                      navigator?.clipboard?.writeText(iban);
+                    } catch (e) {}
+                    toast.info(`${iban} ${t("copied")}`);
+                  }}
+                />
               </div>
             </AccordionItem>
             <AccordionItem
@@ -152,10 +152,10 @@ export default function Drawer({
             </AccordionItem>
             <AccordionItem
               key="calc"
-              aria-label={t("loan-calc")}
-              title={t("loan-calc")}
+              aria-label={t("calculator")}
+              title={t("calculator")}
             >
-              <Calc />
+              <Calc sidebar />
             </AccordionItem>
           </Accordion>
         </div>
