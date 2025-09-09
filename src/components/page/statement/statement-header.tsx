@@ -54,7 +54,7 @@ export const TableWidth = {
   description: "text-start font-semibold",
   balance_after: "w-auto text-end font-semibold",
 };
-function Head({
+export function Head({
   className,
   colSpan,
   rowSpan,

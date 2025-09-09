@@ -47,9 +47,9 @@ export default function TransactionsTable({
                         <span className="font-semibold">{date}</span>
                       </TableCell>
                     </TableRow>
-                    {transactions.map((transaction) => (
+                    {transactions.map((transaction, index) => (
                       <TableRow
-                        className="border-b-1 border-b-content2 group"
+                        className={`${index % 2 === 0 && "bg-content1"} border-b-1 border-b-content2 group`}
                         key={transaction.jrno}
                       >
                         <TableCell
