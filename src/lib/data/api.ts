@@ -105,12 +105,13 @@ export const APIS = {
   REGISTER: { path: "/signup/createebuser", isSecure: false },
   CUSTOMER_NAME: { path: "/account/customername" },
 
-  COUNTRY: {path: "/info/countrylist", method: "GET"},
-  SWIFT_PURPOSE: {path: "/swift/purposelist", method: "GET"},
+  COUNTRY: { path: "/info/countrylist", method: "GET" },
+  SWIFT_PURPOSE: { path: "/swift/purposelist", method: "GET" },
   SWIFT_FEE: { path: "/transaction/swiftcharges" },
 
-  TRANSACTION_iNTERNATIONAL: { path: "/transaction/international"},
+  TRANSACTION_iNTERNATIONAL: { path: "/transaction/international" },
 
+  QR_CODE: { path: "/security/authenticator/qrcode" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

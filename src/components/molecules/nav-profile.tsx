@@ -24,6 +24,9 @@ export default function NavProfile({ user }: { user: User }) {
       case "changePassword":
         push("/changePassword");
         break;
+      case "googleAuthenticator":
+        push("/google-auth");
+        break;
     }
   };
 
@@ -44,6 +47,7 @@ export default function NavProfile({ user }: { user: User }) {
       </DropdownTrigger>
       <DropdownMenu aria-label="profile actions" onAction={handleAction}>
         <DropdownItem key="changePassword">{t("change-password")}</DropdownItem>
+        <DropdownItem key="googleAuthenticator">{t("google-authenticator")}</DropdownItem>
         {/* <DropdownItem key="devices" showDivider>
           {t("my-devices")}
         </DropdownItem> */}

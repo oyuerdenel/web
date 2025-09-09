@@ -501,3 +501,9 @@ export type SendMoneySwiftRequestBody = {
   rbank_code?: string;
   sub_purpose?: string;
 };
+export type QRCodeResponse = {
+  secret_key: string;
+  v_id: number;
+  qr_code: string;
+};
+
