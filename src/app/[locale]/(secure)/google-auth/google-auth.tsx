@@ -1,36 +1,52 @@
 "use client"
 
-import { fetchQR } from "@/actions/google-auth";
+import { fetchQRCode } from "@/actions/google-auth";
 import Separator from "@/components/atom/separator";
-import { response } from "@/lib/data/api.server";
-import { Payee, QRCodeResponse } from "@/lib/data/types";
+import { QRCodeResponse } from "@/lib/data/types";
 import { AuthError, processResponse } from "@/lib/utils";
-import { BogdResponse } from "@/types";
-import { Button, Image, Input } from "@heroui/react";
+import { Button, Input } from "@heroui/react";
 import { useEffect, useState } from "react";
 import QR from "./QR";
+import { toast } from "sonner";
 export default function GoogleAuth(){
     const [visible,setVisible]= useState(false)
 
     const [secretKey, setSecretKey] = useState("")
     const [qr, setQr] = useState("")
+
+    const [qr_code, setQrCode] = useState(null as QRCodeResponse | null)
     const handleOnPress = () =>{
         setVisible(true)
     }
     useEffect(()=>{
-        (fetchQR() as Promise<BogdResponse<QRCodeResponse>>)
-              .then((rsp:any) => {
-                var resp = processResponse(rsp) as QRCodeResponse;
-                setSecretKey(resp.secret_key)
-                setQr(resp.qr_code)
-                console.log("secret_key:",resp.v_id);
-              })
-              .catch((e:any) => {
-                console.log(e)
-              })
-              .finally(() => {
+        // (fetchQRCode() as Promise<BogdResponse<QRCodeResponse>>)
+        //       .then((rsp:any) => {
+        //         var resp = processResponse(rsp) as QRCodeResponse;
+        //         setSecretKey(resp.secret_key)
+        //         setQr(resp.qr_code)
+        //         console.log("secret_key:",resp.v_id);
+        //       })
+        //       .catch((e:any) => {
+        //         console.log(e)
+        //       })
+        //       .finally(() => {
 
-              });
+        //       });
+
+        fetchQRCode()
+            .then((rsp) => {
+            return Promise.resolve(processResponse(rsp));
+            })
+            .then((resp: QRCodeResponse) => {
+                setQrCode(resp);
+            })
+            .catch((e) => {
+            if (e instanceof Error) {
+                toast.error(e.message);
+            } else if (!!e) {
+                toast.error(e as string);
+            }
+            });
     },[])
     return(
         <div>
@@ -47,7 +63,7 @@ export default function GoogleAuth(){
                     </ul>
                     <div className="col-span-3">
                         <QR
-                            otpauth = {qr}
+                            qr_code = {qr_code?.qr_code}
                         />
                         <Button onPress={handleOnPress}>
                             QR code уншигдахгүй: {qr}
@@ -55,7 +71,7 @@ export default function GoogleAuth(){
                         {
                             visible &&
                             (
-                                <p>xxx-xx-xxx</p>
+                                <p>{qr_code?.secret_key}</p>
                             )
                         }
                     </div>

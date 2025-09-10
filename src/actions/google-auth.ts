@@ -1,19 +1,27 @@
 "use server";
-import { APIS, callApi } from "@/lib/data/api.server";
+import Api, { APIS, callApi } from "@/lib/data/api.server";
 import { ApiResponse, QRCodeResponse } from "@/lib/data/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 
-export async function fetchQR() {
+// export async function fetchQR() {
+//   try {
+//     const resp = (await callApi(APIS.QR_CODE, {
+//       v_type : "TXN_PWD"
+//     })) as ApiResponse<QRCodeResponse>;
+//     console.log("resp",resp)
+//     if (!resp.success) return errorResponse(new Error(resp.message));
+//     return dataResponse(resp.data) as BogdResponse<QRCodeResponse>;
+//   } catch (e) {
+//     // console.log("transaction.rsp: ", response);
+//     return errorResponse(e);
+//   }
+// }
+export const fetchQRCode = async () => {
   try {
-    const resp = (await callApi(APIS.QR_CODE, {
-      v_type : "TXN_PWD"
-    })) as ApiResponse<QRCodeResponse>;
-    console.log("resp",resp)
-    if (!resp.success) return errorResponse(new Error(resp.message));
-    return dataResponse(resp.data) as BogdResponse<QRCodeResponse>;
+    const resp = (await Api.getQRCode()) as ApiResponse<QRCodeResponse>;
+    return dataResponse(resp.data);
   } catch (e) {
-    // console.log("transaction.rsp: ", response);
     return errorResponse(e);
   }
-}
+};

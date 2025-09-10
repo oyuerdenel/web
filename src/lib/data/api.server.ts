@@ -32,6 +32,7 @@ import {
   ApiResponse,
   CustomerNameResponse,
   EtaxAssetResponse,
+  QRCodeResponse,
   SendMoneySwiftRequestBody,
   StatementRequestBody,
   StatementResponse,
@@ -135,7 +136,12 @@ const Api = {
   },
   requestTicket: (body: TicketRequestBody) => {
     return callApi(APIS.TICKET_REQUEST, body) as Promise<ApiResponse<TicketFormResponse>>;
+  },
+
+  getQRCode: () => {
+    return callApi(APIS.QR_CODE, {v_type : "TXN_PWD"}) as Promise<ApiResponse<QRCodeResponse>>;
   }
+
 };
 
 export default Api;
