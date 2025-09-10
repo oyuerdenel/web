@@ -1,8 +1,9 @@
 "use server";
 import Api, { APIS, callApi } from "@/lib/data/api.server";
-import { ApiResponse, QRCodeResponse } from "@/lib/data/types";
+import { ApiResponse, QRCodeResponse, QRRequestBody } from "@/lib/data/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
+import { id } from "date-fns/locale";
 
 // export async function fetchQR() {
 //   try {
@@ -21,6 +22,15 @@ export const fetchQRCode = async () => {
   try {
     const resp = (await Api.getQRCode()) as ApiResponse<QRCodeResponse>;
     return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+
+export const fetchQRSet = async (body: QRRequestBody) => {
+  try {
+    const resp = (await Api.getQRSet(body)) as ApiResponse<any>;
+    return resp.message;
   } catch (e) {
     return errorResponse(e);
   }

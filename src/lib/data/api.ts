@@ -112,6 +112,7 @@ export const APIS = {
   TRANSACTION_iNTERNATIONAL: { path: "/transaction/international" },
 
   QR_CODE: { path: "/security/authenticator/qrcode" },
+  QR_SET: { path: "/security/authenticator/set" },
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

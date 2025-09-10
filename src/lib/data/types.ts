@@ -507,3 +507,10 @@ export type QRCodeResponse = {
   qr_code: string;
 };
 
+export type QRRequestBody = {
+  v_id: number;
+  v_type: string;
+  v_code: string;
+};
+
+

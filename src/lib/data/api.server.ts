@@ -18,7 +18,7 @@ import {
   decryptData as nodeDecryptData,
 } from "./crypto.node";
 import { cookies, headers } from "next/headers";
-import { ApiObject } from "@/types";
+import { ApiObject, BogdResponse } from "@/types";
 import { UAParser } from "ua-parser-js";
 import {
   AuthError,
@@ -33,6 +33,7 @@ import {
   CustomerNameResponse,
   EtaxAssetResponse,
   QRCodeResponse,
+  QRRequestBody,
   SendMoneySwiftRequestBody,
   StatementRequestBody,
   StatementResponse,
@@ -140,6 +141,10 @@ const Api = {
 
   getQRCode: () => {
     return callApi(APIS.QR_CODE, {v_type : "TXN_PWD"}) as Promise<ApiResponse<QRCodeResponse>>;
+  },
+
+  getQRSet: ( body: QRRequestBody) => {
+    return callApi(APIS.QR_SET, body) as Promise<ApiResponse<any>>;
   }
 
 };
