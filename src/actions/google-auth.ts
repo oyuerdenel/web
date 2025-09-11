@@ -35,3 +35,14 @@ export const fetchQRSet = async (body: QRRequestBody) => {
     return errorResponse(e);
   }
 };
+
+export const fetQROff = async() => {
+  try{
+    const resp = (await Api.getQROff()) as ApiResponse<any>;
+    console.log("resp:::", resp)
+    return resp;
+  }
+  catch (e) {
+    return errorResponse(e);
+  }
+}

@@ -1,14 +1,16 @@
 "use client";
 
-import { fetchQRCode, fetchQRSet } from "@/actions/google-auth";
+import { fetchQRCode, fetchQRSet, fetQROff } from "@/actions/google-auth";
 import Separator from "@/components/atom/separator";
 import { QRCodeResponse, QRRequestBody } from "@/lib/data/types";
 import { AuthError, processResponse } from "@/lib/utils";
-import { Button, Input } from "@heroui/react";
 import { useEffect, useState } from "react";
 import QR from "./QR";
 import { toast } from "sonner";
 import { callApi } from "@/lib/data/api.server";
+import { Input } from "@/components/atom";
+import { Button } from "@/components/ui/button";
+import { Divider } from "@heroui/react";
 export default function GoogleAuth() {
   const [visible, setVisible] = useState(false);
 
@@ -18,6 +20,8 @@ export default function GoogleAuth() {
   const [message, setMessage] = useState("");
   const [textCode, setTextCode] = useState("");
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
+  const [offMessage, setOffMessage] = useState("" as string | undefined);
+  const [inputError, setInputError] = useState("")
 
   const [qr_code, setQrCode] = useState(null as QRCodeResponse | null);
   const handleOnPress = () => {
@@ -54,9 +58,9 @@ export default function GoogleAuth() {
         }
       });
   }, []);
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setTextCode(e.target.value);
-  };
+  // const handleChange = (value:number) => {
+  //   setTextCode(value);
+  // };
 
   const handleSubmit = async () => {
     const body: QRRequestBody = {
@@ -79,43 +83,86 @@ export default function GoogleAuth() {
       }
     }
   };
+  const handleOffSubmit = async () => {
+    try {
+      const response = await fetQROff();
+      console.log("response::", response)
+      setOffMessage(response.message)
+    } catch (e) {
+      if (e instanceof Error) {
+        setErrorMessage(e.message);
+        toast.error(e.message);
+      } else if (!!e) {
+        setErrorMessage(e as string);
+        toast.error(e as string);
+      }
+    }
+  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let v = e.target.value.replace(/\D/g, "");
+    if (v.length > 6) v = v.slice(0, 6);
+    if (v.length < 6){
+      setInputError("Оруулсан тоо 6 оронтой байх ёстой.")
+    }
+    setTextCode(v);
+  };
   return (
-    <div>
-      googleAuthentication
-      <div></div>
-      <div className="">
-        <div className="grid grid-cols-6">
-          <ul className="col-span-3">
-            <li> Google Authenticator татаж суулгах </li>
-            <li> Google Authenticator-т бүртгүүлэх </li>
-            <li> Нэвтрээд QR code уншуулах </li>
-          </ul>
-          <div className="col-span-3">
-            <QR qr_code={qr_code?.qr_code} />
-            <Button onPress={handleOnPress}>QR code уншигдахгүй: {qr}</Button>
-            {visible && <p>{qr_code?.secret_key}</p>}
+    <div className="w-[600px] flex-col justify-items-start p-lg inline-block">
+        <div className="font-semibold mb-lg">
+          Хоёр шатлалтай нэвтрэлт (2FA) идэвхижүүлэх
+        </div>
+        <div className="mb-sm w-[300px]">
+            Google Authenticator татаж суулган дараах QR кодыг уншуулна уу
+        </div>
+        <div className="border-1 p-md justify-items-center">
+          <div className="justify-items-center">
+              <QR qr_code={qr_code?.qr_code} />
+              <div>
+                <button onClick={handleOnPress} className="m-1 text-center">
+                  QR уншуулах боломжгүй юу?
+                </button>
+              </div>
           </div>
-          <Separator className="col-span-6" />
-          <div className="col-span-3">text</div>
-          <div className="col-span-3">
+
+
+          {
+            visible &&
+            <>
+              <Divider className="my-xs"/>
+              <div>Дараах түлхүүрийг оруулна уу</div>
+              <div className="m-1 text-sm">{qr_code?.secret_key}</div>
+
+            </>
+          }
+        </div>
+        <Separator className="my-xs" />
+        <div className="mb-sm w-[300px]">Апп-д гарч буй 6 оронтой кодыг оруулна уу</div>
+        <div className=" w-[300px] justify-items-center">
+          <div>
             <Input
-              isRequired
-              name="text-code"
-              label="text code оруулах"
-              onChange={handleChange}
-              value={textCode}
+                className="w-[200px]"
+                isRequired
+                type="text"
+                inputMode="numeric"
+                onChange={handleChange}
+                value={textCode}
             />
-            <Button onPress={handleSubmit}>click me</Button>
+            </div>
+            <div>
+            <Button onClick={handleSubmit} className="mt-lg w-[200px]">click me</Button>
 
             {message && <p>{message}</p>}
 
-             {!!errorMessage && (
-            <span className="text-warning">{errorMessage}</span>
-          )}
-          </div>
+            {!!errorMessage && (
+                <span className="text-warning">{errorMessage}</span>
+            )}
+            </div>
         </div>
-      </div>
-      <div></div>
+
+        {/* <div>
+        <Button onPress={handleOffSubmit}> Унтраах</Button>
+        {offMessage && <p>{offMessage}</p>}
+        </div> */}
     </div>
   );
 }

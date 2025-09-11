@@ -87,7 +87,10 @@ const Api = {
   },
 
   getCustomerName: (account_no: string) => {
-    return callApi({ path: "/account/customername" } , { account_no }) as Promise<ApiResponse<CustomerNameResponse>>
+    return callApi(
+      { path: "/account/customername" },
+      { account_no }
+    ) as Promise<ApiResponse<CustomerNameResponse>>;
   },
 
   getStatementByRange: (
@@ -106,11 +109,16 @@ const Api = {
   },
 
   getPurposeCode: (code: number) => {
-    return callApi({ path: `/swift/purposelist/${code}`, method: "GET"}, { code });
+    return callApi(
+      { path: `/swift/purposelist/${code}`, method: "GET" },
+      { code }
+    );
   },
 
   requestSwift: (body: SendMoneySwiftRequestBody) => {
-    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<ApiResponse<SendMoneySwiftResponse>> ;
+    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<
+      ApiResponse<SendMoneySwiftResponse>
+    >;
   },
 
   etax: {
@@ -136,17 +144,24 @@ const Api = {
     },
   },
   requestTicket: (body: TicketRequestBody) => {
-    return callApi(APIS.TICKET_REQUEST, body) as Promise<ApiResponse<TicketFormResponse>>;
+    return callApi(APIS.TICKET_REQUEST, body) as Promise<
+      ApiResponse<TicketFormResponse>
+    >;
   },
 
   getQRCode: () => {
-    return callApi(APIS.QR_CODE, {v_type : "TXN_PWD"}) as Promise<ApiResponse<QRCodeResponse>>;
+    return callApi(APIS.QR_CODE, { v_type: "TXN_PWD" }) as Promise<
+      ApiResponse<QRCodeResponse>
+    >;
   },
 
-  getQRSet: ( body: QRRequestBody) => {
+  getQRSet: (body: QRRequestBody) => {
     return callApi(APIS.QR_SET, body) as Promise<ApiResponse<any>>;
-  }
+  },
 
+  getQROff: () => {
+    return callApi({ path: "/security/authenticator/off" }) as Promise<ApiResponse<any>>;
+  },
 };
 
 export default Api;
@@ -182,7 +197,7 @@ export async function callApi(
   if (api.method?.toLowerCase() != "get") {
     resp = await consumeResponse(resp, api);
   }
-    // console.log("callApi.resp: ", resp);
+  // console.log("callApi.resp: ", resp);
   return resp;
 }
 
