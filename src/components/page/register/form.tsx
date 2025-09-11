@@ -123,7 +123,8 @@ export default function RegistrationForm() {
                 color="primary"
                 onPress={handleFormSubmit}
                 isLoading={loading}
-              >{t("continue")}</Button>
+              >{t("continue")}
+              </Button>
             </div>
           </div>
         </CardBody>

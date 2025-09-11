@@ -66,6 +66,7 @@ export default function Links(
       },
       {
         name: t("settings"),
+        link: "/settings",
         icon: "settings",
       },
     ],
