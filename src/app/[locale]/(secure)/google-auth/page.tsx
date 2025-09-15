@@ -9,10 +9,9 @@ import GoogleAuth from "./google-auth";
 export default async function Auth() {
   const session = await getServerSession(authOptions);
   const QRCode = withTranslationsProvider(GoogleAuth, [
-    "global",
-    "transfer",
+    "settings",
   ]);
-  if (!session) redirect("/login?callbackUrl=/transfer");
+  if (!session) redirect("/login");
   return (
     <Suspense fallback="loading...">
       <QRCode/>

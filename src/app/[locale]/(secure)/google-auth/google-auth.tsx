@@ -1,17 +1,17 @@
 "use client";
 
 import { fetchQRCode, fetchQRSet, fetQROff } from "@/actions/google-auth";
-import Separator from "@/components/atom/separator";
 import { QRCodeResponse, QRRequestBody } from "@/lib/data/types";
-import { AuthError, processResponse } from "@/lib/utils";
+import { processResponse } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import QR from "./QR";
 import { toast } from "sonner";
-import { callApi } from "@/lib/data/api.server";
 import { Input } from "@/components/atom";
 import { Button } from "@/components/ui/button";
 import { Divider } from "@heroui/react";
+import { useTranslations } from "next-intl";
 export default function GoogleAuth() {
+  const t = useTranslations("settings.google-auth");
   const [visible, setVisible] = useState(false);
 
   const [secretKey, setSecretKey] = useState("");
@@ -107,58 +107,54 @@ export default function GoogleAuth() {
     setTextCode(v);
   };
   return (
-    <div className="w-[600px] flex-col justify-items-start p-lg inline-block">
+    <div className="w-[500px] flex-col justify-items-start p-lg">
         <div className="font-semibold mb-lg">
-          Хоёр шатлалтай нэвтрэлт (2FA) идэвхижүүлэх
+          {t("google-auth")}
         </div>
-        <div className="mb-sm w-[300px]">
-            Google Authenticator татаж суулган дараах QR кодыг уншуулна уу
+        <div className="w-[400px] mb-md">
+            {t("step-one")}
         </div>
-        <div className="border-1 p-md justify-items-center">
-          <div className="justify-items-center">
-              <QR qr_code={qr_code?.qr_code} />
-              <div>
-                <button onClick={handleOnPress} className="m-1 text-center">
-                  QR уншуулах боломжгүй юу?
-                </button>
-              </div>
-          </div>
-
-
+        <div className={`w-[300px] ${!visible ? "justify-items-center" : "justify-items-start"} mb-md`}>
+          <QR qr_code={qr_code?.qr_code} />
           {
-            visible &&
-            <>
-              <Divider className="my-xs"/>
-              <div>Дараах түлхүүрийг оруулна уу</div>
-              <div className="m-1 text-sm">{qr_code?.secret_key}</div>
-
-            </>
+            !visible ?
+            <div>
+              <button onClick={handleOnPress} className="text-center text-sm">
+                {t("cant-qr")}
+              </button>
+            </div>
+            :
+            <div className="mt-sm">
+              <div className="mb-sm">{t("secret-key")}</div>
+              <div className="m-1 pl-md text-sm">{qr_code?.secret_key}</div>
+            </div>
           }
         </div>
-        <Separator className="my-xs" />
-        <div className="mb-sm w-[300px]">Апп-д гарч буй 6 оронтой кодыг оруулна уу</div>
-        <div className=" w-[300px] justify-items-center">
+        <Divider className="mb-md w-[300px]"/>
+        <div className="mb-sm w-[300px]">{t("step-two")}</div>
+        <div className="w-[300px] justify-items-center mb-md">
           <div>
             <Input
-                className="w-[200px]"
+                className="basis-2/3"
                 isRequired
                 type="text"
                 inputMode="numeric"
                 onChange={handleChange}
                 value={textCode}
             />
-            </div>
-            <div>
-            <Button onClick={handleSubmit} className="mt-lg w-[200px]">click me</Button>
-
-            {message && <p>{message}</p>}
-
-            {!!errorMessage && (
-                <span className="text-warning">{errorMessage}</span>
-            )}
-            </div>
+          </div>
         </div>
+        <Divider className="mb-md w-[300px]"/>
+        {message && <p>{message}</p>}
 
+        {!!errorMessage && (
+            <span className="text-warning">{errorMessage}</span>
+        )}
+        <div className="w-[300px] justify-items-center">
+          <div>
+            <Button onClick={handleSubmit}>Шалгах</Button>
+          </div>
+        </div>
         {/* <div>
         <Button onPress={handleOffSubmit}> Унтраах</Button>
         {offMessage && <p>{offMessage}</p>}

@@ -425,6 +425,15 @@
     "download-pdf": "PDF татах",
     "print": "Хэвлэх"
   },
+  "settings": {
+    "google-auth": {
+      "google-auth":"Setup Google Authenticator",
+      "step-one":"Google Authenticator татаж суулган дараах QR кодыг уншуулна уу.",
+      "cant-qr":"QR код уншуулах боломжгүй юу?",
+      "secret-key":"Нууц түлхүүрийг оруулах",
+      "step-two":"Апп-д гарч буй 6 оронтой кодыг оруулна уу."
+    }
+  },
   "payment": {
     "_number": "№",
     "year": "Он",

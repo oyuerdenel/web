@@ -427,6 +427,15 @@
     "download-pdf": "PDF",
     "print": "Print"
   },
+  "settings": {
+    "google-auth": {
+      "google-auth":"Google Authenticator тохируулах",
+      "step-one":"Download and install Google Authenticator. Scan a QR code.",
+      "cant-qr":"Can't scan the QR code?",
+      "secret-key":"Enter this secret instead",
+      "step-two":"Enter the 6-digit code you see in your authernticator app."
+    }
+  },
   "payment": {
     "payment": "Төлбөр",
     "tax": {

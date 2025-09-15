@@ -13,5 +13,5 @@ export default function QR({ qr_code }: { qr_code?: string }) {
       errorCorrectionLevel: "M",
     }).then(setSrc).catch(console.error);
   }, [qr_code]);
-  return src ? <Image alt="QR" src={src} width={220} height={220} /> : null;
+  return src ? <Image alt="QR" src={src} width={220} height={220} className=""/> : null;
 }
