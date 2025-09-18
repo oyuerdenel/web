@@ -31,3 +31,17 @@ export type Payment = {
   txn_jrno: number;
   cust_acc: string;
 };
+
+export type EmongoliaInvoice = {
+  ref_num: string;
+  to_account_name: string;
+  amount: number;
+  to_bank: string;
+  payee_name: string;
+  description: string;
+  to_account: string;
+};
+
+export type EmongoliaInvoiceResponse = {
+  invoices: EmongoliaInvoice[];
+};

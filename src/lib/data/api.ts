@@ -108,8 +108,10 @@ export const APIS = {
   COUNTRY: {path: "/info/countrylist", method: "GET"},
   SWIFT_PURPOSE: {path: "/swift/purposelist", method: "GET"},
   SWIFT_FEE: { path: "/transaction/swiftcharges" },
-  
+
   TRANSACTION_iNTERNATIONAL: { path: "/transaction/international"},
+
+  EMONGOLIA_INVOICE: { path: "/emongolia/invoices"},
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

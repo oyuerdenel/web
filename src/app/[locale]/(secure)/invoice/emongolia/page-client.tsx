@@ -11,7 +11,9 @@ import {
   TableRow,
   TableCell,
 } from "@/components/ui/table";
-import { Account, StateInvoice } from "@/lib/data/types";
+import { EmongoliaInvoice } from "@/lib/data/etax.types";
+import { Account } from "@/lib/data/types";
+import { Invoice } from "@/lib/smartpayment/types";
 import { Button, Checkbox, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -115,8 +117,14 @@ const data = [
   },
 ];
 
-export default function PageClient({ }) {
+export default function PageClient({
+  invoices
+}:{
+  invoices : EmongoliaInvoice[]
+}) {
   const t = useTranslations("transfer");
+  const [error, setError] = useState("")
+  const [payments,setPayments] = useState(null as Invoice | null)
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
   const [selected, setSelected] = useState([] as string[]);
@@ -125,13 +133,36 @@ export default function PageClient({ }) {
   );
   const { isOpen, onOpen, onClose } = useDisclosure();
 
-  const handleCheck = (r: StateInvoice, val: boolean) => {
+  const handleCheck = (r: EmongoliaInvoice, val: boolean) => {
     if (val) {
       setSelected([...selected, r.ref_num]);
     } else {
       setSelected(selected.filter((ref) => ref != r.ref_num));
     }
   };
+  // useEffect(()=>{
+
+
+
+  //   fetchEmongoliaPayment()
+  //     .then((rsp)=>{
+  //       console.log("response:",rsp)
+  //       return Promise.resolve(processResponse(rsp))
+  //     })
+  //     .then((resp)=>{
+  //       console.log("resp",resp)
+  //       setPayments(resp)
+  //     })
+  //     .catch((e)=>{
+  //       if (e instanceof Error) {
+  //         setError(e.message);
+  //         toast.error(e.message);
+  //       } else if (!!e) {
+  //         setError(e as string);
+  //         toast.error(e as string);
+  //       }
+  //     })
+  // },[])
 
   const handelAllCheck = (val: boolean) => {
     // setAllSelected(val);
@@ -153,7 +184,7 @@ export default function PageClient({ }) {
       setIndeterminate(true);
     }
   }, [selected]);
-
+  console.log("invoices,",invoices)
   return (
     <div>
       <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
@@ -181,7 +212,7 @@ export default function PageClient({ }) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((r) => (
+          {invoices.map((r) => (
             <TableRow key={`ref_${r.ref_num}`}>
               <TableCell>
                 <Checkbox
@@ -192,18 +223,6 @@ export default function PageClient({ }) {
                 />
               </TableCell>
               <TableCell>{r.ref_num}</TableCell>
-              <TableCell>{r.craccount}</TableCell>
-              <TableCell>{r.craccountname}</TableCell>
-              <TableCell className="text-end">
-                <MoneySpan>{r.tamount}</MoneySpan>
-              </TableCell>
-              <TableCell>{r.tmean}</TableCell>
-              <TableCell>{r.payer_reg}</TableCell>
-              <TableCell>{r.payee_name}</TableCell>
-              <TableCell>{r.payment_desc}</TableCell>
-              <TableCell>{r.payment_ref}</TableCell>
-              <TableCell>{r.payment_rel_name}</TableCell>
-              <TableCell>{r.payment_type}</TableCell>
             </TableRow>
           ))}
           <TableRow>
