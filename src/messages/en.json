@@ -430,10 +430,12 @@
   "settings": {
     "google-auth": {
       "google-auth":"Google Authenticator тохируулах",
-      "step-one":"Download and install Google Authenticator. Scan a QR code.",
+      "step-one":"Step 1. ",
+      "step-one-description":"Download and install Google Authenticator. Scan a QR code.",
       "cant-qr":"Can't scan the QR code?",
-      "secret-key":"Enter this secret instead",
-      "step-two":"Enter the 6-digit code you see in your authernticator app."
+      "secret-key":"Enter secret key",
+      "step-two":"Step 2. ",
+      "step-two-description":"Enter the 6-digit code you see in your authernticator app."
     }
   },
   "payment": {

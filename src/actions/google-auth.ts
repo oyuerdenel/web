@@ -36,10 +36,9 @@ export const fetchQRSet = async (body: QRRequestBody) => {
   }
 };
 
-export const fetQROff = async() => {
+export const reqOffTwoFa = async() => {
   try{
-    const resp = (await Api.getQROff()) as ApiResponse<any>;
-    console.log("resp:::", resp)
+    const resp = (await Api.disableTwoFa()) as ApiResponse<any>;
     return resp;
   }
   catch (e) {

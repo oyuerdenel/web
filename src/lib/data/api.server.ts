@@ -159,7 +159,7 @@ const Api = {
     return callApi(APIS.QR_SET, body) as Promise<ApiResponse<any>>;
   },
 
-  getQROff: () => {
+  disableAuthenticator: () => {
     return callApi({ path: "/security/authenticator/off" }) as Promise<ApiResponse<any>>;
   },
 };

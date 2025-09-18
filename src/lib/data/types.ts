@@ -1,5 +1,6 @@
 import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
 import { TicketHistoryBuySellType, TicketHistoryStatusType } from "./consts";
+import { TwoFaVerification } from "./consts";
 
 export interface ExchangeRate {
   rate_order: number;
@@ -509,7 +510,7 @@ export type QRCodeResponse = {
 
 export type QRRequestBody = {
   v_id: number;
-  v_type: string;
+  v_type: TwoFaVerification;
   v_code: string;
 };
 

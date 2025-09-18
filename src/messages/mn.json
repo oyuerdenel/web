@@ -428,10 +428,13 @@
   "settings": {
     "google-auth": {
       "google-auth":"Setup Google Authenticator",
-      "step-one":"Google Authenticator татаж суулган дараах QR кодыг уншуулна уу.",
+      "step-one":"Алхам 1. ",
+      "step-one-description":"Аппликейшинаа татаж суулган дараах QR кодыг уншуулна уу.",
       "cant-qr":"QR код уншуулах боломжгүй юу?",
-      "secret-key":"Нууц түлхүүрийг оруулах",
-      "step-two":"Апп-д гарч буй 6 оронтой кодыг оруулна уу."
+      "secret-key":"Эсвэл дараах түлхүүрийг оруулна уу",
+      "copy-secret-key":"Нууц түлхүүрийг хуулах",
+      "step-two":"Алхам 2. ",
+      "step-two-description":"Апп-д гарч буй 6 оронтой кодыг оруулна уу."
     }
   },
   "payment": {
