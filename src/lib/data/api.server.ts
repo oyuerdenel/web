@@ -40,7 +40,7 @@ import {
 } from "./types";
 import { redirect } from "next/navigation";
 import { UUID_COOKIE_NAME } from "@/global";
-import { InvoicePaymentBody } from "./etax.types";
+import { EmongoliaRequest, InvoicePaymentBody } from "./etax.types";
 import { TicketFormResponse } from "@/actions/ticket";
 import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
 
@@ -125,6 +125,12 @@ const Api = {
     },
     corpPay: (body: InvoicePaymentBody) => {
       return callApi({ path: "/etax/corppay2" }, body);
+    },
+    emongolia: (register_code: string) => {
+      return callApi({ path: "/emongolia/invoices" }, {register_code});
+    },
+    payEmongolia: (body: EmongoliaRequest) => {
+      return callApi({ path: "/emongolia/pay" }, body);
     },
   },
   requestTicket: (body: TicketRequestBody) => {

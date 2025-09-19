@@ -1,3 +1,4 @@
+import { string } from "zod";
 import { ApiResponse } from "./types";
 
 export type InvoiceData = {
@@ -31,3 +32,26 @@ export type Payment = {
   txn_jrno: number;
   cust_acc: string;
 };
+
+export type EmongoliaInvoice = {
+  ref_num: string;
+  to_account_name: string;
+  amount: number;
+  to_bank: string;
+  fee: number;
+  payee_name: string;
+  description: string;
+  to_account: string;
+};
+
+export type EmongoliaInvoiceResponse = {
+  invoices: EmongoliaInvoice[];
+};
+
+export type EmongoliaRequest = {
+  password: string;
+  register_code: string;
+  from_acc: string;
+  invoices: string;
+};
+export type EmongoliaResponse = {};

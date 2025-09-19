@@ -108,8 +108,9 @@ export const APIS = {
   COUNTRY: {path: "/info/countrylist", method: "GET"},
   SWIFT_PURPOSE: {path: "/swift/purposelist", method: "GET"},
   SWIFT_FEE: { path: "/transaction/swiftcharges" },
-  
+
   TRANSACTION_iNTERNATIONAL: { path: "/transaction/international"},
+
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
@@ -304,7 +305,8 @@ const doFetch = async (
   if (method.toLowerCase() != "get" && body instanceof Object) {
     body = encodeFormBody(body);
     headers = {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
+      //  "Content-Type": "application/x-www-form-urlencoded",
       ...headers,
     };
   }

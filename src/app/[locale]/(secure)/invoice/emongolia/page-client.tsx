@@ -1,8 +1,17 @@
 "use client";
+import { fetchEmongolia, reqPayEmongolia } from "@/actions/etax";
 import MoneySpan from "@/components/atom/money-span";
-import PaymentModal from "@/components/page/invoice/payment-modal";
+import Panel from "@/components/atom/panel";
+import Subtitle from "@/components/atom/subtitle";
+import Title from "@/components/atom/title";
+import ResponseModal, {
+  ResponseFailed,
+  ResponseSuccess,
+} from "@/components/modal/response";
+import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { AccountSelect } from "@/components/page/transfer";
-import EMongolia from "@/components/svg/e-mongolia";
+import Section from "@/components/page/transfer-section";
+import SectionHeader from "@/components/page/transfer/transfer-section-header";
 import {
   Table,
   TableBody,
@@ -11,139 +20,111 @@ import {
   TableRow,
   TableCell,
 } from "@/components/ui/table";
-import { Account, StateInvoice } from "@/lib/data/types";
+import {
+  EmongoliaInvoice,
+  EmongoliaInvoiceResponse,
+  EmongoliaResponse,
+} from "@/lib/data/etax.types";
+import { Account, ApiResponse } from "@/lib/data/types";
+import { Invoice } from "@/lib/smartpayment/types";
+import { AuthError, processResponse } from "@/lib/utils";
+import { BogdResponse } from "@/types";
 import { Button, Checkbox, useDisclosure } from "@heroui/react";
+import { getSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import errorMap from "zod/locales/en.js";
 
-const data = [
-  {
-    ref_num: "000008",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:484;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "202406260008215909a",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:497;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "000004",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:477;GOV:000004",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "000007",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:478;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "ТШ11321321321",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "20240626000821590",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:495;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-  {
-    ref_num: "0000071",
-    tamount: 50000,
-    craccount: "10090000000",
-    craccountname: "Төрийн үйлчилгээний цахим төлбөр",
-    tmean: "ID:520;6356745,Тендерийн төлбөр",
-    payee_id: "9073353",
-    payee_name: "Хэнтий аймгийн Дэлгэрхаан сумын соёлын төв",
-    payer_reg: "6356745",
-    payer_name: "Өмгөөллийн Эф Би Эл Си ХХН",
-    payment_desc: "Тендерийн төлбөр",
-    payment_rel_id: "регистр",
-    payment_ref: "ТТТХХК/20240101026/02/01",
-    payment_type: "Хураамж",
-    payment_rel_name: "Урилгын дугаар",
-  },
-];
-
-export default function PageClient({ }) {
+export default function PageClient({}: {}) {
   const t = useTranslations("transfer");
+  const [payments, setPayments] = useState(null as Invoice | null);
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
   const [selected, setSelected] = useState([] as string[]);
   const [fromAccount, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
+  const [regNo, setRegNo] = useState("");
+  const [error, setError] = useState("");
+  const [resultMessage, setResultMessage] = useState("" as string);
   const { isOpen, onOpen, onClose } = useDisclosure();
-
-  const handleCheck = (r: StateInvoice, val: boolean) => {
+  const [sending, setSending] = useState(false);
+  const [resultModal, setResultModal] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [invoices, setInvoices] = useState([] as EmongoliaInvoice[]);
+  var { push } = useRouter();
+  const handleCheck = (r: EmongoliaInvoice, val: boolean) => {
     if (val) {
       setSelected([...selected, r.ref_num]);
     } else {
       setSelected(selected.filter((ref) => ref != r.ref_num));
     }
   };
-
   const handelAllCheck = (val: boolean) => {
     // setAllSelected(val);
     if (val) {
-      setSelected(data.map((r) => r.ref_num));
+      setSelected(invoices.map((r) => r.ref_num));
     } else {
       setSelected([]);
     }
   };
+  const handleConfirmModal = (password: string, otp?: string) => {
+    const refNo_sum = invoices.reduce(
+      (total, r) =>
+        total + (selected.includes(r.ref_num) ? r.ref_num + "," : ""),
+      ""
+    );
+    setSending(true);
+    const body = {
+      password: password || otp,
+      from_acc: fromAccount?.account_no,
+      invoices: refNo_sum,
+      register_code: regNo,
+    };
+    //@ts-ignore
+    (reqPayEmongolia(body) as Promise<BogdResponse<EmongoliaResponse>>)
+      .then((response) => {
+        const resp = processResponse(
+          response
+        ) as ApiResponse<EmongoliaResponse>;
+        setSuccess(true);
+        setResultModal(true);
+        setResultMessage(String(resp.message));
+      })
+      .catch((e) => {
+        if (e instanceof Error) {
+          setError(e.message);
+          toast.error(e.message);
+        } else if (!!e) {
+          setError(e as string);
+          toast.error(e as string);
+        }
+      })
+      .finally(() => {
+        setSending(false);
+      });
+  };
+  useEffect(() => {
+    getSession().then((session) => {
+      if (session?.user) {
+        const regNumber = session.user.regNo;
+        setRegNo(regNumber);
+      }
+    });
+  }, []);
 
   useEffect(() => {
-    if (selected.length == data.length) {
+    if (!regNo) return;
+    fetchEmongolia(regNo).then((resp: any) => {
+      const invoice = processResponse(resp) as EmongoliaInvoiceResponse;
+      setInvoices(invoice.invoices);
+    });
+  }, [regNo]);
+
+  useEffect(() => {
+    if (selected.length == invoices.length) {
       setAllSelected(true);
       setIndeterminate(false);
     } else if (selected.length == 0) {
@@ -153,10 +134,27 @@ export default function PageClient({ }) {
       setIndeterminate(true);
     }
   }, [selected]);
-
+  const handleConfirmModalClose = () => {
+    onClose();
+  };
+  const payClose = () => {
+    onClose();
+  };
   return (
     <div>
       <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
+      <label htmlFor="fromAccount" className="mb-md">
+        {t("outgoing-account")}
+      </label>
+      <AccountSelect
+        id="fromAccount"
+        className="w-96 mb-md"
+        aria-label={t("outgoing-account")}
+        onSelectionChange={(accts) => {
+          if (accts.length > 0) setSelectedAcct(accts[0]);
+          else setSelectedAcct(undefined);
+        }}
+      />
       <Table>
         <TableHeader>
           <TableRow>
@@ -168,20 +166,16 @@ export default function PageClient({ }) {
               />
             </TableHead>
             <TableHead>Дугаар</TableHead>
-            <TableHead>Шилжих данс</TableHead>
+            <TableHead>Шилжих дансны дугаар</TableHead>
             <TableHead>Шилжих дансны нэр</TableHead>
             <TableHead>Дүн</TableHead>
-            <TableHead>Гүйлгээний агуулга</TableHead>
-            <TableHead>Нэхэмжлэгч регистр</TableHead>
             <TableHead>Нэхэмжлэгч</TableHead>
+            <TableHead>Шимтгэл</TableHead>
             <TableHead>Утга</TableHead>
-            <TableHead>Төлбөрийн код</TableHead>
-            <TableHead>Бараа/бүтээгдэхүүн</TableHead>
-            <TableHead>Төрөл</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((r) => (
+          {invoices?.map((r) => (
             <TableRow key={`ref_${r.ref_num}`}>
               <TableCell>
                 <Checkbox
@@ -192,75 +186,113 @@ export default function PageClient({ }) {
                 />
               </TableCell>
               <TableCell>{r.ref_num}</TableCell>
-              <TableCell>{r.craccount}</TableCell>
-              <TableCell>{r.craccountname}</TableCell>
-              <TableCell className="text-end">
-                <MoneySpan>{r.tamount}</MoneySpan>
-              </TableCell>
-              <TableCell>{r.tmean}</TableCell>
-              <TableCell>{r.payer_reg}</TableCell>
+              <TableCell>{r.to_account}</TableCell>
+              <TableCell>{r.to_account_name}</TableCell>
+              <TableCell>{r.amount}</TableCell>
               <TableCell>{r.payee_name}</TableCell>
-              <TableCell>{r.payment_desc}</TableCell>
-              <TableCell>{r.payment_ref}</TableCell>
-              <TableCell>{r.payment_rel_name}</TableCell>
-              <TableCell>{r.payment_type}</TableCell>
+              <TableCell>{r.fee}</TableCell>
+              <TableCell>{r.description}</TableCell>
             </TableRow>
           ))}
           <TableRow>
             <TableCell></TableCell>
             <TableCell></TableCell>
-            <TableCell className="text-end" colSpan={2}>
-              Нийт төлөх:
-            </TableCell>
+            <TableCell></TableCell>
+            <TableCell></TableCell>
+            <TableCell></TableCell>
+            <TableCell></TableCell>
+            <TableCell></TableCell>
             <TableCell className="text-end">
-              <MoneySpan>
-                {data.reduce(
-                  (total, r) =>
-                    total + (selected.includes(r.ref_num) ? r.tamount : 0),
-                  0
-                )}
-              </MoneySpan>
+              <div className="flex flex-row gap-md items-center justify-end">
+                <span>Нийт төлөх:</span>
+                <MoneySpan>
+                  {invoices.reduce(
+                    (total, r) =>
+                      total +
+                      (selected.includes(r.ref_num) ? r.amount + r.fee : 0),
+                    0
+                  )}
+                </MoneySpan>
+                <Button
+                  isDisabled={!fromAccount}
+                  onPress={() => {
+                    onOpen();
+                  }}
+                  color="primary"
+                >
+                  Төлбөр төлөх
+                </Button>
+              </div>
             </TableCell>
-            <TableCell>Шимтгэл:</TableCell>
-            <TableCell>
-              <MoneySpan>
-                {selected.length > 0 ? (selected.length < 3 ? 500 : 1500) : 0}
-              </MoneySpan>
-            </TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
           </TableRow>
         </TableBody>
       </Table>
-      <div className="flex flex-row items-center gap-sm">
-        <label htmlFor="fromAccount">
-          {t("outgoing-account")}
-        </label>
-        <AccountSelect
-          id="fromAccount"
-          className="w-96"
-          aria-label={t("outgoing-account")}
-          onSelectionChange={(accts) => {
-            if (accts.length > 0) setSelectedAcct(accts[0]);
-            else setSelectedAcct(undefined);
-          }}
-        />
-        <Button
-          isDisabled={!fromAccount}
-          onPress={() => {
-            onOpen();
-          }}
-          color="primary"
-        >
-          Төлбөр төлөх
-        </Button>
-      </div>
-      <PaymentModal
+      <ConfirmOtpModal
+        onClose={handleConfirmModalClose}
+        onSubmit={handleConfirmModal}
         isOpen={isOpen}
-        onClose={onClose}
+        sending={sending}
+      >
+        <Section>
+          <SectionHeader>{t("outgoing-account")}</SectionHeader>
+          <Panel>
+            <Subtitle>{fromAccount?.account_name}</Subtitle>
+            <Title>{fromAccount?.account_no}</Title>
+          </Panel>
+        </Section>
+        <table>
+          <tbody>
+            {invoices
+              .filter((d) => selected.includes(d.ref_num))
+              .map((d) => (
+                <tr key={d.ref_num}>
+                  <td>
+                    {d.to_account_name} {d.payee_name}
+                  </td>
+                  <td className="text-end">
+                    <MoneySpan>{d.amount + d.fee}</MoneySpan>
+                  </td>
+                </tr>
+              ))}
+            <tr>
+              <td className="font-semibold text-lg border-t border-t-default-400">
+                Нийт
+              </td>
+              <td className="text-end font-semibold text-lg border-t border-t-default-400">
+                <MoneySpan>
+                  {invoices.reduce(
+                    (total, r) =>
+                      total +
+                      (selected.includes(r.ref_num) ? r.amount + r.fee : 0),
+                    0
+                  )}
+                </MoneySpan>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        {error && <span className="text-warning">{error}</span>}
+      </ConfirmOtpModal>
+      <ResponseModal
+        size="sm"
+        isOpen={resultModal}
+        success={success}
+        onClose={() => {
+          setResultModal(false);
+        }}
+      >
+        {success && (
+          <ResponseSuccess title={t("success")}>
+            <div>{resultMessage}</div>
+          </ResponseSuccess>
+        )}
+        {!success && (
+          <ResponseFailed title={t("failed")}>{resultMessage}</ResponseFailed>
+        )}
+      </ResponseModal>
+      {/* <PaymentModal
+        isOpen={isOpenpay}
+        onClose={payClose}
         fromAccount={fromAccount}
         title={
           <div className="flex flex-row items-center gap-sm">
@@ -271,48 +303,35 @@ export default function PageClient({ }) {
       >
         <table>
           <tbody>
-            {data
+            {invoices
               .filter((d) => selected.includes(d.ref_num))
               .map((d) => (
                 <tr key={d.ref_num}>
                   <td>
-                    {d.payment_ref} {d.tmean}
+                    {d.to_account_name} {d.payee_name}
                   </td>
                   <td className="text-end">
-                    <MoneySpan>{d.tamount}</MoneySpan>
+                    <MoneySpan>{d.amount+d.fee}</MoneySpan>
                   </td>
                 </tr>
               ))}
-            <tr>
-              <td>Шимтгэл</td>
-              <td className="text-end">
-                <MoneySpan>
-                  {selected.length > 0 ? (selected.length < 3 ? 500 : 1500) : 0}
-                </MoneySpan>
-              </td>
-            </tr>
             <tr>
               <td className="font-semibold text-lg border-t border-t-default-400">
                 Нийт
               </td>
               <td className="text-end font-semibold text-lg border-t border-t-default-400">
                 <MoneySpan>
-                  {(selected.length > 0
-                    ? selected.length < 3
-                      ? 500
-                      : 1500
-                    : 0) +
-                    data.reduce(
-                      (total, r) =>
-                        total + (selected.includes(r.ref_num) ? r.tamount : 0),
-                      0
-                    )}
+                  {invoices.reduce(
+                    (total, r) =>
+                      total + (selected.includes(r.ref_num) ? (r.amount + r.fee) : 0),
+                    0
+                  )}
                 </MoneySpan>
               </td>
             </tr>
           </tbody>
         </table>
-      </PaymentModal>
+      </PaymentModal> */}
     </div>
   );
 }

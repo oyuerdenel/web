@@ -39,14 +39,13 @@ export default function Drawer({
   const [width, setWidth] = useState(undefined as number | undefined);
 
   const toggleDrawer = (toggleKey: string, force = false) => {
-    if (toggleKey != "close" && !selectedKeys.has(toggleKey)) {
+    if (toggleKey != "close") {
       var selection = new Set<string>();
       selection.add(toggleKey);
       setSelectedKeys(selection);
-      return;
     }
 
-    if (selectedKeys.has(toggleKey) || !isOpen || force) {
+    if (!isOpen || force) {
       setIsOpen(!isOpen);
     }
   };
