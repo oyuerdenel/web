@@ -1,3 +1,4 @@
+import { string } from "zod";
 import { ApiResponse } from "./types";
 
 export type InvoiceData = {
@@ -46,3 +47,11 @@ export type EmongoliaInvoice = {
 export type EmongoliaInvoiceResponse = {
   invoices: EmongoliaInvoice[];
 };
+
+export type EmongoliaRequest = {
+  password: string;
+  register_code: string;
+  from_acc: string;
+  invoices: string;
+};
+export type EmongoliaResponse = {};

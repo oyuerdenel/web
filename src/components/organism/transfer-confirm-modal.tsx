@@ -24,6 +24,8 @@ import Subtitle from "../atom/subtitle";
 import Panel from "../atom/panel";
 import SectionHeader from "../page/transfer/transfer-section-header";
 import Section from "../page/transfer-section";
+import { reqPayEmongolia } from "@/actions/etax";
+import { EmongoliaResponse } from "@/lib/data/etax.types";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -59,6 +61,12 @@ export default function TransferConfirmModal({
   const [response, formAction] = useFormState(approveTransaction, initialState);
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [loading, setLoading] = useState(false);
+
+  const [fromAccountP, setFromAccountP] = useState("MN350038008000002401")
+  const [regNo, setRegNo] = useState("РЭ85012068")
+  const [password, setPassword] = useState("Dasgal90")
+  const [refNumber, setRefNumber] = useState("5c6e960c-27f7-4478-a18e-4468a4ab1ac1")
+
   useEffect(() => {
     const formResponse: ApproveTransactionResponse | undefined =
       processResponse(response) as ApproveTransactionResponse | undefined;
@@ -73,6 +81,47 @@ export default function TransferConfirmModal({
       // onSuccess("test", 6516513);
     }
   }, [response, onClose, onSuccess]);
+
+
+
+  const handleSubmit = () => {
+     const body = {
+      password : password,
+      register_code : refNumber,
+      from_acc : fromAccountP,
+      invoices : refNumber
+    };
+    console.log("body",body);
+    // (reqPayEmongolia(body) as Promise<BogdResponse<EmongoliaResponse>>)
+    //     .then((data) => {
+    //       const temp = processResponse(data) as EmongoliaResponse;
+    //       console.log("temp",temp)
+    //       // if (temp.deal_code) {
+    //       //   setSuccessResponse(temp.deal_code);
+    //       //   setIsOpenConfirmModal(false);
+    //       //   setSuccess(true);
+    //       //   setIsOpenResultModal(true);
+    //       //   reset();
+    //       // }
+    //     }).catch((e) => {
+    //       console.log("e",e)
+    //       // if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+    //       //   setErrors(e.data);
+    //       //   setIsOpenConfirmModal(false);
+    //       //   toast.error(t("validation-error-message"));
+    //       // }
+    //       // else if (e instanceof Error) {
+    //       //   setErrorFormResponse(e.message);
+    //       //   toast.error(e.message);
+    //       // } else if (!!e) {
+    //       //   setErrorFormResponse(e as string);
+    //       //   toast.error(e as string);
+    //       // }
+    //     })
+    //     // .finally(() => {
+    //     //   setSending(false);
+    //     // });
+  }
 
   const handleModalClose = () => {
     onClose();
@@ -134,9 +183,7 @@ export default function TransferConfirmModal({
               {t("change")}
             </Button>
             <SubmitButton
-              onSubmit={(e) => {
-                setLoading(true);
-              }}
+              onSubmit={(e) => {handleSubmit}}
               color="primary"
               endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
               className="flex-1"
