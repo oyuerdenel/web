@@ -126,6 +126,9 @@ const Api = {
     corpPay: (body: InvoicePaymentBody) => {
       return callApi({ path: "/etax/corppay2" }, body);
     },
+    emongolia: (register_code: string) => {
+      return callApi({ path: "/emongolia/invoices" }, {register_code});
+    },
   },
   requestTicket: (body: TicketRequestBody) => {
     return callApi(APIS.TICKET_REQUEST, body) as Promise<ApiResponse<TicketFormResponse>>;

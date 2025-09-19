@@ -1,4 +1,5 @@
 "use client";
+import { fetchEmongolia } from "@/actions/account";
 import MoneySpan from "@/components/atom/money-span";
 import PaymentModal from "@/components/page/invoice/payment-modal";
 import { AccountSelect } from "@/components/page/transfer";
@@ -11,9 +12,11 @@ import {
   TableRow,
   TableCell,
 } from "@/components/ui/table";
-import { EmongoliaInvoice } from "@/lib/data/etax.types";
+import { EmongoliaInvoice, EmongoliaInvoiceResponse } from "@/lib/data/etax.types";
 import { Account } from "@/lib/data/types";
 import { Invoice } from "@/lib/smartpayment/types";
+import { AuthError } from "@/lib/utils";
+import { processResponse } from "@/lib/utils/client";
 import { Button, Checkbox, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -140,41 +143,17 @@ export default function PageClient({
       setSelected(selected.filter((ref) => ref != r.ref_num));
     }
   };
-  // useEffect(()=>{
-
-
-
-  //   fetchEmongoliaPayment()
-  //     .then((rsp)=>{
-  //       console.log("response:",rsp)
-  //       return Promise.resolve(processResponse(rsp))
-  //     })
-  //     .then((resp)=>{
-  //       console.log("resp",resp)
-  //       setPayments(resp)
-  //     })
-  //     .catch((e)=>{
-  //       if (e instanceof Error) {
-  //         setError(e.message);
-  //         toast.error(e.message);
-  //       } else if (!!e) {
-  //         setError(e as string);
-  //         toast.error(e as string);
-  //       }
-  //     })
-  // },[])
-
   const handelAllCheck = (val: boolean) => {
     // setAllSelected(val);
     if (val) {
-      setSelected(data.map((r) => r.ref_num));
+      setSelected(invoices.map((r) => r.ref_num));
     } else {
       setSelected([]);
     }
   };
 
   useEffect(() => {
-    if (selected.length == data.length) {
+    if (selected.length == invoices.length) {
       setAllSelected(true);
       setIndeterminate(false);
     } else if (selected.length == 0) {
@@ -184,7 +163,6 @@ export default function PageClient({
       setIndeterminate(true);
     }
   }, [selected]);
-  console.log("invoices,",invoices)
   return (
     <div>
       <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
@@ -199,16 +177,13 @@ export default function PageClient({
               />
             </TableHead>
             <TableHead>Дугаар</TableHead>
-            <TableHead>Шилжих данс</TableHead>
+            <TableHead>Шилжих дансны банк</TableHead>
+            <TableHead>Шилжих дансны дугаар</TableHead>
             <TableHead>Шилжих дансны нэр</TableHead>
             <TableHead>Дүн</TableHead>
-            <TableHead>Гүйлгээний агуулга</TableHead>
-            <TableHead>Нэхэмжлэгч регистр</TableHead>
             <TableHead>Нэхэмжлэгч</TableHead>
+            <TableHead>Шимтгэл</TableHead>
             <TableHead>Утга</TableHead>
-            <TableHead>Төлбөрийн код</TableHead>
-            <TableHead>Бараа/бүтээгдэхүүн</TableHead>
-            <TableHead>Төрөл</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -223,6 +198,13 @@ export default function PageClient({
                 />
               </TableCell>
               <TableCell>{r.ref_num}</TableCell>
+              <TableCell>{r.to_bank}</TableCell>
+              <TableCell>{r.to_account}</TableCell>
+              <TableCell>{r.to_account_name}</TableCell>
+              <TableCell>{r.amount}</TableCell>
+              <TableCell>{r.payee_name}</TableCell>
+              <TableCell>{r.fee}</TableCell>
+              <TableCell>{r.description}</TableCell>
             </TableRow>
           ))}
           <TableRow>
@@ -233,17 +215,11 @@ export default function PageClient({
             </TableCell>
             <TableCell className="text-end">
               <MoneySpan>
-                {data.reduce(
+                {invoices.reduce(
                   (total, r) =>
-                    total + (selected.includes(r.ref_num) ? r.tamount : 0),
+                    total + (selected.includes(r.ref_num) ? (r.amount + r.fee) : 0),
                   0
                 )}
-              </MoneySpan>
-            </TableCell>
-            <TableCell>Шимтгэл:</TableCell>
-            <TableCell>
-              <MoneySpan>
-                {selected.length > 0 ? (selected.length < 3 ? 500 : 1500) : 0}
               </MoneySpan>
             </TableCell>
             <TableCell></TableCell>
@@ -290,42 +266,29 @@ export default function PageClient({
       >
         <table>
           <tbody>
-            {data
+            {invoices
               .filter((d) => selected.includes(d.ref_num))
               .map((d) => (
                 <tr key={d.ref_num}>
                   <td>
-                    {d.payment_ref} {d.tmean}
+                    {d.to_account_name} {d.payee_name}
                   </td>
                   <td className="text-end">
-                    <MoneySpan>{d.tamount}</MoneySpan>
+                    <MoneySpan>{d.amount+d.fee}</MoneySpan>
                   </td>
                 </tr>
               ))}
-            <tr>
-              <td>Шимтгэл</td>
-              <td className="text-end">
-                <MoneySpan>
-                  {selected.length > 0 ? (selected.length < 3 ? 500 : 1500) : 0}
-                </MoneySpan>
-              </td>
-            </tr>
             <tr>
               <td className="font-semibold text-lg border-t border-t-default-400">
                 Нийт
               </td>
               <td className="text-end font-semibold text-lg border-t border-t-default-400">
                 <MoneySpan>
-                  {(selected.length > 0
-                    ? selected.length < 3
-                      ? 500
-                      : 1500
-                    : 0) +
-                    data.reduce(
-                      (total, r) =>
-                        total + (selected.includes(r.ref_num) ? r.tamount : 0),
-                      0
-                    )}
+                  {invoices.reduce(
+                    (total, r) =>
+                      total + (selected.includes(r.ref_num) ? (r.amount + r.fee) : 0),
+                    0
+                  )}
                 </MoneySpan>
               </td>
             </tr>

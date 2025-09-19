@@ -111,7 +111,6 @@ export const APIS = {
 
   TRANSACTION_iNTERNATIONAL: { path: "/transaction/international"},
 
-  EMONGOLIA_INVOICE: { path: "/emongolia/invoices"},
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;
@@ -306,7 +305,8 @@ const doFetch = async (
   if (method.toLowerCase() != "get" && body instanceof Object) {
     body = encodeFormBody(body);
     headers = {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
+      //  "Content-Type": "application/x-www-form-urlencoded",
       ...headers,
     };
   }

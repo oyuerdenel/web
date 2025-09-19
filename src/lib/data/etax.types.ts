@@ -37,6 +37,7 @@ export type EmongoliaInvoice = {
   to_account_name: string;
   amount: number;
   to_bank: string;
+  fee: number;
   payee_name: string;
   description: string;
   to_account: string;

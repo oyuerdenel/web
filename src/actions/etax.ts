@@ -1,7 +1,7 @@
 "use server";
 import { authOptions } from "@/app/auth.config";
 import Api, { APIS, callApi } from "@/lib/data/api.server";
-import { EmongoliaInvoice, InvoicePaymentBody, PayInvoiceFunction, PaymentResponseBody } from "@/lib/data/etax.types";
+import { EmongoliaInvoiceResponse, InvoicePaymentBody, PayInvoiceFunction, PaymentResponseBody } from "@/lib/data/etax.types";
 import { ApiResponse, EtaxAssetResponse } from "@/lib/data/types";
 import {
   AuthError,
@@ -79,11 +79,20 @@ export const payInvoice = async (body: InvoicePaymentBody) => {
 
 };
 
-export const fetchEmongoliaInvoice = async() =>{
-    try{
-        const resp = (await callApi(APIS.EMONGOLIA_INVOICE) as ApiResponse<EmongoliaInvoice>)
-        return dataResponse(resp.data) as BogdResponse<EmongoliaInvoice>;
-    } catch (e){
-        return errorResponse(e)
+
+export const fetchEmongolia = async (register_code: string) => {
+  let rsp: ApiResponse<EmongoliaInvoiceResponse>;
+  try {
+    rsp = await Api.etax.emongolia(register_code);
+    if (!rsp.success) {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, rsp.message)
+      );
     }
-}
+  } catch (e) {
+    return errorResponse(e);
+  }
+
+  return dataResponse(rsp.data);
+};
+
