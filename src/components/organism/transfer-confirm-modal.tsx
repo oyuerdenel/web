@@ -91,7 +91,6 @@ export default function TransferConfirmModal({
       from_acc : fromAccountP,
       invoices : refNumber
     };
-    console.log("body",body);
     // (reqPayEmongolia(body) as Promise<BogdResponse<EmongoliaResponse>>)
     //     .then((data) => {
     //       const temp = processResponse(data) as EmongoliaResponse;

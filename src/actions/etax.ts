@@ -83,9 +83,7 @@ export const payInvoice = async (body: InvoicePaymentBody) => {
 export const fetchEmongolia = async (register_code: string) => {
   let rsp: ApiResponse<EmongoliaInvoiceResponse>;
   try {
-    console.log("regNoooooooooo",register_code);
     rsp = await Api.etax.emongolia(register_code);
-    console.log("rspfffffffffffff",rsp);
     if (!rsp.success) {
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, rsp.message)
@@ -101,7 +99,6 @@ export const reqPayEmongolia = async (body: EmongoliaRequest) => {
   let rsp: ApiResponse<EmongoliaInvoiceResponse>;
   try {
     rsp = await Api.etax.payEmongolia(body);
-    console.log("rsppppppppppppp",rsp)
     if (!rsp.success) {
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, rsp.message)

@@ -76,24 +76,20 @@ export default function PageClient({}: {}) {
         total + (selected.includes(r.ref_num) ? r.ref_num + "," : ""),
       ""
     );
-    console.log("refNo_sum",refNo_sum)
     setSending(true);
     const body = {
       password: password || otp,
-      from_acc: fromAccount,
+      from_acc: fromAccount?.account_no,
       invoices: refNo_sum,
       register_code: regNo,
     };
-
-    console.log("body", body);
     //@ts-ignore
     (reqPayEmongolia(body) as Promise<BogdResponse<EmongoliaResponse>>)
       .then((response) => {
-        console.log("");
         const resp = processResponse(
           response
         ) as ApiResponse<EmongoliaResponse>;
-        setSuccess(resp.success);
+        setSuccess(true);
         setResultModal(true);
         setResultMessage(String(resp.message));
       })
@@ -114,8 +110,7 @@ export default function PageClient({}: {}) {
     getSession().then((session) => {
       if (session?.user) {
         const regNumber = session.user.regNo;
-        // setRegNo(regNumber);
-        setRegNo("ХЕ80091911");
+        setRegNo(regNumber);
       }
     });
   }, []);
@@ -148,16 +143,18 @@ export default function PageClient({}: {}) {
   return (
     <div>
       <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
-      <label htmlFor="fromAccount" className="mb-md">{t("outgoing-account")}</label>
-        <AccountSelect
-          id="fromAccount"
-          className="w-96 mb-md"
-          aria-label={t("outgoing-account")}
-          onSelectionChange={(accts) => {
-            if (accts.length > 0) setSelectedAcct(accts[0]);
-            else setSelectedAcct(undefined);
-          }}
-        />
+      <label htmlFor="fromAccount" className="mb-md">
+        {t("outgoing-account")}
+      </label>
+      <AccountSelect
+        id="fromAccount"
+        className="w-96 mb-md"
+        aria-label={t("outgoing-account")}
+        onSelectionChange={(accts) => {
+          if (accts.length > 0) setSelectedAcct(accts[0]);
+          else setSelectedAcct(undefined);
+        }}
+      />
       <Table>
         <TableHeader>
           <TableRow>
@@ -207,9 +204,7 @@ export default function PageClient({}: {}) {
             <TableCell></TableCell>
             <TableCell className="text-end">
               <div className="flex flex-row gap-md items-center justify-end">
-                <span>
-                  Нийт төлөх:
-                </span>
+                <span>Нийт төлөх:</span>
                 <MoneySpan>
                   {invoices.reduce(
                     (total, r) =>
@@ -222,7 +217,6 @@ export default function PageClient({}: {}) {
                   isDisabled={!fromAccount}
                   onPress={() => {
                     onOpen();
-                    // setIsOpenPay(true)
                   }}
                   color="primary"
                 >
@@ -288,17 +282,13 @@ export default function PageClient({}: {}) {
         }}
       >
         {success && (
-            <ResponseSuccess
-              title={t("success")}
-            >
-              <div>
-                {resultMessage}
-              </div>
-            </ResponseSuccess>
-          )}
-          {!success && (
-            <ResponseFailed title={t("failed")}>{resultMessage}</ResponseFailed>
-          )}
+          <ResponseSuccess title={t("success")}>
+            <div>{resultMessage}</div>
+          </ResponseSuccess>
+        )}
+        {!success && (
+          <ResponseFailed title={t("failed")}>{resultMessage}</ResponseFailed>
+        )}
       </ResponseModal>
       {/* <PaymentModal
         isOpen={isOpenpay}
