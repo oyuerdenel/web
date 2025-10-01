@@ -18,7 +18,7 @@ import {
   decryptData as nodeDecryptData,
 } from "./crypto.node";
 import { cookies, headers } from "next/headers";
-import { ApiObject, BogdResponse } from "@/types";
+import { ApiObject } from "@/types";
 import { UAParser } from "ua-parser-js";
 import {
   AuthError,
@@ -30,10 +30,10 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import {
   ApiResponse,
+  AuthOnRequestBody,
   CustomerNameResponse,
   EtaxAssetResponse,
   QRCodeResponse,
-  QRRequestBody,
   SendMoneySwiftRequestBody,
   StatementRequestBody,
   StatementResponse,
@@ -45,6 +45,7 @@ import { UUID_COOKIE_NAME } from "@/global";
 import { EmongoliaRequest, InvoicePaymentBody } from "./etax.types";
 import { TicketFormResponse } from "@/actions/ticket";
 import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
+import { TwoFaVerification } from "./consts";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -137,7 +138,7 @@ const Api = {
       return callApi({ path: "/etax/corppay2" }, body);
     },
     emongolia: (register_code: string) => {
-      return callApi({ path: "/emongolia/invoices" }, {register_code});
+      return callApi({ path: "/emongolia/invoices" }, { register_code });
     },
     payEmongolia: (body: EmongoliaRequest) => {
       return callApi({ path: "/emongolia/pay" }, body);
@@ -150,17 +151,23 @@ const Api = {
   },
 
   getQRCode: () => {
-    return callApi(APIS.QR_CODE, { v_type: "TXN_PWD" }) as Promise<
-      ApiResponse<QRCodeResponse>
+    return callApi(
+      { path: "/security/authenticator/qrcode" },
+      { v_type: TwoFaVerification.v_type }
+    ) as Promise<ApiResponse<QRCodeResponse>>;
+  },
+
+  activateAuth: (body: AuthOnRequestBody) => {
+    return callApi({ path: "/security/authenticator/set" }, body) as Promise<
+      ApiResponse<any>
     >;
   },
 
-  getQRSet: (body: QRRequestBody) => {
-    return callApi(APIS.QR_SET, body) as Promise<ApiResponse<any>>;
-  },
-
-  disableAuthenticator: () => {
-    return callApi({ path: "/security/authenticator/off" }) as Promise<ApiResponse<any>>;
+  deActivateAuth: () => {
+    return callApi(
+      { path: "/security/authenticator/off" },
+      { v_type: TwoFaVerification.v_type }
+    ) as Promise<ApiResponse<any>>;
   },
 };
 

@@ -1,22 +1,15 @@
-
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import { redirect } from "next/navigation";
-import withTranslationsProvider from "@/components/atom/with-translations-provider";
-import { Suspense } from "react";
-import GoogleAuth from "./google-auth";
-import { canVerify } from "@/lib/utils/server";
 import First from "./first";
-import { Switch } from "@heroui/react";
+import { canVerify } from "@/lib/utils/server";
+import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 
 export default async function Auth() {
   const session = await getServerSession(authOptions);
-  // const isVerify = canVerify(session)
-  // const QRCode = withTranslationsProvider(GoogleAuth, [
-  //   "settings",
-  // ]);
   if (!session) redirect("/login");
-  return (
-    <First />
-  );
+  const QRCode = WithTranslationsProvider(First, [
+    "settings",
+  ]);
+  return canVerify(session) ? <QRCode isEnabled /> : null;
 }

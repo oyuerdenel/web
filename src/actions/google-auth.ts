@@ -1,23 +1,11 @@
 "use server";
-import Api, { APIS, callApi } from "@/lib/data/api.server";
-import { ApiResponse, QRCodeResponse, QRRequestBody } from "@/lib/data/types";
+import Api from "@/lib/data/api.server";
+import {
+  ApiResponse,
+  AuthOnRequestBody,
+  QRCodeResponse,
+} from "@/lib/data/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
-import { BogdResponse } from "@/types";
-import { id } from "date-fns/locale";
-
-// export async function fetchQR() {
-//   try {
-//     const resp = (await callApi(APIS.QR_CODE, {
-//       v_type : "TXN_PWD"
-//     })) as ApiResponse<QRCodeResponse>;
-//     console.log("resp",resp)
-//     if (!resp.success) return errorResponse(new Error(resp.message));
-//     return dataResponse(resp.data) as BogdResponse<QRCodeResponse>;
-//   } catch (e) {
-//     // console.log("transaction.rsp: ", response);
-//     return errorResponse(e);
-//   }
-// }
 export const fetchQRCode = async () => {
   try {
     const resp = (await Api.getQRCode()) as ApiResponse<QRCodeResponse>;
@@ -27,21 +15,22 @@ export const fetchQRCode = async () => {
   }
 };
 
-export const fetchQRSet = async (body: QRRequestBody) => {
+export const enableAuth = async (body: AuthOnRequestBody) => {
   try {
-    const resp = (await Api.getQRSet(body)) as ApiResponse<any>;
-    return resp.message;
+    const resp = (await Api.activateAuth(body))
+    return dataResponse({ message: resp.message, verified: resp.data.verified });
   } catch (e) {
     return errorResponse(e);
   }
 };
 
-export const reqOffTwoFa = async() => {
-  try{
-    const resp = (await Api.disableTwoFa()) as ApiResponse<any>;
-    return resp;
-  }
-  catch (e) {
+export const disableAuth = async () => {
+  try {
+    const resp = (await Api.deActivateAuth());
+    return dataResponse({ message: resp.message, success: resp.success })
+  } catch (e) {
     return errorResponse(e);
   }
-}
+
+};
+

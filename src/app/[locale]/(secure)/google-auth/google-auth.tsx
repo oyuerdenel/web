@@ -1,7 +1,7 @@
 "use client";
 
-import { fetchQRCode, fetchQRSet, fetQROff, reqOffTwoFa } from "@/actions/google-auth";
-import { QRCodeResponse, QRRequestBody } from "@/lib/data/types";
+import { enableAuth, fetchQRCode } from "@/actions/google-auth";
+import { ApiResponse, AuthOnRequestBody, EnableResponse, QRCodeResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import QR from "./QR";
@@ -15,47 +15,26 @@ import { useTranslations } from "next-intl";
 import { Copy } from "@/components/page/accounts/account-card";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { SubmitButton } from "@/components/atom";
-const TransactionType = "TXN_PWD";
-export default function GoogleAuth() {
+import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
+import { TwoFaVerification } from "@/lib/data/consts";
+import { BogdResponse } from "@/types";
+export default function GoogleAuth({enable,changeEnable}:{enable:boolean,changeEnable :  (value:boolean) => void}) {
 
-  const [isSelected, setIsSelected] = useState(false);
   const [authCode, setAuthCode] = useState("");
   const [qrCode, setQrCode] = useState(null as QRCodeResponse | null);
 
   const [errorMessageGetQR, setErrorMessageGetQR] = useState(
     "" as string | undefined
   );
-  const [errorMessageSetQR, setErrorMessageSetQR] = useState(
+  const [errorMessageEnableAuth, setErrorMessageEnableAuth] = useState(
     "" as string | undefined
   );
-  const [errorMessageOffAuth, setErrorMessageOffAuth] = useState(
-    "" as string | undefined
-  );
+  const [success, setSuccess] = useState(false)
 
   const [loading, setLoading] = useState(true);
   const [loading_req, setLoading_req] = useState(false);
 
-  const t = useTranslations("settings.google-auth");
-  const reload = () => {
-    setLoading(true);
-    fetchQRCode()
-      .then((rsp) => {
-        return Promise.resolve(processResponse(rsp));
-      })
-      .then((resp: QRCodeResponse) => {
-        setQrCode(resp);
-      })
-      .catch((e) => {
-        if (e instanceof Error) {
-          setErrorMessageGetQR(e.message);
-          toast.error(e.message);
-        } else if (!!e) {
-          setErrorMessageGetQR(e as string);
-          toast.error(e as string);
-        }
-      })
-      .finally(() => {setLoading(false)});
-  }
+  const t = useTranslations("settings.two-fa");
   let loaded = false;
   useEffect(() => {
     if (loaded) return;
@@ -81,69 +60,41 @@ export default function GoogleAuth() {
   }, []);
   const handleSubmit = async () => {
     const auth_code = authCode.replace(/\D/g, "");
-    setErrorMessageSetQR("");
+    setErrorMessageEnableAuth("");
     if (!qrCode) {
-      setErrorMessageSetQR("QR мэдээлэл ачаалагдаагүй байна. Хуудсыг дахин ачааллуулна уу.");
+      setErrorMessageEnableAuth(t("QR-code-failed"));
       return;
     }
     if (auth_code.length !== 6) {
-      setErrorMessageSetQR("Баталгаажуулах код 6 оронтой байх ёстой.");
+      setErrorMessageEnableAuth(t("require-6-digits"));
       return;
     }
-    const body: QRRequestBody = {
+    const body: AuthOnRequestBody = {
       v_id: qrCode.v_id,
-      v_type: TransactionType,
+      v_type: TwoFaVerification.v_type,
       v_code: auth_code,
     };
-    setLoading_req(true)
-    try {
-      const resp = (await fetchQRSet(body)) as string;
-      setErrorMessageSetQR(resp);
-    } catch (e) {
-      setErrorMessageSetQR("");
-      if (e instanceof Error) {
-        setErrorMessageSetQR(e.message);
-        toast.error(e.message);
-      } else if (!!e) {
-        setErrorMessageSetQR(e as string);
-        toast.error(e as string);
-      }
-    } finally{
-      setLoading_req(false)
-    }
-  };
-  const handleOffSubmit = async () => {
-    try {
-      const response = await reqOffTwoFa();
-      setErrorMessageOffAuth(response.message);
-    } catch (e) {
-      if (e instanceof Error) {
-        toast.error(e.message);
-      } else if (!!e) {
-        toast.error(e as string);
-      }
-    }
+    setLoading_req(true);
+
+    (enableAuth(body))
+      .then((data)=>{
+        const resp =  processResponse(data);
+        if(resp.verified){
+          setSuccess(true)
+        }
+        setErrorMessageEnableAuth(resp.message)
+      })
+      .catch((e) => {
+        if (e instanceof Error) {
+          toast.error(e.message);
+        } else if (!!e) {
+          toast.error(e as string);
+        }
+      })
+      .finally(()=> setLoading_req(false))
   };
   if (loading) {
     return <GoogleAuthSkeleton/>;
-  }
-  if (errorMessageGetQR) {
-    return (
-      <ErrorPanel
-        errorMessage={errorMessageGetQR}
-        reload={reload}
-      />
-    );
-  }
-  if (!qrCode) {
-    return (
-      <div>
-        <ErrorPanel
-          errorMessage={"errorMessageGetQR"}
-          reload={reload}
-        />
-      </div>
-    );
   }
   return (
     <div className="w-[500px] flex-col justify-items-start p-lg">
@@ -190,12 +141,22 @@ export default function GoogleAuth() {
               disabled={!qrCode || loading_req}
               isLoading={loading_req}
             >
-              шалгах
+              {t("verify")}
             </SubmitButton>
           </div>
         </div>
-        {errorMessageSetQR && <p className="text-center text-warning">{errorMessageSetQR}</p>}
+        {!success && <p className="text-center text-warning">{errorMessageEnableAuth}</p>}
       </div>
+      <ResponseModal
+        size="sm"
+        isOpen={success}
+        success={true}
+        onClose={() => {
+          changeEnable(true);
+        }}
+      >
+        <ResponseSuccess title={errorMessageEnableAuth}/>
+      </ResponseModal>
       {/* <div>
       <Button onPress={handleOffSubmit}> Унтраах</Button>
       {offMessage && <p>{offMessage}</p>}
