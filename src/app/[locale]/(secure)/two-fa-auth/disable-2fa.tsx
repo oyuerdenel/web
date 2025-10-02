@@ -1,16 +1,19 @@
+"use client"
 import { disableAuth } from "@/actions/google-auth";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { processResponse } from "@/lib/utils";
 import { Spinner, Switch } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-export default function AuthOff({enable,changeEnable}:{enable:boolean,changeEnable :  (value:boolean) => void}){
-    const t = useTranslations("global");
+export default function AuthOff(){
+    const router = useRouter();
     const [resultMessage, setResultMessage] = useState(
         "" as string | undefined
     );
     const [success, setSuccess] = useState(false)
+    const [isSelected, setIsSelected] = useState(true)
     const [resultModal, setResultModal] = useState(false)
     const [loading, setLoading] = useState(false)
     const handleOffSubmit = async () => {
@@ -20,6 +23,9 @@ export default function AuthOff({enable,changeEnable}:{enable:boolean,changeEnab
         setResultModal(true);
         setSuccess(response.success);
         setResultMessage(response.message);
+        if(response.success){
+          setIsSelected(false)
+        }
       } catch (e) {
         if (e instanceof Error) {
           toast.error(e.message);
@@ -33,7 +39,7 @@ export default function AuthOff({enable,changeEnable}:{enable:boolean,changeEnab
     };
     return(
        <div>
-        <Switch onChange={handleOffSubmit} isSelected={enable} isDisabled={loading}>
+        <Switch onChange={handleOffSubmit} isSelected={isSelected} isDisabled={loading}>
           {loading && <Spinner />}
         </Switch>
         <ResponseModal
@@ -42,18 +48,17 @@ export default function AuthOff({enable,changeEnable}:{enable:boolean,changeEnab
           isOpen={resultModal}
           onClose={() => {
             setResultModal(false);
-            changeEnable(false);
+            router.refresh();
           }}
         >
           {success && (
             <ResponseSuccess
-              title={t("success")}
             >
               {resultMessage}
             </ResponseSuccess>
           )}
           {!success && (
-            <ResponseFailed title={t("failed")}>{resultMessage}</ResponseFailed>
+            <ResponseFailed>{resultMessage}</ResponseFailed>
           )}
         </ResponseModal>
       </div>

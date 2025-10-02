@@ -6,6 +6,7 @@ import {
   QRCodeResponse,
 } from "@/lib/data/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
+import { revalidatePath } from "next/cache";
 export const fetchQRCode = async () => {
   try {
     const resp = (await Api.getQRCode()) as ApiResponse<QRCodeResponse>;
@@ -27,6 +28,9 @@ export const enableAuth = async (body: AuthOnRequestBody) => {
 export const disableAuth = async () => {
   try {
     const resp = (await Api.deActivateAuth());
+    // if(resp.success){
+    //   revalidatePath("/google-auth")
+    // }
     return dataResponse({ message: resp.message, success: resp.success })
   } catch (e) {
     return errorResponse(e);

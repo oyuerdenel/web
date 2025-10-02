@@ -1,36 +1,30 @@
 "use client";
 
 import { enableAuth, fetchQRCode } from "@/actions/google-auth";
-import { ApiResponse, AuthOnRequestBody, EnableResponse, QRCodeResponse } from "@/lib/data/types";
+import { AuthOnRequestBody, QRCodeResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import QR from "./QR";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import {
   Divider,
   Skeleton,
 } from "@heroui/react";
-import { useTranslations } from "next-intl";
 import { Copy } from "@/components/page/accounts/account-card";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { SubmitButton } from "@/components/atom";
 import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
-import { TwoFaVerification } from "@/lib/data/consts";
-import { BogdResponse } from "@/types";
-export default function GoogleAuth({enable,changeEnable}:{enable:boolean,changeEnable :  (value:boolean) => void}) {
-
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { TwoFaVerificationType } from "@/global";
+export default function GoogleAuth({onChanged}:{onChanged:() => Promise<void>}) {
+  const router = useRouter();
   const [authCode, setAuthCode] = useState("");
   const [qrCode, setQrCode] = useState(null as QRCodeResponse | null);
-
-  const [errorMessageGetQR, setErrorMessageGetQR] = useState(
-    "" as string | undefined
-  );
   const [errorMessageEnableAuth, setErrorMessageEnableAuth] = useState(
     "" as string | undefined
   );
   const [success, setSuccess] = useState(false)
-
   const [loading, setLoading] = useState(true);
   const [loading_req, setLoading_req] = useState(false);
 
@@ -49,10 +43,8 @@ export default function GoogleAuth({enable,changeEnable}:{enable:boolean,changeE
       })
       .catch((e) => {
         if (e instanceof Error) {
-          setErrorMessageGetQR(e.message);
           toast.error(e.message);
         } else if (!!e) {
-          setErrorMessageGetQR(e as string);
           toast.error(e as string);
         }
       })
@@ -71,7 +63,7 @@ export default function GoogleAuth({enable,changeEnable}:{enable:boolean,changeE
     }
     const body: AuthOnRequestBody = {
       v_id: qrCode.v_id,
-      v_type: TwoFaVerification.v_type,
+      v_type: TwoFaVerificationType,
       v_code: auth_code,
     };
     setLoading_req(true);
@@ -98,9 +90,10 @@ export default function GoogleAuth({enable,changeEnable}:{enable:boolean,changeE
   }
   return (
     <div className="w-[500px] flex-col justify-items-start p-lg">
-      <div className="font-semibold mb-md">{t("google-auth")}</div>
+      <div className="font-semibold mb-sm text-center justify-center">{t("setup-two-fa")}</div>
+      <div className="text-sm/5 mb-sm text-justify w-[400px]">{t("two-fa-description")}</div>
       <div className="justify-items-center w-[400px]">
-        <div className="mb-sm">
+        <div className="justify-self-start mb-sm">
           <span className="font-semibold">{t("step-one")}</span>
           {t("step-one-description")}
         </div>
@@ -152,23 +145,19 @@ export default function GoogleAuth({enable,changeEnable}:{enable:boolean,changeE
         isOpen={success}
         success={true}
         onClose={() => {
-          changeEnable(true);
+          onChanged();
         }}
       >
         <ResponseSuccess title={errorMessageEnableAuth}/>
       </ResponseModal>
-      {/* <div>
-      <Button onPress={handleOffSubmit}> Унтраах</Button>
-      {offMessage && <p>{offMessage}</p>}
-      </div> */}
     </div>
   );
 }
 export function GoogleAuthSkeleton() {
-  const t = useTranslations("settings.google-auth");
+  const t = useTranslations("settings.two-fa");
   return (
     <div className="w-[500px] flex-col justify-items-start p-lg">
-      <div className="font-semibold mb-md">{t("google-auth")}</div>
+      <div className="font-semibold mb-md">{t("setup-two-fa")}</div>
       <div className="justify-items-center w-[400px]">
         <div className="justify-self-start flex flex-row mb-sm gap-sm">
           <span className="font-semibold m-0 shrink-0 whitespace-nowrap">
@@ -221,20 +210,6 @@ export function GoogleAuthSkeleton() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-export function ErrorPanel({
-  errorMessage,
-  reload,
-}: {
-  errorMessage: any;
-  reload?: () => void;
-}) {
-  return (
-    <div>
-      {errorMessage}
-      {reload && <Button onClick={reload}>Дахин оролдох</Button>}
     </div>
   );
 }

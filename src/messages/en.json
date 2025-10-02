@@ -31,7 +31,8 @@
     "confirm-code-sent-title": "Confirmation code sent, please enter",
     "change-password": "Change password",
     "my-devices": "My devices",
-    "sign-out": "Sign out"
+    "sign-out": "Sign out",
+    "two-fa-auth":"Two-fa-auth"
   },
   "accounts": {
     "accounts": "Accounts",
@@ -429,16 +430,17 @@
   },
   "settings": {
     "two-fa": {
-      "google-auth":"Google Authenticator тохируулах",
+      "setup-two-fa":"Setup Authenticator",
+      "two-fa-description":"With Authenticator enabled, you won’t need email one-time passwords — simply use the code generated in the app to verify your transactions.",
       "step-one":"Step 1. ",
       "step-one-description":"Download and install Google Authenticator. Scan a QR code.",
-      "cant-qr":"Can't scan the QR code?",
-      "secret-key":"Enter secret key",
+      "secret-key":"Or enter the secret key",
       "step-two":"Step 2. ",
       "step-two-description":"Enter the 6-digit code you see in your authernticator app.",
       "require-6-digits":"Please enter a 6-digit code",
       "QR-code-failed":"QR code failed to load. Please reload the page",
-      "verify":"Verify"
+      "verify":"Verify",
+      "failed-qr":"Failed to generate QR code. Please use the key below."
     }
   },
   "payment": {

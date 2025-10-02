@@ -28,7 +28,8 @@
     "confirm-code-sent-title": "Баталгаажуулах код илгээгдсэн, оруулна уу",
     "change-password": "Нууц үг солих",
     "my-devices": "Миний төхөөрөмж",
-    "sign-out": "Гарах"
+    "sign-out": "Гарах",
+    "two-fa-auth":"Two-fa-auth"
   },
   "accounts": {
     "accounts": "Данс",
@@ -427,17 +428,18 @@
   },
   "settings": {
     "two-fa": {
-      "google-auth":"Setup Google Authenticator",
+      "setup-two-fa":"Authenticator тохируулах",
+      "two-fa-description":"Authenticator тохируулснаар та гүйлгээ хийхдээ имэйлээр нэг удаагийн нууц үг авах шаардлагагүй бөгөөд зөвхөн Authenticator апп-д үүсэх кодыг ашиглан гүйлгээг баталгаажуулна.",
       "step-one":"Алхам 1. ",
-      "step-one-description":"Аппликейшинаа татаж суулган дараах QR кодыг уншуулна уу.",
-      "cant-qr":"QR код уншуулах боломжгүй юу?",
+      "step-one-description":"Authenticator татаж суулгаад дараах QR кодыг уншуулна уу.",
       "secret-key":"Эсвэл дараах түлхүүрийг оруулна уу",
       "copy-secret-key":"Нууц түлхүүрийг хуулах",
       "step-two":"Алхам 2. ",
-      "step-two-description":"Апп-д гарч буй 6 оронтой кодыг оруулна уу.",
+      "step-two-description":"Authenticator апп-д гарч буй 6 оронтой кодыг оруулна уу.",
       "require-6-digits":"Баталгаажуулах кодоо 6 оронтой оруулна уу.",
       "QR-code-failed":"QR ачаалагдаагүй байна. Хуудсыг дахин ачааллуулна уу.",
-      "verify":"Шалгах"
+      "verify":"Шалгах",
+      "failed-qr":"QR код үүсгэхэд алдаа гарлаа. Доорх түлхүүрийг ашиглана уу."
     }
   },
   "payment": {
