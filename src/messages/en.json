@@ -432,6 +432,7 @@
     "two-fa": {
       "setup-two-fa":"Setup Authenticator",
       "two-fa-description":"With Authenticator enabled, you won’t need email one-time passwords — simply use the code generated in the app to verify your transactions.",
+      "off-warning":"By disabling the Authenticator, you will no longer be able to use the Authenticator app code to approve transactions. Instead, you will need to verify transactions using the one-time password sent to your email.",
       "step-one":"Step 1. ",
       "step-one-description":"Download and install Google Authenticator. Scan a QR code.",
       "secret-key":"Or enter the secret key",

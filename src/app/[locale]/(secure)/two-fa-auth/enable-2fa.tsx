@@ -1,6 +1,6 @@
 "use client";
 
-import { enableAuth, fetchQRCode } from "@/actions/google-auth";
+import { enableAuth, fetchQRCode } from "@/actions/two-fa-auth";
 import { AuthOnRequestBody, QRCodeResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -17,7 +17,7 @@ import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { TwoFaVerificationType } from "@/global";
-export default function GoogleAuth({onChanged}:{onChanged:() => Promise<void>}) {
+export default function AuthOn() {
   const router = useRouter();
   const [authCode, setAuthCode] = useState("");
   const [qrCode, setQrCode] = useState(null as QRCodeResponse | null);
@@ -145,7 +145,7 @@ export default function GoogleAuth({onChanged}:{onChanged:() => Promise<void>}) 
         isOpen={success}
         success={true}
         onClose={() => {
-          onChanged();
+          router.refresh()
         }}
       >
         <ResponseSuccess title={errorMessageEnableAuth}/>

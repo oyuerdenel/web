@@ -518,4 +518,5 @@ export type EnableResponse = {
   verified: boolean;
 };
 
+export type IsEnabled = "TXN_PWD" | null;
 

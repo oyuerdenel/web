@@ -1,5 +1,5 @@
 "use client"
-import { disableAuth } from "@/actions/google-auth";
+import { disableAuth } from "@/actions/two-fa-auth";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { processResponse } from "@/lib/utils";
 import { Spinner, Switch } from "@heroui/react";
@@ -16,6 +16,7 @@ export default function AuthOff(){
     const [isSelected, setIsSelected] = useState(true)
     const [resultModal, setResultModal] = useState(false)
     const [loading, setLoading] = useState(false)
+    const t = useTranslations("settings.two-fa")
     const handleOffSubmit = async () => {
       setLoading(true)
       try {
@@ -38,10 +39,13 @@ export default function AuthOff(){
       }
     };
     return(
-       <div>
-        <Switch onChange={handleOffSubmit} isSelected={isSelected} isDisabled={loading}>
-          {loading && <Spinner />}
-        </Switch>
+       <div className="w-[500px]">
+        <div className="flex flex-row items-start gap-md">
+          <div>{t("off-warning")}</div>
+          <Switch className="mt-md" onChange={handleOffSubmit} isSelected={isSelected} isDisabled={loading}>
+            {loading && <Spinner />}
+          </Switch>
+        </div>
         <ResponseModal
           size="sm"
           success={success}

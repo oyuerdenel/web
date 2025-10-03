@@ -3,10 +3,18 @@ import Api from "@/lib/data/api.server";
 import {
   ApiResponse,
   AuthOnRequestBody,
+  IsEnabled,
   QRCodeResponse,
 } from "@/lib/data/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
-import { revalidatePath } from "next/cache";
+export const isEnabled = async () => {
+  try {
+    const resp = (await Api.isEnableAuth()) as ApiResponse<{"2fa_type":IsEnabled}>;
+    return dataResponse(resp.data["2fa_type"]);
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
 export const fetchQRCode = async () => {
   try {
     const resp = (await Api.getQRCode()) as ApiResponse<QRCodeResponse>;
@@ -28,13 +36,9 @@ export const enableAuth = async (body: AuthOnRequestBody) => {
 export const disableAuth = async () => {
   try {
     const resp = (await Api.deActivateAuth());
-    // if(resp.success){
-    //   revalidatePath("/google-auth")
-    // }
     return dataResponse({ message: resp.message, success: resp.success })
   } catch (e) {
     return errorResponse(e);
   }
-
 };
 

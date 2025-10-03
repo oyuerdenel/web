@@ -33,6 +33,7 @@ import {
   AuthOnRequestBody,
   CustomerNameResponse,
   EtaxAssetResponse,
+  IsEnabled,
   QRCodeResponse,
   SendMoneySwiftRequestBody,
   StatementRequestBody,
@@ -167,6 +168,13 @@ const Api = {
       { path: "/security/authenticator/off" },
       { v_type: TwoFaVerificationType }
     ) as Promise<ApiResponse<any>>;
+  },
+
+  isEnableAuth: () => {
+    return callApi(
+      { path: "/security/authenticator/check" },
+      { v_type: TwoFaVerificationType }
+    ) as Promise<ApiResponse<{"2fa_type":IsEnabled}>>;
   },
 };
 
