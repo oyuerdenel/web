@@ -22,10 +22,10 @@ import {
 } from "../ui/table";
 import { LOCAL_CURR } from "@/global";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { toNumber } from "@/lib/utils";
 import { Calendar } from "../ui/calendar";
 import { mn, enUS } from "date-fns/locale";
 import { DayPickerSingleProps } from "react-day-picker";
+import NumberInput from "../atom/number-input";
 
 /** --------- Туслах төрлүүд --------- */
 type Row = {
@@ -84,56 +84,52 @@ export default function SavingCalc({ sidebar = false }: { sidebar?: boolean }) {
 
   // ---- Орцууд ----
   const [startDate, setStartDate] = useState<string>(todayISO());
-  const [initialDeposit, setInitialDeposit] = useState<string>("");
-  const [monthlyContribution, setMonthlyContribution] = useState<string>("");
+  const [initialDeposit, setInitialDeposit] = useState<number>(0);
+  const [monthlyContribution, setMonthlyContribution] = useState<number>(0);
 
   // Хүү синк
-  const [annualRate, setAnnualRate] = useState<string>(""); // %
-  const [monthlyRatePct, setMonthlyRatePct] = useState<string>(""); // %
+  const [annualRate, setAnnualRate] = useState<number>(0); // %
+  const [monthlyRatePct, setMonthlyRatePct] = useState<number>(0); // %
 
   // Хугацаа синк
-  const [monthsStr, setMonthsStr] = useState<string>("");
-  const [yearsStr, setYearsStr] = useState<string>("");
+  const [monthsStr, setMonthsStr] = useState<number>(0);
+  const [yearsStr, setYearsStr] = useState<number>(0);
 
   // Режим: simple | compound
   const [method, setMethod] = useState<"simple" | "compound">("simple");
 
   // ---- Derived ----
-  const numInitial = toNumberMN(initialDeposit);
-  const numMonthly = toNumberMN(monthlyContribution);
+  const numInitial = initialDeposit;
+  const numMonthly = monthlyContribution;
 
-  const n = Math.max(
-    0,
-    Math.round(toNumberMN(monthsStr) || toNumberMN(yearsStr) * 12 || 0)
-  );
+  const n = Math.max(0, Math.round(monthsStr || yearsStr * 12 || 0));
 
-  const annualPct = toNumberMN(annualRate) || toNumberMN(monthlyRatePct) * 12;
-  const monthlyPct = toNumberMN(monthlyRatePct) || toNumberMN(annualRate) / 12;
+  const annualPct = annualRate || monthlyRatePct * 12;
 
   const dailyRate = annualPct / 100 / 365;
 
   // ---- Sync handlers ----
-  const onMonthsChange = (v: string) => {
-    setMonthsStr(v);
-    const m = toNumberMN(v);
-    if (m > 0) setYearsStr(String(m / 12));
-    if (!v) setYearsStr("");
+  const onMonthsChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setMonthsStr(value);
+    if (value > 0) setYearsStr(value / 12);
+    if (!value) setYearsStr(0);
   };
-  const onYearsChange = (v: string) => {
-    setYearsStr(v);
-    const y = toNumberMN(v);
-    if (y > 0) setMonthsStr(String(y * 12));
-    if (!v) setMonthsStr("");
+  const onYearsChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setYearsStr(value);
+    if (value > 0) setMonthsStr(value * 12);
+    if (!value) setMonthsStr(0);
   };
-  const onAnnualChange = (v: string) => {
-    setAnnualRate(v);
-    const a = toNumberMN(v);
-    if (a >= 0) setMonthlyRatePct(a ? String(a / 12) : "");
+  const onAnnualChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setAnnualRate(value);
+    if (value >= 0) setMonthlyRatePct(value ? value / 12 : 0);
   };
-  const onMonthlyRateChange = (v: string) => {
-    setMonthlyRatePct(v);
-    const m = toNumberMN(v);
-    if (m >= 0) setAnnualRate(m ? String(m * 12) : "");
+  const onMonthlyRateChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setMonthlyRatePct(value);
+    if (value >= 0) setAnnualRate(value ? value * 12 : 0);
   };
 
   // ---- Schedule ----
@@ -227,15 +223,11 @@ export default function SavingCalc({ sidebar = false }: { sidebar?: boolean }) {
         <Radio value="compound">{t("compound-saving") /* Хүүнээс хүү */}</Radio>
       </RadioGroup>
       <div className="flex gap-2 flex-row items-stretch">
-        <Input
+        <NumberInput
           className="basis-1/2"
           label={t("initial-deposit")}
-          value={
-            format.number(toNumber(initialDeposit), {
-              maximumFractionDigits: 2,
-            }) + (initialDeposit.endsWith(".") ? "." : "")
-          }
-          onValueChange={setInitialDeposit}
+          value={initialDeposit}
+          onValueChange={(v) => v && setInitialDeposit(v)}
           endContent={
             <span className="text-default-400 text-small">{LOCAL_CURR}</span>
           }
@@ -279,52 +271,37 @@ export default function SavingCalc({ sidebar = false }: { sidebar?: boolean }) {
         </Popover>
       </div>
       <div className="flex gap-2">
-        <Input
+        <NumberInput
           label={t("monthly-interest")}
-          value={
-            format.number(toNumber(monthlyRatePct), {
-              maximumFractionDigits: 2,
-            }) + (monthlyRatePct.endsWith(".") ? "." : "")
-          }
+          value={monthlyRatePct}
           onValueChange={onMonthlyRateChange}
           endContent={<span className="text-default-400 text-small">%</span>}
         />
-        <Input
+        <NumberInput
           label={t("annual-interest")}
-          value={
-            format.number(toNumber(annualRate), { maximumFractionDigits: 2 }) +
-            (annualRate.endsWith(".") ? "." : "")
-          }
+          value={annualRate}
           onValueChange={onAnnualChange}
           endContent={<span className="text-default-400 text-small">%</span>}
         />
       </div>
       <div className="flex gap-2">
-        <Input
+        <NumberInput
           label={t("months")}
-          value={isFinite(toNumber(monthsStr)) ? monthsStr : ""}
+          value={monthsStr}
           onValueChange={onMonthsChange}
         />
-        <Input
+        <NumberInput
           label={t("years")}
-          value={
-            isFinite(toNumber(yearsStr))
-              ? format.number(toNumber(yearsStr), { maximumFractionDigits: 2 })
-              : ""
-          }
+          value={yearsStr}
           onValueChange={onYearsChange}
         />
       </div>
       <div className="flex gap-2">
         <div className="basis-1/2">
-          <Input
+          <NumberInput
             label={t("monthly-contribution")}
-            value={
-              format.number(toNumber(monthlyContribution), {
-                maximumFractionDigits: 2,
-              }) + (monthlyContribution.endsWith(".") ? "." : "")
-            }
-            onValueChange={setMonthlyContribution}
+            value={monthlyContribution}
+            onValueChange={(v) => v && setMonthlyContribution(v)}
             endContent={
               <span className="text-default-400 text-small">{LOCAL_CURR}</span>
             }
@@ -365,7 +342,7 @@ export default function SavingCalc({ sidebar = false }: { sidebar?: boolean }) {
         <>
           <div className="mt-sm border-1 rounded-large overflow-hidden">
             <div className="max-h-[50vh] overflow-auto w-full">
-              <Table className="mt-sm border-1 w-full">
+              <Table className="w-full">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="text-center">{t("months")}</TableHead>

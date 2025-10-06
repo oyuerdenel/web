@@ -27,10 +27,10 @@ import {
 } from "../ui/table";
 import { LOCAL_CURR } from "@/global";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { toNumber } from "@/lib/utils";
 import { Calendar } from "../ui/calendar";
 import { mn, enUS } from "date-fns/locale";
 import { DayPickerSingleProps } from "react-day-picker";
+import NumberInput from "../atom/number-input";
 
 type Row = {
   idx: number;
@@ -79,6 +79,10 @@ function pmt(monthlyRate: number, nper: number, pv: number) {
   const r = monthlyRate;
   return -(pv * r) / (1 - Math.pow(1 + r, -nper));
 }
+export const toNumber = (s: string) => {
+  const n = Number((s || "").toString().replace(/\s|,/g, ""));
+  return isNaN(n) ? 0 : n;
+};
 
 export default function LoanCalc({ sidebar = false }: { sidebar?: boolean }) {
   const current_locale = useLocale();
@@ -92,57 +96,54 @@ export default function LoanCalc({ sidebar = false }: { sidebar?: boolean }) {
   const t = useTranslations("global.calc");
   // ---- Inputs ----
   const [startDate, setStartDate] = useState<string>(todayISO()); // өнөөдөр
-  const [principal, setPrincipal] = useState<string>(""); // анхны утгагүй
+  const [principal, setPrincipal] = useState<number>(0); // анхны утгагүй
   // Хүү синк
-  const [annualRate, setAnnualRate] = useState<string>(""); // %
-  const [monthlyRatePct, setMonthlyRatePct] = useState<string>(""); // %
+  const [annualRate, setAnnualRate] = useState<number>(0); // %
+  const [monthlyRatePct, setMonthlyRatePct] = useState<number>(0); // %
   // Хугацаа синк
-  const [monthsStr, setMonthsStr] = useState<string>(""); // сар
-  const [yearsStr, setYearsStr] = useState<string>(""); // жил
+  const [monthsStr, setMonthsStr] = useState<number>(0); // сар
+  const [yearsStr, setYearsStr] = useState<number>(0); // жил
 
   const [method, setMethod] = useState<"annuity" | "equalPrincipal">("annuity");
 
   // ---- Derived ----
-  const numP = toNumberMN(principal);
+  const numP = principal;
 
   // months ← years*12 (хоосон бол 0)
-  const n = Math.max(
-    0,
-    Math.round(toNumberMN(monthsStr) || toNumberMN(yearsStr) * 12 || 0)
-  );
+  const n = Math.max(0, Math.round(monthsStr || yearsStr * 12 || 0));
 
   // annual% ← monthly%*12 (хоёулаа хоосон бол 0)
-  const annualPct = toNumberMN(annualRate) || toNumberMN(monthlyRatePct) * 12;
-  const monthlyPct = toNumberMN(monthlyRatePct) || toNumberMN(annualRate) / 12;
+  const annualPct = annualRate || monthlyRatePct * 12;
+  const monthlyPct = monthlyRatePct || annualRate / 12;
 
   const dailyRate = annualPct / 100 / 365;
   const monthlyRate = annualPct / 100 / 12;
 
   // ---- Sync handlers ----
-  const onMonthsChange = (v: string) => {
-    setMonthsStr(v);
-    const m = toNumberMN(v);
-    if (m > 0) setYearsStr(String(m / 12));
-    if (!v) setYearsStr(""); // хоослохдоо талыг нь хоослоно
+  const onMonthsChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setMonthsStr(value);
+    if (value > 0) setYearsStr(value / 12);
+    if (!value) setYearsStr(0);
   };
 
-  const onYearsChange = (v: string) => {
-    setYearsStr(v);
-    const y = toNumberMN(v);
-    if (y > 0) setMonthsStr(String(y * 12));
-    if (!v) setMonthsStr("");
+  const onYearsChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setYearsStr(value);
+    if (value > 0) setMonthsStr(value * 12);
+    if (!value) setMonthsStr(0);
   };
 
-  const onAnnualChange = (v: string) => {
-    setAnnualRate(v);
-    const a = toNumberMN(v);
-    if (a >= 0) setMonthlyRatePct(a ? String(a / 12) : "");
+  const onAnnualChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setAnnualRate(value);
+    if (value >= 0) setMonthlyRatePct(value ? value / 12 : 0);
   };
 
-  const onMonthlyRateChange = (v: string) => {
-    setMonthlyRatePct(v);
-    const m = toNumberMN(v);
-    if (m >= 0) setAnnualRate(m ? String(m * 12) : "");
+  const onMonthlyRateChange = (value: number | undefined) => {
+    value = !value ? 0 : value;
+    setMonthlyRatePct(value);
+    if (value >= 0) setAnnualRate(value ? value * 12 : 0);
   };
 
   // ---- Schedule ----
@@ -264,14 +265,11 @@ export default function LoanCalc({ sidebar = false }: { sidebar?: boolean }) {
         <Radio value="equalPrincipal">{t("principal-loan")}</Radio>
       </RadioGroup>
       <div className="flex gap-2 flex-row items-stretch">
-        <Input
+        <NumberInput
           className="basis-1/2"
           label={t("loan-amount")}
-          value={
-            format.number(toNumber(principal), { maximumFractionDigits: 2 }) +
-            (principal.endsWith(".") ? "." : "")
-          }
-          onValueChange={setPrincipal}
+          value={principal}
+          onValueChange={(v) => setPrincipal(v ?? 0)}
           endContent={
             <span className="text-default-400 text-small">{LOCAL_CURR}</span>
           }
@@ -320,23 +318,15 @@ export default function LoanCalc({ sidebar = false }: { sidebar?: boolean }) {
         </Popover>
       </div>
       <div className="flex gap-2">
-        <Input
+        <NumberInput
           label={t("monthly-interest")}
-          value={
-            format.number(toNumber(monthlyRatePct), {
-              maximumFractionDigits: 2,
-            }) + (monthlyRatePct.endsWith(".") ? "." : "")
-          }
+          value={monthlyRatePct}
           onValueChange={onMonthlyRateChange}
           endContent={<span className="text-default-400 text-small">%</span>}
         />
-        <Input
+        <NumberInput
           label={t("annual-interest")}
-          value={
-            format.number(toNumber(annualRate), {
-              maximumFractionDigits: 2,
-            }) + (annualRate.endsWith(".") ? "." : "")
-          }
+          value={annualRate}
           onValueChange={onAnnualChange}
           endContent={
             <div className="pointer-events-none flex items-center">
@@ -346,18 +336,14 @@ export default function LoanCalc({ sidebar = false }: { sidebar?: boolean }) {
         />
       </div>
       <div className="flex gap-2">
-        <Input
+        <NumberInput
           label={t("months")}
-          value={isFinite(toNumber(monthsStr)) ? monthsStr : ""}
+          value={monthsStr}
           onValueChange={onMonthsChange}
         />
-        <Input
+        <NumberInput
           label={t("years")}
-          value={
-            isFinite(toNumber(yearsStr))
-              ? format.number(toNumber(yearsStr), { maximumFractionDigits: 2 })
-              : ""
-          }
+          value={yearsStr}
           onValueChange={onYearsChange}
         />
       </div>
