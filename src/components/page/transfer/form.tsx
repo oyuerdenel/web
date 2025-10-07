@@ -666,7 +666,7 @@ export default function TransactionForm({
         <ConfirmForm
           onClose={handleConfirmClose}
           visible={approveVisible}
-          confirm={domestic}
+          // confirm={domestic}
           transactionFormData={formResponse?.sanitizedFormData}
           transfer={{
             recipientBank: selectedBank?.bank_name,
