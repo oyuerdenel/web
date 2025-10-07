@@ -4,6 +4,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableHead,
   TableHeader,
   TableRow,
 } from "../ui/table";
@@ -29,34 +30,36 @@ export default function ExchangeRateTable({
       <Table className={"border-collapse mb-lg w-full border-1"}>
         <TableHeader>
           <TableRow>
-            <TableCell className="border-r-1" rowSpan={2}>
+            <TableHead className="border-r-1" rowSpan={2}>
               {t("currency")}
-            </TableCell>
-            <TableCell className="p-2 border-r-1 text-center" rowSpan={2}>
+            </TableHead>
+            <TableHead className="p-2 border-r-1 text-center" rowSpan={2}>
               {t("mongol-bank")}
-            </TableCell>
-            <TableCell className="p-2 border-r-1 text-center" colSpan={2}>
+            </TableHead>
+            <TableHead className="p-2 border-r-1 text-center" colSpan={2}>
               {t("cash")}
-            </TableCell>
-            <TableCell className="p-2 text-center" colSpan={2}>
+            </TableHead>
+            <TableHead className="p-2 text-center" colSpan={2}>
               {t("non-cash")}
-            </TableCell>
+            </TableHead>
           </TableRow>
           <TableRow>
-            <TableCell className="p-2 border-r-1 text-end">
+            <TableHead className="p-2 border-r-1 text-end">
               {t("buy")}
-            </TableCell>
-            <TableCell className="p-2 border-r-1 text-end">
+            </TableHead>
+            <TableHead className="p-2 border-r-1 text-end">
               {t("sell")}
-            </TableCell>
-            <TableCell className="p-2 border-r-1 text-end">
+            </TableHead>
+            <TableHead className="p-2 border-r-1 text-end">
               {t("buy")}
-            </TableCell>
-            <TableCell className="p-2 text-end">{t("sell")}</TableCell>
+            </TableHead>
+            <TableHead className="p-2 text-end">{t("sell")}</TableHead>
           </TableRow>
         </TableHeader>
         {loading ? (
-          <TableSkeleton />
+          <TableBody>
+            <TableSkeleton />
+          </TableBody>
         ) : (
           <TableBody>
             {rates?.map((rate) => (
@@ -98,10 +101,10 @@ export default function ExchangeRateTable({
   );
 }
 export function TableSkeleton({ sidebar }: { sidebar?: boolean }) {
-  return Array.from({ length: 6 }).map((v, i) => (
-    <TableRow key={i}>
-      {Array.from({ length: sidebar ? 4 : 6 }).map((v, j) => (
-        <TableCell key={j}>
+  return Array.from({ length: 6 }).map((_, i) => (
+    <TableRow key={`skeleton-row-${i}`}>
+      {Array.from({ length: sidebar ? 4 : 6 }).map((_, j) => (
+        <TableCell key={`skeleton-cell-${i}-${j}`}>
           <Skeleton className="h-4 rounded before:border-t-0 w-5/6" />
         </TableCell>
       ))}
@@ -117,19 +120,11 @@ export function NumTd({
   children: number;
   curr?: string;
 }) {
-  if (children === 0)
-    return (
-      <td
-        className={`text-right group-hover:bg-content3 group-hover:text-default-900 ${className}`}
-      >
-        -
-      </td>
-    );
   return (
     <TableCell
       className={`text-right p-2 group-hover:bg-content3 group-hover:text-default-900 ${className}`}
     >
-      <MoneySpan currency="₮">{children}</MoneySpan>
+      {children === 0 ? "-" : <MoneySpan currency="₮">{children}</MoneySpan>}
     </TableCell>
   );
 }

@@ -1,6 +1,6 @@
 import { ExchangeRate } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
-import { Table, TableBody, TableCell, TableRow } from "../ui/table";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { NumTd, TableSkeleton } from "./exchange-rate-table";
 import CurrencyFlag from "./curr-flag";
 export default function SidebarRateTable({
@@ -18,19 +18,21 @@ export default function SidebarRateTable({
 }) {
   const t = useTranslations("global.exrates");
   return (
-    <Table className={"border-collapse mb-lg"}>
-      <thead>
-        <tr>
-          <th className="p-2" rowSpan={2}>
+    <Table className={"border-collapse my-lg"}>
+      <TableHeader className="border-b-0 bg-transparent">
+        <TableRow className="!border-b-0">
+          <TableHead  className="p-2 font-semibold" rowSpan={2}>
             {t("currency")}
-          </th>
-          <th className="p-2">{t("mongol-bank")}</th>
-          <th className="p-2">{t("buy")}</th>
-          <th className="p-2">{t("sell")}</th>
-        </tr>
-      </thead>
+          </TableHead >
+          <TableHead  className="p-2 font-semibold">{t("mongol-bank")}</TableHead >
+          <TableHead  className="p-2 font-semibold">{t("buy")}</TableHead >
+          <TableHead  className="p-2 font-semibold">{t("sell")}</TableHead >
+        </TableRow>
+      </TableHeader>
       {loading ? (
-        <TableSkeleton sidebar={true} />
+        <TableBody>
+          <TableSkeleton sidebar={true} />
+        </TableBody>
       ) : (
         <TableBody>
           {rates?.map((rate) => (
