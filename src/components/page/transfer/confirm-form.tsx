@@ -41,7 +41,7 @@ export default function ConfirmForm({
   ...props
 }: {
   visible: boolean;
-  confirm: boolean;
+  confirm?: boolean;
   onClose: Function;
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
