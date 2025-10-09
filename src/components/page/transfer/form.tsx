@@ -62,6 +62,7 @@ import TitleSection from "@/components/atom/title-section";
 import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
 import Input from "@/components/atom/input-transaction";
+import { useAccounts } from "@/components/context/account";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -115,8 +116,10 @@ export default function TransactionForm({
 
   // domestic false байвал accountBetween гэсэн үг.
   const [domestic, setDomestic] = useState(true);
+  const [notInclude, setNotInclude] = useState(true);
   const { onOpenAuthRequiredModal } = useAuth();
   const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
+  const { accounts } = useAccounts();
 
   var router = useRouter();
   var formErrors: ZodError[] = [];
@@ -349,6 +352,7 @@ export default function TransactionForm({
         .then(rsp => {
           if (rsp) {
             setAccountNo(rsp.acnt_code);
+            setNotInclude(!accounts?.some(acct => acct.account_no === _iban));
             setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
             setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
           } else {
@@ -444,7 +448,7 @@ export default function TransactionForm({
               <IbanInput
                 name="uxIban"
                 label="IBAN"
-                value={iban}
+                value={iban ?? ""}
                 onValueChange={handleIbanChange}
                 isInvalid={!!getError("accountNo", errors)}
                 errorMessage={
@@ -515,16 +519,16 @@ export default function TransactionForm({
                   value={currency}
                   label={t("currency")}
                 />
-                <input type="hidden" name="accountNo" value={accountNo} />
-                <input type="hidden" name="currency" value={currency} />
+                <input type="hidden" name="accountNo" value={accountNo ?? ""} />
+                <input type="hidden" name="currency" value={currency ?? ""} />
               </div>
               <DataInput
                 name="accountName"
-                value={accountName.masked}
+                value={accountName.masked ?? ""}
                 label={t("receivers-account-name")}
               />
-              <input type="hidden" name="accountName" value={accountName.masked} />
-              <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked} />
+              <input type="hidden" name="accountName" value={accountName.masked ?? ""} />
+              <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked ?? ""} />
               {!cookies.isCorporate && (
                 <CollapsibleTriggered
                   trigger={(handleOpenChange: OnOpenChanged) => (
@@ -666,7 +670,7 @@ export default function TransactionForm({
         <ConfirmForm
           onClose={handleConfirmClose}
           visible={approveVisible}
-          domestic={domestic}
+          domestic={domestic && notInclude}
           transactionFormData={formResponse?.sanitizedFormData}
           transfer={{
             recipientBank: selectedBank?.bank_name,
