@@ -53,7 +53,6 @@ import Details from "./details";
 import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
 import Separator from "@/components/atom/separator";
-import SubtitledData from "@/components/atom/subtitle-data";
 import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
@@ -96,7 +95,7 @@ export default function TransactionForm({
   const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
   const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
   const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-  const [selectedAcctBetween, setSelectedAcctBetween] = useState(undefined as Account | undefined);
+  const [depositeAccount, setDepositeAccount] = useState(undefined as Account | undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState(0);
@@ -219,7 +218,7 @@ export default function TransactionForm({
 
   useEffect(() => {
     if (domestic) {
-      setSelectedAcctBetween(undefined);
+      setDepositeAccount(undefined);
       setAccountNo("");
       setIban("");
       setAccountName({ unmasked: "", masked: "" });
@@ -296,19 +295,19 @@ export default function TransactionForm({
     setErrors(prevErrors => removeError("account", prevErrors));
     if (accts.length > 0) {
       setSelectedAcct(accts[0]);
-      accts[0].account_no === selectedAcctBetween?.account_no ? setSameAccount(true) : setSameAccount(false);
+      accts[0].account_no === depositeAccount?.account_no ? setSameAccount(true) : setSameAccount(false);
     }
     else setSelectedAcct(undefined);
-  }, [selectedAcctBetween]);
+  }, [depositeAccount]);
 
   const handleAccountBetweenChange = useCallback((accts: Account[]) => {
     if (accts.length > 0) {
-      setSelectedAcctBetween(accts[0]);
+      setDepositeAccount(accts[0]);
       domestic ? undefined : handleIbanChange(accts[0].account_iban)
       accts[0].account_no === selectedAcct?.account_no ? setSameAccount(true) : setSameAccount(false);
     }
 
-    else setSelectedAcctBetween(undefined);
+    else setDepositeAccount(undefined);
   }, [domestic, selectedAcct]);
 
   const handleReset = () => {
@@ -460,7 +459,7 @@ export default function TransactionForm({
               <input
                 name="iban"
                 type="hidden"
-                value={iban}
+                value={iban ?? ""}
               />
               <DataInput
                 classNames={{
@@ -487,23 +486,23 @@ export default function TransactionForm({
                   </div>
                 }
               />
-              <input type="hidden" name="bank" value={selectedBank?.bic_code} />
+              <input type="hidden" name="bank" value={selectedBank?.bic_code ?? ""} />
               <input
                 type="hidden"
                 name="bankId"
-                value={selectedBank?.bank_code || ""}
+                value={selectedBank?.bank_code ?? ""}
               />
               <input
                 type="hidden"
                 name="bankLogoUrl"
-                value={selectedBank?.logo_url || ""}
+                value={selectedBank?.logo_url ?? ""}
               />
               <input
                 type="hidden"
                 name="bankName"
-                value={selectedBank?.bank_name || ""}
+                value={selectedBank?.bank_name ?? ""}
               />
-              <input type="hidden" name="fee" value={JSON.stringify(fee)} />
+              <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
               <div className="flex flex-col sm:flex-row items-start gap-sm">
                 <DataInput
                   value={accountNo}
@@ -558,11 +557,10 @@ export default function TransactionForm({
                 isRequired={!domestic}
                 name="acnt_between"
                 placeholder="Данс сонгох"
-                defaultAccount={defaultAccount}
                 onSelectionChange={handleAccountBetweenChange}
                 selectedKeys={
-                  selectedAcctBetween?.account_no
-                    ? new Set([selectedAcctBetween.account_no])
+                  depositeAccount?.account_no
+                    ? new Set([depositeAccount.account_no])
                     : new Set()
                 }
                 classNames={{
@@ -571,7 +569,7 @@ export default function TransactionForm({
                 }}
               />
               {sameAccount && (
-                <p className="text-tiny text-danger">Ижил данс байна!</p>
+                <p className="text-tiny text-danger">{t("same-account")}</p>
               )}
             </div>
             <Separator className="my-xs" />
@@ -584,7 +582,7 @@ export default function TransactionForm({
                 name="amount"
                 label={t("amount")}
                 placeholder="0.00"
-                value={amount}
+                value={amount ?? 0}
                 onValueChange={handleAmountChange}
                 formatOptions={{
                   currency: selectedAcct?.currency,
@@ -623,7 +621,7 @@ export default function TransactionForm({
               label={t("transaction-description")}
               placeholder=" "
               onValueChange={setDescription}
-              value={description}
+              value={description ?? ""}
               autoComplete="off"
             />
             <CollapsibleTriggered

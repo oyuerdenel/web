@@ -270,6 +270,7 @@
       "invalid-currency": "3 оронтой валютын код оруулна уу (MNT, USD, CNY)"
     },
     "select": "Сонгох",
+    "same-account":"Хүлээн авах данс нь илгээх данстай ижил байна.",
     "account-book-empty": "Дансны дэвтэр хоосон байна",
     "account-book": "Дансны дэвтэр",
     "from-account-book": "Дансны дэвтэрээс",
