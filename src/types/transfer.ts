@@ -25,7 +25,14 @@ export const TransactionFormSchema = z.object({
 
   saveTemplate: z.boolean().nullable(),
   templateName: z.optional(z.string().nullable()),
-});
+})
+.refine(
+  (data) => data.account !== data.accountNo,
+  {
+    message: "same-account",
+    path: ["accountNo"],
+  }
+);
 
 export type TransactionFormData = z.infer<typeof TransactionFormSchema>;
 
