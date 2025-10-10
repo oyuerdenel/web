@@ -95,7 +95,7 @@ export default function TransactionForm({
   const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
   const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
   const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-  const [depositeAccount, setDepositeAccount] = useState(undefined as Account | undefined);
+  const [ownReceipentAccount, setOwnReceipentAccount] = useState(undefined as Account | undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState(0);
@@ -113,9 +113,9 @@ export default function TransactionForm({
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
   const [sameAccount, setSameAccount] = useState(false);
 
-  // domestic false байвал accountBetween гэсэн үг.
-  const [domestic, setDomestic] = useState(true);
-  const [notInclude, setNotInclude] = useState(true);
+  // өөрийн данс хооронд эсвэл энгийн гүйлгээ эсэх.
+  const [isOwnAccountTransactionForm, setIsOwnAccountTransactionForm] = useState(false);
+  const [isIbanOwnAccount, setIsIbanOwnAccount] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
   const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
   const { accounts } = useAccounts();
@@ -217,8 +217,8 @@ export default function TransactionForm({
   );
 
   useEffect(() => {
-    if (domestic) {
-      setDepositeAccount(undefined);
+    if (!isOwnAccountTransactionForm) {
+      setOwnReceipentAccount(undefined);
       setAccountNo("");
       setIban("");
       setAccountName({ unmasked: "", masked: "" });
@@ -226,7 +226,7 @@ export default function TransactionForm({
       setSameAccount(false)
     }
 
-  }, [domestic]);
+  }, [isOwnAccountTransactionForm]);
 
   const handleChooseTemplate = useCallback((template: Template) => {
     fetchAccounts()
@@ -293,22 +293,23 @@ export default function TransactionForm({
 
   const handleAccountChange = useCallback((accts: Account[]) => {
     setErrors(prevErrors => removeError("account", prevErrors));
+    setErrors(prev => removeError("accountNo", prev, "same-account"));
     if (accts.length > 0) {
       setSelectedAcct(accts[0]);
-      accts[0].account_no === depositeAccount?.account_no ? setSameAccount(true) : setSameAccount(false);
+      accts[0].account_no === ownReceipentAccount?.account_no ? setSameAccount(true) : setSameAccount(false);
     }
     else setSelectedAcct(undefined);
-  }, [depositeAccount]);
+  }, [ownReceipentAccount]);
 
   const handleAccountBetweenChange = useCallback((accts: Account[]) => {
     if (accts.length > 0) {
-      setDepositeAccount(accts[0]);
-      domestic ? undefined : handleIbanChange(accts[0].account_iban)
+      setOwnReceipentAccount(accts[0]);
+      isOwnAccountTransactionForm ? handleIbanChange(accts[0].account_iban) :undefined
       accts[0].account_no === selectedAcct?.account_no ? setSameAccount(true) : setSameAccount(false);
     }
 
-    else setDepositeAccount(undefined);
-  }, [domestic, selectedAcct]);
+    else setOwnReceipentAccount(undefined);
+  }, [isOwnAccountTransactionForm, selectedAcct]);
 
   const handleReset = () => {
     setSelectedBank(undefined);
@@ -351,7 +352,7 @@ export default function TransactionForm({
         .then(rsp => {
           if (rsp) {
             setAccountNo(rsp.acnt_code);
-            setNotInclude(!accounts?.some(acct => acct.account_no === _iban));
+            setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
             setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
             setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
           } else {
@@ -373,9 +374,8 @@ export default function TransactionForm({
   }
 
   const toggleTransaction = () => {
-    setDomestic(!domestic);
+    setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
-
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -434,7 +434,7 @@ export default function TransactionForm({
               <div className="w-1/2">
                 <Button onClick={toggleTransaction}>
                   <LuRefreshCcw className="text-base" />
-                  {domestic ? "Өөрийн данс хооронд" : " Гүйлгээ "}
+                  {isOwnAccountTransactionForm ? " Гүйлгээ " : "Өөрийн данс хооронд"}
                 </Button>
               </div>
             </div>
@@ -443,7 +443,7 @@ export default function TransactionForm({
               handleIbanChange(iban);
             }} />}
 
-            <div className={domestic ? 'flex flex-col gap-sm' : 'hidden'}>
+            <div className={isOwnAccountTransactionForm ? 'hidden' : 'flex flex-col gap-sm'}>
               <IbanInput
                 name="uxIban"
                 label="IBAN"
@@ -552,15 +552,15 @@ export default function TransactionForm({
                 </CollapsibleTriggered>
               ) || <div className="sr-only" ><button /></div>}
             </div>
-            <div className={domestic ? 'hidden' : 'flex flex-col gap-sm'}>
+            <div className={isOwnAccountTransactionForm  ? 'flex flex-col gap-sm' : 'hidden' }>
               <AccountSelect
-                isRequired={!domestic}
+                isRequired={isOwnAccountTransactionForm}
                 name="acnt_between"
                 placeholder="Данс сонгох"
                 onSelectionChange={handleAccountBetweenChange}
                 selectedKeys={
-                  depositeAccount?.account_no
-                    ? new Set([depositeAccount.account_no])
+                  ownReceipentAccount?.account_no
+                    ? new Set([ownReceipentAccount.account_no])
                     : new Set()
                 }
                 classNames={{
@@ -668,7 +668,7 @@ export default function TransactionForm({
         <ConfirmForm
           onClose={handleConfirmClose}
           visible={approveVisible}
-          domestic={domestic && notInclude}
+          requirePassword={!isOwnAccountTransactionForm && !isIbanOwnAccount}
           transactionFormData={formResponse?.sanitizedFormData}
           transfer={{
             recipientBank: selectedBank?.bank_name,
@@ -773,8 +773,14 @@ function getError(name: string, errors: ZodError[] | undefined) {
   return errors.find((error) => error.path.includes(name));
 }
 
-function removeError(name: string, prevErrors: ZodError[] | undefined) {
-  return prevErrors?.filter(error => !error.path.includes(name));
+function removeError(name: string, prevErrors: ZodError[] | undefined, messageToRemove?: string) {
+  if (!prevErrors) return prevErrors;
+  return prevErrors.filter(error => {
+    if (messageToRemove) {
+      return !(error.path.includes(name) && error.message === messageToRemove);
+    }
+    return !error.path.includes(name);
+  });
 }
 
 function reduceToAccounts(response: AccountListResponse): Account[] {

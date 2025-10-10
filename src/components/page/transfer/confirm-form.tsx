@@ -31,7 +31,7 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 
 export default function ConfirmForm({
   visible = false,
-  domestic = true,
+  isOwnAccount = true,
   onClose = () => { },
   transactionFormData,
   transfer,
@@ -41,7 +41,7 @@ export default function ConfirmForm({
   ...props
 }: {
   visible: boolean;
-  domestic: boolean;
+  isOwnAccount: boolean;
   onClose: Function;
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
@@ -106,7 +106,7 @@ export default function ConfirmForm({
           <ModalBody>
             <TransactionDetails transfer={transfer} />
             <Section>
-              {(isCorporate || domestic) && (
+              {(isCorporate || isOwnAccount) && (
                 <>
                   <SectionHeader>{t("confirm")}</SectionHeader>
                   {otpMessage && (

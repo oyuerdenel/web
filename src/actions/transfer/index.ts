@@ -290,7 +290,7 @@ export async function approveTransaction(
     to_acc: transactionFormData.accountNo,
     description: transactionFormData.description || "",
     amount: transactionFormData.amount,
-    password: confirmFormData.password || "",
+    password: confirmFormData.password,
     curr_code: transactionFormData.currency,
     save_payee: 0,
     otp: confirmFormData.otp || undefined,
