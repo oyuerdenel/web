@@ -17,6 +17,7 @@ import {
   LuCircleAlert,
   LuFileChartColumnIncreasing,
   LuCircleHelp,
+  LuSquareArrowOutUpRight
 } from "react-icons/lu";
 import EMongolia from "./e-mongolia";
 import { GrLineChart } from "react-icons/gr";
@@ -36,6 +37,8 @@ export function getComponentForName(name: string | undefined): IconType | null {
       return LuCalendarClock;
     case "international":
       return IoEarthOutline;
+    case "dbs":
+      return LuSquareArrowOutUpRight;
     case "bulk":
       return LuClipboardList;
     case "pencil":

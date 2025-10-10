@@ -44,13 +44,13 @@ export const TransactionConfirmSchema = z.object({
 
 export type TransactionConfirm = z.infer<typeof TransactionConfirmSchema>;
 
-export const TicketFormSchema = (
-  availableBalance?: number) =>
+export const TicketFormSchema = (availableBalance?: number) =>
   z.object({
     fromAmount: z.number().positive(),
-    balance: availableBalance !== undefined
-      ? z.number().refine(val => val <= availableBalance)
-      : z.number(),
+    balance:
+      availableBalance !== undefined
+        ? z.number().refine((val) => val <= availableBalance)
+        : z.number(),
     toAmount: z.number().positive(),
     fromRate: z.number().positive(),
     toRate: z.number().positive(),
@@ -58,10 +58,27 @@ export const TicketFormSchema = (
     fromAccount: z.custom<Account>((val) => !!val),
     bank: z.string().regex(bogdRegex),
     toAccount: z.string().refine(confirmIban),
-});
-
+  });
 
 export type TicketFormData = z.infer<ReturnType<typeof TicketFormSchema>>;
+
+export const DbsFormSchema = (availableBalance?: number) =>
+  z.object({
+    fromAmount: z.number().positive(),
+    balance:
+      availableBalance !== undefined
+        ? z.number().refine((val) => val <= availableBalance)
+        : z.number(),
+    recipientBank: z.string(),
+    recipientBankAddress: z.string(),
+    recipientBankName: z.string(),
+    recipientAddress: z.string(),
+    swift: z.string(),
+    bankCode: z.string(),
+    recipientAccountNumber: z.string(),
+  });
+
+export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
 
 export const SwiftFormSchema = z.object({
   formData: z.object({
@@ -80,13 +97,12 @@ export const SwiftFormSchema = z.object({
     fromCurrCode: z.string().trim().min(1, "Required"),
     transactionDate: z.string().trim().min(1, "Required"),
     transactionNote: z.string().trim().min(1, "Required"),
-    generalPurpose:z.string().trim().min(1, "Required"),
-    subPurpose:z.string().trim().min(1, "Required"),
-  })
+    generalPurpose: z.string().trim().min(1, "Required"),
+    subPurpose: z.string().trim().min(1, "Required"),
+  }),
 });
 
 export type SwiftFormData = z.infer<typeof SwiftFormSchema>;
-
 
 export const SwiftFormStepOneSchema = z.object({
   formData: z.object({
@@ -97,11 +113,10 @@ export const SwiftFormStepOneSchema = z.object({
     bankAddress: z.string().trim().min(1, "Required"),
     swiftCode: z.string().trim().min(1, "Required"),
     accountNo: z.string().trim().min(1, "Required"),
-  })
+  }),
 });
 
 export type SwiftFormStepOneData = z.infer<typeof SwiftFormStepOneSchema>;
-
 
 export const SwiftFormStepTwoSchema = z.object({
   formData: z.object({
@@ -109,7 +124,7 @@ export const SwiftFormStepTwoSchema = z.object({
     receiversAddress: z.string().trim().min(1, "Required"),
     country: z.string().trim().min(1, "Required"),
     feeMethod: z.number().min(1, "Required"),
-  })
+  }),
 });
 
 export type SwiftFormStepTwoData = z.infer<typeof SwiftFormStepTwoSchema>;
@@ -120,16 +135,9 @@ export const SwiftFormStepThreeSchema = z.object({
     fromCurrCode: z.string().trim().min(1, "Required"),
     transactionDate: z.string().trim().min(1, "Required"),
     transactionNote: z.string().trim().min(1, "Required"),
-    generalPurpose:z.string().trim().min(1, "Required"),
-    subPurpose:z.string().trim().min(1, "Required"),
-  })
+    generalPurpose: z.string().trim().min(1, "Required"),
+    subPurpose: z.string().trim().min(1, "Required"),
+  }),
 });
 
 export type SwiftFormStepThreeData = z.infer<typeof SwiftFormStepThreeSchema>;
-
-
-
-
-
-
-
