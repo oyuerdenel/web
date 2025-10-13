@@ -38,7 +38,7 @@ import {
   SwiftFormData,
   SwiftFormSchema,
 } from "@/types/transfer";
-import { BOGD_BANK_BIC, BOGD_BANK_ID } from "@/global";
+import { BOGD_BANK_BIC, BOGD_BANK_ID, TwoFaVerificationType } from "@/global";
 import { revalidatePath } from "next/cache";
 
 export async function signTransaction(transId: string) {
@@ -181,9 +181,9 @@ export async function doTransaction(
 
   var rsp;
   const isCorporate = isCorporateSession(session);
-
+  const enable = formData.get("twoFaEnable")
   try {
-    if (isCorporate) {
+    if (isCorporate || enable!==TwoFaVerificationType) {
       rsp = await callApi(APIS.GET_OTP_CORPORATE);
     } else {
       rsp = await callApi(APIS.GET_OTP_PERSON, {
@@ -194,7 +194,7 @@ export async function doTransaction(
     return dataResponse({
       verify: true,
       isCorporate,
-      otpMessage: rsp.message,
+      otpMessage: rsp.message || null,
       sanitizedFormData: data,
     }) as BogdResponse<TransactionFormResponse>;
   } catch (e) {
@@ -295,7 +295,7 @@ export async function approveTransaction(
     save_payee: 0,
     otp: confirmFormData.otp || undefined,
   };
-
+  console.log("body",body)
   if (transactionFormData.bankId !== BOGD_BANK_ID) {
     (body as TransactionDifferentBankRequestBody).to_bank =
       transactionFormData.bankId;
