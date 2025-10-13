@@ -161,7 +161,7 @@ export type CustomerNameResponse = {
   customer_name: string;
 };
 export type TransactionRequestBody = {
-  password: string;
+  password?: string | null;
   otp?: string;
   from_acc: string;
   to_acc: string;

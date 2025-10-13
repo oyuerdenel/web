@@ -31,7 +31,7 @@ const initialState: BogdResponse<ApproveTransactionResponse> = {
 
 export default function ConfirmForm({
   visible = false,
-  confirm = true,
+  isOwnAccount = false,
   onClose = () => { },
   transactionFormData,
   transfer,
@@ -41,7 +41,7 @@ export default function ConfirmForm({
   ...props
 }: {
   visible: boolean;
-  confirm?: boolean;
+  isOwnAccount: boolean;
   onClose: Function;
   transactionFormData?: TransactionFormData;
   otpMessage?: string;
@@ -106,40 +106,36 @@ export default function ConfirmForm({
           <ModalBody>
             <TransactionDetails transfer={transfer} />
             <Section>
-              <SectionHeader>{t("confirm")}</SectionHeader>
-              {!!otpMessage && (
-                <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
-              )}
-              {!!otpMessage && !isCorporate && (
-                <Input
-                  isRequired
-                  name="otp"
-                  label={t("otp")}
-                  labelPlacement="outside"
-                  placeholder="000000"
-                />
+              {(isCorporate || !isOwnAccount) && (
+                <>
+                  <SectionHeader>{t("confirm")}</SectionHeader>
+                  {otpMessage && (
+                    <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
+                  )}
+                  {otpMessage && !isCorporate && (
+                    <Input
+                      isRequired
+                      name="otp"
+                      label={t("otp")}
+                      labelPlacement="outside"
+                      placeholder="000000"
+                    />
+                  )}
+                  <Input
+                    isRequired
+                    variant="bordered"
+                    color="primary"
+                    type="password"
+                    name="password"
+                    label={isCorporate && otpMessage ? t("otp") : t("transfer-password")}
+                  />
+                </>
               )}
               <input
                 type="hidden"
                 value={JSON.stringify(transactionFormData)}
                 name="transactionFormData"
               />
-              <div>{ }</div>
-              {confirm ? (
-                <Input
-                  isRequired
-                  variant="bordered"
-                  color="primary"
-                  type="password"
-                  name="password"
-                  label={
-                    otpMessage && isCorporate ? t("otp") : t("transfer-password")
-                  }
-                />
-              ) : (
-                <input type="hidden" name="password" value=""/>
-              )}
-
             </Section>
             {!!errorMessage && (
               <span className="text-warning">{errorMessage}</span>

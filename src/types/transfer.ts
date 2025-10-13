@@ -25,13 +25,20 @@ export const TransactionFormSchema = z.object({
 
   saveTemplate: z.boolean().nullable(),
   templateName: z.optional(z.string().nullable()),
-});
+})
+.refine(
+  (data) => data.account !== data.accountNo,
+  {
+    message: "same-account",
+    path: ["accountNo"],
+  }
+);
 
 export type TransactionFormData = z.infer<typeof TransactionFormSchema>;
 
 export const TransactionConfirmSchema = z.object({
   otp: z.optional(z.string().nullable()),
-  password: z.string(),
+  password: z.optional(z.string().nullable()),
   transactionFormData: TransactionFormSchema,
 });
 
