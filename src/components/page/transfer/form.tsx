@@ -668,7 +668,7 @@ export default function TransactionForm({
         <ConfirmForm
           onClose={handleConfirmClose}
           visible={approveVisible}
-          requirePassword={!isOwnAccountTransactionForm && !isIbanOwnAccount}
+          isOwnAccount={isOwnAccountTransactionForm || isIbanOwnAccount}
           transactionFormData={formResponse?.sanitizedFormData}
           transfer={{
             recipientBank: selectedBank?.bank_name,
