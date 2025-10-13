@@ -17,7 +17,9 @@ import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { TwoFaVerificationType } from "@/global";
+import { useTwoFa } from "@/components/context/two-fa";
 export default function AuthOn() {
+  const { refreshIsEnable } = useTwoFa();
   const router = useRouter();
   const [authCode, setAuthCode] = useState("");
   const [qrCode, setQrCode] = useState(null as QRCodeResponse | null);
@@ -68,22 +70,24 @@ export default function AuthOn() {
     };
     setLoading_req(true);
 
-    (enableAuth(body))
-      .then((data)=>{
-        const resp =  processResponse(data);
-        if(resp.verified){
-          setSuccess(true)
-        }
-        setErrorMessageEnableAuth(resp.message)
-      })
-      .catch((e) => {
-        if (e instanceof Error) {
-          toast.error(e.message);
-        } else if (!!e) {
-          toast.error(e as string);
-        }
-      })
-      .finally(()=> setLoading_req(false))
+    try {
+      setLoading_req(true);
+      const data = await enableAuth(body);
+      const resp = processResponse(data);
+      if (resp.verified) {
+        await refreshIsEnable();
+        setSuccess(true);
+      }
+      setErrorMessageEnableAuth(resp.message);
+    } catch (e) {
+      if (e instanceof Error) {
+        toast.error(e.message);
+      } else if (!!e) {
+        toast.error(e as string);
+      }
+    } finally {
+      setLoading_req(false);
+    }
   };
   if (loading) {
     return <GoogleAuthSkeleton/>;

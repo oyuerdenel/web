@@ -1,5 +1,6 @@
 "use client"
 import { disableAuth } from "@/actions/two-fa-auth";
+import { useTwoFa } from "@/components/context/two-fa";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { processResponse } from "@/lib/utils";
 import { Spinner, Switch } from "@heroui/react";
@@ -9,6 +10,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 export default function AuthOff(){
     const router = useRouter();
+    const { refreshIsEnable } = useTwoFa();
     const [resultMessage, setResultMessage] = useState(
         "" as string | undefined
     );
@@ -25,6 +27,7 @@ export default function AuthOff(){
         setSuccess(response.success);
         setResultMessage(response.message);
         if(response.success){
+          await refreshIsEnable();
           setIsSelected(false)
         }
       } catch (e) {
