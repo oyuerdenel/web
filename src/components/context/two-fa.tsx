@@ -25,7 +25,6 @@ export const TwoFaProvider = ({ children }: { children: ReactNode }) => {
     try {
       const rsp = await isEnabled();
       const value = processResponse(rsp) as IsEnabled;
-      console.log("value:",value)
       setIsEnable(value);
       return value;
     } catch {

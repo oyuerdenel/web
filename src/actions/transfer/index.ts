@@ -181,20 +181,23 @@ export async function doTransaction(
 
   var rsp;
   const isCorporate = isCorporateSession(session);
-  const enable = formData.get("twoFaEnable")
+  const enable = formData.get("twoFaEnable");
   try {
-    if (isCorporate || enable!==TwoFaVerificationType) {
-      rsp = await callApi(APIS.GET_OTP_CORPORATE);
-    } else {
+    if (isCorporate) {
+      if(enable!==TwoFaVerificationType)
+      {  rsp = await callApi(APIS.GET_OTP_CORPORATE)}
+     else
+      {rsp = { success: true, message: "" } as ApiResponse<any>}
+    }
+    else {
       rsp = await callApi(APIS.GET_OTP_PERSON, {
         amount: data.amount,
       });
     }
-
     return dataResponse({
       verify: true,
       isCorporate,
-      otpMessage: rsp.message || null,
+      otpMessage: rsp?.message || "",
       sanitizedFormData: data,
     }) as BogdResponse<TransactionFormResponse>;
   } catch (e) {
@@ -295,7 +298,6 @@ export async function approveTransaction(
     save_payee: 0,
     otp: confirmFormData.otp || undefined,
   };
-  console.log("body",body)
   if (transactionFormData.bankId !== BOGD_BANK_ID) {
     (body as TransactionDifferentBankRequestBody).to_bank =
       transactionFormData.bankId;
@@ -347,7 +349,7 @@ export async function transfer(
     );
 
   const isCorporate = isCorporateSession(session);
-
+  console.log("body:",body)
   try {
     if (!isCorporate) {
       if (internal) {

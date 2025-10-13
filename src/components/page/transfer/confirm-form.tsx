@@ -23,6 +23,8 @@ import SectionHeader from "./transfer-section-header";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { AuthError } from "@/lib/utils";
+import { useTwoFa } from "@/components/context/two-fa";
+import TwoFactAuth from "@/components/molecules/two-fact-auth";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -49,11 +51,13 @@ export default function ConfirmForm({
   transfer: Transfer;
   onSuccess?: (message: string, transId?: number) => void;
 }) {
+  const { isEnable } = useTwoFa();
   const t = useTranslations("transfer");
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [loading, setLoading] = useState(false);
+  const [authCode, setAuthCode] = useState("");
 
   var router = useRouter();
 
@@ -110,6 +114,10 @@ export default function ConfirmForm({
                 <>
                   <SectionHeader>{t("confirm")}</SectionHeader>
                   {otpMessage && (
+                    isEnable
+                    ?
+                    <Alert title={t("note").toUpperCase()}>{"autenticator dahi codeg oruulna uu"}</Alert>
+                    :
                     <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
                   )}
                   {otpMessage && !isCorporate && (
@@ -121,14 +129,28 @@ export default function ConfirmForm({
                       placeholder="000000"
                     />
                   )}
-                  <Input
-                    isRequired
-                    variant="bordered"
-                    color="primary"
-                    type="password"
-                    name="password"
-                    label={isCorporate && otpMessage ? t("otp") : t("transfer-password")}
-                  />
+                  {
+                    isEnable
+                    ?
+                    <>
+                      <TwoFactAuth value={authCode} onChange={(val) => { setAuthCode(val)}}/>
+                      <input
+                        type="hidden"
+                        name="password"
+                        value={authCode}
+                      />
+                    </>
+                    :
+                    <Input
+                      isRequired
+                      variant="bordered"
+                      color="primary"
+                      type="password"
+                      name="password"
+                      label={isCorporate && otpMessage ? t("otp") : t("transfer-password")}
+                    />
+                  }
+
                 </>
               )}
               <input
