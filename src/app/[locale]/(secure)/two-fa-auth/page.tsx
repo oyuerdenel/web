@@ -19,9 +19,6 @@ export default async function Auth() {
   const TranslatedOnAuth = WithTranslationsProvider(AuthOn, [
     "settings", "accounts", "global"
   ]);
-  if(!session.roles?.includes(ROLES.TRANSFER)){
-    return null
-  }
   try{
     let enable : IsEnabled;
     enable = processResponse(await isEnabled());

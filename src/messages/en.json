@@ -32,7 +32,7 @@
     "change-password": "Change password",
     "my-devices": "My devices",
     "sign-out": "Sign out",
-    "two-fa-auth":"Two-fa-auth"
+    "two-fa-auth":"Two-Factor Authentication"
   },
   "accounts": {
     "accounts": "Accounts",
