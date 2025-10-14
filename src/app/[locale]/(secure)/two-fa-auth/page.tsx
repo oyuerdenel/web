@@ -16,13 +16,13 @@ export default async function Auth() {
   const TranslatedAuthOff = WithTranslationsProvider(AuthOff, [
     "settings", "global"
   ]);
-  const TranslatedOnAuth = WithTranslationsProvider(AuthOn, [
+  const TranslatedAuthOn = WithTranslationsProvider(AuthOn, [
     "settings", "accounts", "global"
   ]);
   try{
     let enable : IsEnabled = processResponse(await isEnabled());
     return(
-      enable === TwoFaVerificationType ? <TranslatedAuthOff /> : <TranslatedOnAuth />
+      enable === TwoFaVerificationType ? <TranslatedAuthOff /> : <TranslatedAuthOn />
     )
   } catch (e){
     if (e instanceof AuthError) {

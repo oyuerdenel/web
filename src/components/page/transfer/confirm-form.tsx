@@ -113,13 +113,8 @@ export default function ConfirmForm({
               {(isCorporate || !isOwnAccount) && (
                 <>
                   <SectionHeader>{t("confirm")}</SectionHeader>
-                  {otpMessage && (
-                    isEnable
-                    ?
-                    <Alert title={t("note").toUpperCase()}>{"autenticator dahi codeg oruulna uu"}</Alert>
-                    :
-                    <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
-                  )}
+                  { isEnable && <Alert title={t("note").toUpperCase()}>{t("two-fa")}</Alert> }
+                  {otpMessage && <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert> }
                   {otpMessage && !isCorporate && (
                     <Input
                       isRequired

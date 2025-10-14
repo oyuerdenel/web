@@ -28,7 +28,7 @@ export const TwoFaProvider = ({ children }: { children: ReactNode }) => {
       setIsEnable(value);
       return value;
     } catch (e) {
-      toast.error(e as string)
+      toast.error((e as Error).message)
       setIsEnable(null);
       return null;
     };

@@ -349,7 +349,6 @@ export async function transfer(
     );
 
   const isCorporate = isCorporateSession(session);
-  console.log("body:",body)
   try {
     if (!isCorporate) {
       if (internal) {
