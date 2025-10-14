@@ -20,8 +20,7 @@ export default async function Auth() {
     "settings", "accounts", "global"
   ]);
   try{
-    let enable : IsEnabled;
-    enable = processResponse(await isEnabled());
+    let enable : IsEnabled = processResponse(await isEnabled());
     return(
       enable === TwoFaVerificationType ? <TranslatedAuthOff /> : <TranslatedOnAuth />
     )

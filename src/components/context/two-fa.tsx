@@ -1,8 +1,9 @@
 "use client";
 import { useState, ReactNode, createContext, useContext, useEffect } from "react";
 import { isEnabled } from "@/actions/two-fa-auth";
-import { processResponse } from "@/lib/utils/client";
 import { IsEnabled } from "@/lib/data/types";
+import { processResponse } from "@/lib/utils/client";
+import { toast } from "sonner";
 
 type TwoFaContextType = {
   isEnable: IsEnabled;
@@ -19,23 +20,22 @@ const TwoFaContext = createContext<TwoFaContextType>({
 export const useTwoFa = () => useContext(TwoFaContext);
 
 export const TwoFaProvider = ({ children }: { children: ReactNode }) => {
-  const [isEnable, setIsEnable] = useState<IsEnabled>(null);
-
+  const [isEnable, setIsEnable] = useState(null as IsEnabled);
   const refreshIsEnable = async (): Promise<IsEnabled> => {
     try {
       const rsp = await isEnabled();
       const value = processResponse(rsp) as IsEnabled;
       setIsEnable(value);
       return value;
-    } catch {
+    } catch (e) {
+      toast.error(e as string)
       setIsEnable(null);
       return null;
-    }
-  };
+    };
+  }
   useEffect(() => {
-    if (isEnable === null) refreshIsEnable();
-    }, [isEnable]);
-
+    refreshIsEnable();
+  }, []);
   return (
     <TwoFaContext.Provider value={{ isEnable, setIsEnable, refreshIsEnable }}>
       {children}
