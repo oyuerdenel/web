@@ -228,7 +228,6 @@ export default function TransactionForm({
     }
 
   }, [isOwnAccountTransactionForm]);
-  const { isEnable }= useTwoFa();
 
   const handleChooseTemplate = useCallback((template: Template) => {
     fetchAccounts()
@@ -389,7 +388,6 @@ export default function TransactionForm({
         </div>
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
-          <input type="hidden" value={isEnable??""} name="twoFaEnable"/>
           <div className="flex flex-col gap-sm">
             <TitleSection>{t("outgoing-account")}</TitleSection>
             <div className="flex flex-row gap-sm">

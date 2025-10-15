@@ -35,6 +35,7 @@ import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
 import { getTranslations } from "next-intl/server";
+import { CopyButton } from "@/components/atom/copy-button";
 export type ColorType = "primary" | "warning" | "tertiary";
 const colorMap = {
   primary: {
@@ -53,34 +54,7 @@ const colorMap = {
     toolButton:"data-[focus=true]:bg-tertiary data-[hover=true]:bg-tertiary"
   },
 } as const;
-export function Copy({value, content, className, iconClassName}:{value:string, content:string, className?: string, iconClassName?: string}){
-  const t = useTranslations("accounts");
-  const TooltipButton = withTooltip(Button);
-  const clickCopy = (text:any) => {
-    navigator?.clipboard?.writeText(text);
-    toast.info(`${text} ${t("copied")}`);
-  }
-  return(
-    <TooltipButton
-      isIconOnly
-      variant="light"
-      className={cn(
-        `${className}`,
-        "w-xl h-xl min-w-xl",
-      )}
-      content={content}
-      onPress={() => clickCopy(value)}
-    >
-      <LuCopy
-        size="1.25rem"
-        className={cn(
-          `${iconClassName}`,
-          "text-content6",
-        )}
-      />
-    </TooltipButton>
-  )
-}
+
 export default function AccountCard({ account, color }: { account: Account, color: ColorType}) {
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
@@ -128,7 +102,7 @@ export default function AccountCard({ account, color }: { account: Account, colo
           )}
         >
           <div className="flex-1 text-right truncate">{formatIban(account.account_no)}</div>
-          <Copy
+          <CopyButton
             content={t("copy-account-number")}
             value={account.account_no}
             iconClassName={cn(

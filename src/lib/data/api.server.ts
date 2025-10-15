@@ -42,10 +42,11 @@ import {
   TransactionListResponse,
 } from "./types";
 import { redirect } from "next/navigation";
-import { TwoFaVerificationType, UUID_COOKIE_NAME } from "@/global";
+import { UUID_COOKIE_NAME } from "@/global";
 import { EmongoliaRequest, InvoicePaymentBody } from "./etax.types";
 import { TicketFormResponse } from "@/actions/ticket";
 import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
+import { TwoFaVerification } from "./consts";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -153,7 +154,7 @@ const Api = {
   getQRCode: () => {
     return callApi(
       { path: "/security/authenticator/qrcode" },
-      { v_type: TwoFaVerificationType }
+      { v_type: TwoFaVerification }
     ) as Promise<ApiResponse<QRCodeResponse>>;
   },
 
@@ -166,14 +167,14 @@ const Api = {
   deActivateAuth: () => {
     return callApi(
       { path: "/security/authenticator/off" },
-      { v_type: TwoFaVerificationType }
+      { v_type: TwoFaVerification }
     ) as Promise<ApiResponse<any>>;
   },
 
-  isEnableAuth: () => {
+  twoFaAuthStatus: () => {
     return callApi(
       { path: "/security/authenticator/check" },
-      { v_type: TwoFaVerificationType }
+      { v_type: TwoFaVerification }
     ) as Promise<ApiResponse<{"2fa_type":IsEnabled}>>;
   },
 };

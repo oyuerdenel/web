@@ -46,7 +46,7 @@ export default function LoginForm({
   }, []);
   const [show2FA, setShow2FA] = useState(null as object | null);
   const [vId, setVId] = useState("");
-  const { setIsEnable, refreshIsEnable } = useTwoFa();
+  const { refreshIsEnable } = useTwoFa();
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
     const rsp = await signIn("2fa_credentials", {
       vid: vId,

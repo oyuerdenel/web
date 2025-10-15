@@ -168,4 +168,3 @@ export const ROLES = {
 };
 
 export const NAV_BAR_HEIGHT = 80;
-export const TwoFaVerificationType = "TXN_PWD";

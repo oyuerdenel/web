@@ -13,6 +13,7 @@ import { SwiftDataProvider } from "@/components/context/swift-data";
 import { CountryProvider } from "@/components/context/countries";
 import { AccountProvider } from "@/components/context/account";
 import { TwoFaProvider } from "@/components/context/two-fa";
+import { QRProvider } from "@/components/context/two-fa-qr";
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <HeroUIProvider>
@@ -32,18 +33,20 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 ]}
               >
                 <TwoFaProvider>
-                  <CurrencyProvider>
-                    <SwiftDataProvider>
-                      <CountryProvider>
-                        <AccountProvider>
-                          <SessionProvider>
-                            <Toaster richColors position="top-right" closeButton />
-                            {children}
-                          </SessionProvider>
-                        </AccountProvider>
-                      </CountryProvider>
-                    </SwiftDataProvider>
-                  </CurrencyProvider>
+                  <QRProvider>
+                    <CurrencyProvider>
+                      <SwiftDataProvider>
+                        <CountryProvider>
+                          <AccountProvider>
+                            <SessionProvider>
+                              <Toaster richColors position="top-right" closeButton />
+                              {children}
+                            </SessionProvider>
+                          </AccountProvider>
+                        </CountryProvider>
+                      </SwiftDataProvider>
+                    </CurrencyProvider>
+                  </QRProvider>
                 </TwoFaProvider>
               </NextThemesProvider>
             </ExchangeRateProvider>

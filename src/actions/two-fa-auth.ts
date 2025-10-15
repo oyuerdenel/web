@@ -7,9 +7,9 @@ import {
   QRCodeResponse,
 } from "@/lib/data/types";
 import { dataResponse, errorResponse } from "@/lib/utils";
-export const isEnabled = async () => {
+export const fetchTwoFaStatus = async () => {
   try {
-    const resp = (await Api.isEnableAuth()) as ApiResponse<{ "2fa_type": IsEnabled }>;
+    const resp = (await Api.twoFaAuthStatus()) as ApiResponse<{ "2fa_type": IsEnabled }>;
     return dataResponse(resp.data["2fa_type"]);
   } catch (e) {
     return errorResponse(e);

@@ -51,7 +51,7 @@ export default function ConfirmForm({
   transfer: Transfer;
   onSuccess?: (message: string, transId?: number) => void;
 }) {
-  const { isEnable } = useTwoFa();
+  const { isEnabled } = useTwoFa();
   const t = useTranslations("transfer");
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);
@@ -113,9 +113,9 @@ export default function ConfirmForm({
               {(isCorporate || !isOwnAccount) && (
                 <>
                   <SectionHeader>{t("confirm")}</SectionHeader>
-                  { isEnable && <Alert title={t("note").toUpperCase()}>{t("two-fa")}</Alert> }
-                  {otpMessage && <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert> }
-                  {otpMessage && !isCorporate && (
+                  { isEnabled && <Alert title={t("note").toUpperCase()}>{t("two-fa")}</Alert> }
+                  { !!otpMessage && <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert> }
+                  { !!otpMessage && !isCorporate && (
                     <Input
                       isRequired
                       name="otp"
@@ -125,7 +125,7 @@ export default function ConfirmForm({
                     />
                   )}
                   {
-                    isEnable
+                    isEnabled
                     ?
                     <>
                       <TwoFactAuth value={authCode} onChange={(val) => { setAuthCode(val)}}/>

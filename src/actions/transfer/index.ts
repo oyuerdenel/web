@@ -28,7 +28,7 @@ import {
   PendingTransactionUpdateRequest,
   CamIbanResponse,
   CustomerNameResponse,
-  SendMoneySwiftRequestBody,
+  IsEnabled,
 } from "@/lib/data/types";
 import { fetchCurrencies } from "../public";
 import {
@@ -38,8 +38,9 @@ import {
   SwiftFormData,
   SwiftFormSchema,
 } from "@/types/transfer";
-import { BOGD_BANK_BIC, BOGD_BANK_ID, TwoFaVerificationType } from "@/global";
+import { BOGD_BANK_BIC, BOGD_BANK_ID } from "@/global";
 import { revalidatePath } from "next/cache";
+import { TwoFaVerification } from "@/lib/data/consts";
 
 export async function signTransaction(transId: string) {
   return updateTransaction(transId, "verify");
@@ -181,13 +182,20 @@ export async function doTransaction(
 
   var rsp;
   const isCorporate = isCorporateSession(session);
-  const enable = formData.get("twoFaEnable");
+
+  let enable : IsEnabled;
+  try {
+    const resp = (await Api.twoFaAuthStatus()) as ApiResponse<{ "2fa_type": IsEnabled }>;
+    enable = resp.data["2fa_type"]
+  } catch (e) {
+    enable = null;
+  }
   try {
     if (isCorporate) {
-      if(enable!==TwoFaVerificationType)
-      {  rsp = await callApi(APIS.GET_OTP_CORPORATE)}
+      if(enable!==TwoFaVerification)
+      { rsp = await callApi(APIS.GET_OTP_CORPORATE)}
      else
-      {rsp = { success: true, message: "" } as ApiResponse<any>}
+      { rsp = { success: true, message: "" } as ApiResponse<any> }
     }
     else {
       rsp = await callApi(APIS.GET_OTP_PERSON, {

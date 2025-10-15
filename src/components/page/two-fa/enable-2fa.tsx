@@ -4,20 +4,21 @@ import { enableAuth, fetchQRCode } from "@/actions/two-fa-auth";
 import { AuthOnRequestBody, QRCodeResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import QR from "./QR";
 import { toast } from "sonner";
 import {
   Divider,
   Skeleton,
 } from "@heroui/react";
-import { Copy } from "@/components/page/accounts/account-card";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { SubmitButton } from "@/components/atom";
 import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { TwoFaVerificationType } from "@/global";
 import { useTwoFa } from "@/components/context/two-fa";
+import QR from "@/components/molecules/QR";
+import { CopyButton } from "@/components/atom/copy-button";
+import { TwoFaVerification } from "@/lib/data/consts";
+import { useQR } from "@/components/context/two-fa-qr";
 export default function AuthOn() {
   const { refreshIsEnable } = useTwoFa();
   const router = useRouter();
@@ -27,31 +28,13 @@ export default function AuthOn() {
     "" as string | undefined
   );
   const [success, setSuccess] = useState(false)
-  const [loading, setLoading] = useState(true);
-  const [loading_req, setLoading_req] = useState(false);
+  const [loadingEnableAuth, setLoadingEnableAuth] = useState(false);
+  const { qr, loadingQR } = useQR()
 
   const t = useTranslations("settings.two-fa");
-  let loaded = false;
   useEffect(() => {
-    if (loaded) return;
-    loaded = true;
-    setLoading(true);
-    fetchQRCode()
-      .then((rsp) => {
-        return Promise.resolve(processResponse(rsp));
-      })
-      .then((resp: QRCodeResponse) => {
-        setQrCode(resp);
-      })
-      .catch((e) => {
-        if (e instanceof Error) {
-          toast.error(e.message);
-        } else if (!!e) {
-          toast.error(e as string);
-        }
-      })
-      .finally(() => {setLoading(false)});
-  }, []);
+    setQrCode(qr)
+  }, [qr]);
   const handleSubmit = async () => {
     const auth_code = authCode.replace(/\D/g, "");
     setErrorMessageEnableAuth("");
@@ -65,13 +48,11 @@ export default function AuthOn() {
     }
     const body: AuthOnRequestBody = {
       v_id: qrCode.v_id,
-      v_type: TwoFaVerificationType,
+      v_type: TwoFaVerification,
       v_code: auth_code,
     };
-    setLoading_req(true);
-
+    setLoadingEnableAuth(true);
     try {
-      setLoading_req(true);
       const data = await enableAuth(body);
       const resp = processResponse(data);
       if (resp.verified) {
@@ -86,10 +67,10 @@ export default function AuthOn() {
         toast.error(e as string);
       }
     } finally {
-      setLoading_req(false);
+      setLoadingEnableAuth(false);
     }
   };
-  if (loading) {
+  if (loadingQR) {
     return <GoogleAuthSkeleton/>;
   }
   return (
@@ -115,7 +96,7 @@ export default function AuthOn() {
               <div className="py-xs px-sm text-sm w-full">{qrCode?.secret_key}</div>
             </div>
             <div className="content-center">
-              <Copy
+              <CopyButton
                 className="border-1 rounded"
                 content={t("copy-secret-key")}
                 value={qrCode ? qrCode.secret_key : ""}
@@ -135,8 +116,8 @@ export default function AuthOn() {
               className="w-full"
               color="primary"
               onPress={handleSubmit}
-              disabled={!qrCode || loading_req}
-              isLoading={loading_req}
+              disabled={!qrCode || loadingEnableAuth}
+              isLoading={loadingEnableAuth}
             >
               {t("verify")}
             </SubmitButton>
