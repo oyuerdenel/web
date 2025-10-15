@@ -122,7 +122,7 @@ const AccountListByType = ({
 
 const AccountListByItem = ({ account, color }: { account: Account, color?: ColorType}) => {
   const AccountCardWithTranslations = withTranslationsProvider(AccountCard, [
-    "accounts",
+    "accounts","global"
   ]);
   return (
     <li key={account.account_no}>
