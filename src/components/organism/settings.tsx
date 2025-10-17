@@ -1,14 +1,12 @@
 "use client";
 
-import { Link } from "@heroui/react";
 import { useState } from "react";
 import Profile from "../page/settings/profile";
-import ForgetPassword from "../page/settings/forget-password";
 import TransactionChangePassword from "../page/settings/transaction-change-password";
-import Separator from "../atom/separator";
 import ChangePassword from "../page/settings/change-password";
 import RecoverPassword from "../page/settings/recover-transaction-password";
-import { GoArrowRight } from "react-icons/go";
+import classNames from "classnames";
+import { IoMdArrowDropright } from "react-icons/io";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
@@ -27,20 +25,47 @@ export default function Settings() {
                 return null;
         }
     };
+
+    const tabs = [
+        { id: "profile", label: "Хувийн мэдээлэл" },
+        { id: "password", label: "Нэвтрэх нууц үг солих" },
+        { id: "transactionPassword", label: "Гүйлгээний нууц үг солих" },
+        { id: "recoverPassword", label: "Гүйлгээний нууц үг сэргээх" }
+    ]
     return (
-        <div className="flex ml-12 ">
-            <div className=" w-[20rem] h-[25rem] shadow-xl p-6 rounded-lg ">
-                <ul >
-                    <li className="border-b-1 border-default-300 pb-4 pt-8" onClick={() => setSelectedTab("profile")}>Хувийн мэдээлэл  <GoArrowRight /></li>
-                    <li className="border-b-1 border-default-300 pb-4 pt-8" onClick={() => setSelectedTab("password")}>Нэвтрэх нууц үг солих  <GoArrowRight /></li>
-                    <li className="border-b-1 border-default-300 pb-4 pt-8" onClick={() => setSelectedTab("transactionPassword")}>Гүйлгээний нууц үг солих <GoArrowRight /></li>
-                    <li className="border-b-1 border-default-300 pb-4 pt-8" onClick={() => setSelectedTab("recoverPassword")}>Гүйлгээний нууц үг сэргээх <GoArrowRight /></li>
-                    {/* <li onClick={() => setSelectedTab("recoverPassword")}>Гүйлгээний нууц үг солих</li> */}
-                </ul>
-            </div>
-            <div style={{ flex: 1, padding: "20px" }}>
-                {renderComponent()}
-            </div>
-        </div>
+        <>
+            <div className="flex">
+                <div className=" w-[13rem]  border-1 border-content3 self-start h-auto rounded-sm">
+                    <ul>
+                        {tabs.map((tab) => (
+                            <div key={tab.id} className="relative">
+                            <li
+                                key={tab.id}
+                                onClick={() => setSelectedTab(tab.id)}
+                                className={classNames("h-[2.5rem] border-b-1 border-default-300 pl-3  flex items-center cursor-pointer transition-colors duration-200 rounded-sm",
+                                    selectedTab === tab.id ? "bg-primary-500 text-background" : "hover:bg-default-200"
+                                )}
+                            >
+                                {tab.label}
+                            </li>
+                            
+                            { selectedTab === tab.id && (
+                                <div className="absolute top-1 -right-5">
+                                    <IoMdArrowDropright className="text-4xl text-primary-500 pointer-events-none" />
+                                </div>
+                            )}
+                            </div>
+                        ))}
+                        
+                    </ul>
+                </div>
+            
+
+                <div className="flex-1 pl-4 overflow-auto">
+                    {renderComponent()}
+                </div>
+            </div >
+
+        </>
     );
 }

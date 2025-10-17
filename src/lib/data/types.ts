@@ -519,3 +519,11 @@ export type EnableResponse = {
 
 export type IsEnabled = "TXN_PWD" | null;
 
+
+export type UserUpdateResponse = {
+  verify_email: string;
+  verify_phone: string;
+};
+export type UserInfoCodeVerificationResponse = {
+  failed_count: number;
+};

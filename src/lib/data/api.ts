@@ -113,6 +113,12 @@ export const APIS = {
 
   QR_CODE: { path: "/security/authenticator/qrcode" },
   QR_SET: { path: "/security/authenticator/set" },
+  RES_PASSWORD: { path: "/signup/resetpassword"},
+  RESET_TX_PASSWORD: {path: "/signup/resettxpassword"},
+  FORGOT_TX_PASSWORD: {path: "/signup/forgottxpassword"},
+  USER_INFO_UPDATE: {path: "/userinfo/update"},
+  USER_INFO_SENDCODE: {path: "/userinfo/sendcode"},
+  USER_INFO_VERIFY:{path: "/userinfo/verify"}
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

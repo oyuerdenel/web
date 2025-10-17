@@ -1,15 +1,56 @@
 "use client";
 
-import { Input } from "@/components/atom";
+import SubtitledData from "@/components/atom/subtitle-data";
+import { Button } from "@heroui/react";
+import { getSession } from "next-auth/react";
+import { useEffect, useState } from "react";
+import ProfileChange from "./profile-change";
 
 export default function Profile() {
+    const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full" };
+    const [showProfileChange, setShowProfileChange] = useState(false);
+    const [formData, setFormData] = useState({
+        customerName: '',
+        customerPhone: '',
+        customerEmail: ''
+
+    });
+
+    useEffect(() => {
+
+        getSession().then(session => {
+            if (session?.user) {
+                const { name, mobile, email, } = session.user;
+                setFormData((prev) => ({
+                    ...prev,
+                    ...(name && { customerName: name }),
+                    ...(mobile && { customerPhone: mobile }),
+                    ...(email && { customerEmail: email }),
+                }));
+            }
+        });
+    }, [])
+    const handleOnPress = () => {
+        setShowProfileChange(true);
+    }
+
     return (
         <>
-            <div className=" mx-10 shadow-xl rounded-lg">
-                <div className="flex flex-col gap-2 p-10">
-                 hello
+            {showProfileChange ?
+                (<ProfileChange />) : (
+                <div className="p-6 flex flex-col items-start gap-sm border-1 border-content3 mr-xl">
+                    <SubtitledData reversed classNames={inputStyle} subtitle="Овог нэр">{formData.customerName}</SubtitledData>
+                    <input type="hidden" name="customerName" value={formData.customerName} />
+                    <SubtitledData reversed classNames={inputStyle} subtitle="Утас">{formData.customerPhone}</SubtitledData>
+                    <input type="hidden" name="customerPhone" value={formData.customerPhone} />
+                    <SubtitledData reversed classNames={inputStyle} subtitle="Имэйл хаяг">{formData.customerEmail}</SubtitledData>
+                    <input type="hidden" name="sendersEmail" value={formData.customerEmail} />
+                    <Button color="primary" onPress={handleOnPress}> Шинэчлэх </Button>
+                    {showProfileChange && <ProfileChange />}
                 </div>
-            </div>
+                )
+            }
+
         </>
     )
 }

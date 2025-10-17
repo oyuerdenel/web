@@ -514,5 +514,9 @@
     "invalid-email": "Имэйл хаяг буруу",
     "login": "Нэвтрэх",
     "back": "Буцах"
+  },
+  "settings": {
+    "personal-information": "Хувийн мэдээлэл",
+    "replace-password": "Нэвтрэх нууц үг солих"
   }
 }

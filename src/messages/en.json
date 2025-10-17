@@ -509,5 +509,11 @@
     "invalid-email": "Invalid email",
     "login": "Login",
     "back": "Back"
+  },
+  "settings": {
+    "personal-information": "Personal information",
+    "replace-password": "Replace passphrase password",
+    "change-password": "Change the passwords password",
+    "recover-password": "Recover transaction"
   }
 }
