@@ -5,35 +5,48 @@ import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib
 import NumberInput from "@/components/atom/number-input";
 import { useTranslations } from "next-intl"
 import Separator from "@/components/atom/separator";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Account } from "@/lib/data/types";
 import { z } from "zod";
 import { DbsFormData, DbsFormSchema } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
-import { SelectItem } from "@heroui/react";
+import { Radio, RadioGroup, SelectItem } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRightLeft } from "react-icons/lu";
+import { getSession } from "next-auth/react";
 type RecipientType = "PERSONAL" | "CORPORATE";
 export default function DBS(){
     const t = useTranslations("transfer");
+
+    //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-    const [fromCurrCode, setFromCurrCode] = useState("" as string);
     const [fromAccount, setFromAccount] = useState("" as string);
+    const [fromCurrCode, setFromCurrCode] = useState("" as string);
     const [availBalance, setAvailBalance] = useState(0);
+    const [senderName, setSenderName] = useState("" as string)
+    const [senderMobile, setSenderMobile] = useState("" as string)
+    const [senderEmail, setSenderEmail] = useState("" as string)
+    const [senderRegNo, setSenderRegNo] = useState("" as string)
 
     //receiver variables
-    const [recipientBank, setRecipientBank] = useState("" as string);
-    const [recipientBankAddress, setRecipientBankAddress] = useState("" as string);
-    const [recipientBankName, setRecipientBankName] = useState("" as string);
-    const [recipientAddress, setRecipientAddress] = useState("" as string);
+    const [country, setCountry] = useState("" as string);
+
     const [swift, setSwift] = useState("" as string);
-    const [bankCode, setBankCode] = useState("" as string);
+    const [recipientBankName, setRecipientBankName] = useState("" as string);
+    const [recipientBankAddress, setRecipientBankAddress] = useState("" as string);
+
     const [recipientAccountNumber, setRecipientAccountNumber] = useState("" as string);
-    const [recipientType, setRecipientType] = useState<RecipientType | null>(null);
-    const [isPersonal, setIsPersonal] = useState(true); // personal ymu corp baina
+    const [recipientAccountName, setRecipientAccountName] = useState("" as string);
+    const [recipientAddress, setRecipientAddress] = useState("" as string);
+
+    const [recipientType, setRecipientType] = useState<RecipientType>("CORPORATE");
+
+
+    const [description, setDescription] = useState("" as string);
 
     const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+
     const handleSelectionAccount = (accts: any) => {
         if (accts.length > 0) {
           setSelectedAcct(accts[0]);
@@ -53,10 +66,21 @@ export default function DBS(){
         setRecipientType(selected);
     };
     const handleChangeMNT = (value: number | undefined) => {
-        console.log("value",value)
     }
+
+    useEffect(() => {
+        getSession().then(session => {
+          if (session?.user) {
+            const { name, mobile, email, regNo } = session.user;
+            setSenderName(name ?? "");
+            setSenderMobile(mobile ?? "");
+            setSenderEmail(email ?? "");
+            setSenderRegNo(regNo ?? "");
+          }
+        });
+    }, []);
     return (
-        <div className="p-md w-full max-w-[500px] rounded-lg flex flex-col gap-md">
+        <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
             <div className="grid grid-cols-6 gap-4">
                 <Separator className="my-xs col-span-6"/>
                 <div className="col-span-6 flex items-center justify-center gap-4">
@@ -86,7 +110,7 @@ export default function DBS(){
                 <div className="col-span-6">
                     <TitleSection>{t("sender")}</TitleSection>
                 </div>
-                <div className="col-span-4">
+                <div className="col-span-3">
                     <AccountSelect
                         classNames={{ trigger: "min-h-[3rem]" }}
                         isRequired
@@ -99,7 +123,7 @@ export default function DBS(){
                         useFilter={false}
                     />
                 </div>
-                <div className="col-span-2">
+                <div className="col-span-3">
                     <Input
                         isDisabled
                         label={t("available-balance")}
@@ -112,12 +136,85 @@ export default function DBS(){
                         }}
                     />
                 </div>
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="senderName"
+                    label={"Шилжүүлэгчийн нэр"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("senderName", value, prevErrors));
+                        setSenderName(value);
+                    }}
+                    value={senderName}
+                    isInvalid={!!getError("senderName", errors)}
+                    errorMessage={
+                    getError("senderName", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="senderMobile"
+                    label={"Шилжүүлэгчийн дугаар"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("senderMobile", value, prevErrors));
+                        setSenderMobile(value);
+                    }}
+                    value={senderMobile}
+                    isInvalid={!!getError("senderMobile", errors)}
+                    errorMessage={
+                    getError("senderMobile", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="senderEmail"
+                    label={"Шилжүүлэгчийн и-мэйл"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("senderEmail", value, prevErrors));
+                        setSenderEmail(value);
+                    }}
+                    value={senderEmail}
+                    isInvalid={!!getError("senderEmail", errors)}
+                    errorMessage={
+                    getError("senderEmail", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="senderRegNo"
+                    label={"Шилжүүлэгчийн регистийн дугаар"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("senderRegNo", value, prevErrors));
+                        setSenderRegNo(value);
+                    }}
+                    value={senderRegNo}
+                    isInvalid={!!getError("senderRegNo", errors)}
+                    errorMessage={
+                    getError("senderRegNo", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
                 <Separator className="my-xs col-span-6"/>
                 <div className="col-span-6">
                     <TitleSection>{t("receiver")}</TitleSection>
                 </div>
+
                 <div className="col-span-6">
-                    <Select
+                    {/* <Select
                         isRequired
                         name="recipientType"
                         placeholder={"Хүлээн авах улс"}
@@ -131,22 +228,40 @@ export default function DBS(){
                     >
                         <SelectItem key="PERSONAL">Individual (Personal)</SelectItem>
                         <SelectItem key="CORPORATE">Organization (Corporate)</SelectItem>
-                    </Select>
+                    </Select> */}
                 </div>
                 <Input
                     isRequired
-                    className="col-span-6"
-                    name="recipientBank"
-                    label={"Хүлээн авагч банк"}
+                    className="col-span-3"
+                    name="swift"
+                    label={"SWIFT код:"}
                     placeholder=" "
                     onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("recipientBank", value, prevErrors));
-                        setRecipientBank(value);
+                        setErrors(prevErrors => removeError("swift", value, prevErrors));
+                        setSwift(value);
                     }}
-                    value={recipientBank}
-                    isInvalid={!!getError("recipientBank", errors)}
+                    value={swift}
+                    isInvalid={!!getError("swift", errors)}
                     errorMessage={
-                    getError("recipientBank", errors)
+                    getError("swift", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="recipientBankName"
+                    label={"Хүлээн авагчийн банкны нэр"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("recipientBankName", value, prevErrors));
+                        setRecipientBankName(value);
+                    }}
+                    value={recipientBankName}
+                    isInvalid={!!getError("recipientBankName", errors)}
+                    errorMessage={
+                    getError("recipientBankName", errors)
                         ? t("please-enter-valid-phone")
                         : undefined
                     }
@@ -171,18 +286,36 @@ export default function DBS(){
                 />
                 <Input
                     isRequired
-                    className="col-span-6"
-                    name="recipientBankName"
-                    label={"Хүлээн авагчийн банкны бүтэн нэр"}
+                    className="col-span-3"
+                    name="recipientAccountNumber"
+                    label={"Хүлээн авах дансны дугаар:"}
                     placeholder=" "
                     onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("recipientBankName", value, prevErrors));
-                        setRecipientBankName(value);
+                        setErrors(prevErrors => removeError("recipientAccountNumber", value, prevErrors));
+                        setRecipientAccountNumber(value);
                     }}
-                    value={recipientBankName}
-                    isInvalid={!!getError("recipientBankName", errors)}
+                    value={recipientAccountNumber}
+                    isInvalid={!!getError("recipientAccountNumber", errors)}
                     errorMessage={
-                    getError("recipientBankName", errors)
+                    getError("recipientAccountNumber", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="recipientAccountName"
+                    label={"Хүлээн авах дансны нэр:"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("recipientAccountName", value, prevErrors));
+                        setRecipientAccountName(value);
+                    }}
+                    value={recipientAccountNumber}
+                    isInvalid={!!getError("recipientAccountName", errors)}
+                    errorMessage={
+                    getError("recipientAccountName", errors)
                         ? t("please-enter-valid-phone")
                         : undefined
                     }
@@ -205,61 +338,20 @@ export default function DBS(){
                         : undefined
                     }
                 />
-                <Input
-                    isRequired
-                    className="col-span-6"
-                    name="swift"
-                    label={"SWIFT код:"}
-                    placeholder=" "
-                    onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("swift", value, prevErrors));
-                        setSwift(value);
-                    }}
-                    value={swift}
-                    isInvalid={!!getError("swift", errors)}
-                    errorMessage={
-                    getError("swift", errors)
-                        ? t("please-enter-valid-phone")
-                        : undefined
-                    }
-                />
-                <Input
-                    isRequired
-                    className="col-span-6"
-                    name="bankCode"
-                    label={"Банкны код:"}
-                    placeholder=" "
-                    onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("bankCode", value, prevErrors));
-                        setBankCode(value);
-                    }}
-                    value={bankCode}
-                    isInvalid={!!getError("bankCode", errors)}
-                    errorMessage={
-                    getError("bankCode", errors)
-                        ? t("please-enter-valid-phone")
-                        : undefined
-                    }
-                />
-                <Input
-                    isRequired
-                    className="col-span-6"
-                    name="recipientAccountNumber"
-                    label={"Банкны код:"}
-                    placeholder=" "
-                    onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("recipientAccountNumber", value, prevErrors));
-                        setRecipientAccountNumber(value);
-                    }}
-                    value={recipientAccountNumber}
-                    isInvalid={!!getError("recipientAccountNumber", errors)}
-                    errorMessage={
-                    getError("recipientAccountNumber", errors)
-                        ? t("please-enter-valid-phone")
-                        : undefined
-                    }
-                />
                 <div className="col-span-6">
+                    <RadioGroup
+                        label="Хүлээн авагчийн төрөл:"
+                        classNames={{label:"text-sm text-content6"}}
+                        orientation="horizontal"
+                        defaultValue="corp"
+                        value={recipientType}
+                        onValueChange={(val) => {setRecipientType(val as RecipientType)}}
+                    >
+                        <Radio value="PERSONAL">Иргэн</Radio>
+                        <Radio value="CORPORATE">Байгууллага</Radio>
+                    </RadioGroup>
+                </div>
+                {/* <div className="col-span-3">
                     <Select
                         isRequired
                         name="recipientType"
@@ -275,8 +367,25 @@ export default function DBS(){
                         <SelectItem key="PERSONAL">Individual (Personal)</SelectItem>
                         <SelectItem key="CORPORATE">Organization (Corporate)</SelectItem>
                     </Select>
-                </div>
-
+                </div> */}
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="description"
+                    label={"Утга:"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("description", value, prevErrors));
+                        setDescription(value);
+                    }}
+                    value={description}
+                    isInvalid={!!getError("description", errors)}
+                    errorMessage={
+                    getError("description", errors)
+                        ? t("please-enter-valid-phone")
+                        : undefined
+                    }
+                />
             </div>
         </div>
     )

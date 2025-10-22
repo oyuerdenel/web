@@ -69,13 +69,19 @@ export const DbsFormSchema = (availableBalance?: number) =>
       availableBalance !== undefined
         ? z.number().refine((val) => val <= availableBalance)
         : z.number(),
-    recipientBank: z.string(),
-    recipientBankAddress: z.string(),
-    recipientBankName: z.string(),
-    recipientAddress: z.string(),
+    senderName: z.string(),
+    senderMobile: z.string(),
+    senderEmail: z.string(),
+    senderRegNo: z.string(),
+    country: z.string(),
     swift: z.string(),
-    bankCode: z.string(),
+    recipientBankName: z.string(),
+    recipientBankAddress: z.string(),
     recipientAccountNumber: z.string(),
+    recipientAccountName: z.string(),
+    recipientAddress: z.string(),
+    type: z.string(),
+    description: z.string(),
   });
 
 export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
