@@ -514,6 +514,24 @@
     "personal-information": "Personal information",
     "replace-password": "Replace passphrase password",
     "change-password": "Change the passwords password",
-    "recover-password": "Recover transaction"
+    "recover-password": "Recover transaction",
+    "update":"Update",
+    "back":"Back",
+    "save":"Save",
+    "description":"Passwords should be up to 8-20 characters long, consisting of large Latin letters, Arabic numbers and characters",
+    "transaction-password":"Transaction password",
+    "new-password":"New password",
+    "repeat-new-password":"Repeat new password",
+    "current_password":"Current transaction password",
+    "new-transaction-pass":"New transaction password",
+    "repeat_transaction_pass":"Repeat new transaction password",
+    "login-password":"Login password",
+    "email-address":"email address",
+    "name":"Name",
+    "phone":"Phone",
+    "get-verification code":"Get verification code",
+    "verify":"Verify",
+    "verification code":"verification code",
+    "repead-pass-verify": "New password and confirm password must be the same!"
   }
 }

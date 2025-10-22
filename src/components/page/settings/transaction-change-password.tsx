@@ -18,7 +18,7 @@ export default function TransactionChangePassword() {
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState(false)
     const [isOpen, setIsOpen] = useState(false);
-    const t = useTranslations("transfer");
+    const t = useTranslations("settings");
     const [formData, setFormData] = useState({
         currentTransactionPassword: '',
         newTransactionPassword: '',
@@ -88,11 +88,11 @@ export default function TransactionChangePassword() {
     return (
         <>
             <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
-                <p className="text-primary-500 mb-2 text-sm">Нууц үг нь том жижиг латин үсэг, араб тоо, тэмдэгтээс бүрдсэн 8-20 хүртэлх урттай байх хэрэгтэй.</p>
+                <p className="text-primary-500 mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
                     name="currentTransactionPassword"
-                    label="Одоогийн гүйлгээний нууц үг"
+                    label={t("current_password")}
                     type={isVisible ? "text" : "password"}
                     placeholder=" "
                     onChange={handleChange}
@@ -112,16 +112,12 @@ export default function TransactionChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'currentTransactionPassword', errors)}
-                    errorMessage={
-                        getError('formData', 'currentTransactionPassword', errors)
-                            ? "Одоогийн гүйлгээний нууц үг оруулах"
-                            : undefined
-                    }
+                   
                 />
                 <Input
                     isRequired
                     name="newTransactionPassword"
-                    label="Шинэ гүйлгээний нууц үг"
+                    label={t("new-transaction-pass")}
                     type={isVisible ? "text" : "password"}
                     placeholder=" "
                     onChange={handleChange}
@@ -141,16 +137,11 @@ export default function TransactionChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'newTransactionPassword', errors)}
-                    errorMessage={
-                        getError('formData', 'newTransactionPassword', errors)
-                            ? "Шинэ гүйлгээний нууц үг оруулах"
-                            : undefined
-                    }
                 />
                 <Input
                     isRequired
                     name="repeatTransactionPassword"
-                    label="Шинэ гүйлгээний нууц үг давтах"
+                    label={t("repeat_transaction_pass")}
                     type={isVisible ? "text" : "password"}
                     placeholder=" "
                     onChange={handleChange}
@@ -170,20 +161,15 @@ export default function TransactionChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'repeatTransactionPassword', errors)}
-                    errorMessage={
-                        getError('formData', 'repeatTransactionPassword', errors)
-                            ? "Шинэ гүйлгээний нууц үг давтах"
-                            : undefined
-                    }
                 />
                 {confirmPassword &&
-                    <p className="text-red-500 text-xs">Шинэ нууц үг болон давтсан нууц үг ижил байх ёстой!</p>
+                    <p className="text-red-500 text-xs">{t("repead-pass-verify")}</p>
                 }
                 <Button
                     color="primary"
                     onPress={handleOnPress}
                 >
-                    Хадгалах
+                    {t("save")}
                 </Button>
             </div>
 

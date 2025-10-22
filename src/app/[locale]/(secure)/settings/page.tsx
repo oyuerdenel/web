@@ -8,6 +8,7 @@ export default function Page() {
   const t = useTranslations("global");
   const TranslatedSettings = WithTranslationsProvider(Settings, [
     "global",
+    "settings",
   ])
   return (
     <>

@@ -5,10 +5,12 @@ import { Button } from "@heroui/react";
 import { getSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import ProfileChange from "./profile-change";
+import { useTranslations } from "next-intl";
 
 export default function Profile() {
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full" };
     const [showProfileChange, setShowProfileChange] = useState(false);
+    const t = useTranslations("settings");
     const [formData, setFormData] = useState({
         customerName: '',
         customerPhone: '',
@@ -45,7 +47,7 @@ export default function Profile() {
                     <input type="hidden" name="customerPhone" value={formData.customerPhone} />
                     <SubtitledData reversed classNames={inputStyle} subtitle="Имэйл хаяг">{formData.customerEmail}</SubtitledData>
                     <input type="hidden" name="sendersEmail" value={formData.customerEmail} />
-                    <Button color="primary" onPress={handleOnPress}> Шинэчлэх </Button>
+                    <Button color="primary" onPress={handleOnPress}> {t("update")} </Button>
                     {showProfileChange && <ProfileChange />}
                 </div>
                 )

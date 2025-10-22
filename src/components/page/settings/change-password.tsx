@@ -25,7 +25,7 @@ export default function ChangePassword() {
     const [error, setError] = useState(undefined as string | undefined)
     const [isOpen, setIsOpen] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState(false)
-    const t = useTranslations("transfer");
+    const t = useTranslations("settings");
 
 
     const [isVisible, setIsVisible] = React.useState(false);
@@ -96,11 +96,11 @@ export default function ChangePassword() {
     return (
         <>
             <div className="p-6 border-1 border-content3 mr-xl  flex flex-col gap-2">
-                <p className="text-primary-500 mb-2 text-sm">Нууц үг нь том жижиг латин үсэг, араб тоо, тэмдэгтээс бүрдсэн 8-20 хүртэлх урттай байх хэрэгтэй.</p>
+                <p className="text-primary-500 mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
                     name="password"
-                    label="Одоогийн нэвтрэх нууц үг"
+                    label={t("transaction-password")}
                     placeholder=" "
                     onChange={handleChange}
                     type={isVisible ? "text" : "password"}
@@ -120,17 +120,12 @@ export default function ChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'password', errors)}
-                    errorMessage={
-                        getError('formData', 'password', errors)
-                            ? "Одоогийн нууц үг оруулах"
-                            : undefined
-                    }
                 />
 
                 <Input
                     isRequired
                     name="newPassword"
-                    label="Шинэ нууц үг"
+                    label={t("new-password")}
                     placeholder=" "
                     type={isVisible ? "text" : "password"}
                     onChange={handleChange}
@@ -150,16 +145,11 @@ export default function ChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'newPassword', errors)}
-                    errorMessage={
-                        getError('formData', 'newPassword', errors)
-                            ? "Шинэ нууц үг оруул"
-                            : undefined
-                    }
                 />
                 <Input
                     isRequired
                     name="repeatPassword"
-                    label="Шинэ нууц үг давтах"
+                    label={t("repeat-new-password")}
                     placeholder=" "
                     type={isVisible ? "text" : "password"}
                     onChange={handleChange}
@@ -179,14 +169,9 @@ export default function ChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'repeatPassword', errors)}
-                    errorMessage={
-                        getError('formData', 'repeatPassword', errors)
-                            ? "Шинэ нууц үг давтах"
-                            : undefined
-                    }
                 />
                 {confirmPassword && 
-                <p className="text-red-500 text-xs">Шинэ нууц үг болон давтсан нууц үг ижил байх ёстой!</p>
+                <p className="text-red-500 text-xs">{t("repead-pass-verify")}</p>
                 }
 
                 <Button
@@ -216,7 +201,7 @@ export default function ChangePassword() {
                     </ResponseSuccess>
                 )}
                 {!success && (
-                    <ResponseFailed title={t("failed")}>{error}</ResponseFailed>
+                    <ResponseFailed title={t("save")}>{error}</ResponseFailed>
                 )}
             </ResponseModal>
         </>

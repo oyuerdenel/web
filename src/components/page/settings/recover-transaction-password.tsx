@@ -17,7 +17,7 @@ export default function RecoverPassword() {
     const [message, setMessage] = useState(undefined as string | undefined);
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState(undefined as string | undefined);
-    const t = useTranslations("transfer");
+    const t = useTranslations("settings");
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full" };
     const [formData, setFormData] = useState({
         loginPassword: '',
@@ -84,7 +84,7 @@ export default function RecoverPassword() {
                 <Input
                     isRequired
                     name="loginPassword"
-                    label="Нэвтрэх нууц үг"
+                    label={t("login-password")}
                     type={isVisible ? "text" : "password"}
                     placeholder=" "
                     onChange={handleChange}
@@ -104,20 +104,15 @@ export default function RecoverPassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'loginPassword', errors)}
-                    errorMessage={
-                        getError('formData', 'loginPassword', errors)
-                            ? "Нэвтрэх нууц үг оруулах"
-                            : undefined
-                    }
                 />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Имэйл хаяг">{formData.emailAddress}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("email-address")}>{formData.emailAddress}</SubtitledData>
                 <input type="hidden" name="sendersEmail" value={formData.emailAddress} />
                 <Button
                     className="flex-1 p-3"
                     color="primary"
                     onPress={handleOnPress}
                 >
-                    Хадгалах
+                    {t("save")}
                 </Button>
                 {success &&
                     <Alert title={t("note").toUpperCase()}>

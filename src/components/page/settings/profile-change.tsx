@@ -20,7 +20,7 @@ export default function ProfileChange() {
     const [verifyEmail, setVerifyEmail] = useState("")
     const [showProfileGetCode, setShowProfileGetCode] = useState(false);
     const [showProfilePage, setShowProfilePage] = useState(false);
-    const t = useTranslations("transfer");
+    const t = useTranslations("settings");
     const [formData, setFormData] = useState({
         profile_email: '',
         profile_phone: ''
@@ -77,7 +77,7 @@ export default function ProfileChange() {
                     <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
                         <Input
                             name="profile_email"
-                            label="Имэйл хаяг"
+                            label={t("email-address")}
                             placeholder=" "
                             onChange={handleChange}
                             autoComplete="off"
@@ -85,7 +85,7 @@ export default function ProfileChange() {
                         />
                         <Input
                             name="profile_phone"
-                            label="Утасны дугаар"
+                            label={t("phone")}
                             placeholder=" "
                             maxLength={8}
                             onChange={handleChange}
@@ -93,8 +93,8 @@ export default function ProfileChange() {
                             value={formData.profile_phone}
                         />
                         <div className="grid grid-cols-2 gap-4">
-                            <Button color="secondary" onPress={cancel}> Буцах </Button>
-                            <Button color="primary" onPress={handleOnPress}> Хадгалах </Button>
+                            <Button color="secondary" onPress={cancel}> {t("back")} </Button>
+                            <Button color="primary" onPress={handleOnPress}> {t("save")} </Button>
                         </div>
 
                     </div>

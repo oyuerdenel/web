@@ -7,9 +7,11 @@ import ChangePassword from "../page/settings/change-password";
 import RecoverPassword from "../page/settings/recover-transaction-password";
 import classNames from "classnames";
 import { IoMdArrowDropright } from "react-icons/io";
+import { useTranslations } from "next-intl";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
+    const t = useTranslations("settings");
 
     const renderComponent = () => {
         switch (selectedTab) {
@@ -27,10 +29,10 @@ export default function Settings() {
     };
 
     const tabs = [
-        { id: "profile", label: "Хувийн мэдээлэл" },
-        { id: "password", label: "Нэвтрэх нууц үг солих" },
-        { id: "transactionPassword", label: "Гүйлгээний нууц үг солих" },
-        { id: "recoverPassword", label: "Гүйлгээний нууц үг сэргээх" }
+        { id: "profile", label: t("personal-information")},
+        { id: "password", label: t("replace-password") },
+        { id: "transactionPassword", label: t("change-password") },
+        { id: "recoverPassword", label: t("recover-password")}
     ]
     return (
         <>

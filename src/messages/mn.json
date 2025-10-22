@@ -517,6 +517,27 @@
   },
   "settings": {
     "personal-information": "Хувийн мэдээлэл",
-    "replace-password": "Нэвтрэх нууц үг солих"
+    "replace-password": "Нэвтрэх нууц үг солих",
+    "change-password":"Гүйлгээний нууц үг солих",
+    "recover-password":"Гүйлгээний нууц үг сэргээх",
+    "update":"Шинэчлэх",
+    "back":"Буцах",
+    "save":"Хадгалах",
+    "description":"Нууц үг нь том жижиг латин үсэг, араб тоо, тэмдэгтээс бүрдсэн 8-20 хүртэлх урттай байх хэрэгтэй.",
+    "transaction-password":"Одоогийн нэвтрэх нууц үг",
+    "new-password":"Шинэ нууц үг",
+    "repeat-new-password":"Шинэ нууц үг давтах",
+    "current_password":"Одоогийн гүйлгээний нууц үг",
+    "new-transaction-pass":"Шинэ гүйлгээний нууц үг",
+    "repeat_transaction_pass":"Шинэ гүйлгээний нууц үг давтах",
+    "login-password":"Нэвтрэх нууц үг",
+    "email-address":"Имэйл хаяг",
+    "name":"Овог нэр",
+    "phone":"Утас",
+    "get-verification code":"Баталгаажуулах код авах",
+    "verify":"Баталгаажуулах",
+    "verification code":"Баталгаажуулах код",
+    "repead-pass-verify": "Шинэ нууц үг болон давтсан нууц үг ижил байх ёстой!"
+
   }
 }

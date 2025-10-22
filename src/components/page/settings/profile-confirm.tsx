@@ -10,7 +10,7 @@ import { getSession } from "next-auth/react";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 
 export default function ProfileConfirm({ verifyType }: { verifyType: string }) {
-    const t = useTranslations("transfer");
+    const t = useTranslations("settings");
     const [confirm, setConfirm] = useState("");
     const [success, setSuccess] = useState(false);
     const [message, setMessage] = useState(undefined as string | undefined);
@@ -46,7 +46,7 @@ export default function ProfileConfirm({ verifyType }: { verifyType: string }) {
             <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
                 <Input
                     name="confirm"
-                    label="Баталгаажуулах код"
+                    label={t("verification-code")}
                     placeholder=" "
                     onChange={handleChange}
 
@@ -58,7 +58,7 @@ export default function ProfileConfirm({ verifyType }: { verifyType: string }) {
                     color="primary"
                     onPress={handleOnPress}
                 >
-                    Баталгаажуулах
+                    {t("verify")}
                 </Button>
             </div>
 

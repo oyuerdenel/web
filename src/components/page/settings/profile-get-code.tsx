@@ -14,7 +14,7 @@ import { processResponse } from "@/lib/utils";
 export default function ProfileGetCode(
     { changePhone, changeEmail, changeMessage }: { changePhone: string; changeEmail: string, changeMessage?: string }
 ) {
-    const t = useTranslations("transfer");
+    const t = useTranslations("settings");
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full" };
     const [showProfileChange, setShowProfileChange] = useState(false);
     const [showProfileConfirm, setShowProfileConfirm] = useState(false);
@@ -58,21 +58,21 @@ export default function ProfileGetCode(
                         </Alert>
                         {changePhone &&
                             <>
-                                <SubtitledData reversed classNames={inputStyle} subtitle="Утас">{changePhone}</SubtitledData>
+                                <SubtitledData reversed classNames={inputStyle} subtitle={t("phone")}>{changePhone}</SubtitledData>
                                 <input type="hidden" name="customerPhone" value={changePhone} />
 
                             </>
                         }
                         {changeEmail &&
                             <>
-                                <SubtitledData reversed classNames={inputStyle} subtitle="Имэйл">{changeEmail}</SubtitledData>
+                                <SubtitledData reversed classNames={inputStyle} subtitle={t("email-address")}>{changeEmail}</SubtitledData>
                                 <input type="hidden" name="customerEmail" value={changeEmail} />
                             </>
 
                         }
                         <div className="grid grid-cols-2 gap-4">
-                            <Button color="secondary" onPress={cancel}> Буцах </Button>
-                            <Button color="primary" onPress={handleOnPress}> Баталгаажуулах код авах </Button>
+                            <Button color="secondary" onPress={cancel}> {t("back")} </Button>
+                            <Button color="primary" onPress={handleOnPress}> {t("get-verification-code")} </Button>
                         </div>
 
                     </div>
