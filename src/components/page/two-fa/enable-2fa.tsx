@@ -29,12 +29,15 @@ export default function AuthOn() {
   );
   const [success, setSuccess] = useState(false)
   const [loadingEnableAuth, setLoadingEnableAuth] = useState(false);
-  const { qr, loadingQR } = useQR()
+  const { qr, loadingQR, loadQR} = useQR()
 
   const t = useTranslations("settings.two-fa");
   useEffect(() => {
     setQrCode(qr)
   }, [qr]);
+  useEffect(() => {
+    if (!qr) loadQR();
+  }, []);
   const handleSubmit = async () => {
     const auth_code = authCode.replace(/\D/g, "");
     setErrorMessageEnableAuth("");
