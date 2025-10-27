@@ -437,6 +437,7 @@
       "step-one":"Step 1. ",
       "step-one-description":"Download and install Google Authenticator. Scan a QR code.",
       "secret-key":"Or enter the secret key",
+      "copy-secret-key": "Copy secret key",
       "step-two":"Step 2. ",
       "step-two-description":"Enter the 6-digit code you see in your authernticator app.",
       "require-6-digits":"Please enter a 6-digit code",

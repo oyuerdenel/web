@@ -11,7 +11,7 @@ import { type Selection } from "@heroui/react";
 import IbanCalculator from "../organism/iban-calculator";
 import { toast } from "sonner";
 import BranchLocationMenu from "../organism/branch-menu";
-import { Calc } from "@/app/[locale]/(secure)/calculator/page";
+import { Calc } from "./calculator";
 
 export default function Drawer({
   children,
