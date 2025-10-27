@@ -8,13 +8,15 @@ import { fetchQRCode } from "@/actions/two-fa-auth";
 type QRContextType = {
    qr: QRCodeResponse | null;
    setQr: (qr: QRCodeResponse) => void;
-   loadingQR: boolean
+   loadingQR: boolean,
+  loadQR: () => Promise<void>;
 };
 
 const QRContext = createContext<QRContextType>({
   qr: null,
   setQr: () => {},
-  loadingQR: false
+  loadingQR: false,
+  loadQR: async () => {}
 });
 
 export const useQR = () => useContext(QRContext);
@@ -22,8 +24,8 @@ export const useQR = () => useContext(QRContext);
 export const QRProvider = ({ children }: { children: ReactNode }) => {
   const [qr, setQr] = useState<QRCodeResponse | null>(null);
   const [loadingQR, setLoadingQR] = useState(true);
-  const loadQR = async () => {
-    if (qr) {
+  const loadQR = async () : Promise<void> => {
+    if (!!qr) {
       return;
     }
     setLoadingQR(true);
@@ -31,7 +33,6 @@ export const QRProvider = ({ children }: { children: ReactNode }) => {
       const rsp = await fetchQRCode();
       const resp = processResponse(rsp) as QRCodeResponse;
       setQr(resp);
-      return resp;
     } catch (e) {
       if (e instanceof Error) {
         toast.error(e.message);
@@ -46,7 +47,7 @@ export const QRProvider = ({ children }: { children: ReactNode }) => {
     loadQR();
   }, []);
   return (
-    <QRContext.Provider value={{ qr, setQr, loadingQR }}>
+    <QRContext.Provider value={{ qr, setQr, loadingQR, loadQR }}>
       {children}
     </QRContext.Provider>
   );
