@@ -74,13 +74,16 @@ export const DbsFormSchema = (availableBalance?: number) =>
     senderEmail: z.string(),
     senderRegNo: z.string(),
     country: z.string(),
-    swift: z.string(),
+    swift: z
+      .string()
+      .min(1, { message: "dbs.swift-required" })
+      .regex(/^[A-Za-z0-9]{8,11}$/,{message: "dbs.swift-invalid"}),
     recipientBankName: z.string(),
     recipientBankAddress: z.string(),
     recipientAccountNumber: z.string(),
     recipientAccountName: z.string(),
     recipientAddress: z.string(),
-    type: z.string(),
+    recipientType: z.string(),
     description: z.string(),
   });
 

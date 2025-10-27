@@ -1,5 +1,5 @@
 "use client"
-import { Input, SubmitButton } from "@/components/atom";
+import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib/utils";
 import NumberInput from "@/components/atom/number-input";
@@ -13,7 +13,7 @@ import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
 import { Radio, RadioGroup, SelectItem } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRightLeft } from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 import { getSession } from "next-auth/react";
 type RecipientType = "PERSONAL" | "CORPORATE";
 export default function DBS(){
@@ -21,8 +21,9 @@ export default function DBS(){
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-    const [fromAccount, setFromAccount] = useState("" as string);
-    const [fromCurrCode, setFromCurrCode] = useState("" as string);
+    const [senderAccount, setSenderAccount] = useState("" as string);
+    const [senderCurrCode, setSenderCurrCode] = useState("" as string);
+    const [senderAmount, setSenderAmount] = useState(0)
     const [availBalance, setAvailBalance] = useState(0);
     const [senderName, setSenderName] = useState("" as string)
     const [senderMobile, setSenderMobile] = useState("" as string)
@@ -30,18 +31,16 @@ export default function DBS(){
     const [senderRegNo, setSenderRegNo] = useState("" as string)
 
     //receiver variables
+    const [recipientCurrCode, setRecipientCurrCode] = useState("" as string);
+    const [recipientAmount, setRecipientAmount] = useState(0)
     const [country, setCountry] = useState("" as string);
-
     const [swift, setSwift] = useState("" as string);
     const [recipientBankName, setRecipientBankName] = useState("" as string);
     const [recipientBankAddress, setRecipientBankAddress] = useState("" as string);
-
     const [recipientAccountNumber, setRecipientAccountNumber] = useState("" as string);
     const [recipientAccountName, setRecipientAccountName] = useState("" as string);
     const [recipientAddress, setRecipientAddress] = useState("" as string);
-
     const [recipientType, setRecipientType] = useState<RecipientType>("CORPORATE");
-
 
     const [description, setDescription] = useState("" as string);
 
@@ -50,15 +49,15 @@ export default function DBS(){
     const handleSelectionAccount = (accts: any) => {
         if (accts.length > 0) {
           setSelectedAcct(accts[0]);
-          setFromAccount(accts[0].account_no);
-          setFromCurrCode(accts[0].currency);
+          setSenderAccount(accts[0].account_no);
+          setSenderCurrCode(accts[0].currency);
           setAvailBalance(accts[0].avail_balance)
           //checkbalnce
         }
         else {
           setSelectedAcct(undefined);
-          setFromAccount("");
-          setFromCurrCode("");
+          setSenderAccount("");
+          setSenderCurrCode("");
         }
     }
     const handleRecipientChange = (keys: Set<string>) => {
@@ -67,7 +66,51 @@ export default function DBS(){
     };
     const handleChangeMNT = (value: number | undefined) => {
     }
+    const handleSelectionFromCurrency = (value: Selection) => {
+        if (value instanceof Set) {
+            const temp_currency = Array.from(value)[0];
+            console.log("temp_currency",temp_currency)
+            setRecipientCurrCode(String(temp_currency));
 
+        }
+    }
+    const handleOnPress = () => {
+        console.log("data:",senderName,
+            senderMobile,
+            senderEmail,
+            senderRegNo,
+            country,
+            swift,
+            recipientBankName,
+            recipientBankAddress,
+            recipientAccountNumber,
+            recipientAccountName,
+            recipientAddress,
+            recipientType,
+            description)
+        const parse = DbsFormSchema(availBalance).safeParse({
+            // balance:fromAmount,
+            senderName,
+            senderMobile,
+            senderEmail,
+            senderRegNo,
+            country,
+            swift,
+            recipientBankName,
+            recipientBankAddress,
+            recipientAccountNumber,
+            recipientAccountName,
+            recipientAddress,
+            recipientType,
+            description,
+        });
+        if (!parse.success) {
+            setErrors(parse.error.errors as ZodError[])
+        }
+        else {
+           console.log("No Error")
+        }
+    }
     useEffect(() => {
         getSession().then(session => {
           if (session?.user) {
@@ -84,25 +127,31 @@ export default function DBS(){
             <div className="grid grid-cols-6 gap-4">
                 <Separator className="my-xs col-span-6"/>
                 <div className="col-span-6 flex items-center justify-center gap-4">
-                    <div className="flex-1">
+                    <div className="flex-1 flex flex-row gap-sm">
                         <NumberInput
-                        startContent={<CurrencyFlag currCode="MNT" />}
-                        classNames={{ input: "text-end" }}
-                        value={1000}
-                        onValueChange={handleChangeMNT}
-                        endContent={"MNT"}
+                            classNames={{ input: "text-end", inputWrapper: "min-h-[3rem]"}}
+                            value={1000}
+                            onValueChange={handleChangeMNT}
+                        />
+                        <CurrencySelect
+                            onSelectionChange={handleSelectionFromCurrency}
+                            label=""
+                            name="fromCurrCode"
+                            classNames={{
+                                base: "flex-none w-[2rem]"
+                            }}
                         />
                     </div>
                     <div className="flex justify-center items-center text-content6">
-                        <LuArrowRightLeft size="1.5em" />
+                        <LuArrowRight size="1.5em" />
                     </div>
                     <div className="flex-1">
                         <NumberInput
-                        startContent={<CurrencyFlag currCode="USD" />}
-                        classNames={{ input: "text-end" }}
-                        value={35000}
-                        onValueChange={handleChangeMNT}
-                        endContent={"USD"}
+                            startContent={<CurrencyFlag currCode="USD" />}
+                            classNames={{ input: "text-end" }}
+                            value={35000}
+                            onValueChange={handleChangeMNT}
+                            endContent={"USD"}
                         />
                     </div>
                 </div>
@@ -243,9 +292,9 @@ export default function DBS(){
                     value={swift}
                     isInvalid={!!getError("swift", errors)}
                     errorMessage={
-                    getError("swift", errors)
-                        ? t("please-enter-valid-phone")
-                        : undefined
+                        getError("swift", errors)?.message
+                            ? t(getError("swift", errors)!.message)
+                            : undefined
                     }
                 />
                 <Input
@@ -312,7 +361,7 @@ export default function DBS(){
                         setErrors(prevErrors => removeError("recipientAccountName", value, prevErrors));
                         setRecipientAccountName(value);
                     }}
-                    value={recipientAccountNumber}
+                    value={recipientAccountName}
                     isInvalid={!!getError("recipientAccountName", errors)}
                     errorMessage={
                     getError("recipientAccountName", errors)
@@ -386,6 +435,12 @@ export default function DBS(){
                         : undefined
                     }
                 />
+                <SubmitButton
+                    color="primary"
+                    onPress={handleOnPress}
+                    >
+                    {t("transfer")}
+                </SubmitButton>
             </div>
         </div>
     )
@@ -422,7 +477,10 @@ function removeError(
 
 
   const result = fieldSchema.safeParse({ [name]: value });
-  if (!result.success) return prevErrors;
+  if (!result.success){
+    console.log("result")
+    return prevErrors
+  }
 
   return prevErrors?.filter(error => !error.path.includes(name));
 }
