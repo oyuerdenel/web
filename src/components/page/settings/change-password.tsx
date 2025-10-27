@@ -95,13 +95,12 @@ export default function ChangePassword() {
     }
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl  flex flex-col gap-2">
+            <div className="p-6 border-1 border-content3 mr-xl  flex flex-col gap-2 max-w-[40rem]">
                 <p className="text-primary-500 mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
                     name="password"
                     label={t("transaction-password")}
-                    placeholder=" "
                     onChange={handleChange}
                     type={isVisible ? "text" : "password"}
                     value={formData.password}
@@ -126,7 +125,6 @@ export default function ChangePassword() {
                     isRequired
                     name="newPassword"
                     label={t("new-password")}
-                    placeholder=" "
                     type={isVisible ? "text" : "password"}
                     onChange={handleChange}
                     value={formData.newPassword}
@@ -150,7 +148,6 @@ export default function ChangePassword() {
                     isRequired
                     name="repeatPassword"
                     label={t("repeat-new-password")}
-                    placeholder=" "
                     type={isVisible ? "text" : "password"}
                     onChange={handleChange}
                     value={formData.repeatPassword}

@@ -74,7 +74,7 @@ export default function ProfileChange() {
         <>
             {showProfilePage ? (<Profile />) : (
                 showProfileGetCode ? (<ProfileGetCode changePhone={verifyPhone} changeEmail={verifyEmail} changeMessage={message} />) : (
-                    <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
+                    <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
                         <Input
                             name="profile_email"
                             label={t("email-address")}

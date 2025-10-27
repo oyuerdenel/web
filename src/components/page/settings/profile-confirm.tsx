@@ -43,7 +43,7 @@ export default function ProfileConfirm({ verifyType }: { verifyType: string }) {
     }
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
+            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
                 <Input
                     name="confirm"
                     label={t("verification-code")}

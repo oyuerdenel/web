@@ -11,7 +11,7 @@ import {
 } from "@heroui/react";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { SubmitButton } from "@/components/atom";
-import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
+import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTwoFa } from "@/components/context/two-fa";
@@ -19,6 +19,7 @@ import QR from "@/components/molecules/QR";
 import { CopyButton } from "@/components/atom/copy-button";
 import { TwoFaVerification } from "@/lib/data/consts";
 import { useQR } from "@/components/context/two-fa-qr";
+import Alert from "@/components/molecules/alert";
 export default function AuthOn() {
   const { refreshIsEnable } = useTwoFa();
   const router = useRouter();
@@ -28,8 +29,9 @@ export default function AuthOn() {
     "" as string | undefined
   );
   const [success, setSuccess] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
   const [loadingEnableAuth, setLoadingEnableAuth] = useState(false);
-  const { qr, loadingQR, loadQR} = useQR()
+  const { qr, loadingQR, loadQR } = useQR()
 
   const t = useTranslations("settings.two-fa");
   useEffect(() => {
@@ -61,35 +63,40 @@ export default function AuthOn() {
       if (resp.verified) {
         await refreshIsEnable();
         setSuccess(true);
+        setIsOpen(true);
       }
       setErrorMessageEnableAuth(resp.message);
     } catch (e) {
+      setSuccess(false);
       if (e instanceof Error) {
         toast.error(e.message);
+        setErrorMessageEnableAuth(e.message);
       } else if (!!e) {
         toast.error(e as string);
+        setErrorMessageEnableAuth(e as string);
       }
     } finally {
       setLoadingEnableAuth(false);
     }
   };
   if (loadingQR) {
-    return <GoogleAuthSkeleton/>;
+    return <GoogleAuthSkeleton />;
   }
   return (
-    <div className="w-[500px] flex-col justify-items-start p-lg">
-      <div className="font-semibold mb-sm text-center justify-center">{t("setup-two-fa")}</div>
-      <div className="text-sm/5 mb-sm text-justify w-[400px]">{t("two-fa-description")}</div>
-      <div className="justify-items-center w-[400px]">
-        <div className="justify-self-start mb-sm">
-          <span className="font-semibold">{t("step-one")}</span>
-          {t("step-one-description")}
-        </div>
+    <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[44rem]">
+      <Alert title="Санамж">
+        {t("two-fa-description")}
+      </Alert>
+      <div className="justify-self-start mb-sm mt-4">
+        <span className="font-semibold">{t("step-one")}</span>
+        {t("step-one-description")}
+      </div>
+      <div className="flex">
         <QR qr_code={qrCode?.qr_code} />
-        <div className="justify-items-center gap-lg p-sm">
-          <div className="flex flex-row items-center gap-sm w-full mb-md">
+        <div className="justify-items-center gap-lg flex-1 p-12 mt-6">
+          <div className="flex flex-row items-center gap-sm w-full mb-md ">
             <Divider className="flex-1" />
-            <div className="shrink-0 whitespace-nowrap text-sm text-center">
+            <div className="shrink-0 whitespace-nowrap text-sm text-center text-primary-500">
               {t("secret-key")}
             </div>
             <Divider className="flex-1" />
@@ -107,36 +114,39 @@ export default function AuthOn() {
             </div>
           </div>
         </div>
-        <Divider className="my-md" />
-        <div className="justify-self-start">
-          <span className="font-semibold">{t("step-two")}</span>
-          {t("step-two-description")}
-        </div>
-        <div className="flex flex-row items-center gap-md w-full">
-          <TwoFactAuth value={authCode} onChange={(val) => { setAuthCode(val)}}/>
-          <div className="my-md h-full w-[100px]">
-            <SubmitButton
-              className="w-full"
-              color="primary"
-              onPress={handleSubmit}
-              disabled={!qrCode || loadingEnableAuth}
-              isLoading={loadingEnableAuth}
-            >
-              {t("verify")}
-            </SubmitButton>
-          </div>
-        </div>
-        {!success && <p className="text-center text-warning">{errorMessageEnableAuth}</p>}
       </div>
+      <Divider className="my-md" />
+      <div className="justify-self-start">
+        <span className="font-semibold">{t("step-two")}</span>
+        {t("step-two-description")}
+      </div>
+      <div className="flex flex-row items-center gap-md">
+        <TwoFactAuth value={authCode} onChange={(val) => { setAuthCode(val) }} />
+        <div className="my-md h-full">
+          <SubmitButton
+            className="w-full"
+            color="primary"
+            onPress={handleSubmit}
+            disabled={!qrCode || loadingEnableAuth}
+            isLoading={loadingEnableAuth}
+          >
+            {t("verify")}
+          </SubmitButton>
+        </div>
+      </div>
+      {!success && <p className="text-center text-warning">{errorMessageEnableAuth}</p>}
       <ResponseModal
         size="sm"
-        isOpen={success}
-        success={true}
+        isOpen={isOpen}
+        success={success}
         onClose={() => {
-          router.refresh()
+          setIsOpen(false)
+          if(success)
+            router.refresh();
         }}
       >
-        <ResponseSuccess title={errorMessageEnableAuth}/>
+        <ResponseSuccess title={errorMessageEnableAuth} />
+        <ResponseFailed>{errorMessageEnableAuth}</ResponseFailed>
       </ResponseModal>
     </div>
   );
@@ -180,12 +190,12 @@ export function GoogleAuthSkeleton() {
           </Skeleton>
         </div>
         <div className="flex flex-row items-center gap-md w-full">
-           <div
+          <div
             className="flex items-center gap-1"
             aria-busy="true"
             aria-label="OTP fields are loading"
           >
-            {Array.from({ length : 6 }).map((_, i) => (
+            {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="rounded-md">
                 <div className="h-10 w-10 rounded-md bg-default-200" />
               </Skeleton>

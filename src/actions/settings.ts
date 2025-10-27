@@ -15,7 +15,7 @@ export const resettxPassword = async (
       newpassword,
     })) as ApiResponse<any>;
     if (response.success) {
-      console.log("message:::::::::::yyyy", response.message)
+      console.log("resetPassword:::", response.message)
       return dataResponse({ message: response.message, success: response.message }) as BogdResponse<object>;
     } else {
       return errorResponse(
@@ -37,9 +37,10 @@ export const forgottxPassword = async (
       email
     })) as ApiResponse<any>;
     if (response.success) {
-      console.log("message:::::::::::ccccc", response.message)
+      console.log("message:::", response.message)
       return dataResponse({ message: response.message, success: response.success }) as BogdResponse<object>;
     } else {
+      console.log("error:::", response.message)
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)
       );
@@ -59,7 +60,6 @@ export const resPassword = async (
       newpassword,
     })) as ApiResponse<any>;
     if (response.success) {
-      console.log("message:::::::::::ddddd", response.message)
       return dataResponse({ message: response.message, success: response.success }) as BogdResponse<object>;
     } else {
       return errorResponse(
@@ -81,7 +81,6 @@ export const userinfo = async (
       phone,
     })) as ApiResponse<UserUpdateResponse>;
     if (response.success) {
-      console.log("message:::::::::::user", response.message)
       const dataRes = dataResponse(response.data) as BogdResponse<UserUpdateResponse>;
       return { ...dataRes, message: response.message }
     } else {
@@ -106,7 +105,6 @@ export const userInfoSendCode = async (
       password,
     })) as ApiResponse<any>;
     if (response.success) {
-      console.log("message:::::::::::ccccc", response.message)
       return dataResponse({ message: response.message, success: response.success }) as BogdResponse<object>;
     } else {
       return errorResponse(
@@ -129,17 +127,14 @@ export const userinfoVerify = async (
       code,
     })) as ApiResponse<UserInfoCodeVerificationResponse>;
     if (response.success) {
-      console.log("message:::::::::::confirm", response.message)
       const dataRes = dataResponse(response.data) as BogdResponse<UserInfoCodeVerificationResponse>;
       return { ...dataRes, message: response.message }
     } else {
-      console.log("message:::::::::::confirmfalse", response.message)
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)
       );
     }
   } catch (e) {
-    console.log("yu ve", )
     return errorResponse(e);
   }
 };

@@ -80,13 +80,12 @@ export default function RecoverPassword() {
     }, []);
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
+            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
                 <Input
                     isRequired
                     name="loginPassword"
                     label={t("login-password")}
                     type={isVisible ? "text" : "password"}
-                    placeholder=" "
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.loginPassword}
@@ -107,6 +106,7 @@ export default function RecoverPassword() {
                 />
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("email-address")}>{formData.emailAddress}</SubtitledData>
                 <input type="hidden" name="sendersEmail" value={formData.emailAddress} />
+                <p className="text-red-500 text-sm">{!success && error}</p>
                 <Button
                     className="flex-1 p-3"
                     color="primary"
@@ -114,6 +114,8 @@ export default function RecoverPassword() {
                 >
                     {t("save")}
                 </Button>
+                
+                 
                 {success &&
                     <Alert title={t("note").toUpperCase()}>
                         {message}

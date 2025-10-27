@@ -8,6 +8,7 @@ import RecoverPassword from "../page/settings/recover-transaction-password";
 import classNames from "classnames";
 import { IoMdArrowDropright } from "react-icons/io";
 import { useTranslations } from "next-intl";
+import Auth from "@/app/[locale]/(secure)/two-fa-auth/page-client";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
@@ -23,6 +24,8 @@ export default function Settings() {
                 return <TransactionChangePassword />;
             case "recoverPassword":
                 return <RecoverPassword />;
+            case "autoOn":
+                return <Auth />;
             default:
                 return null;
         }
@@ -32,7 +35,8 @@ export default function Settings() {
         { id: "profile", label: t("personal-information")},
         { id: "password", label: t("replace-password") },
         { id: "transactionPassword", label: t("change-password") },
-        { id: "recoverPassword", label: t("recover-password")}
+        { id: "recoverPassword", label: t("recover-password")},
+        { id: "autoOn", label: t("two-fa.setup-two-fa")}
     ]
     return (
         <>

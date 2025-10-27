@@ -87,14 +87,13 @@ export default function TransactionChangePassword() {
 
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2">
+            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
                 <p className="text-primary-500 mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
                     name="currentTransactionPassword"
                     label={t("current_password")}
                     type={isVisible ? "text" : "password"}
-                    placeholder=" "
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.currentTransactionPassword}
@@ -119,7 +118,6 @@ export default function TransactionChangePassword() {
                     name="newTransactionPassword"
                     label={t("new-transaction-pass")}
                     type={isVisible ? "text" : "password"}
-                    placeholder=" "
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.newTransactionPassword}
@@ -143,7 +141,6 @@ export default function TransactionChangePassword() {
                     name="repeatTransactionPassword"
                     label={t("repeat_transaction_pass")}
                     type={isVisible ? "text" : "password"}
-                    placeholder=" "
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.repeatTransactionPassword}
