@@ -1,5 +1,5 @@
 "use client";
-import { useState, ReactNode, createContext, useContext, useEffect, useRef } from "react";
+import { useState, ReactNode, createContext, useContext, useEffect } from "react";
 import { QRCodeResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
@@ -22,10 +22,7 @@ export const useQR = () => useContext(QRContext);
 export const QRProvider = ({ children }: { children: ReactNode }) => {
   const [qr, setQr] = useState<QRCodeResponse | null>(null);
   const [loadingQR, setLoadingQR] = useState(true);
-  const loadedRef = useRef(false);
   const loadQR = async () => {
-    if (loadedRef.current) return;
-    loadedRef.current = true;
     if (qr) {
       return;
     }
