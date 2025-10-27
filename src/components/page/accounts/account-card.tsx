@@ -29,11 +29,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
+import { getTranslations } from "next-intl/server";
+import { CopyButton } from "@/components/atom/copy-button";
 export type ColorType = "primary" | "warning" | "tertiary";
 const colorMap = {
   primary: {
@@ -52,6 +54,7 @@ const colorMap = {
     toolButton:"data-[focus=true]:bg-tertiary data-[hover=true]:bg-tertiary"
   },
 } as const;
+
 export default function AccountCard({ account, color }: { account: Account, color: ColorType}) {
   const t = useTranslations("accounts");
   const Span = withSensitivity((props: any) => <MoneySpan {...props} />);
@@ -59,10 +62,7 @@ export default function AccountCard({ account, color }: { account: Account, colo
   const TooltipIconButton = withTooltip(IconButton);
   const { isOpen, onOpen, onClose } = useDisclosure();
   var router = useRouter();
-  const clickCopy = (value: any) => {
-    navigator?.clipboard?.writeText(value);
-    toast.info(`${value} ${t("copied")}`);
-  }
+
   const [isOpenTrigger, setIsOpenTrigger] = useState(false);
   const ref = useRef<OnOpenChanged | null>(null);
   const handleToggleCollapsible = () => {
@@ -102,22 +102,14 @@ export default function AccountCard({ account, color }: { account: Account, colo
           )}
         >
           <div className="flex-1 text-right truncate">{formatIban(account.account_no)}</div>
-          <TooltipButton
-            isIconOnly
-            variant="light"
-            className="w-xl h-xl min-w-xl"
+          <CopyButton
             content={t("copy-account-number")}
-            onPress={() => clickCopy(account.account_no)}
-          >
-            <LuCopy
-              size="1.25rem"
-              className={cn(
-                "text-content6",
+            value={account.account_no}
+            iconClassName={cn(
                 "group-hover:text-primary-foreground",
                 "group-focus-within:text-primary-foreground"
               )}
-            />
-          </TooltipButton>
+          />
         </div>
       </CardHeader>
       <CardBody

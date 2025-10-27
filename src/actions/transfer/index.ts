@@ -28,7 +28,7 @@ import {
   PendingTransactionUpdateRequest,
   CamIbanResponse,
   CustomerNameResponse,
-  SendMoneySwiftRequestBody,
+  IsEnabled,
 } from "@/lib/data/types";
 import { fetchCurrencies } from "../public";
 import {
@@ -40,6 +40,7 @@ import {
 } from "@/types/transfer";
 import { BOGD_BANK_BIC, BOGD_BANK_ID } from "@/global";
 import { revalidatePath } from "next/cache";
+import { TwoFaVerification } from "@/lib/data/consts";
 
 export async function signTransaction(transId: string) {
   return updateTransaction(transId, "verify");
@@ -182,19 +183,29 @@ export async function doTransaction(
   var rsp;
   const isCorporate = isCorporateSession(session);
 
+  let enable : IsEnabled;
+  try {
+    const resp = (await Api.twoFaAuthStatus()) as ApiResponse<{ "2fa_type": IsEnabled }>;
+    enable = resp.data["2fa_type"]
+  } catch (e) {
+    enable = null;
+  }
   try {
     if (isCorporate) {
-      rsp = await callApi(APIS.GET_OTP_CORPORATE);
-    } else {
+      if(enable!==TwoFaVerification)
+      { rsp = await callApi(APIS.GET_OTP_CORPORATE)}
+     else
+      { rsp = { success: true, message: "" } as ApiResponse<any> }
+    }
+    else {
       rsp = await callApi(APIS.GET_OTP_PERSON, {
         amount: data.amount,
       });
     }
-
     return dataResponse({
       verify: true,
       isCorporate,
-      otpMessage: rsp.message,
+      otpMessage: rsp?.message || "",
       sanitizedFormData: data,
     }) as BogdResponse<TransactionFormResponse>;
   } catch (e) {
@@ -290,12 +301,11 @@ export async function approveTransaction(
     to_acc: transactionFormData.accountNo,
     description: transactionFormData.description || "",
     amount: transactionFormData.amount,
-    password: confirmFormData.password,
+    password: confirmFormData.password || "",
     curr_code: transactionFormData.currency,
     save_payee: 0,
     otp: confirmFormData.otp || undefined,
   };
-
   if (transactionFormData.bankId !== BOGD_BANK_ID) {
     (body as TransactionDifferentBankRequestBody).to_bank =
       transactionFormData.bankId;
@@ -347,7 +357,6 @@ export async function transfer(
     );
 
   const isCorporate = isCorporateSession(session);
-
   try {
     if (!isCorporate) {
       if (internal) {

@@ -137,7 +137,7 @@ export default function Nav({
               <TokenTimer />
             </NavbarItem>
             <NavbarItem className="align-middle">
-              <NavProfile user={user} />
+              <NavProfile user={user} roles={roles}/>
             </NavbarItem>
           </ul>
         </NavbarItem>

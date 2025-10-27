@@ -8,12 +8,12 @@ import {
   DropdownItem,
   User as Profile,
 } from "@heroui/react";
-import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Key } from "react";
 import { useTranslations } from "next-intl";
+import { ROLES } from "@/global";
 
-export default function NavProfile({ user }: { user: User }) {
+export default function NavProfile({ user, roles }: { user: User, roles: string[] }) {
   const t = useTranslations("security")
   const { push } = useRouter();
   const handleAction = (key: Key) => {
@@ -24,9 +24,11 @@ export default function NavProfile({ user }: { user: User }) {
       case "changePassword":
         push("/changePassword");
         break;
+      case "twoFaAuth":
+        push("/two-fa-auth");
+        break;
     }
   };
-
   return (
     <Dropdown>
       <DropdownTrigger>
@@ -44,6 +46,10 @@ export default function NavProfile({ user }: { user: User }) {
       </DropdownTrigger>
       <DropdownMenu aria-label="profile actions" onAction={handleAction}>
         <DropdownItem key="changePassword">{t("change-password")}</DropdownItem>
+        {roles?.includes(ROLES.TRANSFER)?
+          <DropdownItem key="twoFaAuth">{t("two-fa-auth")}</DropdownItem> :
+          null
+        }
         {/* <DropdownItem key="devices" showDivider>
           {t("my-devices")}
         </DropdownItem> */}

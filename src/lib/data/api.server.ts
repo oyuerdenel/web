@@ -30,8 +30,11 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/auth.config";
 import {
   ApiResponse,
+  AuthOnRequestBody,
   CustomerNameResponse,
   EtaxAssetResponse,
+  IsEnabled,
+  QRCodeResponse,
   SendMoneySwiftRequestBody,
   StatementRequestBody,
   StatementResponse,
@@ -43,6 +46,7 @@ import { UUID_COOKIE_NAME } from "@/global";
 import { EmongoliaRequest, InvoicePaymentBody } from "./etax.types";
 import { TicketFormResponse } from "@/actions/ticket";
 import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
+import { TwoFaVerification } from "./consts";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -85,7 +89,10 @@ const Api = {
   },
 
   getCustomerName: (account_no: string) => {
-    return callApi({ path: "/account/customername" } , { account_no }) as Promise<ApiResponse<CustomerNameResponse>>
+    return callApi(
+      { path: "/account/customername" },
+      { account_no }
+    ) as Promise<ApiResponse<CustomerNameResponse>>;
   },
 
   getStatementByRange: (
@@ -104,11 +111,16 @@ const Api = {
   },
 
   getPurposeCode: (code: number) => {
-    return callApi({ path: `/swift/purposelist/${code}`, method: "GET"}, { code });
+    return callApi(
+      { path: `/swift/purposelist/${code}`, method: "GET" },
+      { code }
+    );
   },
 
   requestSwift: (body: SendMoneySwiftRequestBody) => {
-    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<ApiResponse<SendMoneySwiftResponse>> ;
+    return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<
+      ApiResponse<SendMoneySwiftResponse>
+    >;
   },
 
   etax: {
@@ -127,15 +139,44 @@ const Api = {
       return callApi({ path: "/etax/corppay2" }, body);
     },
     emongolia: (register_code: string) => {
-      return callApi({ path: "/emongolia/invoices" }, {register_code});
+      return callApi({ path: "/emongolia/invoices" }, { register_code });
     },
     payEmongolia: (body: EmongoliaRequest) => {
       return callApi({ path: "/emongolia/pay" }, body);
     },
   },
   requestTicket: (body: TicketRequestBody) => {
-    return callApi(APIS.TICKET_REQUEST, body) as Promise<ApiResponse<TicketFormResponse>>;
-  }
+    return callApi(APIS.TICKET_REQUEST, body) as Promise<
+      ApiResponse<TicketFormResponse>
+    >;
+  },
+
+  getQRCode: () => {
+    return callApi(
+      { path: "/security/authenticator/qrcode" },
+      { v_type: TwoFaVerification }
+    ) as Promise<ApiResponse<QRCodeResponse>>;
+  },
+
+  activateAuth: (body: AuthOnRequestBody) => {
+    return callApi({ path: "/security/authenticator/set" }, body) as Promise<
+      ApiResponse<any>
+    >;
+  },
+
+  deActivateAuth: () => {
+    return callApi(
+      { path: "/security/authenticator/off" },
+      { v_type: TwoFaVerification }
+    ) as Promise<ApiResponse<any>>;
+  },
+
+  twoFaAuthStatus: () => {
+    return callApi(
+      { path: "/security/authenticator/check" },
+      { v_type: TwoFaVerification }
+    ) as Promise<ApiResponse<{"2fa_type":IsEnabled}>>;
+  },
 };
 
 export default Api;
@@ -171,7 +212,7 @@ export async function callApi(
   if (api.method?.toLowerCase() != "get") {
     resp = await consumeResponse(resp, api);
   }
-    // console.log("callApi.resp: ", resp);
+  // console.log("callApi.resp: ", resp);
   return resp;
 }
 

@@ -11,3 +11,6 @@ export const TicketHistoryBuySell = {
     SELL: "SELL",
 };
 export type TicketHistoryBuySellType = typeof TicketHistoryBuySell[keyof typeof TicketHistoryBuySell];
+
+export const TwoFaVerification = "TXN_PWD";
+export type TwoFaVerificationType = typeof TwoFaVerification[keyof typeof TwoFaVerification];

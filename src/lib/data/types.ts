@@ -1,5 +1,5 @@
 import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
-import { TicketHistoryBuySellType, TicketHistoryStatusType } from "./consts";
+import { TicketHistoryBuySellType, TicketHistoryStatusType, TwoFaVerificationType } from "./consts";
 
 export interface ExchangeRate {
   rate_order: number;
@@ -501,3 +501,21 @@ export type SendMoneySwiftRequestBody = {
   rbank_code?: string;
   sub_purpose?: string;
 };
+export type QRCodeResponse = {
+  secret_key: string;
+  v_id: number;
+  qr_code: string;
+};
+
+export type AuthOnRequestBody = {
+  v_id: number;
+  v_type: TwoFaVerificationType;
+  v_code: string;
+};
+
+export type EnableResponse = {
+  verified: boolean;
+};
+
+export type IsEnabled = "TXN_PWD" | null;
+
