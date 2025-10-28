@@ -106,7 +106,7 @@ export default function RecoverPassword() {
                 />
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("email-address")}>{formData.emailAddress}</SubtitledData>
                 <input type="hidden" name="sendersEmail" value={formData.emailAddress} />
-                <p className="text-red-500 text-sm">{!success && error}</p>
+                <p className="text-red-500 text-xs">{!success && error}</p>
                 <Button
                     className="flex-1 p-3"
                     color="primary"

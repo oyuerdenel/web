@@ -25,8 +25,12 @@ export default function TransactionChangePassword() {
         repeatTransactionPassword: ''
 
     });
-    const [isVisible, setIsVisible] = React.useState(false);
-    const toggleVisibility = () => setIsVisible(!isVisible);
+    const [isVisibleOne, setIsVisibleOne] = React.useState(false);
+    const [isVisibleTwo, setIsVisibleTwo] = React.useState(false);
+    const [isVisibleThree, setIsVisibleThree] = React.useState(false);
+    const toggleVisibilityOne = () => setIsVisibleOne(!isVisibleOne);
+    const toggleVisibilityTwo = () => setIsVisibleTwo(!isVisibleTwo);
+    const toggleVisibilityThree = () => setIsVisibleThree(!isVisibleThree);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -61,9 +65,10 @@ export default function TransactionChangePassword() {
                         setSuccess(passwordResponse.success);
                         // setIsOpenResultModal(true);
                         setIsOpen(true)
+                        setConfirmPassword(false)
 
                     })
-                    .catch(e => { 
+                    .catch(e => {
                         if (e instanceof Error) {
                             setError(e.message);
                         } else if (!!e) {
@@ -88,12 +93,12 @@ export default function TransactionChangePassword() {
     return (
         <>
             <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
-                <p className="text-primary-500 mb-2 text-sm">{t("description")}</p>
+                <p className="mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
                     name="currentTransactionPassword"
                     label={t("current_password")}
-                    type={isVisible ? "text" : "password"}
+                    type={isVisibleOne ? "text" : "password"}
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.currentTransactionPassword}
@@ -101,9 +106,9 @@ export default function TransactionChangePassword() {
                         <button
                             className="focus:outline-none"
                             type="button"
-                            onClick={toggleVisibility}
+                            onClick={toggleVisibilityOne}
                         >
-                            {isVisible ? (
+                            {isVisibleOne ? (
                                 <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                             ) : (
                                 <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
@@ -111,13 +116,12 @@ export default function TransactionChangePassword() {
                         </button>
                     }
                     isInvalid={!!getError('formData', 'currentTransactionPassword', errors)}
-                   
                 />
                 <Input
                     isRequired
                     name="newTransactionPassword"
                     label={t("new-transaction-pass")}
-                    type={isVisible ? "text" : "password"}
+                    type={isVisibleTwo ? "text" : "password"}
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.newTransactionPassword}
@@ -125,9 +129,9 @@ export default function TransactionChangePassword() {
                         <button
                             className="focus:outline-none"
                             type="button"
-                            onClick={toggleVisibility}
+                            onClick={toggleVisibilityTwo}
                         >
-                            {isVisible ? (
+                            {isVisibleTwo ? (
                                 <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                             ) : (
                                 <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
@@ -140,7 +144,7 @@ export default function TransactionChangePassword() {
                     isRequired
                     name="repeatTransactionPassword"
                     label={t("repeat_transaction_pass")}
-                    type={isVisible ? "text" : "password"}
+                    type={isVisibleThree ? "text" : "password"}
                     onChange={handleChange}
                     autoComplete="off"
                     value={formData.repeatTransactionPassword}
@@ -148,9 +152,9 @@ export default function TransactionChangePassword() {
                         <button
                             className="focus:outline-none"
                             type="button"
-                            onClick={toggleVisibility}
+                            onClick={toggleVisibilityThree}
                         >
-                            {isVisible ? (
+                            {isVisibleThree ? (
                                 <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                             ) : (
                                 <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
@@ -162,6 +166,7 @@ export default function TransactionChangePassword() {
                 {confirmPassword &&
                     <p className="text-red-500 text-xs">{t("repead-pass-verify")}</p>
                 }
+                <p className="text-red-500 text-xs">{!success && error}</p>
                 <Button
                     color="primary"
                     onPress={handleOnPress}
@@ -208,9 +213,8 @@ type ZodError = {
 
 function getError(name: string, subName: string, errors: ZodError[] | undefined) {
     if (!errors) return;
-    return errors.find((error) =>
-        JSON.stringify(error.path) === JSON.stringify([name, subName])
-    )
+    return errors?.find((error) =>
+        JSON.stringify(error.path) === JSON.stringify([name, subName]))
 }
 function removeError(
     name: keyof TransactionChangePasswordData["formData"],

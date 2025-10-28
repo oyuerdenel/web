@@ -28,8 +28,12 @@ export default function ChangePassword() {
     const t = useTranslations("settings");
 
 
-    const [isVisible, setIsVisible] = React.useState(false);
-    const toggleVisibility = () => setIsVisible(!isVisible);
+    const [isVisibleOne, setIsVisibleOne] = React.useState(false);
+    const [isVisibleTwo, setIsVisibleTwo] = React.useState(false);
+    const [isVisibleThree, setIsVisibleThree] = React.useState(false);
+    const toggleVisibilityOne = () => setIsVisibleOne(!isVisibleOne);
+    const toggleVisibilityTwo = () => setIsVisibleTwo(!isVisibleTwo);
+    const toggleVisibilityThree = () => setIsVisibleThree(!isVisibleThree);
 
     const [formData, setFormData] = useState({
         password: '',
@@ -69,6 +73,7 @@ export default function ChangePassword() {
                         setMessage(resetPassResp.message);
                         setSuccess(resetPassResp.success);
                         setIsOpen(true)
+                        setConfirmPassword(false)
                     })
                     .catch(e => {
                         if (e instanceof Error) {
@@ -77,9 +82,10 @@ export default function ChangePassword() {
                             setError(e as string);
                         }
                     })
+
                 ) : (
-                setConfirmPassword(true)
-            )
+                    setConfirmPassword(true)
+                )
         }
     }
 
@@ -96,22 +102,22 @@ export default function ChangePassword() {
     return (
         <>
             <div className="p-6 border-1 border-content3 mr-xl  flex flex-col gap-2 max-w-[40rem]">
-                <p className="text-primary-500 mb-2 text-sm">{t("description")}</p>
+                <p className="mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
                     name="password"
                     label={t("transaction-password")}
                     onChange={handleChange}
-                    type={isVisible ? "text" : "password"}
+                    type={isVisibleOne ? "text" : "password"}
                     value={formData.password}
                     autoComplete="off"
                     endContent={
                         <button
                             className="focus:outline-none"
                             type="button"
-                            onClick={toggleVisibility}
+                            onClick={toggleVisibilityOne}
                         >
-                            {isVisible ? (
+                            {isVisibleOne ? (
                                 <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                             ) : (
                                 <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
@@ -125,7 +131,7 @@ export default function ChangePassword() {
                     isRequired
                     name="newPassword"
                     label={t("new-password")}
-                    type={isVisible ? "text" : "password"}
+                    type={isVisibleTwo ? "text" : "password"}
                     onChange={handleChange}
                     value={formData.newPassword}
                     autoComplete="off"
@@ -133,9 +139,9 @@ export default function ChangePassword() {
                         <button
                             className="focus:outline-none"
                             type="button"
-                            onClick={toggleVisibility}
+                            onClick={toggleVisibilityTwo}
                         >
-                            {isVisible ? (
+                            {isVisibleTwo ? (
                                 <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                             ) : (
                                 <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
@@ -148,7 +154,7 @@ export default function ChangePassword() {
                     isRequired
                     name="repeatPassword"
                     label={t("repeat-new-password")}
-                    type={isVisible ? "text" : "password"}
+                    type={isVisibleThree ? "text" : "password"}
                     onChange={handleChange}
                     value={formData.repeatPassword}
                     autoComplete="off"
@@ -156,9 +162,9 @@ export default function ChangePassword() {
                         <button
                             className="focus:outline-none"
                             type="button"
-                            onClick={toggleVisibility}
+                            onClick={toggleVisibilityThree}
                         >
-                            {isVisible ? (
+                            {isVisibleThree ? (
                                 <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
                             ) : (
                                 <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
@@ -167,9 +173,11 @@ export default function ChangePassword() {
                     }
                     isInvalid={!!getError('formData', 'repeatPassword', errors)}
                 />
-                {confirmPassword && 
-                <p className="text-red-500 text-xs">{t("repead-pass-verify")}</p>
+                {confirmPassword &&
+                    <p className="text-red-500 text-xs">{t("repead-pass-verify")}</p>
                 }
+
+                <p className="text-red-500 text-sm">{!success && error}</p>
 
                 <Button
                     color="primary"
