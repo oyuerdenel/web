@@ -6,7 +6,7 @@ import { Spinner, Switch } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-export default function AuthOff({onToggleEnabledState = (value:boolean)=>{}}:{onToggleEnabledState? : (enabled: boolean) => void}){
+export default function TwoFaAuthDisable({onToggleEnabledState = (value:boolean)=>{}}:{onToggleEnabledState? : (enabled: boolean) => void}){
     const [resultMessage, setResultMessage] = useState(
         "" as string | undefined
     );

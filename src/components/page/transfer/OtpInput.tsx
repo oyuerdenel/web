@@ -23,7 +23,7 @@ export default function GoogleAuth({ complete }: { complete: (otp: string) => vo
     };
 
     const handleKeyDown = (e: React.KeyboardEvent, index: number) => {
-        console.log("юу вэ")
+        // console.log("юу вэ")
         if (e.key === 'Backspace' && !googleCode[index] && index > 0) {
             input_ref.current[index - 1]?.focus();
         }

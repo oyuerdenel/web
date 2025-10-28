@@ -97,7 +97,7 @@ export default function ConfirmForm({
   }, [response, onClose, onSuccess]);
 
   const handleAuthComplete = (otp: string) => {
-    console.log('opt:', otp);
+    // console.log('opt:', otp);
   };
 
   if (!transactionFormData) return null;

@@ -531,7 +531,8 @@
       "require-6-digits":"Please enter a 6-digit code",
       "QR-code-failed":"QR code failed to load. Please reload the page",
       "verify":"Verify",
-      "failed-qr":"Failed to generate QR code. Please use the key below."
+      "failed-qr":"Failed to generate QR code. Please use the key below.",
+      "refresh-qr":"Refresh QR"
     }
   }
 }

@@ -8,7 +8,7 @@ import RecoverPassword from "../page/settings/recover-transaction-password";
 import classNames from "classnames";
 import { IoMdArrowDropright } from "react-icons/io";
 import { useTranslations } from "next-intl";
-import Auth from "@/app/[locale]/(secure)/two-fa-auth/page-client";
+import TwoFaAuth from "@/app/[locale]/(secure)/two-fa-auth/page-client";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
@@ -25,7 +25,7 @@ export default function Settings() {
             case "recoverPassword":
                 return <RecoverPassword />;
             case "autoOn":
-                return <Auth />;
+                return <TwoFaAuth />;
             default:
                 return null;
         }
@@ -54,7 +54,7 @@ export default function Settings() {
                             >
                                 {tab.label}
                             </li>
-                            
+
                             { selectedTab === tab.id && (
                                 <div className="absolute top-1 -right-5">
                                     <IoMdArrowDropright className="text-4xl text-primary-500 pointer-events-none" />
@@ -62,10 +62,10 @@ export default function Settings() {
                             )}
                             </div>
                         ))}
-                        
+
                     </ul>
                 </div>
-            
+
 
                 <div className="flex-1 pl-4 overflow-auto">
                     {renderComponent()}

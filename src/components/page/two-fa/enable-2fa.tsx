@@ -19,7 +19,11 @@ import { CopyButton } from "@/components/atom/copy-button";
 import { TwoFaVerification } from "@/lib/data/consts";
 import { useQR } from "@/components/context/two-fa-qr";
 import Alert from "@/components/molecules/alert";
-export default function AuthOn({onToggleEnabledState = (value: boolean) => {}}:{onToggleEnabledState?: (enabled: boolean) => void}) {
+import withTooltip from "@/components/atom/with-tooltip";
+import { cn } from "@/lib/tailwindUtils";
+import { LuCopy, LuRefreshCcw } from "react-icons/lu";
+export default function TwoFaAuthEnable({onToggleEnabledState = (value: boolean) => {}}:{onToggleEnabledState?: (enabled: boolean) => void}) {
+  const TooltipButton = withTooltip(Button);
   const [authCode, setAuthCode] = useState("");
   const [qrCode, setQrCode] = useState(null as QRCodeResponse | null);
   const [errorMessageEnableAuth, setErrorMessageEnableAuth] = useState(
@@ -56,7 +60,6 @@ export default function AuthOn({onToggleEnabledState = (value: boolean) => {}}:{
     try {
       const data = await enableAuth(body);
       const resp = processResponse(data);
-      console.log("resp",resp)
       if (resp.verified) {
         setSuccess(true);
       }
@@ -87,31 +90,35 @@ export default function AuthOn({onToggleEnabledState = (value: boolean) => {}}:{
         {t("step-one-description")}
       </div>
       <div className="flex items-center gap-md flex-1">
-        <QR qr_code={qrCode?.qr_code} />
+        <div>
+          <QR qr_code={qrCode?.qr_code} />
+          <Button color="secondary" className="w-full h-xl mx-xs mt-xs" onPress={() => loadQR()}>
+            <LuRefreshCcw
+              size="1.25rem"
+              className={cn(
+                "text-content6",
+              )}
+            />
+            {t("refresh-qr")}
+          </Button>
+        </div>
         <div className="flex-1 h-full flex flex-col">
-          <div>
-            <div className="flex flex-row items-center gap-sm w-full mb-md">
-              <Divider className="flex-1" />
-              <div className="shrink-0 whitespace-nowrap text-sm text-center text-primary-500">
-                {t("secret-key")}
-              </div>
-              <Divider className="flex-1" />
+          <div className="flex flex-row items-center gap-sm w-full mb-md">
+            <Divider className="flex-1" />
+            <div className="shrink-0 whitespace-nowrap text-sm text-center text-primary-500">
+              {t("secret-key")}
             </div>
-            <div className="flex gap-md w-full mb-md">
-              <div className="flex-1 content-center text-center border-1 rounded text-sm w-full">
-                {qrCode?.secret_key}
-              </div>
-              <CopyButton
-                className="border-1 rounded content-center"
-                content={t("copy-secret-key")}
-                value={qrCode ? qrCode.secret_key : ""}
-              />
-            </div>
+            <Divider className="flex-1" />
           </div>
-          <div className="flex-1 flex items-center justify-center">
-            <Button className="w-full h-full" onPress={() => loadQR()}>
-              refresh
-            </Button>
+          <div className="flex gap-md w-full mb-md">
+            <div className="flex-1 content-center text-center border-1 rounded text-sm w-full">
+              {qrCode?.secret_key}
+            </div>
+            <CopyButton
+              className="border-1 rounded content-center"
+              content={t("copy-secret-key")}
+              value={qrCode ? qrCode.secret_key : ""}
+            />
           </div>
         </div>
       </div>
@@ -122,7 +129,7 @@ export default function AuthOn({onToggleEnabledState = (value: boolean) => {}}:{
       <div className="flex flex-row gap-md">
         <TwoFactAuth value={authCode} onChange={(val) => { setAuthCode(val) }} />
         <SubmitButton
-          className="w-[3rem]"
+          className="w-[4rem]"
           color="primary"
           onPress={handleSubmit}
           disabled={!qrCode || loadingEnableAuth}
@@ -131,7 +138,7 @@ export default function AuthOn({onToggleEnabledState = (value: boolean) => {}}:{
           {t("verify")}
         </SubmitButton>
       </div>
-      {!success && <p className="text-center text-warning">{errorMessageEnableAuth}</p>}
+      {!success && <p className="text-start text-warning">{errorMessageEnableAuth}</p>}
       <ResponseModal
         size="sm"
         isOpen={success}
@@ -158,11 +165,15 @@ export function GoogleAuthSkeleton() {
         {t("step-one-description")}
       </div>
       <div className="flex items-center gap-md">
-        <Skeleton className="rounded-lg">
-          <div className="h-[220px] w-[220px]" />
-        </Skeleton>
+        <div>
+          <Skeleton className="rounded-lg">
+            <div className="h-[220px] w-[220px]" />
+          </Skeleton>
+          <Skeleton className="mx-xs mt-xs rounded-md">
+            <div className="h-xl w-[6rem] rounded-md bg-default-200" />
+          </Skeleton>
+        </div>
         <div className="flex-1">
-          {/* <Button onPress={()=>loadQR()}>refresh</Button> */}
           <div className="flex flex-row items-center gap-sm w-full mb-md">
             <Divider className="flex-1" />
             <div className="shrink-0 whitespace-nowrap text-sm text-center text-primary-500">
