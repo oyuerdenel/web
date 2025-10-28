@@ -25,9 +25,6 @@ export const QRProvider = ({ children }: { children: ReactNode }) => {
   const [qr, setQr] = useState<QRCodeResponse | null>(null);
   const [loadingQR, setLoadingQR] = useState(true);
   const loadQR = async () : Promise<void> => {
-    if (!!qr) {
-      return;
-    }
     setLoadingQR(true);
     try {
       const rsp = await fetchQRCode();
@@ -44,6 +41,9 @@ export const QRProvider = ({ children }: { children: ReactNode }) => {
     }
   };
   useEffect(() => {
+    if (!!qr) {
+      return;
+    }
     loadQR();
   }, []);
   return (

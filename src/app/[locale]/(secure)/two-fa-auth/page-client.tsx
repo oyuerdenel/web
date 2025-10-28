@@ -6,8 +6,11 @@ import AuthOn from "@/components/page/two-fa/enable-2fa";
 import { TwoFaVerification } from "@/lib/data/consts";
 
 export default function Auth() {
-  const { isEnabled } = useTwoFa();
+  const { isEnabled, refreshIsEnable } = useTwoFa();
+  const handleToggleEnabledState = async (value:boolean) => {
+    await refreshIsEnable();
+  }
   return (
-    isEnabled === TwoFaVerification ? <AuthOff /> : <AuthOn />
+    isEnabled  === TwoFaVerification ? <AuthOff onToggleEnabledState={handleToggleEnabledState}/> : <AuthOn onToggleEnabledState={handleToggleEnabledState}/>
   );
 }
