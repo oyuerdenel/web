@@ -40,32 +40,20 @@ export default function Settings() {
         getSession().then(session => {
             if (session?.roles) {
                 session.roles?.includes(ROLES.TRANSFER) ? setTransfer(true) : setTransfer(false);
-
             }
-            const isCorporate = isCorporateSession(session);
-            setCorprate(isCorporate)
-
+            setCorprate(isCorporateSession(session));
         });
-    }, []);
-
-    useEffect(() => {
         corprate ? setSelectedTab("password") : setSelectedTab("profile");
     }, [corprate]);
 
-
-    const tabs = [
-        ...(corprate
-            ? [{ id: "password", label: t("replace-password") }]
+     const tabs = [
+        ...(transfer && corprate
+            ? [{ id: "password", label: t("replace-password") }, { id: "autoOn", label: t("two-fa.setup-two-fa") }]
             : [{ id: "profile", label: t("personal-information") },
             { id: "password", label: t("replace-password") },
             { id: "transactionPassword", label: t("change-password") },
             { id: "recoverPassword", label: t("recover-password") }]),
-        ...(transfer
-            ? [{ id: "autoOn", label: t("two-fa.setup-two-fa") }]
-            : []),
     ]
-
-
     return (
         <>
             <div className="flex">

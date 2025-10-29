@@ -22,6 +22,7 @@ export default function ExchangesRates({
   const [loading, setLoading] = useState(false);
   const [rates, setRates] = useState([] as ExchangeRate[]);
   const [tab, setTab] = useState("cash");
+  const [todayDate, setTodayDate] = useState("" as string | undefined)
   const [selectedCurrency, setSelectedCurrency] = useState<
     ExchangeRate | undefined
   >(undefined);
@@ -40,12 +41,17 @@ export default function ExchangesRates({
       setRates(exrates);
     }
     // eslint-disable-next-line
+
+    const today = new Date().toLocaleDateString("mn-MN");
+    setTodayDate(today);
   }, []);
+
   const t = useTranslations("global.exrates");
   return (
     <div>
       {sidebar ? (
         <>
+        <div className="flex">
           <Tabs
             onSelectionChange={(key: Key) => {
               setTab(key as string);
@@ -54,6 +60,8 @@ export default function ExchangesRates({
             <Tab key="cash" title={t("cash")} />
             <Tab key="non-cash" title={t("non-cash")} />
           </Tabs>
+          <div className="flex-1 border border-content2 text-center ml-24 pt-2 bg-content2">{todayDate}</div>
+          </div>
           <SidebarRateTable
             loading={loading}
             rates={rates}
@@ -195,8 +203,8 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
             value={
               rate
                 ? formatter.format(
-                    tab === "cash" ? rate.cash_buy : rate.trans_buy
-                  )
+                  tab === "cash" ? rate.cash_buy : rate.trans_buy
+                )
                 : ""
             }
           />
@@ -206,8 +214,8 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
             value={
               rate
                 ? formatter.format(
-                    tab === "cash" ? rate.cash_sell : rate.trans_sell
-                  )
+                  tab === "cash" ? rate.cash_sell : rate.trans_sell
+                )
                 : ""
             }
           />
