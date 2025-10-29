@@ -34,11 +34,14 @@ export default function TransactionChangePassword() {
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+        setFormData(prev => {
+            const updated = { ...prev, [name]: value };
 
+            if (updated.newTransactionPassword === updated.repeatTransactionPassword) {
+                setConfirmPassword(false);
+            }
+            return updated;
+        });
         const isFieldValid = name in TransactionChangePasswordSchema.shape.formData.shape;
 
         if (isFieldValid) {
@@ -65,7 +68,6 @@ export default function TransactionChangePassword() {
                         setSuccess(passwordResponse.success);
                         // setIsOpenResultModal(true);
                         setIsOpen(true)
-                        setConfirmPassword(false)
 
                     })
                     .catch(e => {

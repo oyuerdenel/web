@@ -22,7 +22,7 @@ import Alert from "@/components/molecules/alert";
 import withTooltip from "@/components/atom/with-tooltip";
 import { cn } from "@/lib/tailwindUtils";
 import { LuCopy, LuRefreshCcw } from "react-icons/lu";
-export default function TwoFaAuthEnable({onToggleEnabledState = (value: boolean) => {}}:{onToggleEnabledState?: (enabled: boolean) => void}) {
+export default function TwoFaAuthEnable({ onToggleEnabledState = (value: boolean) => { } }: { onToggleEnabledState?: (enabled: boolean) => void }) {
   const TooltipButton = withTooltip(Button);
   const [authCode, setAuthCode] = useState("");
   const [qrCode, setQrCode] = useState(null as QRCodeResponse | null);
@@ -38,7 +38,7 @@ export default function TwoFaAuthEnable({onToggleEnabledState = (value: boolean)
     setQrCode(qr)
   }, [qr]);
   useEffect(() => {
-    if (!qr)loadQR();
+    if (!qr) loadQR();
   }, []);
   const handleSubmit = async () => {
     const auth_code = authCode.replace(/\D/g, "");
@@ -92,15 +92,18 @@ export default function TwoFaAuthEnable({onToggleEnabledState = (value: boolean)
       <div className="flex items-center gap-md flex-1">
         <div>
           <QR qr_code={qrCode?.qr_code} />
-          <Button color="secondary" className="w-full h-xl mx-xs mt-xs" onPress={() => loadQR()}>
-            <LuRefreshCcw
-              size="1.25rem"
-              className={cn(
-                "text-content6",
-              )}
-            />
-            {t("refresh-qr")}
-          </Button>
+          <div className="m-xs">
+            <Button className="w-full h-xl bg-content3" onPress={() => loadQR()}>
+              <LuRefreshCcw
+                size="1.25rem"
+                className={cn(
+                  "text-content6",
+                )}
+              />
+              {t("refresh-qr")}
+            </Button>
+          </div>
+
         </div>
         <div className="flex-1 h-full flex flex-col">
           <div className="flex flex-row items-center gap-sm w-full mb-md">

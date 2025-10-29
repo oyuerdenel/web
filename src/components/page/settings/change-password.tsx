@@ -42,12 +42,19 @@ export default function ChangePassword() {
 
     });
 
+
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+
+        setFormData(prev => {
+            const updated = { ...prev, [name]: value };
+
+            if (updated.newPassword === updated.repeatPassword) {
+                setConfirmPassword(false);
+            }
+            return updated;
+        });
+
         const isFieldValid = name in SettingsFormSchema.shape.formData.shape;
 
         if (isFieldValid) {
@@ -73,7 +80,6 @@ export default function ChangePassword() {
                         setMessage(resetPassResp.message);
                         setSuccess(resetPassResp.success);
                         setIsOpen(true)
-                        setConfirmPassword(false)
                     })
                     .catch(e => {
                         if (e instanceof Error) {
