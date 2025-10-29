@@ -1,12 +1,11 @@
 "use client";
 
-import { resettxPassword, userinfo, userinfoVerify } from "@/actions/settings";
+import { userinfoVerify } from "@/actions/settings";
 import { Input } from "@/components/atom";
 import { processResponse } from "@/lib/utils";
 import { Button } from "@heroui/react";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
-import { getSession } from "next-auth/react";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 
 export default function ProfileConfirm({ verifyType }: { verifyType: string }) {

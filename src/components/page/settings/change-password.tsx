@@ -10,8 +10,6 @@ import { BogdResponse } from "@/types";
 import { resPassword } from "@/actions/settings";
 import { processResponse } from "@/lib/utils";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
-import z from 'zod';
-
 
 const initialState: BogdResponse<any> = {
     error: null,

@@ -15,7 +15,6 @@ export const resettxPassword = async (
       newpassword,
     })) as ApiResponse<any>;
     if (response.success) {
-      console.log("resetPassword:::", response.message)
       return dataResponse({ message: response.message, success: response.message }) as BogdResponse<object>;
     } else {
       return errorResponse(
@@ -37,10 +36,8 @@ export const forgottxPassword = async (
       email
     })) as ApiResponse<any>;
     if (response.success) {
-      console.log("message:::", response.message)
       return dataResponse({ message: response.message, success: response.success }) as BogdResponse<object>;
     } else {
-      console.log("error:::", response.message)
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)
       );

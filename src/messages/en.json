@@ -518,6 +518,7 @@
     "repead-pass-verify": "New password and confirm password must be the same!",
      "note": "Note",
      "success": "Success",
+     "failed": "Failed",
     "two-fa": {
       "setup-two-fa":"Setup Authenticator",
       "two-fa-description":"With Authenticator enabled, you won’t need email one-time passwords — simply use the code generated in the app to verify your transactions.",

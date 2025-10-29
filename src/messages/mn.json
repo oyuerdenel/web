@@ -523,6 +523,7 @@
     "repead-pass-verify": "Шинэ нууц үг болон давтсан нууц үг ижил байх ёстой!",
     "note": "Санамж",
     "success": "Амжилттай",
+    "failed": "Амжилтгүй",
 
     "two-fa": {
       "setup-two-fa":"Authenticator тохируулах",

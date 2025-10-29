@@ -1,20 +1,18 @@
 "use client";
 
-import { resettxPassword, userinfo } from "@/actions/settings";
+import { userinfo } from "@/actions/settings";
 import { Input } from "@/components/atom";
 import { processResponse } from "@/lib/utils";
 import { Button } from "@heroui/react";
 import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { getSession } from "next-auth/react";
-import ProfileConfirm from "./profile-confirm";
 import Profile from "./profile";
 import ProfileGetCode from "./profile-get-code";
 import { UserUpdateResponse } from "@/lib/data/types";
 
 export default function ProfileChange() {
     const [error, setError] = useState(undefined as string | undefined);
-    const [success, setSuccess] = useState(false);
     const [message, setMessage] = useState(undefined as string | undefined);
     const [verifyPhone, setVerifyPhone] = useState("")
     const [verifyEmail, setVerifyEmail] = useState("")

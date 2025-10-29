@@ -1,6 +1,5 @@
 "use client";
 
-import { Input } from "@/components/atom";
 import { Button } from "@heroui/react";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -18,8 +17,6 @@ export default function ProfileGetCode(
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full" };
     const [showProfileChange, setShowProfileChange] = useState(false);
     const [showProfileConfirm, setShowProfileConfirm] = useState(false);
-    const [success, setSuccess] = useState(false);
-    const [message, setMessage] = useState(undefined as string | undefined);
     const [error, setError] = useState(undefined as string | undefined);
     const [verifyType, setVerifyType] = useState("");
 
@@ -32,8 +29,6 @@ export default function ProfileGetCode(
         userInfoSendCode(verify, changeEmail, changePhone)
             .then(resp => {
                 const response = processResponse(resp)
-                setMessage(response.message);
-                setSuccess(response.success);
 
             })
             .catch(e => {

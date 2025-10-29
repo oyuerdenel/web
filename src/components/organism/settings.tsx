@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Profile from "../page/settings/profile";
 import TransactionChangePassword from "../page/settings/transaction-change-password";
 import ChangePassword from "../page/settings/change-password";
@@ -9,10 +9,15 @@ import classNames from "classnames";
 import { IoMdArrowDropright } from "react-icons/io";
 import { useTranslations } from "next-intl";
 import TwoFaAuth from "@/app/[locale]/(secure)/two-fa-auth/page-client";
+import { getSession } from "next-auth/react";
+import { ROLES } from "@/global";
+import { isCorporateSession } from "@/lib/utils/server";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
     const t = useTranslations("settings");
+    const [transfer, setTransfer] = useState(false);
+    const [corprate, setCorprate] = useState(false);
 
     const renderComponent = () => {
         switch (selectedTab) {
@@ -31,13 +36,36 @@ export default function Settings() {
         }
     };
 
+    useEffect(() => {
+        getSession().then(session => {
+            if (session?.roles) {
+                session.roles?.includes(ROLES.TRANSFER) ? setTransfer(true) : setTransfer(false);
+
+            }
+            const isCorporate = isCorporateSession(session);
+            setCorprate(isCorporate)
+
+        });
+    }, []);
+
+    useEffect(() => {
+        corprate ? setSelectedTab("password") : setSelectedTab("profile");
+    }, [corprate]);
+
+
     const tabs = [
-        { id: "profile", label: t("personal-information")},
-        { id: "password", label: t("replace-password") },
-        { id: "transactionPassword", label: t("change-password") },
-        { id: "recoverPassword", label: t("recover-password")},
-        { id: "autoOn", label: t("two-fa.setup-two-fa")}
+        ...(corprate
+            ? [{ id: "password", label: t("replace-password") }]
+            : [{ id: "profile", label: t("personal-information") },
+            { id: "password", label: t("replace-password") },
+            { id: "transactionPassword", label: t("change-password") },
+            { id: "recoverPassword", label: t("recover-password") }]),
+        ...(transfer
+            ? [{ id: "autoOn", label: t("two-fa.setup-two-fa") }]
+            : []),
     ]
+
+
     return (
         <>
             <div className="flex">
@@ -45,21 +73,21 @@ export default function Settings() {
                     <ul>
                         {tabs.map((tab) => (
                             <div key={tab.id} className="relative">
-                            <li
-                                key={tab.id}
-                                onClick={() => setSelectedTab(tab.id)}
-                                className={classNames("h-[2.5rem] border-b-1 border-default-300 pl-3  flex items-center cursor-pointer transition-colors duration-200 rounded-sm",
-                                    selectedTab === tab.id ? "bg-primary-500 text-background" : "hover:bg-default-200"
-                                )}
-                            >
-                                {tab.label}
-                            </li>
+                                <li
+                                    key={tab.id}
+                                    onClick={() => setSelectedTab(tab.id)}
+                                    className={classNames("h-[2.5rem] border-b-1 border-default-300 pl-3  flex items-center cursor-pointer transition-colors duration-200 rounded-sm",
+                                        selectedTab === tab.id ? "bg-primary-500 text-background" : "hover:bg-default-200"
+                                    )}
+                                >
+                                    {tab.label}
+                                </li>
 
-                            { selectedTab === tab.id && (
-                                <div className="absolute top-1 -right-5">
-                                    <IoMdArrowDropright className="text-4xl text-primary-500 pointer-events-none" />
-                                </div>
-                            )}
+                                {selectedTab === tab.id && (
+                                    <div className="absolute top-1 -right-5">
+                                        <IoMdArrowDropright className="text-4xl text-primary-500 pointer-events-none" />
+                                    </div>
+                                )}
                             </div>
                         ))}
 
