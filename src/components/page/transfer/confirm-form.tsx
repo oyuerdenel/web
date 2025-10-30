@@ -96,6 +96,10 @@ export default function ConfirmForm({
     }
   }, [response, onClose, onSuccess]);
 
+  const handleAuthComplete = (otp: string) => {
+    // console.log('opt:', otp);
+  };
+
   if (!transactionFormData) return null;
   return (
     <Modal isOpen={visible} onClose={handleClose} backdrop="blur" size="xl">

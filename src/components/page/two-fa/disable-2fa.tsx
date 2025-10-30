@@ -1,20 +1,17 @@
 "use client"
 import { disableAuth } from "@/actions/two-fa-auth";
-import { useTwoFa } from "@/components/context/two-fa";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { processResponse } from "@/lib/utils";
 import { Spinner, Switch } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-export default function AuthOff(){
-    const router = useRouter();
-    const { refreshIsEnable } = useTwoFa();
+export default function TwoFaAuthDisable({onToggleEnabledState = (value:boolean)=>{}}:{onToggleEnabledState? : (enabled: boolean) => void}){
     const [resultMessage, setResultMessage] = useState(
         "" as string | undefined
     );
-    const [success, setSuccess] = useState(false)
+    const [success, setSuccess] = useState(false);
+    const [responseSuccess, setResponseSuccess] = useState(false)
     const [isSelected, setIsSelected] = useState(true)
     const [resultModal, setResultModal] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -27,7 +24,7 @@ export default function AuthOff(){
         setSuccess(response.success);
         setResultMessage(response.message);
         if(response.success){
-          await refreshIsEnable();
+          setResponseSuccess(true);
           setIsSelected(false)
         }
       } catch (e) {
@@ -55,7 +52,8 @@ export default function AuthOff(){
           isOpen={resultModal}
           onClose={() => {
             setResultModal(false);
-            router.refresh();
+            if(responseSuccess) {
+            onToggleEnabledState(false)}
           }}
         >
           {success && (

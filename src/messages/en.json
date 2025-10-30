@@ -429,23 +429,6 @@
     "download-pdf": "PDF",
     "print": "Print"
   },
-  "settings": {
-    "two-fa": {
-      "setup-two-fa":"Setup Authenticator",
-      "two-fa-description":"With Authenticator enabled, you won’t need email one-time passwords — simply use the code generated in the app to verify your transactions.",
-      "off-warning":"By disabling the Authenticator, you will no longer be able to use the Authenticator app code to approve transactions. Instead, you will need to verify transactions using the one-time password sent to your email.",
-      "step-one":"Step 1. ",
-      "step-one-description":"Download and install Google Authenticator. Scan a QR code.",
-      "secret-key":"Or enter the secret key",
-      "copy-secret-key": "Copy secret key",
-      "step-two":"Step 2. ",
-      "step-two-description":"Enter the 6-digit code you see in your authernticator app.",
-      "require-6-digits":"Please enter a 6-digit code",
-      "QR-code-failed":"QR code failed to load. Please reload the page",
-      "verify":"Verify",
-      "failed-qr":"Failed to generate QR code. Please use the key below."
-    }
-  },
   "payment": {
     "payment": "Төлбөр",
     "tax": {
@@ -509,5 +492,48 @@
     "invalid-email": "Invalid email",
     "login": "Login",
     "back": "Back"
+  },
+  "settings": {
+    "personal-information": "Personal information",
+    "replace-password": "Replace passphrase password",
+    "change-password": "Change the passwords password",
+    "recover-password": "Recover transaction",
+    "update":"Update",
+    "back":"Back",
+    "save":"Save",
+    "description":"Passwords should be up to 8-20 characters long, consisting of large Latin letters, Arabic numbers and characters",
+    "transaction-password":"Transaction password",
+    "new-password":"New password",
+    "repeat-new-password":"Repeat new password",
+    "current_password":"Current transaction password",
+    "new-transaction-pass":"New transaction password",
+    "repeat_transaction_pass":"Repeat new transaction password",
+    "login-password":"Login password",
+    "email-address":"email address",
+    "name":"Name",
+    "phone":"Phone",
+    "get-verification code":"Get verification code",
+    "verify":"Verify",
+    "verification code":"verification code",
+    "repead-pass-verify": "New password and confirm password must be the same!",
+     "note": "Note",
+     "success": "Success",
+     "failed": "Failed",
+    "two-fa": {
+      "setup-two-fa":"Setup Authenticator",
+      "two-fa-description":"With Authenticator enabled, you won’t need email one-time passwords — simply use the code generated in the app to verify your transactions.",
+      "off-warning":"By disabling the Authenticator, you will no longer be able to use the Authenticator app code to approve transactions. Instead, you will need to verify transactions using the one-time password sent to your email.",
+      "step-one":"Step 1. ",
+      "step-one-description":"Download and install Google Authenticator. Scan a QR code.",
+      "secret-key":"Or enter the secret key",
+      "copy-secret-key": "Copy secret key",
+      "step-two":"Step 2. ",
+      "step-two-description":"Enter the 6-digit code you see in your authernticator app.",
+      "require-6-digits":"Please enter a 6-digit code",
+      "QR-code-failed":"QR code failed to load. Please reload the page",
+      "verify":"Verify",
+      "failed-qr":"Failed to generate QR code. Please use the key below.",
+      "refresh-qr":"Refresh QR"
+    }
   }
 }
