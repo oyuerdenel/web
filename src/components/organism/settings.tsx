@@ -17,7 +17,7 @@ export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
     const t = useTranslations("settings");
     const [transfer, setTransfer] = useState(false);
-    const [corprate, setCorprate] = useState(false);
+    const [corprate, setIsCorprate] = useState(false);
 
     const renderComponent = () => {
         switch (selectedTab) {
@@ -41,7 +41,7 @@ export default function Settings() {
             if (session?.roles) {
                 session.roles?.includes(ROLES.TRANSFER) ? setTransfer(true) : setTransfer(false);
             }
-            setCorprate(isCorporateSession(session));
+            setIsCorprate(isCorporateSession(session));
         });
         corprate ? setSelectedTab("password") : setSelectedTab("profile");
     }, [corprate]);
