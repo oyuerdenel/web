@@ -11,13 +11,22 @@ import { z } from "zod";
 import { DbsFormData, DbsFormSchema } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
-import { Radio, RadioGroup, SelectItem } from "@heroui/react";
+import { Radio, RadioGroup, SelectItem, SharedSelection } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import { getSession } from "next-auth/react";
+import { error } from "console";
+import CurrencySelecter from "@/components/atom/currency-selecter";
 type RecipientType = "PERSONAL" | "CORPORATE";
+type SenderCurrency = "MNT" | "USD";
 export default function DBS(){
     const t = useTranslations("transfer");
+    const senderCurrencies =
+        [
+            { code: "USD" },
+            { code: "MNT" },
+        ]
+
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
@@ -25,6 +34,7 @@ export default function DBS(){
     const [senderCurrCode, setSenderCurrCode] = useState("" as string);
     const [senderAmount, setSenderAmount] = useState(0)
     const [availBalance, setAvailBalance] = useState(0);
+    const [senderCurr, setSenderCurr] = useState("" as string)
     const [senderName, setSenderName] = useState("" as string)
     const [senderMobile, setSenderMobile] = useState("" as string)
     const [senderEmail, setSenderEmail] = useState("" as string)
@@ -64,14 +74,14 @@ export default function DBS(){
         const selected = Array.from(keys)[0] as RecipientType;
         setRecipientType(selected);
     };
-    const handleChangeMNT = (value: number | undefined) => {
+    const handleChangeMNT = (value: string | undefined) => {
     }
     const handleSelectionFromCurrency = (value: Selection) => {
         if (value instanceof Set) {
+            console.log("value",value)
             const temp_currency = Array.from(value)[0];
-            console.log("temp_currency",temp_currency)
-            setRecipientCurrCode(String(temp_currency));
-
+            console.log("temp_currency:",temp_currency)
+            setSenderCurrCode(temp_currency as string);
         }
     }
     const handleOnPress = () => {
@@ -122,36 +132,69 @@ export default function DBS(){
           }
         });
     }, []);
+    type TempCurrency = {
+  code: string;
+};
     return (
         <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
+
             <div className="grid grid-cols-6 gap-4">
                 <Separator className="my-xs col-span-6"/>
+
                 <div className="col-span-6 flex items-center justify-center gap-4">
                     <div className="flex-1 flex flex-row gap-sm">
-                        <NumberInput
-                            classNames={{ input: "text-end", inputWrapper: "min-h-[3rem]"}}
-                            value={1000}
-                            onValueChange={handleChangeMNT}
-                        />
-                        <CurrencySelect
-                            onSelectionChange={handleSelectionFromCurrency}
-                            label=""
-                            name="fromCurrCode"
+                        <Input
                             classNames={{
-                                base: "flex-none w-[2rem]"
+                                mainWrapper:"p-0",
+                                inputWrapper:
+                                "!pr-0 flex items-center h-[42px] min-h-[42px] w-full rounded-md py-2 px-0 bg-white shadow-sm border border-content3",
+                                input: "text-end text-base",
                             }}
+                            value={"1000"}
+                            onValueChange={handleChangeMNT}
+                            startContent={<span className="text-lg font-medium text-default-500">€</span>}
+                            endContent={
+                                <CurrencySelecter
+                                    currencies={senderCurrencies}
+                                    onSelectionChange={handleSelectionFromCurrency}
+                                    label=""
+                                    name="fromCurrCode"
+                                    classNames={{
+                                        base: "ml-sm w-[10rem] border-0 shadow-none bg-transparent",
+                                        trigger:
+                                        "px-0 pl-sm h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-md rounded-l-none ",
+                                        value: "text-sm font-medium text-default-600",
+                                    }}
+                                />
+                            }
                         />
                     </div>
                     <div className="flex justify-center items-center text-content6">
                         <LuArrowRight size="1.5em" />
                     </div>
                     <div className="flex-1">
-                        <NumberInput
-                            startContent={<CurrencyFlag currCode="USD" />}
-                            classNames={{ input: "text-end" }}
-                            value={35000}
-                            onValueChange={handleChangeMNT}
-                            endContent={"USD"}
+                        <Input
+                            classNames={{
+                                mainWrapper:"p-0",
+                                inputWrapper:
+                                "!pr-0 flex items-center h-[42px] min-h-[42px] w-full rounded-xl py-2 px-0 bg-white shadow-sm border border-default-200",
+                                input: "text-end text-base",
+                            }}
+                            placeholder="0.00"
+                            startContent={<span className="text-lg font-medium text-default-500">€</span>}
+                            endContent={
+                                <CurrencySelect
+                                    onSelectionChange={handleSelectionFromCurrency}
+                                    label=""
+                                    name="fromCurrCode"
+                                    classNames={{
+                                        base: "w-[12rem] border-0 shadow-none bg-transparent",
+                                        trigger:
+                                        "h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-xl rounded-l-none ",
+                                        value: "text-sm font-medium text-default-600",
+                                    }}
+                                />
+                            }
                         />
                     </div>
                 </div>
@@ -170,6 +213,7 @@ export default function DBS(){
                             selectedAcct ? new Set([selectedAcct.account_no]) : []
                         }
                         useFilter={false}
+                            selectorIcon={<LuChevronDown size={"1rem"} />}
                     />
                 </div>
                 <div className="col-span-3">
@@ -464,13 +508,24 @@ type FormError = {
 const getError = (name: string, errors: FormError[] | undefined) => {
   return errors?.find(err => err.path.includes(name));
 };
-
+const updateError = (name: string, message: string, errors: FormError[] = []) => {
+  const newErrors = errors.filter(err => !err.path.includes(name));
+  newErrors.push({
+    code: message,
+    path: [name],
+    message,
+  });
+  return newErrors;
+};
 function removeError(
   name: keyof DbsFormData,
   value: any,
   prevErrors: ZodError[] | undefined,
   availableBalance?: number
 ): ZodError[] | undefined {
+    console.log("name",name,"value",value,"prevErrors",prevErrors)
+
+
   const fieldSchema = z.object({
     [name]: DbsFormSchema(availableBalance).shape[name],
   });
@@ -478,9 +533,12 @@ function removeError(
 
   const result = fieldSchema.safeParse({ [name]: value });
   if (!result.success){
-    console.log("result")
+    console.log("prev",prevErrors)
+    console.log("result",result.error.errors)
+
     return prevErrors
   }
+
 
   return prevErrors?.filter(error => !error.path.includes(name));
 }
