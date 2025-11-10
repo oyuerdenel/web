@@ -178,6 +178,7 @@
     "remove": "Remove"
   },
   "transfer": {
+    "transaction":"Гүйлгээ",
     "invoice": "Нэхэмжлэх",
     "domestic": "Дотоод",
     "international": "Гадаад",

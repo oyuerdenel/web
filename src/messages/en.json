@@ -181,6 +181,7 @@
     "remove": "Remove"
   },
   "transfer": {
+    "transaction":"Transaction",
     "invoice": "Invoice",
     "domestic": "Domestic",
     "international": "International",

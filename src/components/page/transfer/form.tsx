@@ -377,6 +377,22 @@ export default function TransactionForm({
   const toggleTransaction = () => {
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
+  const transferData: Transfer = {
+    recipientBank: selectedBank?.bank_name,
+    recipientAccountNumber: accountNo,
+    recipientAccountName: accountName.masked,
+    recipientCurrency: currency,
+    recipientIban: iban,
+    recipientBankObj: selectedBank,
+    senderBank: "Богд банк",
+    senderAccountNumber: selectedAcct?.account_no,
+    senderAccountName: !!cookies.isCorporate
+      ? session?.user.companyName || selectedAcct?.account_name
+      : selectedAcct?.account_name,
+    senderCurrency: selectedAcct?.currency,
+    description: description ? description : t("transaction"),
+    amount,
+  };
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -620,7 +636,7 @@ export default function TransactionForm({
             <Input
               name="description"
               label={t("transaction-description")}
-              placeholder=" "
+              placeholder={t("transaction")}
               onValueChange={setDescription}
               value={description ?? ""}
               autoComplete="off"
@@ -671,23 +687,7 @@ export default function TransactionForm({
           visible={approveVisible}
           isOwnAccount={isOwnAccountTransactionForm || isIbanOwnAccount}
           transactionFormData={formResponse?.sanitizedFormData}
-          transfer={{
-            recipientBank: selectedBank?.bank_name,
-            recipientAccountNumber: accountNo,
-            recipientAccountName: accountName.masked,
-            recipientCurrency: currency,
-            recipientBankObj: selectedBank,
-            recipientIban: iban,
-            senderBank: "Богд банк",
-            senderAccountNumber: selectedAcct?.account_no,
-            senderAccountName: !!cookies.isCorporate
-              ? session?.user.companyName || selectedAcct?.account_name
-              : selectedAcct?.account_name,
-            senderCurrency: selectedAcct?.currency,
-
-            description,
-            amount,
-          }}
+          transfer={transferData}
           otpMessage={formResponse?.otpMessage}
           isCorporate={formResponse?.isCorporate || false}
           onSuccess={handleConfirmSuccess}
@@ -716,22 +716,7 @@ export default function TransactionForm({
               title={t("success")}
             >
               {finishMessage}
-              <Details transfer={{
-                recipientBank: selectedBank?.bank_name,
-                recipientAccountNumber: accountNo,
-                recipientAccountName: accountName.masked,
-                recipientCurrency: currency,
-                recipientIban: iban,
-                senderBank: "Богд банк",
-                senderAccountNumber: selectedAcct?.account_no,
-                senderAccountName: !!cookies.isCorporate
-                  ? session?.user.companyName || selectedAcct?.account_name
-                  : selectedAcct?.account_name,
-                senderCurrency: selectedAcct?.currency,
-
-                description,
-                amount,
-              }} />
+              <Details transfer={transferData} />
             </ResponseSuccess>
           )}
           {!finishSuccess && (
