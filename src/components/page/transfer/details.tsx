@@ -192,32 +192,6 @@ function Bold({ children }: { children: ReactNode }) {
 function numberToWords(num?: number) {
   if (!num) return "";
   if (num === 0) return "тэг";
-
-  const belowEleven = [
-    "",
-    "нэг",
-    "хоёр",
-    "гурав",
-    "дөрөв",
-    "тав",
-    "зургаа",
-    "долоо",
-    "найм",
-    "ес",
-    "арав",
-  ];
-  const tensBy10 = [
-    "",
-    "арав",
-    "хорь",
-    "гуч",
-    "дөч",
-    "тавь",
-    "жар",
-    "дал",
-    "ная",
-    "ер",
-  ];
   const digits = [
     "",
     "нэг",
@@ -244,38 +218,44 @@ function numberToWords(num?: number) {
   ];
   const thousands = ["", "мянга", "сая", "тэрбум"];
 
-  function helper(n: number, last = false): string {
+  const integerPart = Math.floor(num);
+  const decimalPart = Math.round((num - integerPart) * 100);
+
+  function helper(n: number): string {
     if (n === 0) return "";
-    else if (n < 11 && last) return belowEleven[n] + " ";
-    else if (n > 2 && n <= 9) return digits[n] + " ";
-    else if (n < 11) return belowEleven[n] + " ";
-    else if (n % 10 == 0 && n < 100 && last)
-      return tensBy10[Math.floor(n / 10)];
     else if (n < 100)
-      return tens[Math.floor(n / 10)] + " " + helper(n % 10, last);
-    else
+      return tens[Math.floor(n / 10)] + (n % 10 !== 0 ? " " + digits[n % 10] : "");
+    else if (n < 1000)
       return (
         digits[Math.floor(n / 100)] +
-        (n % 100 === 0 && last ? " зуу " : " зуун ") +
-        helper(n % 100, last)
+        " зуун " +
+        helper(n % 100)
       );
-  }
-
-  let result = "";
-  let thousandIndex = 0;
-
-  while (num > 0) {
-    if (num % 1000 !== 0) {
-      result =
-        helper(num % 1000, thousandIndex == 0) +
-        " " +
-        thousands[thousandIndex] +
-        " " +
-        result;
+    else {
+      let result = "";
+      let thousandIndex = 0;
+      while (n > 0) {
+        const chunk = n % 1000;
+        if (chunk > 0) {
+          result =
+            helper(chunk) +
+            (thousands[thousandIndex] ? " " + thousands[thousandIndex] + " " : "") +
+            result;
+        }
+        n = Math.floor(n / 1000);
+        thousandIndex++;
+      }
+      return result.trim();
     }
-    num = Math.floor(num / 1000);
-    thousandIndex++;
   }
 
-  return result.trim();
+  let result = helper(integerPart).trim();
+
+  if (decimalPart > 0) {
+    result += ` төгрөг ${helper(decimalPart)} мөнгө`;
+  } else {
+    result += " төгрөг";
+  }
+  result = result.charAt(0).toUpperCase() + result.slice(1);
+  return result;
 }
