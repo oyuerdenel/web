@@ -1,6 +1,7 @@
 "use client"
 import { disableAuth } from "@/actions/two-fa-auth";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import Alert from "@/components/molecules/alert";
 import { processResponse } from "@/lib/utils";
 import { Spinner, Switch } from "@heroui/react";
 import { useTranslations } from "next-intl";
@@ -39,13 +40,16 @@ export default function TwoFaAuthDisable({onToggleEnabledState = (value:boolean)
       }
     };
     return(
-       <div className="w-[500px]">
-        <div className="flex flex-row items-start gap-md">
-          <div>{t("off-warning")}</div>
-          <Switch className="mt-md" onChange={handleOffSubmit} isSelected={isSelected} isDisabled={loading}>
+      <div className="p-lg border-1 border-content3 flex flex-col gap-md max-w-[44rem]">
+        <div className="flex flex-row items-center gap-md">
+          <div className="text-sm">{t("off")}</div>
+          <Switch onChange={handleOffSubmit} isSelected={isSelected} isDisabled={loading}>
             {loading && <Spinner />}
           </Switch>
         </div>
+        <Alert title="Санамж">
+          {t("off-warning")}
+        </Alert>
         <ResponseModal
           size="sm"
           success={success}

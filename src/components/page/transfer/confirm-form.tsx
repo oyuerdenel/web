@@ -62,6 +62,7 @@ export default function ConfirmForm({
   var router = useRouter();
 
   const resetForm = () => {
+    setAuthCode("");
     setErrorMessage("");
     setLoading(false);
   };
