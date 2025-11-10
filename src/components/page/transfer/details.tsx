@@ -49,13 +49,13 @@ export default function Details({
               <Bold>Он</Bold> /<br /> Year
             </div>
             <span className="border-b-1 border-b-foreground border-dashed px-md font-bold">
-              {date.getMonth()}
+              {date.getMonth() + 1}
             </span>
             <div>
               <Bold>Сар</Bold> /<br /> Month
             </div>
             <span className="border-b-1 border-b-foreground border-dashed px-md font-bold">
-              {date.getDay()}
+              {date.getDate()}
             </span>
             <div>
               <Bold>Өдөр</Bold> /<br /> Day
