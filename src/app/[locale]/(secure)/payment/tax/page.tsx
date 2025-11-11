@@ -11,9 +11,6 @@ export default async function Payment() {
 
   return <div>
     <PageTitle>{t("tax.title")}</PageTitle>
-    <Alert>
-      {t("tax-details-message")}
-    </Alert>
     <TranslatedTaxBody />
   </div>
 }
