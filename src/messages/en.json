@@ -435,7 +435,9 @@
       "title": "Tax",
       "search-types": "Search types",
       "invoice-number": "Invoice number",
-      "asset-car-number": "Asset, or car license number",
+      "by-asset": "Asset certificate number",
+      "by-vehicle-number": "Vehicle registration number",
+      "invalid-vehicle-number-format": "Invalid vehicle registration number, examples: 1234УБА, 4321СҮХ",
       "search-value": "Search value",
       "search": "Search"
     },

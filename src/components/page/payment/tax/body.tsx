@@ -4,7 +4,7 @@ import { byAsset, byInvoice } from "@/actions/etax";
 import { EtaxAssetResponse, EtaxDetail, EtaxInvoice } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { Button, Input, Select, SelectItem } from "@heroui/react";
+import { Alert, Button, Input, Select, SelectItem, SharedSelection } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,17 +14,24 @@ import { BogdResponse } from "@/types";
 
 export default function TaxBody() {
   const t = useTranslations("payment.tax");
-  const [type, setType] = useState(undefined as string | undefined);
+  const [type, setType] = useState(undefined as "vehicle" | "asset" | "invoice" | undefined);
   const [value, setValue] = useState(undefined as string | undefined);
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null as { details: EtaxDetail[], invoices: EtaxInvoice[], invoiceId: string } | null);
+  const [result, setResult] = useState(undefined as { details: EtaxDetail[], invoices: EtaxInvoice[], invoiceId: string } | null | undefined);
+  const [hasError, setHasError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   var router = useRouter();
 
   const handleSearch = () => {
-    setResult(null);
+    setResult(undefined);
+    setError(null);
     if (!!value) {
       var searchFunc: null | ((val: string) => Promise<BogdResponse<any>>) = null;
       switch (type) {
+        case "vehicle":
+          searchFunc = byAsset;
+          break;
+
         case "asset":
           searchFunc = byAsset;
           break;
@@ -52,8 +59,10 @@ export default function TaxBody() {
           if (e instanceof AuthError) {
             router.push("/login");
           } else if (e instanceof Error) {
+            setError(e.message);
             toast.error(e.message);
           } else if (!!e) {
+            setError(e as string);
             toast.error(e as string);
           }
           setResult(null);
@@ -70,16 +79,80 @@ export default function TaxBody() {
       label: t("invoice-number")
     }, {
       key: "asset",
-      label: t("asset-car-number")
+      label: t("by-asset")
+    }, {
+      key: "vehicle",
+      label: t("by-vehicle-number")
     }
-  ]
+  ];
+
+  const placeholders = {
+    "invoice": "1234567890",
+    "asset": "123456789",
+    "vehicle": "1234УБО"
+  };
+
+  const validations = {
+    "vehicle": /^[\d]{4}[А-ЯӨҮЁа-яөүё]{2,3}$/,
+    "asset": null,
+    "invoice": null
+  }
+
+  const errorMessages = {
+    "vehicle": t("invalid-vehicle-number-format") as string,
+    "asset": null,
+    "invoice": null
+  }
+
+  const handleValueChange = (val: string) => {
+    setValue(val);
+    checkValueError(val);
+    if(error)
+      setError(null);
+  }
+
+  const handleSelectionChange = (keys: SharedSelection) => {
+    if(error)
+      setError(null);
+    if (keys instanceof Set) {
+      const val = Array.from(keys)[0] as "vehicle" | "asset" | "invoice" | undefined ?? undefined;
+      if (value) {
+        checkValueError(value, val);
+      }
+      setType(val);
+    }
+  }
+
+  const checkValueError = (val: string, forcedType?: "vehicle" | "asset" | "invoice") => {
+    const _type = forcedType ?? type;
+
+    if (_type && validations[_type]) {
+      if (validations[_type]!.test(val) || val.length === 0) {
+        setHasError(false);
+      } else {
+        setHasError(true);
+      }
+    } else {
+      setHasError(false);
+    }
+  }
+
   return <div className="flex flex-col gap-sm max-w-md mt-sm">
-    <Select label={t("search-types")} onSelectionChange={(keys) => { setType(Array.from(keys)[0] as string ?? "") }}>
+    <Select label={t("search-types")} onSelectionChange={handleSelectionChange}>
       {selections.map(choice => <SelectItem key={choice.key}>{choice.label}</SelectItem>)}
     </Select>
-    <Input label={t("search-value")} onValueChange={value => { setValue(value) }} />
-    <Button color="primary" isLoading={loading} isDisabled={!value || !type || loading} className="self-start" onPress={handleSearch}>{t("search")}</Button>
+    <Input
+      errorMessage={errorMessages[type as keyof typeof errorMessages]}
+      isInvalid={hasError}
+      label={t("search-value")}
+      placeholder={type ? placeholders[type] : undefined}
+      onValueChange={handleValueChange} />
+    <Button color="primary" isLoading={loading} isDisabled={!value || !type || loading || hasError} className="self-start" onPress={handleSearch}>{t("search")}</Button>
     {!!result &&
       <Result details={result.details} invoiceId={result.invoiceId} onNeedsRefresh={handleSearch}>{result.invoices}</Result>}
+    {!!error &&
+      <Alert color={ "danger"}>
+        {error}
+      </Alert>}
   </div >;
 }
