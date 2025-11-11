@@ -102,7 +102,7 @@ export default function Details({
             </TableRow>
             <TableRow>
               <TableCell className="border-r-1 px-md py-md">
-                {formatNumber(transfer.amount) || "0"}
+                {formatNumber(transfer.amount) || "0"} {transfer.recipientCurrency}
               </TableCell>
               <TableCell className="px-md py-md" colSpan={2}>
                 {numberToWords(transfer.amount)}
