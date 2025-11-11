@@ -62,7 +62,6 @@ import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
 import Input from "@/components/atom/input-transaction";
 import { useAccounts } from "@/components/context/account";
-import { useTwoFa } from "@/components/context/two-fa";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -694,6 +693,7 @@ export default function TransactionForm({
           otpMessage={formResponse?.otpMessage}
           isCorporate={formResponse?.isCorporate || false}
           onSuccess={handleConfirmSuccess}
+          isEnabled={formResponse?.isEnabled}
         />
       </div>
       <Modal
