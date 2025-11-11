@@ -606,6 +606,7 @@ export default function TransactionForm({
                 onValueChange={handleAmountChange}
                 formatOptions={{
                   maximumFractionDigits: 2,
+                  minimumFractionDigits: 2,
                 }}
                 errorMessage={
                   getError("amount", errors)
@@ -623,12 +624,15 @@ export default function TransactionForm({
               />
               <DataInput
                 classNames={{
-                  base: "flex-none w-40",
+                  base: "flex-none w-60",
                   input: "text-end !text-content6",
-                  label: "text-end w-full pr-sm",
+                  label: "text-end w-full origin-top-right translate-x-[-24px]",
                   inputWrapper: "text-content6"
                 }}
-                value={fee?.fee_value.toString() || "0"}
+                value={
+                  formatNumber(fee?.fee_value ?? 0) +
+                  ` ${fee?.fee_curr_code}`
+                }
                 label={fee.fee_name || t("fee")}
               />
             </div>
