@@ -119,7 +119,7 @@ export default function TransactionForm({
   const [isIbanOwnAccount, setIsIbanOwnAccount] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
   const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
-  const { accounts } = useAccounts();
+  const { accounts, load: loadAccounts } = useAccounts();
 
   var router = useRouter();
   var formErrors: ZodError[] = [];
@@ -728,10 +728,11 @@ export default function TransactionForm({
           <ModalFooter className="justify-center items-center">
             <Button
               color={finishSuccess ? "primary" : "secondary"}
-              onPress={() => {
+              onPress={async() => {
                 setFinishedModalVisible(false);
                 handleReset();
                 if (finishSuccess) {
+                  await loadAccounts(undefined, true);
                   router.push(
                     `/transfer`
                   );
