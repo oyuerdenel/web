@@ -437,7 +437,7 @@
       "invoice-number": "Invoice number",
       "by-asset": "Asset certificate number",
       "by-vehicle-number": "Vehicle registration number",
-      "invalid-vehicle-number-format": "Invalid vehicle registration number, examples: 1234УБА, 4321СҮХ",
+      "invalid-vehicle-number-format": "Invalid vehicle registration number, examples: 1234УБА, 4321СҮХ (use uppercase letters)",
       "search-value": "Search value",
       "search": "Search"
     },

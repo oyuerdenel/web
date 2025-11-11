@@ -4,7 +4,8 @@ import { byAsset, byInvoice } from "@/actions/etax";
 import { EtaxAssetResponse, EtaxDetail, EtaxInvoice } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { Alert, Button, Input, Select, SelectItem, SharedSelection } from "@heroui/react";
+import { Button, Input, Select, SelectItem, SharedSelection } from "@heroui/react";
+import Alert from "@/components/molecules/alert";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -93,7 +94,7 @@ export default function TaxBody() {
   };
 
   const validations = {
-    "vehicle": /^[\d]{4}[А-ЯӨҮЁа-яөүё]{2,3}$/,
+    "vehicle": /^[\d]{4}[А-ЯӨҮЁ]{2,3}$/,
     "asset": null,
     "invoice": null
   }
@@ -105,6 +106,9 @@ export default function TaxBody() {
   }
 
   const handleValueChange = (val: string) => {
+    if(type === "vehicle") {
+      val = val.toUpperCase();
+    }
     setValue(val);
     checkValueError(val);
     if(error)
@@ -146,12 +150,14 @@ export default function TaxBody() {
       isInvalid={hasError}
       label={t("search-value")}
       placeholder={type ? placeholders[type] : undefined}
-      onValueChange={handleValueChange} />
+      onValueChange={handleValueChange}
+      value={value || ""}
+       />
     <Button color="primary" isLoading={loading} isDisabled={!value || !type || loading || hasError} className="self-start" onPress={handleSearch}>{t("search")}</Button>
     {!!result &&
       <Result details={result.details} invoiceId={result.invoiceId} onNeedsRefresh={handleSearch}>{result.invoices}</Result>}
     {!!error &&
-      <Alert color={ "danger"}>
+      <Alert variant={ "danger"}>
         {error}
       </Alert>}
   </div >;
