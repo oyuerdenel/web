@@ -99,7 +99,7 @@ export default function TransactionForm({
   const [ownReceipentAccount, setOwnReceipentAccount] = useState(undefined as Account | undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState<number | "">("");
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
   const [fee, setFee] = useState(blankFee);
@@ -150,7 +150,7 @@ export default function TransactionForm({
       senderAccountName: selectedAcct?.account_name,
       senderCurrency: currency,
       description,
-      amount,
+      amount: amount ? amount : 0,
     });
   }, [
     selectedBank,
@@ -391,7 +391,7 @@ export default function TransactionForm({
       : selectedAcct?.account_name,
     senderCurrency: selectedAcct?.currency,
     description: description ? description : t("transaction"),
-    amount,
+    amount : amount ? amount : 0,
   };
   return (
     <div className="flex flex-row gap-md justify-center">
@@ -593,19 +593,18 @@ export default function TransactionForm({
             <TitleSection>{t("transfer-info")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <NumberInput
+                endContent={
+                  <span className="text-sm text-content6">{selectedAcct?.currency}</span>
+                }
                 variant="bordered"
                 isRequired
                 hideStepper
                 name="amount"
                 label={t("amount")}
                 placeholder="0.00"
-                value={amount ?? 0}
+                value={amount === "" ? undefined : amount}
                 onValueChange={handleAmountChange}
                 formatOptions={{
-                  currency: selectedAcct?.currency,
-                  currencyDisplay: "code",
-                  currencySign: "accounting",
-                  style: selectedAcct ? "currency" : undefined,
                   maximumFractionDigits: 2,
                 }}
                 errorMessage={
