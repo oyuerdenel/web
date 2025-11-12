@@ -80,11 +80,11 @@ export default function LoginForm({
 
     const exp = await getSessionExpiresAt();
     setCountdownDate(exp * 1000);
-    if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
-      router.replace(searchParams.callbackUrl);
-    } else {
+    // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
+    //   router.replace(searchParams.callbackUrl);
+    // } else {
       router.replace("/accounts");
-    }
+    // }
     // console.log("2fa_credentials rsp: ", rsp);
   };
 
@@ -163,11 +163,11 @@ export default function LoginForm({
       setLoading(false);
     } else {
       setCountdownDate(exp * 1000);
-      if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
-        router.replace(searchParams.callbackUrl);
-      } else {
+      // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
+      //   router.replace(searchParams.callbackUrl);
+      // } else {
         router.replace("/accounts");
-      }
+      // }
     }
     return false;
   };
