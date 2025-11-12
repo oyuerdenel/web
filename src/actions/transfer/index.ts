@@ -129,7 +129,7 @@ export async function fetchTransactionPayees() {
   }
 }
 
-export async function doTransaction(
+export async function startTransaction(
   prevState: BogdResponse<any>,
   formData: FormData
 ) {

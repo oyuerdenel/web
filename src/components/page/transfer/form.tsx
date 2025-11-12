@@ -20,7 +20,7 @@ import {
   ApproveTransactionResponse,
   TransactionFormResponse,
   camIban,
-  doTransaction,
+  startTransaction,
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
@@ -91,7 +91,7 @@ export default function TransactionForm({
   const t = useTranslations("transfer");
   const [cookies] = useCookies(["isCorporate", "roles"]);
   const { data: session } = useSession();
-  const [response, formAction] = useFormState(doTransaction, initialState);
+  const [response, formAction] = useFormState(startTransaction, initialState);
   const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
   const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
   const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
@@ -390,7 +390,7 @@ export default function TransactionForm({
       : selectedAcct?.account_name,
     senderCurrency: selectedAcct?.currency,
     description: description ? description : t("transaction"),
-    amount : amount ? amount : 0,
+    amount : amount || 0,
   };
   return (
     <div className="flex flex-row gap-md justify-center">
