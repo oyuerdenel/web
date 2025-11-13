@@ -174,7 +174,8 @@
     "change-locale": "Switch language",
     "copied": "copied",
     "welcome": "welcome",
-    "emongolia-invoice": "E-Mongolia invoices"
+    "emongolia-invoice": "E-Mongolia invoices",
+    "greeting": "Welcome. Have a nice day."
   },
   "devices": {
     "my-devices": "My devices",

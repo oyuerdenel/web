@@ -171,7 +171,8 @@
     "change-locale": "Хэл солих",
     "copied": "хуулагдлаа",
     "welcome": "тaнд энэ өдрийн мэнд хүргэе.",
-    "emongolia-invoice": "E-Mongolia нэмэмжлэл"
+    "emongolia-invoice": "E-Mongolia нэмэмжлэл",
+    "greeting": "Тавтай морилно уу. Taнд энэ өдрийн мэнд хүргэе."
   },
   "devices": {
     "my-devices": "My devices",
