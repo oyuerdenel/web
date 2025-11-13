@@ -31,20 +31,19 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                   "citizen-dark",
                 ]}
               >
-                <QRProvider>
                   <CurrencyProvider>
                     <SwiftDataProvider>
                       <CountryProvider>
                         <AccountProvider>
                           <SessionProvider>
-                            <Toaster richColors position="top-right" closeButton />
-                            {children}
+
+                              <Toaster richColors position="top-right" closeButton />
+                              {children}
                           </SessionProvider>
                         </AccountProvider>
                       </CountryProvider>
                     </SwiftDataProvider>
                   </CurrencyProvider>
-                </QRProvider>
               </NextThemesProvider>
             </ExchangeRateProvider>
           </BanksProvider>

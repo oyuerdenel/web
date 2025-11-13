@@ -13,6 +13,7 @@ import { getServerSession } from "next-auth";
 import { getSession } from "next-auth/react";
 import { ROLES } from "@/global";
 import { isCorporateSession } from "@/lib/utils/server";
+import { QRProvider } from "../context/two-fa-qr";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
@@ -31,7 +32,7 @@ export default function Settings() {
             case "recoverPassword":
                 return <RecoverPassword />;
             case "autoOn":
-                return <TwoFaAuth />;
+                return <QRProvider><TwoFaAuth /></QRProvider>;
             default:
                 return null;
         }
