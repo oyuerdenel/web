@@ -105,7 +105,7 @@ export default function ChangePassword() {
     }
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl  flex flex-col gap-2 max-w-[40rem]">
+            <div className="p-6 border-1 border-content3 mr-xl  flex flex-col items-start gap-2 max-w-[40rem]">
                 <p className="mb-2 text-sm">{t("description")}</p>
                 <Input
                     isRequired
@@ -182,13 +182,7 @@ export default function ChangePassword() {
                 }
 
                 <p className="text-red-500 text-sm">{!success && error}</p>
-
-                <Button
-                    color="primary"
-                    onPress={handleOnPress}
-                >
-                    Хадгалах
-                </Button>
+                <Button color="primary" onPress={handleOnPress}> {t("save")} </Button>
             </div>
 
             <ResponseModal

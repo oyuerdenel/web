@@ -14,6 +14,7 @@ import { getSession } from "next-auth/react";
 import { ROLES } from "@/global";
 import { isCorporateSession } from "@/lib/utils/server";
 import { QRProvider } from "../context/two-fa-qr";
+import TransferChangePassword from "../page/settings/transfer-change-password";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
@@ -28,7 +29,7 @@ export default function Settings() {
             case "password":
                 return <ChangePassword />;
             case "transactionPassword":
-                return <TransactionChangePassword />;
+                return <TransferChangePassword />;
             case "recoverPassword":
                 return <RecoverPassword />;
             case "autoOn":
