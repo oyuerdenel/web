@@ -114,7 +114,7 @@ export default function FilterModal({
                   <FilterInput
                     change={filter.account !== initialFilterValue.account}
                     name="account"
-                    placeholder={t('filter-placeholder-account')}
+                    placeholder="MN 00 0000 000000000000"
                     value={filter.account}
                     onChange={(e) =>
                       setFilter({

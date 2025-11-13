@@ -18,7 +18,6 @@ import { SubmitButton } from "@/components/atom";
 import { useTheme } from "next-themes";
 import { TokenTimer } from "@/components/molecules";
 import { Button } from "@heroui/react";
-import { useTwoFa } from "@/components/context/two-fa";
 
 export default function LoginForm({
   searchParams,
