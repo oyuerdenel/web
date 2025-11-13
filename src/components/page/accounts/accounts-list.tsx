@@ -23,14 +23,12 @@ import { getServerSession } from "next-auth";
 export default async function AccountsList({ }) {
   const t = await getTranslations("accounts");
   const t_global = await getTranslations("global");
-  let accounts: AccountListResponse;
+  let accounts: AccountListResponse | undefined = undefined;
   try {
     accounts = processResponse(await fetchAccounts()) as AccountListResponse;
   } catch (e) {
     if (e instanceof AuthError) {
       redirect("/");
-    } else {
-      throw e;
     }
   }
   const checkin = accounts?.types?.find((type) => type.id == 20);
@@ -48,19 +46,19 @@ export default async function AccountsList({ }) {
             icon={<LuArrowDownUp size="1.25rem" className="text-primary"/>}
             title={t("total-balance")}
           >
-            {accounts.total_balance}
+            {accounts?.total_balance ?? 0}
           </BalanceCard>
           <BalanceCard
             icon={<LuTrendingUp size="1.25rem" className="text-primary"/>}
             title={t("total-payable")}
           >
-            {accounts.total_payable}
+            {accounts?.total_payable ?? 0}
           </BalanceCard>
           <BalanceCard
             icon={<LuTrendingDown size="1.25rem" className="text-primary"/>}
             title={t("total-difference")}
           >
-            {accounts.total_diff}
+            {accounts?.total_diff ?? 0}
           </BalanceCard>
         </div>
       </div>

@@ -20,7 +20,7 @@ export default async function RecentTransactionsTable({
 }: {
   className?: string;
   showFrom?: boolean;
-  transactionsResponse: ModifiedStatementResponse;
+  transactionsResponse?: ModifiedStatementResponse;
 }) {
   const t = await getTranslations("statement");
 
@@ -29,19 +29,23 @@ export default async function RecentTransactionsTable({
     "statement",
   ]);
 
-  transactionsResponse.groupedData = lodash.groupBy(
-    transactionsResponse.transactions,
-    "date"
-  );
+  if(transactionsResponse) {
+    transactionsResponse.groupedData = lodash.groupBy(
+      transactionsResponse.transactions,
+      "date"
+    );
+  }
 
   return (
     <div>
       {/* <div className="my-sm ml-sm">
         Button
       </div> */}
-      <RecentTransactionsTableHeader  className="min-h-32 mt-sm overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content3 self-start" showFrom={showFrom}>
+      <RecentTransactionsTableHeader
+        className="min-h-32 mt-sm overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content3 self-start"
+        showFrom={showFrom}>
         <TableBody>
-          {transactionsResponse?.transactions?.length > 0 ? (
+          {!!transactionsResponse && transactionsResponse?.transactions?.length > 0 ? (
             <>
               {Object.entries(transactionsResponse.groupedData).map(
                 ([date, transactions]: [string, Transaction[]]) => {

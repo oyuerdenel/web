@@ -1,10 +1,19 @@
 import { fetchRecentStatements } from "@/actions/statement";
 import { ModifiedStatementResponse } from "@/lib/data/types";
-import { processResponse } from "@/lib/utils";
+import { BogdError, processResponse } from "@/lib/utils";
 import RecentTransactionsTable from "./recent-transactions-table";
 import { getTranslations } from "next-intl/server";
 export default async function RecentTransactions() {
-  const recent = processResponse(await fetchRecentStatements()) as ModifiedStatementResponse;
+  let recent = undefined;
+  try {
+    recent = processResponse(await fetchRecentStatements()) as ModifiedStatementResponse;
+  } catch (e) {
+    if (e instanceof BogdError) {
+      console.log("recent transactions fetch error: [", e.code, "]", e.message,);
+    } else {
+      console.log("recent transactions fetch error: ", e);
+    }
+  }
   const t = await getTranslations("accounts");
   return (
     <div className="mt-xs mx-md">
