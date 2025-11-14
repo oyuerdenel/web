@@ -287,11 +287,16 @@ export const apiRefreshToken = async (
   );
 };
 
-export const refreshToken = async (): Promise<string | null> => {
+export type RefreshTokenResult = {
+  encodedToken: string;
+  token: any;
+};
+
+export const refreshToken = async (): Promise<RefreshTokenResult | undefined> => {
   // get current token properties to be overriden
   const session = await getServerSession(authOptions);
 
-  if (!session || !session?.remoteRefreshToken) return null;
+  if (!session || !session?.remoteRefreshToken) return;
 
   const resp = await apiRefreshToken(session?.remoteRefreshToken);
   const { user, ...newSession } = session;
@@ -304,11 +309,13 @@ export const refreshToken = async (): Promise<string | null> => {
 
   const accessTokenPayload = getJwtPayload(token.remoteAccessToken);
 
-  return await encode({
+  const encodedToken = await encode({
     secret: process.env.NEXTAUTH_SECRET as string,
     token,
     maxAge: accessTokenPayload.exp - getUnixTimestamp(), // 10 minutes
   });
+
+  return { encodedToken, token };
 };
 
 const consumeResponse = async (response: any, api: ApiObject): Promise<any> => {

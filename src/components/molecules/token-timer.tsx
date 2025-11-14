@@ -83,7 +83,7 @@ const renderer = ({
   formatted: { days, hours, minutes, seconds },
   completed,
 }: {
-  formatted: { days?:string, hours?: string, minutes: string; seconds: string };
+  formatted: { days?: string, hours?: string, minutes: string; seconds: string };
   completed: boolean;
 }) => {
   if (completed) {
@@ -98,11 +98,11 @@ const renderer = ({
       className={cn(
         "align-middle text-center mb-1 sm:text-medium",
         {
-          "text-danger": +minutes == 0,
+          "text-danger": days && +days === 0 && hours && +hours ===0 && +minutes == 0,
         }
       )}
     >
-      {days?days+"ө ":""}{hours ? hours + ":" : days ? "00:":""}{minutes}:{seconds}
+      {days && +days > 0 ? days + "ө " : ""}{hours && +hours > 0 ? hours + ":" : days && +days > 0 ? "00:" : ""}{minutes}:{seconds}
     </div>
   );
 };

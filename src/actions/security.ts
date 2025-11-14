@@ -7,7 +7,7 @@ import { authOptions } from "@/app/auth.config";
 import {
   callApi,
   APIS,
-  apiRefreshToken,
+  refreshToken as serversideRefreshToken,
   SESSION_COOKIE_NAME,
   SESSION_COOKIE_OPTIONS,
 } from "@/lib/data/api.server";
@@ -77,35 +77,23 @@ export async function resetPassword(
   );
 }
 
+/**
+ * refreshes Token using session token from api backend
+ * encodes new token and sets the cookie
+ *
+ * @returns new expiry time in unix timestamp
+ */
 export async function refreshToken(): Promise<number> {
-  const session = await getServerSession(authOptions);
-  if (!session?.remoteRefreshToken) return 0;
 
-  const resp = await apiRefreshToken(session?.remoteRefreshToken);
-  const { user, ...newSession } = session;
-  const token = {
-    ...user,
-    ...newSession,
-    remoteAccessToken: resp.data.access_token,
-    remoteRefreshToken: resp.data.refresh_token,
-  };
+  const refreshTokenResult = await serversideRefreshToken();
 
-  // console.log(token);
-  const accessTokenPayload = getJwtPayload(token.remoteAccessToken);
-
-  // console.log("payload", accessTokenPayload);
-  const encodedToken = await encode({
-    secret: process.env.NEXTAUTH_SECRET as string,
-    token,
-    maxAge: accessTokenPayload.exp - getUnixTimestamp(), // 10 minutes
-  });
-
+  if(!refreshTokenResult) return 0;
   /**
    * causes full refresh...
    */
-  cookies().set(SESSION_COOKIE_NAME, encodedToken, SESSION_COOKIE_OPTIONS);
+  cookies().set(SESSION_COOKIE_NAME, refreshTokenResult.encodedToken, SESSION_COOKIE_OPTIONS);
 
-  const newAccessTokenPayload = getJwtPayload(token.remoteAccessToken);
+  const newAccessTokenPayload = getJwtPayload(refreshTokenResult.token.remoteAccessToken);
   return newAccessTokenPayload.exp;
 }
 
