@@ -251,10 +251,11 @@ export enum ErrorCode {
   ApiSpecificError = "api-specific-error",
   ValidationError = "validation-error",
   GenericError = "generic-error",
+  InvalidToken = "invalid-token",
 }
 
 export function getJwtPayload(jwt: string) {
-  if (!jwt) return null;
+  if (!jwt || typeof jwt !== "string") return null;
   const parts = jwt.split(".");
 
   var payload = JSON.parse(atob(parts[1]));

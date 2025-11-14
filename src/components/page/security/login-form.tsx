@@ -190,7 +190,6 @@ export default function LoginForm({
               fullWidth
               className="mb-3"
             />
-            {/* <FormErrorMessage>{email === '' ? 'Email is requi#319795' : 'Invalid email'}</FormErrorMessage> */}
             <Input
               isRequired
               type={isVisible ? "text" : "password"}
