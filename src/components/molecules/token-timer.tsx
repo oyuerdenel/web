@@ -24,7 +24,6 @@ export default function TokenTimer({
   const {
     onOpenAuthRequiredModal,
     countdownDate,
-    setCountdownDate,
     refreshTokenTimer,
   } = useAuth();
 
@@ -63,7 +62,7 @@ export default function TokenTimer({
   return (
     <div
       {...props}
-      className="flex gap-1 items-center font-semibold text-default-500"
+      className="flex gap-1 items-center font-semibold text-default-500 mx-2"
     >
       {!disableRefresh && (
         <Tooltip showArrow={true} content={t("refresh-session")}>
@@ -81,13 +80,15 @@ export default function TokenTimer({
 }
 
 const renderer = ({
-  formatted: { minutes, seconds },
+  formatted: { days, hours, minutes, seconds },
   completed,
 }: {
-  formatted: { minutes: string; seconds: string };
+  formatted: { days?:string, hours?: string, minutes: string; seconds: string };
   completed: boolean;
 }) => {
   if (completed) {
+    days = undefined;
+    hours = undefined;
     minutes = "00";
     seconds = "00";
   }
@@ -95,13 +96,13 @@ const renderer = ({
     <div
       suppressHydrationWarning
       className={cn(
-        "align-middle text-center w-9 sm:w-12 mb-1 sm:text-medium",
+        "align-middle text-center mb-1 sm:text-medium",
         {
           "text-danger": +minutes == 0,
         }
       )}
     >
-      {minutes}:{seconds}
+      {days?days+"ө ":""}{hours ? hours + ":" : days ? "00:":""}{minutes}:{seconds}
     </div>
   );
 };
