@@ -153,6 +153,7 @@ export type CamIbanResponse = {
   masked_name: string;
   bic_code: string;
   acnt_code: string;
+  iban_code:string;
 };
 
 export type CustomerNameResponse = {

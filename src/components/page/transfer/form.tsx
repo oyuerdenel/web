@@ -352,6 +352,7 @@ export default function TransactionForm({
       camIban(_iban)
         .then(rsp => {
           if (rsp) {
+            setIban(rsp.iban_code);
             setAccountNo(rsp.acnt_code);
             setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
             setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
