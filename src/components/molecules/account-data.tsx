@@ -55,7 +55,7 @@ export default function AccountData({
         )}
         <div className="group flex flex-row items-center gap-1">
           <span className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</span>
-          {!disableActions && (
+          {!disableActions && confirmIban(children) && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button
                 isIconOnly
