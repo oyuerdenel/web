@@ -23,7 +23,6 @@ import SectionHeader from "./transfer-section-header";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { AuthError } from "@/lib/utils";
-import { useTwoFa } from "@/components/context/two-fa";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { IsEnabled } from "@/lib/data/types";
 
