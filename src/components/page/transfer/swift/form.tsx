@@ -576,7 +576,6 @@ export default function SwiftForm({
             placeholder=" "
             onChange={handleChange}
             value={formData.swiftCode}
-            type="number"
             autoComplete="off"
             isInvalid={!!getError('formData', 'swiftCode', errors)}
             errorMessage={
