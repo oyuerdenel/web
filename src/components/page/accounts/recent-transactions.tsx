@@ -9,8 +9,10 @@ export default async function RecentTransactions() {
     recent = processResponse(await fetchRecentStatements()) as ModifiedStatementResponse;
   } catch (e) {
     if (e instanceof BogdError) {
+      // eslint-disable-next-line no-console
       console.log("recent transactions fetch error: [", e.code, "]", e.message,);
     } else {
+      // eslint-disable-next-line no-console
       console.log("recent transactions fetch error: ", e);
     }
   }
