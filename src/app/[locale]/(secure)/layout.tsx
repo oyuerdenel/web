@@ -44,24 +44,19 @@ export default async function Layout({
         isCorporate={isCorporateSession(session)}
         roles={session.roles}
       />
-      <Drawer
-        heightOffset={`${NAV_BAR_HEIGHT}px`}
-        styles={{ mainContent: "bg-default-200" }}
+      <ResizableLayoutWithTranslations
+        links={links}
+        companyName={session.user.companyName}
+        navBarHeight={NAV_BAR_HEIGHT}
       >
-        <ResizableLayoutWithTranslations
-          links={links}
-          companyName={session.user.companyName}
-          navBarHeight={NAV_BAR_HEIGHT}
-        >
-          {children}
-        </ResizableLayoutWithTranslations>
-        <div className="text-tiny px-6 -mt-1 pb-2">
-          {t("_copyright", {
-            year: new Date().getFullYear(),
-            version: `${version}.${process.env.NEXT_PUBLIC_BUILD_NUMBER}`,
-          })}
-        </div>
-      </Drawer>
+        {children}
+      </ResizableLayoutWithTranslations>
+      <div className="text-tiny px-6 -mt-1 pb-2">
+        {t("_copyright", {
+          year: new Date().getFullYear(),
+          version: `${version}.${process.env.NEXT_PUBLIC_BUILD_NUMBER}`,
+        })}
+      </div>
     </div>
   );
 }
