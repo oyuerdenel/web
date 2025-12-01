@@ -60,7 +60,7 @@ export default function Settings() {
     return (
         <>
             <div className="flex">
-                <div className=" w-[13rem]  border-1 border-content3 self-start h-auto rounded-sm">
+                <div className=" w-[13rem] border-1 border-content3 self-start h-auto rounded-sm">
                     <ul>
                         {tabs.map((tab) => (
                             <div key={tab.id} className="relative">

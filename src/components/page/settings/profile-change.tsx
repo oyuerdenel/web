@@ -54,6 +54,8 @@ export default function ProfileChange() {
                 setVerifyPhone(response.verify_phone);
                 setVerifyEmail(response.verify_email);
                 setMessage(resp.message);
+                console.log("change:::::", response)
+                console.log("change:::::", response.verify_phone)
             })
             .catch(e => {
                 if (e instanceof Error) {
@@ -62,7 +64,9 @@ export default function ProfileChange() {
                     setError(e as string);
                 }
             })
+            
     }
+    
 
     const cancel = () => {
         setShowProfilePage(true);
@@ -73,19 +77,21 @@ export default function ProfileChange() {
             {showProfilePage ? (<Profile />) : (
                 showProfileGetCode ? (<ProfileGetCode changePhone={verifyPhone} changeEmail={verifyEmail} changeMessage={message} />) : (
                     <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
-                        <Input
+                        {/* <Input
                             name="profile_email"
                             label={t("email-address")}
                             placeholder=" "
                             onChange={handleChange}
                             autoComplete="off"
                             value={formData.profile_email}
-                        />
+                        /> */}
+                        <h1>Утасны дугаар шинэчлэх</h1>
                         <Input
                             name="profile_phone"
                             label={t("phone")}
                             placeholder=" "
                             maxLength={8}
+                            // type="number"
                             onChange={handleChange}
                             autoComplete="off"
                             value={formData.profile_phone}

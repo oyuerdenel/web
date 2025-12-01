@@ -27,6 +27,8 @@ export default function ProfileConfirm({ verifyType }: { verifyType: string }) {
                 setMessage(passwordResponse.message);
                 setSuccess(passwordResponse.success);
                 setIsOpen(true)
+                console.log("passwordResponse", passwordResponse)
+                console.log("message", passwordResponse.message)
             })
             .catch(e => {
                 if (e instanceof Error) {
@@ -45,13 +47,13 @@ export default function ProfileConfirm({ verifyType }: { verifyType: string }) {
             <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
                 <Input
                     name="confirm"
-                    label={t("verification-code")}
-                    placeholder=" "
+                    label={t("verification_code")}
                     onChange={handleChange}
 
                     autoComplete="off"
                     value={confirm}
                 />
+                {/* <Button color="secondary" onPress={cancel}> {t("back")} </Button> */}
 
                 <Button
                     color="primary"
