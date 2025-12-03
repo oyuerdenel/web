@@ -107,6 +107,7 @@
     "back": "Back",
     "home": "Home",
     "not-found": "Not found",
+    "transaction_template": "Transaction template",
     "iban": {
       "calculator": "IBAN calculator",
       "choose-bank": "Select bank",

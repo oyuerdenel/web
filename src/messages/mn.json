@@ -90,6 +90,7 @@
     "transaction": "Гүйлгээ",
     "transfer": "Гүйлгээ хийх",
     "account-book": "Дансны дэвтэр",
+    "transaction_template": "Гүйлгээний загвар",
     "payment": "Төлбөр төлөх",
     "purchased-loan": "Зээл худалдаалсан лизинг",
     "settings": "Тохиргоо",
@@ -104,6 +105,7 @@
     "back": "Буцах",
     "home": "Нүүр хуудас",
     "not-found": "Хуудас олдсонгүй",
+    
     "iban": {
       "calculator": "IBAN тооцоолуур",
       "choose-bank": "Банк сонгоно уу",

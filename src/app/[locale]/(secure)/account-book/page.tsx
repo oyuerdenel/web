@@ -10,7 +10,7 @@ export default async function AccountBook() {
    const TranslatedAccountBookTabs = WithTranslationsProvider(AccountBookTabs, ["transfer", "global"]);
 
    return <>
-      <PageTitle>{t("account-book")}</PageTitle>
+      <PageTitle>{t("transaction-template")}</PageTitle>
       <TranslatedAccountBookTabs />
    </>
 }

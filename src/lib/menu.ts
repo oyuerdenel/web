@@ -44,7 +44,7 @@ export default function Links(
         icon: "statement",
       },
       {
-        name: t("account-book"),
+        name: t("transaction_template"),
         link: "/account-book",
         icon: "bookmark",
       },
