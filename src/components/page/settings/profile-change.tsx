@@ -10,6 +10,7 @@ import { getSession } from "next-auth/react";
 import Profile from "./profile";
 import ProfileGetCode from "./profile-get-code";
 import { UserUpdateResponse } from "@/lib/data/types";
+import { MdOutlineChevronLeft } from "react-icons/md";
 
 export default function ProfileChange() {
     const [error, setError] = useState(undefined as string | undefined);
@@ -54,8 +55,6 @@ export default function ProfileChange() {
                 setVerifyPhone(response.verify_phone);
                 setVerifyEmail(response.verify_email);
                 setMessage(resp.message);
-                console.log("change:::::", response)
-                console.log("change:::::", response.verify_phone)
             })
             .catch(e => {
                 if (e instanceof Error) {
@@ -64,28 +63,29 @@ export default function ProfileChange() {
                     setError(e as string);
                 }
             })
-            
-    }
-    
 
+    }
     const cancel = () => {
         setShowProfilePage(true);
     }
+    if (showProfilePage) return <Profile />
+    if (showProfileGetCode) return <ProfileGetCode changePhone={verifyPhone} changeMessage={message} />
 
     return (
         <>
-            {showProfilePage ? (<Profile />) : (
-                showProfileGetCode ? (<ProfileGetCode changePhone={verifyPhone} changeEmail={verifyEmail} changeMessage={message} />) : (
-                    <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
-                        {/* <Input
-                            name="profile_email"
-                            label={t("email-address")}
-                            placeholder=" "
-                            onChange={handleChange}
-                            autoComplete="off"
-                            value={formData.profile_email}
-                        /> */}
-                        <h1>Утасны дугаар шинэчлэх</h1>
+            <div className="p-4 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
+                <div className="flex gap-4">
+                    <button
+                        className="h-6 w-6 flex items-center justify-center bg-background border border-content4 rounded-sm"
+                        onClick={cancel}
+                    >
+                        <MdOutlineChevronLeft size={12} />
+                    </button>
+                    <h1 className="mt-1">Утасны дугаар шинэчлэх</h1>
+                </div>
+                <div className="grid grid-cols-3 gap-4 mt-2">
+
+                    <div className="col-span-2">
                         <Input
                             name="profile_phone"
                             label={t("phone")}
@@ -96,14 +96,11 @@ export default function ProfileChange() {
                             autoComplete="off"
                             value={formData.profile_phone}
                         />
-                        <div className="grid grid-cols-2 gap-4">
-                            <Button color="secondary" onPress={cancel}> {t("back")} </Button>
-                            <Button color="primary" onPress={handleOnPress}> {t("save")} </Button>
-                        </div>
-
                     </div>
-                )
-            )}
+
+                    <Button className="mt-1" color="primary" onPress={handleOnPress}> {t("save")} </Button>
+                </div>
+            </div>
         </>
     )
 }

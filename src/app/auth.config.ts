@@ -153,7 +153,8 @@ async function processAuthResponse(
   let authResponse: ApiResponse<any> | null = null;
   try {
     authResponse = await callFunction();
-    // console.log("authResponse: ", authResponse);
+    console.log("authResponse: ", authResponse);
+    console.log("authResponse: ", authResponse.data);
   } catch (e) {
     if (e instanceof BogdError) {
       throw BogdError.ErrorJson(e.code, e.message);

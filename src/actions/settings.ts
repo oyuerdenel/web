@@ -125,7 +125,7 @@ export const userinfoVerify = async (
     })) as ApiResponse<UserInfoCodeVerificationResponse>;
     if (response.success) {
       const dataRes = dataResponse(response.data) as BogdResponse<UserInfoCodeVerificationResponse>;
-      return { ...dataRes, message: response.message }
+      return { ...dataRes, message: response.message, resp_success: response.success}
     } else {
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)
@@ -135,3 +135,4 @@ export const userinfoVerify = async (
     return errorResponse(e);
   }
 };
+
