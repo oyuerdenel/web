@@ -136,3 +136,51 @@ export const userinfoVerify = async (
   }
 };
 
+export const verificationSendCode = async (
+  v_type: string,
+  v_method: string,
+  v_value: string,
+) => {
+  try {
+    const response = (await callApi(APIS.VERIFICATION_SENDCODE, {
+      v_type,
+      v_method,
+      v_value
+    })) as ApiResponse<any>;
+    if (response.success) {
+      const dataRes = dataResponse(response.data) as BogdResponse<any>;
+      return { ...dataRes, message: response.message, resp_success: response.success }
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+export const verificationVerify = async (
+  v_id: string,
+  v_code: string
+) => {
+  try {
+    const response = (await callApi(APIS.VERIFICATION_VERIFY, {
+      v_id,
+      v_code
+    })) as ApiResponse<any>;
+    if (response.success) {
+      const dataRes = dataResponse(response.data) as BogdResponse<any>;
+      console.log("response data", dataRes);
+      console.log("response message", response.message);
+      console.log("response success", response.success);
+      return { ...dataRes, message: response.message }
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+

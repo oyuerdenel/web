@@ -28,8 +28,8 @@ export default function Settings() {
                 return <Profile />;
             case "password":
                 return <ChangePassword />;
-            case "transactionPassword":
-                return <TransferChangePassword />;
+            // case "transactionPassword":
+            //     return <TransferChangePassword />;
             case "recoverPassword":
                 return <RecoverPassword />;
             case "autoOn":
@@ -90,7 +90,6 @@ export default function Settings() {
                     {renderComponent()}
                 </div>
             </div >
-
         </>
     );
 }
