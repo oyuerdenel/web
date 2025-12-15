@@ -27,26 +27,21 @@ import {
 } from "@/lib/data/etax.types";
 import { Account, ApiResponse } from "@/lib/data/types";
 import { Invoice } from "@/lib/smartpayment/types";
-import { AuthError, processResponse } from "@/lib/utils";
+import { processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { Button, Checkbox, useDisclosure } from "@heroui/react";
-import { getSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import errorMap from "zod/locales/en.js";
 
 export default function PageClient({}: {}) {
   const t = useTranslations("transfer");
-  const [payments, setPayments] = useState(null as Invoice | null);
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
   const [selected, setSelected] = useState([] as string[]);
   const [fromAccount, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
-  const [regNo, setRegNo] = useState("");
   const [error, setError] = useState("");
   const [resultMessage, setResultMessage] = useState("" as string);
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -54,7 +49,6 @@ export default function PageClient({}: {}) {
   const [resultModal, setResultModal] = useState(false);
   const [success, setSuccess] = useState(false);
   const [invoices, setInvoices] = useState([] as EmongoliaInvoice[]);
-  var { push } = useRouter();
   const handleCheck = (r: EmongoliaInvoice, val: boolean) => {
     if (val) {
       setSelected([...selected, r.ref_num]);
@@ -80,8 +74,7 @@ export default function PageClient({}: {}) {
     const body = {
       password: password || otp,
       from_acc: fromAccount?.account_no,
-      invoices: refNo_sum,
-      register_code: regNo,
+      invoices: refNo_sum
     };
     //@ts-ignore
     (reqPayEmongolia(body) as Promise<BogdResponse<EmongoliaResponse>>)
@@ -106,22 +99,13 @@ export default function PageClient({}: {}) {
         setSending(false);
       });
   };
-  useEffect(() => {
-    getSession().then((session) => {
-      if (session?.user) {
-        const regNumber = session.user.regNo;
-        setRegNo(regNumber);
-      }
-    });
-  }, []);
 
   useEffect(() => {
-    if (!regNo) return;
-    fetchEmongolia(regNo).then((resp: any) => {
+    fetchEmongolia().then((resp: any) => {
       const invoice = processResponse(resp) as EmongoliaInvoiceResponse;
       setInvoices(invoice.invoices);
     });
-  }, [regNo]);
+  }, []);
 
   useEffect(() => {
     if (selected.length == invoices.length) {
@@ -290,48 +274,6 @@ export default function PageClient({}: {}) {
           <ResponseFailed title={t("failed")}>{resultMessage}</ResponseFailed>
         )}
       </ResponseModal>
-      {/* <PaymentModal
-        isOpen={isOpenpay}
-        onClose={payClose}
-        fromAccount={fromAccount}
-        title={
-          <div className="flex flex-row items-center gap-sm">
-            <EMongolia size="2rem" />
-            E-Моngolia Төлбөр
-          </div>
-        }
-      >
-        <table>
-          <tbody>
-            {invoices
-              .filter((d) => selected.includes(d.ref_num))
-              .map((d) => (
-                <tr key={d.ref_num}>
-                  <td>
-                    {d.to_account_name} {d.payee_name}
-                  </td>
-                  <td className="text-end">
-                    <MoneySpan>{d.amount+d.fee}</MoneySpan>
-                  </td>
-                </tr>
-              ))}
-            <tr>
-              <td className="font-semibold text-lg border-t border-t-default-400">
-                Нийт
-              </td>
-              <td className="text-end font-semibold text-lg border-t border-t-default-400">
-                <MoneySpan>
-                  {invoices.reduce(
-                    (total, r) =>
-                      total + (selected.includes(r.ref_num) ? (r.amount + r.fee) : 0),
-                    0
-                  )}
-                </MoneySpan>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </PaymentModal> */}
     </div>
   );
 }

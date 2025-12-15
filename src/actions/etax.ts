@@ -80,7 +80,17 @@ export const payInvoice = async (body: InvoicePaymentBody) => {
 };
 
 
-export const fetchEmongolia = async (register_code: string) => {
+export const fetchEmongolia = async () => {
+  const session = await getServerSession(authOptions);
+
+  if (!session)
+    return errorResponse(
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+    );
+
+
+  const register_code = session.user.regNo;
+
   let rsp: ApiResponse<EmongoliaInvoiceResponse>;
   try {
     rsp = await Api.etax.emongolia(register_code);
@@ -97,6 +107,18 @@ export const fetchEmongolia = async (register_code: string) => {
 };
 export const reqPayEmongolia = async (body: EmongoliaRequest) => {
   let rsp: ApiResponse<EmongoliaInvoiceResponse>;
+
+  const session = await getServerSession(authOptions);
+
+  if (!session)
+    return errorResponse(
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+    );
+
+  const register_code = session.user.regNo;
+
+  body.register_code = register_code;
+
   try {
     rsp = await Api.etax.payEmongolia(body);
     if (!rsp.success) {
