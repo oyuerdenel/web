@@ -35,6 +35,8 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 export default function PageClient({}: {}) {
+  const t_emongolia = useTranslations("emongolia");
+  const t_bpay = useTranslations("bpay");
   const t = useTranslations("transfer");
   const [isIndeterminate, setIndeterminate] = useState(false);
   const [allSelected, setAllSelected] = useState(false);
@@ -49,6 +51,7 @@ export default function PageClient({}: {}) {
   const [resultModal, setResultModal] = useState(false);
   const [success, setSuccess] = useState(false);
   const [invoices, setInvoices] = useState([] as EmongoliaInvoice[]);
+  const [loading, setLoading] = useState(true);
   const handleCheck = (r: EmongoliaInvoice, val: boolean) => {
     if (val) {
       setSelected([...selected, r.ref_num]);
@@ -84,7 +87,7 @@ export default function PageClient({}: {}) {
         ) as ApiResponse<EmongoliaResponse>;
         setSuccess(true);
         setResultModal(true);
-        setResultMessage(String(resp.message));
+        setResultMessage(String(resp.message?? ""));
       })
       .catch((e) => {
         if (e instanceof Error) {
@@ -101,9 +104,16 @@ export default function PageClient({}: {}) {
   };
 
   useEffect(() => {
+    setLoading(true);
     fetchEmongolia().then((resp: any) => {
       const invoice = processResponse(resp) as EmongoliaInvoiceResponse;
       setInvoices(invoice.invoices);
+    })
+    .catch((e) => {
+      toast.error(e as string);
+    })
+    .finally(() => {
+      setLoading(false);
     });
   }, []);
 
@@ -126,7 +136,7 @@ export default function PageClient({}: {}) {
   };
   return (
     <div>
-      <h1 className="font-bold mb-md">Нэхэмжлэх</h1>
+      <h1 className="font-bold mb-md">{t_emongolia('invoice')}</h1>
       <label htmlFor="fromAccount" className="mb-md">
         {t("outgoing-account")}
       </label>
@@ -149,16 +159,28 @@ export default function PageClient({}: {}) {
                 onValueChange={handelAllCheck}
               />
             </TableHead>
-            <TableHead>Дугаар</TableHead>
-            <TableHead>Шилжих дансны дугаар</TableHead>
-            <TableHead>Шилжих дансны нэр</TableHead>
-            <TableHead>Дүн</TableHead>
-            <TableHead>Нэхэмжлэгч</TableHead>
-            <TableHead>Шимтгэл</TableHead>
-            <TableHead>Утга</TableHead>
+            <TableHead>{t_emongolia('number')}</TableHead>
+            <TableHead>{t_emongolia('account-number')}</TableHead>
+            <TableHead>{t_emongolia('account-name')}</TableHead>
+            <TableHead>{t_emongolia('amount')}</TableHead>
+            <TableHead>{t_emongolia('biller')}</TableHead>
+            <TableHead>{t_emongolia('fee')}</TableHead>
+            <TableHead>{t_emongolia('description')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
+          {loading &&
+            Array.from({ length: 5 }).map((_, i) => (
+              <TableSkeletonRow key={i} />
+            ))
+          }
+          {!loading && invoices.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={8} className="text-center py-lg text-default-500">
+                {t_emongolia("no-invoices")}
+              </TableCell>
+            </TableRow>
+          )}
           {invoices?.map((r) => (
             <TableRow key={`ref_${r.ref_num}`}>
               <TableCell>
@@ -188,7 +210,7 @@ export default function PageClient({}: {}) {
             <TableCell></TableCell>
             <TableCell className="text-end">
               <div className="flex flex-row gap-md items-center justify-end">
-                <span>Нийт төлөх:</span>
+                <span>{t_emongolia('total-amount')}:</span>
                 <MoneySpan>
                   {invoices.reduce(
                     (total, r) =>
@@ -198,13 +220,13 @@ export default function PageClient({}: {}) {
                   )}
                 </MoneySpan>
                 <Button
-                  isDisabled={!fromAccount}
+                  isDisabled={!fromAccount || selected.length==0}
                   onPress={() => {
                     onOpen();
                   }}
                   color="primary"
                 >
-                  Төлбөр төлөх
+                  {t_bpay("pay-bill")}
                 </Button>
               </div>
             </TableCell>
@@ -240,7 +262,7 @@ export default function PageClient({}: {}) {
               ))}
             <tr>
               <td className="font-semibold text-lg border-t border-t-default-400">
-                Нийт
+                {t_emongolia("all")}:
               </td>
               <td className="text-end font-semibold text-lg border-t border-t-default-400">
                 <MoneySpan>
@@ -276,4 +298,34 @@ export default function PageClient({}: {}) {
       </ResponseModal>
     </div>
   );
+}
+const TableSkeletonRow = () => {
+  return (
+    <TableRow>
+      <TableCell>
+        <div className="h-4 w-4 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-20 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-24 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-24 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-24 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-24 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-24 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+      <TableCell>
+        <div className="h-4 w-24 bg-default-300 rounded animate-pulse"></div>
+      </TableCell>
+    </TableRow>
+  )
 }

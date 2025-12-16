@@ -428,6 +428,19 @@
     "download-pdf": "PDF татах",
     "print": "Хэвлэх"
   },
+  "emongolia": {
+    "invoice": "Нэхэмжлэх",
+    "number": "Дугаар",
+    "account-number": "Шилжих дансны дугаар",
+    "account-name": "Шилжих дансны нэр",
+    "amount": "Дүн",
+    "biller": "Нэхэмжлэгч",
+    "fee": "Шимтгэл",
+    "description": "Утга",
+    "total-amount": "Нийт төлөх",
+    "no-invoices": "Нэхэмжлэх байхгүй байна",
+    "all":"Нийт"
+  },
   "payment": {
     "_number": "№",
     "year": "Он",
