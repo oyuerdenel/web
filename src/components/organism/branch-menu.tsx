@@ -16,6 +16,7 @@ import { Tabs } from "../ui/tabs";
 import { cn } from "@/lib/tailwindUtils";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
+import LocationSkeleton from "@/app/[locale]/(secure)/locations/location-skeleton";
 
 
 const BranchLocationMenu = ({
@@ -39,6 +40,7 @@ const BranchLocationMenu = ({
   const [load, setLoad] = useState(false);
   const [selected, setSelected] = useState(null as Location | null | undefined)
   const [hovered, setHovered] = useState(null as Location | null)
+  const [loading, setLoading] = useState(true);
 
   const tabRef = useRef(tab);
   const branchRef = useRef(null);
@@ -73,10 +75,14 @@ const BranchLocationMenu = ({
       setBranches?.(branches);
       setAtms?.(atms);
       setLoad(true);
+      setLoading(false);
     });
   }, []);
   const handleItemHover = (item?: Location) => {
     setHovered(item || null);
+  }
+    if (loading) {
+    return <LocationSkeleton />; 
   }
 
   return (
