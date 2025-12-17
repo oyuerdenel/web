@@ -351,6 +351,7 @@ export default function TransactionForm({
       camIban(_iban)
         .then(rsp => {
           if (rsp) {
+            setIban(rsp.iban_code);
             setAccountNo(rsp.acnt_code);
             setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
             setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
@@ -544,29 +545,6 @@ export default function TransactionForm({
               />
               <input type="hidden" name="accountName" value={accountName.masked ?? ""} />
               <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked ?? ""} />
-              {!cookies.isCorporate && (
-                <CollapsibleTriggered
-                  trigger={(handleOpenChange: OnOpenChanged) => (
-                    <Checkbox
-                      value="1"
-                      name="savePayee"
-                      onValueChange={handleOpenChange}
-                      color="default"
-                      classNames={{
-                        label: "text-content6 text-sm"
-                      }}
-                    >
-                      {t("save-in-account-book")}
-                    </Checkbox>
-                  )}
-                >
-                  <Input
-                    name="payee_name"
-                    label={t("account-book-name")}
-                    placeholder={t("name")}
-                  />
-                </CollapsibleTriggered>
-              ) || <div className="sr-only" ><button /></div>}
             </div>
             <div className={isOwnAccountTransactionForm  ? 'flex flex-col gap-sm' : 'hidden' }>
               <AccountSelect
