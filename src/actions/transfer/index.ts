@@ -129,7 +129,7 @@ export async function fetchTransactionPayees() {
   }
 }
 
-export async function doTransaction(
+export async function startTransaction(
   prevState: BogdResponse<any>,
   formData: FormData
 ) {
@@ -183,16 +183,16 @@ export async function doTransaction(
   var rsp;
   const isCorporate = isCorporateSession(session);
 
-  let enable : IsEnabled;
+  let isEnabled : IsEnabled;
   try {
     const resp = (await Api.twoFaAuthStatus()) as ApiResponse<{ "2fa_type": IsEnabled }>;
-    enable = resp.data["2fa_type"]
+    isEnabled = resp.data["2fa_type"]
   } catch (e) {
-    enable = null;
+    isEnabled = null;
   }
   try {
     if (isCorporate) {
-      if(enable!==TwoFaVerification)
+      if(isEnabled!==TwoFaVerification)
       { rsp = await callApi(APIS.GET_OTP_CORPORATE)}
      else
       { rsp = { success: true, message: "" } as ApiResponse<any> }
@@ -207,6 +207,7 @@ export async function doTransaction(
       isCorporate,
       otpMessage: rsp?.message || "",
       sanitizedFormData: data,
+      isEnabled,
     }) as BogdResponse<TransactionFormResponse>;
   } catch (e) {
     // console.log("transaction.rsp: ", rsp);
@@ -392,6 +393,7 @@ export type TransactionFormResponse = {
   success?: boolean;
   transactionId?: number;
   sanitizedFormData?: TransactionFormData;
+  isEnabled?: IsEnabled;
 };
 
 export type ApproveTransactionResponse = {

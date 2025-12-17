@@ -20,7 +20,7 @@ import {
   ApproveTransactionResponse,
   TransactionFormResponse,
   camIban,
-  doTransaction,
+  startTransaction,
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
@@ -62,7 +62,6 @@ import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
 import Input from "@/components/atom/input-transaction";
 import { useAccounts } from "@/components/context/account";
-import { useTwoFa } from "@/components/context/two-fa";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -92,14 +91,14 @@ export default function TransactionForm({
   const t = useTranslations("transfer");
   const [cookies] = useCookies(["isCorporate", "roles"]);
   const { data: session } = useSession();
-  const [response, formAction] = useFormState(doTransaction, initialState);
+  const [response, formAction] = useFormState(startTransaction, initialState);
   const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
   const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
   const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
   const [ownReceipentAccount, setOwnReceipentAccount] = useState(undefined as Account | undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState<number | "">("");
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
   const [fee, setFee] = useState(blankFee);
@@ -119,7 +118,7 @@ export default function TransactionForm({
   const [isIbanOwnAccount, setIsIbanOwnAccount] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
   const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
-  const { accounts } = useAccounts();
+  const { accounts, load: loadAccounts } = useAccounts();
 
   var router = useRouter();
   var formErrors: ZodError[] = [];
@@ -150,7 +149,7 @@ export default function TransactionForm({
       senderAccountName: selectedAcct?.account_name,
       senderCurrency: currency,
       description,
-      amount,
+      amount: amount ? amount : 0,
     });
   }, [
     selectedBank,
@@ -377,6 +376,22 @@ export default function TransactionForm({
   const toggleTransaction = () => {
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
+  const transferData: Transfer = {
+    recipientBank: selectedBank?.bank_name,
+    recipientAccountNumber: accountNo,
+    recipientAccountName: accountName.masked,
+    recipientCurrency: currency,
+    recipientIban: iban,
+    recipientBankObj: selectedBank,
+    senderBank: "Богд банк",
+    senderAccountNumber: selectedAcct?.account_no,
+    senderAccountName: !!cookies.isCorporate
+      ? session?.user.companyName || selectedAcct?.account_name
+      : selectedAcct?.account_name,
+    senderCurrency: selectedAcct?.currency,
+    description: description ? description : t("transaction"),
+    amount : amount || 0,
+  };
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[36rem]">
@@ -577,20 +592,20 @@ export default function TransactionForm({
             <TitleSection>{t("transfer-info")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <NumberInput
+                endContent={
+                  <span className="text-sm text-content6">{selectedAcct?.currency}</span>
+                }
                 variant="bordered"
                 isRequired
                 hideStepper
                 name="amount"
                 label={t("amount")}
                 placeholder="0.00"
-                value={amount ?? 0}
+                value={amount === "" ? undefined : amount}
                 onValueChange={handleAmountChange}
                 formatOptions={{
-                  currency: selectedAcct?.currency,
-                  currencyDisplay: "code",
-                  currencySign: "accounting",
-                  style: selectedAcct ? "currency" : undefined,
                   maximumFractionDigits: 2,
+                  minimumFractionDigits: 2,
                 }}
                 errorMessage={
                   getError("amount", errors)
@@ -608,19 +623,22 @@ export default function TransactionForm({
               />
               <DataInput
                 classNames={{
-                  base: "flex-none w-40",
+                  base: "flex-none w-60",
                   input: "text-end !text-content6",
-                  label: "text-end w-full pr-sm",
+                  label: "text-end w-full origin-top-right translate-x-[-24px]",
                   inputWrapper: "text-content6"
                 }}
-                value={fee?.fee_value.toString() || "0"}
+                value={
+                  formatNumber(fee?.fee_value ?? 0) +
+                  ` ${fee?.fee_curr_code}`
+                }
                 label={fee.fee_name || t("fee")}
               />
             </div>
             <Input
               name="description"
               label={t("transaction-description")}
-              placeholder=" "
+              placeholder={t("transaction")}
               onValueChange={setDescription}
               value={description ?? ""}
               autoComplete="off"
@@ -671,26 +689,11 @@ export default function TransactionForm({
           visible={approveVisible}
           isOwnAccount={isOwnAccountTransactionForm || isIbanOwnAccount}
           transactionFormData={formResponse?.sanitizedFormData}
-          transfer={{
-            recipientBank: selectedBank?.bank_name,
-            recipientAccountNumber: accountNo,
-            recipientAccountName: accountName.masked,
-            recipientCurrency: currency,
-            recipientBankObj: selectedBank,
-            recipientIban: iban,
-            senderBank: "Богд банк",
-            senderAccountNumber: selectedAcct?.account_no,
-            senderAccountName: !!cookies.isCorporate
-              ? session?.user.companyName || selectedAcct?.account_name
-              : selectedAcct?.account_name,
-            senderCurrency: selectedAcct?.currency,
-
-            description,
-            amount,
-          }}
+          transfer={transferData}
           otpMessage={formResponse?.otpMessage}
           isCorporate={formResponse?.isCorporate || false}
           onSuccess={handleConfirmSuccess}
+          isEnabled={formResponse?.isEnabled}
         />
       </div>
       <Modal
@@ -716,22 +719,7 @@ export default function TransactionForm({
               title={t("success")}
             >
               {finishMessage}
-              <Details transfer={{
-                recipientBank: selectedBank?.bank_name,
-                recipientAccountNumber: accountNo,
-                recipientAccountName: accountName.masked,
-                recipientCurrency: currency,
-                recipientIban: iban,
-                senderBank: "Богд банк",
-                senderAccountNumber: selectedAcct?.account_no,
-                senderAccountName: !!cookies.isCorporate
-                  ? session?.user.companyName || selectedAcct?.account_name
-                  : selectedAcct?.account_name,
-                senderCurrency: selectedAcct?.currency,
-
-                description,
-                amount,
-              }} />
+              <Details transfer={transferData} />
             </ResponseSuccess>
           )}
           {!finishSuccess && (
@@ -740,10 +728,11 @@ export default function TransactionForm({
           <ModalFooter className="justify-center items-center">
             <Button
               color={finishSuccess ? "primary" : "secondary"}
-              onPress={() => {
+              onPress={async() => {
                 setFinishedModalVisible(false);
                 handleReset();
                 if (finishSuccess) {
+                  await loadAccounts(undefined, true);
                   router.push(
                     `/transfer`
                   );

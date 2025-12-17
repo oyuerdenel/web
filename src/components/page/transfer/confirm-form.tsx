@@ -23,8 +23,8 @@ import SectionHeader from "./transfer-section-header";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { AuthError } from "@/lib/utils";
-import { useTwoFa } from "@/components/context/two-fa";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
+import { IsEnabled } from "@/lib/data/types";
 
 const initialState: BogdResponse<ApproveTransactionResponse> = {
   error: null,
@@ -40,6 +40,7 @@ export default function ConfirmForm({
   otpMessage,
   isCorporate,
   onSuccess = (message, transId) => { },
+  isEnabled = null,
   ...props
 }: {
   visible: boolean;
@@ -50,8 +51,8 @@ export default function ConfirmForm({
   isCorporate: boolean;
   transfer: Transfer;
   onSuccess?: (message: string, transId?: number) => void;
+  isEnabled?: IsEnabled
 }) {
-  const { isEnabled } = useTwoFa();
   const t = useTranslations("transfer");
   // const approveTransactionWithTransactionForm = approveTransaction.bind(null, transactionFormData)
   const [response, formAction] = useFormState(approveTransaction, initialState);

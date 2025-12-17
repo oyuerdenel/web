@@ -12,7 +12,6 @@ import { CurrencyProvider } from "@/components/context/currencies";
 import { SwiftDataProvider } from "@/components/context/swift-data";
 import { CountryProvider } from "@/components/context/countries";
 import { AccountProvider } from "@/components/context/account";
-import { TwoFaProvider } from "@/components/context/two-fa";
 import { QRProvider } from "@/components/context/two-fa-qr";
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -32,22 +31,19 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                   "citizen-dark",
                 ]}
               >
-                <TwoFaProvider>
-                  <QRProvider>
-                    <CurrencyProvider>
-                      <SwiftDataProvider>
-                        <CountryProvider>
-                          <AccountProvider>
-                            <SessionProvider>
+                  <CurrencyProvider>
+                    <SwiftDataProvider>
+                      <CountryProvider>
+                        <AccountProvider>
+                          <SessionProvider>
+
                               <Toaster richColors position="top-right" closeButton />
                               {children}
-                            </SessionProvider>
-                          </AccountProvider>
-                        </CountryProvider>
-                      </SwiftDataProvider>
-                    </CurrencyProvider>
-                  </QRProvider>
-                </TwoFaProvider>
+                          </SessionProvider>
+                        </AccountProvider>
+                      </CountryProvider>
+                    </SwiftDataProvider>
+                  </CurrencyProvider>
               </NextThemesProvider>
             </ExchangeRateProvider>
           </BanksProvider>

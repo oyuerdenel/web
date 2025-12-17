@@ -7,7 +7,8 @@ export const routing = defineRouting({
 
   // Used when no locale matches
   defaultLocale: "mn",
-  localePrefix: "never"
+  localePrefix: "never",
+  localeDetection: false,
 });
 
 export const { Link, redirect, usePathname, useRouter, getPathname } =

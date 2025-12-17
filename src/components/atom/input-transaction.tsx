@@ -12,7 +12,7 @@ const Input = extendVariants(NextUIInput, {
           "hover:border-1 hover:border-content6",
           "group-data-[focus=true]:border-content3 border-1",
         ],
-        input: "disabled:cursor-not-allowed font-semibold text-sm",
+        input: "disabled:cursor-not-allowed font-semibold text-sm placeholder:font-normal",
         label: "text-sm text-content6",
       },
       flat: {
@@ -22,7 +22,7 @@ const Input = extendVariants(NextUIInput, {
           "focus-within:bg-content6",
         ],
         input:[
-          "disabled:cursor-not-allowed",
+          "disabled:cursor-not-allowed placeholder:font-normal",
           "text-foreground font-semibold text-sm hover:bg-content1"
         ],
         label: "text-sm text-content6",

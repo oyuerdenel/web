@@ -182,6 +182,7 @@
     "remove": "Remove"
   },
   "transfer": {
+    "transaction":"Transaction",
     "invoice": "Invoice",
     "domestic": "Domestic",
     "international": "International",
@@ -418,12 +419,11 @@
     "filter-range-7days": "Last 7 days",
     "filter-range-1month": "Last 1 month",
     "filter-range-3months": "Last 3 months",
-    "filter-account": "Filter by account",
+    "filter-account": "Filter by IBAN",
     "filter-amount": "Filter by amount",
     "filter-min-amount": "Min amount",
     "filter-max-amount": "Max amount",
     "filter-description": "Filter by desription",
-    "filter-placeholder-account": "ex:8001008888",
     "filter-placeholder-description": "Income",
     "filter-clear": "Clear",
     "download-excel": "Excel",

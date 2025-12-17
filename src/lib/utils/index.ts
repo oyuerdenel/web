@@ -288,7 +288,9 @@ export function errorResponse(error: any): BogdResponse<any> {
 }
 
 export function toNumber(num: string) {
-  return parseFloat(num.replace(/[^0-9.\-]+/g, ""));
+  const cleaned = num.replace(/[^0-9.\-]+/g, "");
+  const parsed = parseFloat(cleaned);
+  return isNaN(parsed) ? 0 : parsed;
 }
 
 export function dataResponse<Type>(

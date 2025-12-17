@@ -18,7 +18,6 @@ import { SubmitButton } from "@/components/atom";
 import { useTheme } from "next-themes";
 import { TokenTimer } from "@/components/molecules";
 import { Button } from "@heroui/react";
-import { useTwoFa } from "@/components/context/two-fa";
 
 export default function LoginForm({
   searchParams,
@@ -46,7 +45,6 @@ export default function LoginForm({
   }, []);
   const [show2FA, setShow2FA] = useState(null as object | null);
   const [vId, setVId] = useState("");
-  const { refreshIsEnable } = useTwoFa();
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
     const rsp = await signIn("2fa_credentials", {
       vid: vId,
@@ -149,7 +147,6 @@ export default function LoginForm({
 
     setCookie("roles", roles, { path: "/", sameSite: "strict" });
     if (roles.indexOf("CORPORATE") > -1) {
-      await refreshIsEnable();
       setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
       setTheme("corp-" + themeColor);
     } else {

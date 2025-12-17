@@ -179,6 +179,7 @@
     "remove": "Remove"
   },
   "transfer": {
+    "transaction":"Гүйлгээ",
     "invoice": "Нэхэмжлэх",
     "domestic": "Дотоод",
     "international": "Гадаад",
@@ -416,12 +417,11 @@
     "filter-range-7days": "Сүүлийн 7 хоног",
     "filter-range-1month": "Сүүлийн 1 сар",
     "filter-range-3months": "Сүүлийн 3 сар",
-    "filter-account": "Дансны дугаараа шүүх",
+    "filter-account": "IBAN дугаараа шүүх",
     "filter-amount": "Мөнгөн дүнгээр шүүх",
     "filter-min-amount": "Доод дүн",
     "filter-max-amount": "Дээд дүн",
     "filter-description": "Гүйлгээний утгаар шүүх",
-    "filter-placeholder-account": "Жш:8001008888",
     "filter-placeholder-description": "Орлого",
     "filter-clear": "Цэвэрлэх",
     "download-excel": "Excel татах",
