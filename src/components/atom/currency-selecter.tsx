@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import CurrencyFlag from "./curr-flag";
 
 type CurrencyItem = {
-  code: string;
+  CCY: string;
 };
 
 export default function CurrencySelecter({
@@ -50,10 +50,10 @@ export default function CurrencySelecter({
       {...props}
     >
       {currencies.map((curr) => (
-        <SelectItem key={curr.code} textValue={curr.code} selectedIcon={<></>}>
+        <SelectItem key={curr.CCY} textValue={curr.CCY} selectedIcon={<></>}>
           <div className="flex items-center gap-2">
-            <CurrencyFlag currCode={curr.code} />
-            <span>{curr.code}</span>
+            <CurrencyFlag currCode={curr.CCY} />
+            <span>{curr.CCY}</span>
           </div>
         </SelectItem>
       ))}

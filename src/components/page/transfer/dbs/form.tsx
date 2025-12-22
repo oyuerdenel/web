@@ -6,12 +6,12 @@ import NumberInput from "@/components/atom/number-input";
 import { useTranslations } from "next-intl"
 import Separator from "@/components/atom/separator";
 import { useEffect, useState } from "react";
-import { Account } from "@/lib/data/types";
+import { Account, ExchangeRate } from "@/lib/data/types";
 import { z } from "zod";
 import { DbsFormData, DbsFormSchema } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
-import { Radio, RadioGroup, SelectItem, SharedSelection } from "@heroui/react";
+import { Radio, RadioGroup, SelectedItemProps, SelectItem, SharedSelection } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import { getSession } from "next-auth/react";
@@ -21,12 +21,38 @@ type RecipientType = "PERSONAL" | "CORPORATE";
 type SenderCurrency = "MNT" | "USD";
 export default function DBS(){
     const t = useTranslations("transfer");
-    const senderCurrencies =
-        [
-            { code: "USD" },
-            { code: "MNT" },
-        ]
-
+    const data =[
+        {
+            "CCY": "USD"
+        },
+        {
+            "CCY": "GBP"
+        },
+        {
+            "CCY": "SGD"
+        },
+        {
+            "CCY": "CNY"
+        },
+        {
+            "CCY": "EUR"
+        },
+        {
+            "CCY": "HKD"
+        },
+        {
+            "CCY": "JPY"
+        }
+    ]
+    const currencySymbol: Record<string, string> = {
+        USD:"$",
+        GBP:"£",
+        SGD:"S$",
+        CNY:"¥",
+        EUR:"€",
+        HKD:"HK$",
+        JPY:"¥"
+    }
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
@@ -76,7 +102,7 @@ export default function DBS(){
     };
     const handleChangeMNT = (value: string | undefined) => {
     }
-    const handleSelectionFromCurrency = (value: Selection) => {
+    const handleSelectionFromCurrency = (value: SharedSelection) => {
         if (value instanceof Set) {
             console.log("value",value)
             const temp_currency = Array.from(value)[0];
@@ -132,9 +158,6 @@ export default function DBS(){
           }
         });
     }, []);
-    type TempCurrency = {
-  code: string;
-};
     return (
         <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
 
@@ -144,27 +167,42 @@ export default function DBS(){
                 <div className="col-span-6 flex items-center justify-center gap-4">
                     <div className="flex-1 flex flex-row gap-sm">
                         <Input
+                            variant="bordered"
                             classNames={{
-                                mainWrapper:"p-0",
-                                inputWrapper:
-                                "!pr-0 flex items-center h-[42px] min-h-[42px] w-full rounded-md py-2 px-0 bg-white shadow-sm border border-content3",
-                                input: "text-end text-base",
+                                inputWrapper: [
+                                    "p-0 py-xs",
+                                    "border-2",
+                                    "group-hover:border-primary",
+                                    "group-focus:border-blue-300",
+                                    "group-focus-visible:!border-primary-200",
+                                    "group-focus-within:border-blue-300",
+                                    "group-pressed:border-primary",
+                                    "!bg-content2",
+                                    "overflow-hidden",
+                                ],
+                                input: "pl-sm",
                             }}
                             value={"1000"}
                             onValueChange={handleChangeMNT}
                             startContent={<span className="text-lg font-medium text-default-500">€</span>}
                             endContent={
                                 <CurrencySelecter
-                                    currencies={senderCurrencies}
+                                    aria-label="From currency"
+                                    className="min-w-[8rem] rounded-none my-xs"
+                                    classNames={{
+                                    base: "py-sm rounded-none",
+                                    trigger: [
+                                        "!py-sm",
+                                        "!bg-content3",
+                                        "group-hover:!bg-content3",
+                                        "group-focus:!bg-content3",
+                                        "rounded-l-none",
+                                    ]
+                                    }}
+                                    currencies={data}
                                     onSelectionChange={handleSelectionFromCurrency}
                                     label=""
                                     name="fromCurrCode"
-                                    classNames={{
-                                        base: "ml-sm w-[10rem] border-0 shadow-none bg-transparent",
-                                        trigger:
-                                        "px-0 pl-sm h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-md rounded-l-none ",
-                                        value: "text-sm font-medium text-default-600",
-                                    }}
                                 />
                             }
                         />
@@ -175,22 +213,34 @@ export default function DBS(){
                     <div className="flex-1">
                         <Input
                             classNames={{
-                                mainWrapper:"p-0",
-                                inputWrapper:
-                                "!pr-0 flex items-center h-[42px] min-h-[42px] w-full rounded-xl py-2 px-0 bg-white shadow-sm border border-default-200",
-                                input: "text-end text-base",
+                                inputWrapper:[
+                                    "!bg-content2",
+                                    "group-hover:border-primary-300",
+                                    "group-focus:border-primary-300",
+                                    "group-focus-visible:border-primary-300",
+                                    "group-focus-within:border-primary-300",
+                                    "group-pressed:border-primary-300",
+                                    "ring-0 !pr-0  h-[42px] min-h-[42px] w-full rounded-xl py-2 px-sm bg-white shadow-sm border border-default-200"
+                                ],
+                                input: "text-end text-base px-sm",
+                                base: "px-sm",
                             }}
                             placeholder="0.00"
-                            startContent={<span className="text-lg font-medium text-default-500">€</span>}
+                            startContent={<span className="text-lg font-medium text-default-500">{currencySymbol[senderCurrCode]}</span>}
                             endContent={
-                                <CurrencySelect
+                                <CurrencySelecter
+                                    currencies={data}
                                     onSelectionChange={handleSelectionFromCurrency}
                                     label=""
                                     name="fromCurrCode"
                                     classNames={{
                                         base: "w-[12rem] border-0 shadow-none bg-transparent",
-                                        trigger:
-                                        "h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-xl rounded-l-none ",
+                                        trigger:[
+                                            "!bg-content3",
+                                            "group-hover:!bg-content3",
+                                            "group-focus:!bg-content3",
+                                            "h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-xl rounded-l-none "
+                                        ],
                                         value: "text-sm font-medium text-default-600",
                                     }}
                                 />
@@ -541,4 +591,15 @@ function removeError(
 
 
   return prevErrors?.filter(error => !error.path.includes(name));
+}
+
+function CurrFlag({ currCode }: { currCode?: string }) {
+  return(
+    <div className="pointer-events-none flex items-center gap-sm">
+      <CurrencyFlag currCode={currCode} />
+      <span className="text-default-600 text-small text-nowrap">
+        {currCode}
+      </span>
+    </div>
+  )
 }
