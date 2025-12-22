@@ -35,22 +35,25 @@ export default function ResetPasswordForm() {
   }, [response?.data, onOpen]);
 
   return (
-    <form action={formAction}>
-      {!!response?.error && <span>{response.message}</span>}
-      <Input
-        isRequired
-        type="password"
-        placeholder={t("new-password")}
-        name="newpassword"
-      />
-      <Input
-        isRequired
-        type="password"
-        placeholder={t("confirm-new-password")}
-        name="repeatedpassword"
-      />
-      <SendButton type="submit" color="primary" />
-      <CancelButton color="secondary" />
+    <>
+      <form action={formAction}>
+        {!!response?.error && <span>{response.message}</span>}
+        <Input
+          isRequired
+          type="password"
+          placeholder={t("new-password")}
+          name="newpassword"
+        />
+        <Input
+          isRequired
+          type="password"
+          placeholder={t("confirm-new-password")}
+          name="repeatedpassword"
+        />
+        <SendButton type="submit" color="primary" />
+        <CancelButton color="secondary" />
+
+      </form>
       <Modal
         isOpen={isOpen}
         defaultOpen={!!response?.data}
@@ -75,6 +78,6 @@ export default function ResetPasswordForm() {
           )}
         </ModalContent>
       </Modal>
-    </form>
+    </>
   );
 }
