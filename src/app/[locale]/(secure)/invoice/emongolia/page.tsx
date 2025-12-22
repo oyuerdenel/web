@@ -13,6 +13,8 @@ export default async function Page(props: any) {
     "global",
     "transfer",
     "invoice",
+    "emongolia",
+    "bpay",
   ]);
   // let invoices : EmongoliaInvoiceResponse;
 

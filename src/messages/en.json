@@ -430,6 +430,19 @@
     "download-pdf": "PDF",
     "print": "Print"
   },
+  "emongolia": {
+    "invoice": "Invoice",
+    "number": "Number",
+    "account-number": "Transfer Account Number",
+    "account-name": "Transfer Account Name",
+    "amount": "Amount",
+    "biller": "Biller",
+    "fee": "Fee",
+    "description": "Description",
+    "total-amount": "Total Amount",
+    "no-invoices": "No invoices available",
+    "all":"All"
+  },
   "payment": {
     "payment": "Төлбөр",
     "tax": {
