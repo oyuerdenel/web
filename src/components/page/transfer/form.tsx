@@ -2,7 +2,8 @@
 
 import {
   LuArrowUp,
-  LuRefreshCcw
+  LuRefreshCcw,
+  LuSearch
 } from "react-icons/lu";
 
 import {
@@ -62,6 +63,7 @@ import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
 import Input from "@/components/atom/input-transaction";
 import { useAccounts } from "@/components/context/account";
+import { BsSearch } from "react-icons/bs";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -445,13 +447,13 @@ export default function TransactionForm({
             <div className="flex flex-row gap-2">
               <div className="w-1/2">
                 <Button onClick={() => setIbanInfoOpen(!ibanInfoOpen)}>
-                  {ibanInfoOpen ? <LuArrowUp /> : "?"} IBAN хөрвүүлэх
+                  {ibanInfoOpen ? <LuArrowUp /> : <BsSearch />} {t("iban-search")}
                 </Button>
               </div>
               <div className="w-1/2">
                 <Button onClick={toggleTransaction}>
                   <LuRefreshCcw className="text-base" />
-                  {isOwnAccountTransactionForm ? " Гүйлгээ " : "Өөрийн данс хооронд"}
+                  {isOwnAccountTransactionForm ? t("txns") : t("between-own-accounts")}
                 </Button>
               </div>
             </div>

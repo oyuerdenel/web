@@ -264,7 +264,8 @@
     "use-intermediary-bank" : "Дамжин явах банк ашиглах",
     "close": "Хаах",
     "back-step": "Буцах",
-    "iban-convert": "IBAN хөрвүүлэх",
+    "iban-search": "IBAN хайх",
+    "between-own-accounts":"Өөрийн данс хооронд",
 
     "sender-name-required" : "Илгээгчийн нэр оруулна уу!",
     "sender-address-required" : "Илгээгчийн хаяг оруулна уу!",
