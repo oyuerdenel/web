@@ -29,7 +29,7 @@ const BranchLocations = () => {
         const rect = branchLocationRef.current.getBoundingClientRect();
         const offsetTop = rect.top + window.scrollY;
         const height = window.innerHeight - offsetTop - 40;
-         
+
         setListHeight(height);
       }
     }
@@ -42,10 +42,10 @@ const BranchLocations = () => {
 
   return (
     <div className="flex h-100vh overflow-hidden" ref={branchLocationRef} >
-      <div className="flex flex-col p-4 overflow-y-auto custom-scroll" style={{ height: `${listHeight}px`}}>
+      <div className="flex flex-col px-4 overflow-y-auto custom-scroll" style={{ height: `${listHeight}px`}}>
         <BranchLocationMenu onSelectLocation={setSelectedLocation} selectedLocation={selectedLocation} setBranches={setBranches} setAtms={setAtms} onTabChange={setActiveTab}/>
       </div>
-      
+
       <div className="flex-1 relative bg-gray-50">
         <MapView
           locations={activeTab === "branch" ? branches : atms}
@@ -59,7 +59,7 @@ const BranchLocations = () => {
             <LocationDetails className="" selectedLocation={selectedLocation}/>
             <p>selectedLocation</p>
           </div>
-          
+
         )}
       </div>
     </div>

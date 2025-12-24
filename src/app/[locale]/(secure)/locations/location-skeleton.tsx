@@ -12,7 +12,7 @@ import {
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/tailwindUtils";
 const LocationSkeleton = () => {
-  const [tab, setTab] = useState("branch"); 
+  const [tab, setTab] = useState("branch");
   return (
     <div className="flex flex-row">
       <div className="lg:min-w-[550px] h-screen lg:w-1/3 w-full">
@@ -21,6 +21,7 @@ const LocationSkeleton = () => {
           onSelectionChange={(key: Key) => setTab(key as string)}
           selectedKey={tab}
           className="px-md"
+          isDisabled
         >
           <Tab key="branch" title="Branch" >
             {<LocationList/>}
@@ -80,7 +81,7 @@ function LocItem() {
   return (
     <Card
       shadow="none"
-      className="group bg-white !rounded-md md:flex-row" 
+      className="group bg-white !rounded-md md:flex-row"
     >
       <CardBody className="flex flex-row items-center p-0 group rounded-none">
         <div className="lg:h-full basis-1/3 flex-1 ">

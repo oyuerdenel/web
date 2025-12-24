@@ -97,6 +97,7 @@
     "exchange-rate": "Ханшийн мэдээлэл",
     "calculator": "Тооцоолуур",
     "locations": "Байршил",
+    "branch":"Салбар",
     "contact": "Холбоо барих",
     "FAQ": "Тусламж",
     "verify-transfer": "Гүйлгээ Хянах",
@@ -105,7 +106,7 @@
     "back": "Буцах",
     "home": "Нүүр хуудас",
     "not-found": "Хуудас олдсонгүй",
-    
+
     "iban": {
       "calculator": "IBAN тооцоолуур",
       "choose-bank": "Банк сонгоно уу",
