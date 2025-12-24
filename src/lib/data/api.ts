@@ -7,6 +7,7 @@ import { ApiObject } from "@/types";
 import { RequestInit } from "next/dist/server/web/spec-extension/request";
 import { ApiResponse } from "./types";
 import { ResponseCookie } from "next/dist/compiled/@edge-runtime/cookies";
+import DBS from "@/components/page/transfer/dbs/form";
 
 export const HOST = process.env.API_HOST as string;
 export const REFRESH_TOKEN_API_PATH = "/authentication/token";
@@ -118,7 +119,9 @@ export const APIS = {
   FORGOT_TX_PASSWORD: {path: "/signup/forgottxpassword"},
   USER_INFO_UPDATE: {path: "/userinfo/update"},
   USER_INFO_SENDCODE: {path: "/userinfo/sendcode"},
-  USER_INFO_VERIFY:{path: "/userinfo/verify"}
+  USER_INFO_VERIFY:{path: "/userinfo/verify"},
+  DBS_ALL_RATES: { path: "/globesend/allrate", isSecure: false, method: "GET" },
+  DBS_QUOTE: { path: "/globesend/firstrate" }
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

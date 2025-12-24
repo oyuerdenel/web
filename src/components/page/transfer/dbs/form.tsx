@@ -2,11 +2,10 @@
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib/utils";
-import NumberInput from "@/components/atom/number-input";
 import { useTranslations } from "next-intl"
 import Separator from "@/components/atom/separator";
-import { useEffect, useState } from "react";
-import { Account, ExchangeRate } from "@/lib/data/types";
+import { ReactNode, useEffect, useState } from "react";
+import { Account, DbsAllRatesResponse, ExchangeRate } from "@/lib/data/types";
 import { z } from "zod";
 import { DbsFormData, DbsFormSchema } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
@@ -17,6 +16,12 @@ import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import { getSession } from "next-auth/react";
 import { error } from "console";
 import CurrencySelecter from "@/components/atom/currency-selecter";
+import NumberInput from "@/components/atom/number-input";
+import { WeekNumberClickEventHandler } from "react-day-picker";
+import { fetchDbsAllRates, requestDbsQuote } from "@/actions/transfer/dbs";
+import { processResponse } from "@/lib/utils/client";
+import { send } from "process";
+import { last } from "lodash";
 type RecipientType = "PERSONAL" | "CORPORATE";
 type SenderCurrency = "MNT" | "USD";
 export default function DBS(){
@@ -53,6 +58,7 @@ export default function DBS(){
         HKD:"HK$",
         JPY:"¥"
     }
+    const [allRates, setAllRates] = useState<DbsAllRatesResponse>();
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
@@ -81,6 +87,7 @@ export default function DBS(){
     const [description, setDescription] = useState("" as string);
 
     const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+    const [lastChangedField, setLastChangedField] = useState("" as string);
 
     const handleSelectionAccount = (accts: any) => {
         if (accts.length > 0) {
@@ -96,20 +103,46 @@ export default function DBS(){
           setSenderCurrCode("");
         }
     }
-    const handleRecipientChange = (keys: Set<string>) => {
-        const selected = Array.from(keys)[0] as RecipientType;
-        setRecipientType(selected);
-    };
-    const handleChangeMNT = (value: string | undefined) => {
-    }
-    const handleSelectionFromCurrency = (value: SharedSelection) => {
+    const handleRecipientCurrencyChange = (value: SharedSelection) => {
         if (value instanceof Set) {
-            console.log("value",value)
             const temp_currency = Array.from(value)[0];
-            console.log("temp_currency:",temp_currency)
+            setRecipientCurrCode(temp_currency as string);
+            setRecipientAmount(0);
+            calculate();
+        }
+    };
+    const handleSenderCurrencyChange = (value: SharedSelection) => {
+        if (value instanceof Set) {
+            const temp_currency = Array.from(value)[0];
             setSenderCurrCode(temp_currency as string);
+
+            setSenderAmount(0);
+            calculate();
         }
     }
+    useEffect(() => {
+        if (
+            !senderCurrCode ||
+            !recipientCurrCode ||
+            senderAmount <= 0
+        ) return;
+
+        //ene havitsaa API call hiine bh
+        // fetchExchangeRate();
+    }, [senderCurrCode, recipientCurrCode, senderAmount]);
+    // const fetchExchangeRate = async () => {
+    //     try {
+    //         const res = await getFxRate({
+    //         from: senderCurrCode,
+    //         to: recipientCurrCode,
+    //         amount: senderAmount,
+    //         });
+
+    //         setRecipientAmount(res.convertedAmount);
+    //     } catch (err) {
+    //         console.error(err);
+    //     }
+    // };
     const handleOnPress = () => {
         console.log("data:",senderName,
             senderMobile,
@@ -148,91 +181,71 @@ export default function DBS(){
         }
     }
     useEffect(() => {
-        getSession().then(session => {
-          if (session?.user) {
-            const { name, mobile, email, regNo } = session.user;
-            setSenderName(name ?? "");
-            setSenderMobile(mobile ?? "");
-            setSenderEmail(email ?? "");
-            setSenderRegNo(regNo ?? "");
-          }
+        // getSession().then(session => {
+        //   if (session?.user) {
+        //     const { name, mobile, email, regNo } = session.user;
+        //     setSenderName(name ?? "");
+        //     setSenderMobile(mobile ?? "");
+        //     setSenderEmail(email ?? "");
+        //     setSenderRegNo(regNo ?? "");
+        //   }
+        // });
+        fetchDbsAllRates().then((rsp) => {
+              var response = processResponse(rsp) as DbsAllRatesResponse;
+              console.log("dbs all rates", response);
+              setAllRates(response);
+            });
+        const body = {
+            sendCurCode: "MNT",
+            sendTxnAmount: "60000000",
+            receiveCurCode: "CNY",
+            receiveTxnAmount: "0"
+        }
+        requestDbsQuote(body).then((rsp) => {
+            var response = processResponse(rsp);
+            console.log("dbs quote", response);
         });
     }, []);
+    const calculate = () => {
+        const body = {
+            sendCurCode: senderCurrCode,
+            sendTxnAmount: senderAmount.toString(),
+            receiveCurCode: recipientCurrCode,
+            receiveTxnAmount: recipientAmount.toString()
+        }
+        console.log("calculate body", body);
+        requestDbsQuote(body).then((rsp) => {
+            var response = processResponse(rsp);
+            console.log("dbs quote", response);
+        });
+    }
     return (
         <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
-
+            {
+                allRates?.response.map((rate) => (
+                    <div key={rate.id} className="flex flex-row justify-between">
+                        <div>{rate.ccy_pair}</div>
+                        <div>{rate.ask}</div>
+                        <div>{rate.bid}</div>
+                        <div>{rate.created_at}</div>
+                        <div>{rate.id}</div>
+                    </div>
+                ))
+            }
             <div className="grid grid-cols-6 gap-4">
                 <Separator className="my-xs col-span-6"/>
 
                 <div className="col-span-6 flex items-center justify-center gap-4">
-                    <div className="flex-1 flex flex-row gap-sm">
-                        <Input
-                            variant="bordered"
-                            classNames={{
-                                inputWrapper: [
-                                    "p-0 py-xs",
-                                    "border-2",
-                                    "group-hover:border-primary",
-                                    "group-focus:border-blue-300",
-                                    "group-focus-visible:!border-primary-200",
-                                    "group-focus-within:border-blue-300",
-                                    "group-pressed:border-primary",
-                                    "!bg-content2",
-                                    "overflow-hidden",
-                                ],
-                                input: "pl-sm",
-                            }}
-                            value={"1000"}
-                            onValueChange={handleChangeMNT}
-                            startContent={<span className="text-lg font-medium text-default-500">€</span>}
-                            endContent={
-                                <CurrencySelecter
-                                    aria-label="From currency"
-                                    className="min-w-[8rem] rounded-none my-xs"
-                                    classNames={{
-                                    base: "py-sm rounded-none",
-                                    trigger: [
-                                        "!py-sm",
-                                        "!bg-content3",
-                                        "group-hover:!bg-content3",
-                                        "group-focus:!bg-content3",
-                                        "rounded-l-none",
-                                    ]
-                                    }}
-                                    currencies={data}
-                                    onSelectionChange={handleSelectionFromCurrency}
-                                    label=""
-                                    name="fromCurrCode"
-                                />
-                            }
-                        />
-                    </div>
-                    <div className="flex justify-center items-center text-content6">
-                        <LuArrowRight size="1.5em" />
-                    </div>
                     <div className="flex-1">
-                        <Input
-                            classNames={{
-                                inputWrapper:[
-                                    "!bg-content2",
-                                    "group-hover:border-primary-300",
-                                    "group-focus:border-primary-300",
-                                    "group-focus-visible:border-primary-300",
-                                    "group-focus-within:border-primary-300",
-                                    "group-pressed:border-primary-300",
-                                    "ring-0 !pr-0  h-[42px] min-h-[42px] w-full rounded-xl py-2 px-sm bg-white shadow-sm border border-default-200"
-                                ],
-                                input: "text-end text-base px-sm",
-                                base: "px-sm",
-                            }}
-                            placeholder="0.00"
-                            startContent={<span className="text-lg font-medium text-default-500">{currencySymbol[senderCurrCode]}</span>}
+                        <CurrencyAmountInput
+                            value={senderAmount}
+                            onValueChange={(value) => {setSenderAmount(value ?? 0); setRecipientAmount(0); calculate()}}
+                            currencySymbol={currencySymbol[senderCurrCode] || ""}
                             endContent={
                                 <CurrencySelecter
+                                    aria-label="To currency"
                                     currencies={data}
-                                    onSelectionChange={handleSelectionFromCurrency}
-                                    label=""
-                                    name="fromCurrCode"
+                                    onSelectionChange={handleSenderCurrencyChange}
                                     classNames={{
                                         base: "w-[12rem] border-0 shadow-none bg-transparent",
                                         trigger:[
@@ -243,12 +256,47 @@ export default function DBS(){
                                         ],
                                         value: "text-sm font-medium text-default-600",
                                     }}
+                                    label=""
+                                    name="toCurrCode"
+                                />
+                            }
+                        />
+                    </div>
+                    <div className="flex justify-center items-center text-content6">
+                        <LuArrowRight size="1.5em" />
+                    </div>
+                    <div className="flex-1">
+                        <CurrencyAmountInput
+                            value={recipientAmount}
+                            onValueChange={(value) => { setRecipientAmount(value ?? 0); setSenderAmount(0); calculate()}}
+                            currencySymbol={currencySymbol[recipientCurrCode] || ""}
+                            endContent={
+                                <CurrencySelecter
+                                    aria-label="To currency"
+                                    currencies={data}
+                                    onSelectionChange={handleRecipientCurrencyChange}
+                                    classNames={{
+                                        base: "w-[12rem] border-0 shadow-none bg-transparent",
+                                        trigger:[
+                                            "!bg-content3",
+                                            "group-hover:!bg-content3",
+                                            "group-focus:!bg-content3",
+                                            "h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-xl rounded-l-none "
+                                        ],
+                                        value: "text-sm font-medium text-default-600",
+                                    }}
+                                    label=""
+                                    name="toCurrCode"
                                 />
                             }
                         />
                     </div>
                 </div>
                 <Separator className="my-xs col-span-6"/>
+                <div>{senderAmount}</div>
+                <div>{senderCurrCode}</div>
+                <div>{recipientAmount}</div>
+                <div>{recipientCurrCode}</div>
                 <div className="col-span-6">
                     <TitleSection>{t("sender")}</TitleSection>
                 </div>
@@ -603,3 +651,44 @@ function CurrFlag({ currCode }: { currCode?: string }) {
     </div>
   )
 }
+
+export const CurrencyAmountInput = ({
+  value,
+  onValueChange,
+  currencySymbol,
+  endContent,
+  placeholder = "0.00",
+}:{
+  value: number;
+  onValueChange: (value: number | undefined) => void;
+  currencySymbol: string;
+  endContent: ReactNode;
+  placeholder?: string;
+}) => {
+  return (
+    <NumberInput
+      variant="bordered"
+      value={value}
+      onValueChange={onValueChange}
+      placeholder={placeholder}
+      classNames={{
+        inputWrapper: [
+          "!bg-content2",
+          "border border-default-200",
+          "group-hover:border-primary-300",
+          "group-focus:!border-blue-300",
+          "group-focus-visible:border-primary-300",
+          "group-focus-within:border-primary-300",
+          "!pr-0 h-[42px] min-h-[42px] w-full rounded-xl",
+        ],
+        input: "text-end text-base",
+      }}
+      startContent={
+        <span className="text-lg font-medium text-default-500">
+          {currencySymbol}
+        </span>
+      }
+      endContent={endContent}
+    />
+  );
+};

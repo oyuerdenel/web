@@ -528,3 +528,23 @@ export type UserUpdateResponse = {
 export type UserInfoCodeVerificationResponse = {
   failed_count: number;
 };
+export type DbsAllRatesResponse = {
+  response: DbsAllRates[];
+};
+export type DbsAllRates = {
+  ccy_pair: string;
+  id: number;
+  ask: number;
+  bid: number;
+  created_at: number;
+};
+export type DbsQuoteRequest = {
+  sendCurCode: string;
+  sendTxnAmount: string;
+  receiveCurCode: string;
+  receiveTxnAmount: string;
+};
+export type DbsQuoteResponse = {
+  Currency: string;
+  txnAmount: number;
+};
