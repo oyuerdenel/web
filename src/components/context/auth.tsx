@@ -5,6 +5,8 @@ import AuthRequiredModal from "@/components/modal/auth-required";
 import { useDisclosure } from "@heroui/react";
 import { getSessionExpiresAt, refreshToken } from "@/actions/security";
 import { useRouter } from "next/navigation";
+import { fetchApi, processResponse } from "@/lib/utils/client";
+import { BogdResponse } from "@/types";
 
 type AuthContextValue = {
   refreshTokenTimer: Function;
@@ -16,12 +18,12 @@ type AuthContextValue = {
 };
 
 export const AuthContext = createContext<AuthContextValue>({
-  refreshTokenTimer: () => {},
+  refreshTokenTimer: () => { },
   countdownDate: 0,
-  setCountdownDate: () => {},
+  setCountdownDate: () => { },
   isAuthRequiredModalOpen: false,
-  onOpenAuthRequiredModal: (callbackUrl?: string) => {},
-  onCloseAuthRequiredModal: () => {},
+  onOpenAuthRequiredModal: (callbackUrl?: string) => { },
+  onCloseAuthRequiredModal: () => { },
 });
 // export const AppConsumer = AuthContext.Consumer;
 
@@ -38,9 +40,14 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   }, []);
 
   const refreshTokenTimer = () => {
-    refreshToken().then((timestamp) => {
-      setCountdownDate(timestamp * 1000);
-    });
+    fetchApi("refreshToken")
+      .then((timestamp: number) => {
+        console.log("refreshTokenTimer new expiry:", timestamp);
+        setCountdownDate(timestamp * 1000);
+      })
+      .catch(e => {
+        console.log("refreshTokenTimer error:", e);
+      });
   };
 
   return (
