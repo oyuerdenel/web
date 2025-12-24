@@ -10,6 +10,7 @@ export const DEFAULT_STATE_FUND_BANK = {
   accnum_patterns: [],
 };
 
+
 export const LOCAL_CURR = "MNT";
 
 export const BANKS = [
