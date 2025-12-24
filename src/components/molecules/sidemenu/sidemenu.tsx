@@ -100,13 +100,13 @@ export default function SidebarMenu({
                         <ItemIcon strokeWidth={1.5} size="1.25rem" />
                       </div>
                     }
-                    endContent={
-                      item.hasNumber == true ? (
-                        <div className="flex items-center justify-center text-default-400 h-5 w-5 rounded-full border-1 border-content4 bg-content3">
-                          <span className="text-xs text-primary-400">{"16"}</span>
-                        </div>
-                      ) : null
-                    }
+                    // endContent={
+                    //   item.hasNumber == true ? (
+                    //     <div className="flex items-center justify-center text-default-400 h-5 w-5 rounded-full border-1 border-content4 bg-content3">
+                    //       <span className="text-xs text-primary-400">{"16"}</span>
+                    //     </div>
+                    //   ) : null
+                    // }
                     selectedIcon={({ isSelected }) =>
                       isSelected ? <TbChevronRight /> : undefined
                     }
