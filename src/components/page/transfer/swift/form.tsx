@@ -40,6 +40,7 @@ import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/mod
 import { useExchangeRates } from "@/components/context/ex-rates";
 import { useCountries } from "@/components/context/countries";
 import { useSwiftData } from "@/components/context/swift-data";
+import DataInput from "@/components/atom/data-input";
 
 const initialFormData = {
   senderAccount: '',
@@ -82,7 +83,7 @@ export default function SwiftForm({
     undefined as Account | undefined
   );
   const [purposeCode, setPurposeCode] = useState([] as PurposeItemCode[]);
-  const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1" };
+  const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1 !items-start" };
 
   const [feeSelected, setFeeSelected] = useState(undefined as SwiftFee | undefined);
   const [countrySelected, setCountrySelected] = useState(undefined as CountryItem | undefined);
@@ -398,7 +399,7 @@ export default function SwiftForm({
 
   return (
     <div className="flex flex-row gap-md justify-center">
-      <div className="w-[36rem]">
+      <div className="w-[38rem]">
         <div className="flex flex-col gap-sm">
           <h2 className="uppercase">{t("outgoing-account")}</h2>
           <div className="flex flex-row gap-sm">
@@ -414,26 +415,27 @@ export default function SwiftForm({
               onSelectionChange={(keys) => handleAccountChange(keys, "senderAccount")}
               classNames={{
                 base: "grow",
+                trigger: "min-h-[2.875rem]"
               }}
             />
-            <Input
-              isDisabled
+            <DataInput
               label={t("available-balance")}
               value={
                 formatNumber(selectedAcct?.avail_balance ?? 0) +
                 ` ${selectedAcct?.currency ?? ""}`
               }
               classNames={{
+                inputWrapper: "text-content6",
                 base: "flex-none w-40",
-                input: "text-end",
-                label: "origin-top-right ps-2.5"
+                input: "text-end !text-content6",
+                label: "text-end w-full pr-sm"
               }}
             />
           </div>
           <Separator className="my-xs" />
           <h2 className="uppercase">{t("senders-information")}</h2>
 
-          <div className="flex flex-col sm:flex-row items-start gap-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-sm items-stretch">
             <SubtitledData reversed classNames={subData1Style} subtitle={t("senders-name")}>{formData.sendersName}</SubtitledData>
             <input type="hidden" name="sendersName" value={formData.sendersName} />
             <SubtitledData reversed classNames={subData1Style} subtitle={t("senders-phone")}>{formData.sendersPhone}</SubtitledData>

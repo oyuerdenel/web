@@ -397,7 +397,7 @@ export default function TransactionForm({
   };
   return (
     <div className="flex flex-row gap-md justify-center">
-      <div className="w-[36rem]">
+      <div className="w-[38rem]">
         <div className="flex gap-2 flex-row">
           <ChooseTemplate onChooseTemplate={handleChooseTemplate} />
           {!cookies.isCorporate && (
