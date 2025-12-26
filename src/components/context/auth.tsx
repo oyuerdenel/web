@@ -42,10 +42,11 @@ export const AuthProvider = ({ children }: { children?: React.ReactNode }) => {
   const refreshTokenTimer = () => {
     fetchApi("refreshToken")
       .then((timestamp: number) => {
-        console.log("refreshTokenTimer new expiry:", timestamp);
+        // console.log("refreshTokenTimer new expiry:", timestamp);
         setCountdownDate(timestamp * 1000);
       })
       .catch(e => {
+        // eslint-disable-next-line
         console.log("refreshTokenTimer error:", e);
       });
   };
