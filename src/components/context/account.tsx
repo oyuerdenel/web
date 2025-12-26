@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useState } from "react";
 import { processResponse } from "@/lib/utils/client";
 import { Account, AccountListResponse, AccountTypeResponse } from "@/lib/data/types";
