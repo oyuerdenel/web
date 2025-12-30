@@ -548,3 +548,120 @@ export type DbsQuoteResponse = {
   Currency: string;
   txnAmount: number;
 };
+export type DbsCountryRequest = {
+  CCY: string;
+};
+export type DbsCountryResponse = DbsCountry[];
+export type DbsCountry = {
+  ID: number;
+  CCY: string;
+  COUNTRY_NAME1: string;
+  CUT_OFF_TIME: string;
+  COUNTRY_ISO2: string;
+  COUNTRY_NAME2: string;
+  CUR_CODE: string;
+  COMMISSION: number;
+  FEE: any;
+};
+export type DbsCcyRequest = {
+  CCY : string
+}
+export type DbsPurposeCodeResponse = DbsPurposeCode[];
+export type DbsPurposeCode = {
+  code: string;
+  name: string;
+  details: string[];
+}
+export type DbsRequest = {
+  acntCode : string;
+  remitAmt : string;
+  remitCcy : string;
+  beneBankCd : string;
+  beneBankCtry : string;
+  beneAcctNo : string;
+  beneAcctName : string;
+  beneAdr : string;
+  beneTp : string;
+  beneNationality : string;
+  beneResSts : string;
+  beneDOB : string;
+  beneRel : string;
+  beneGender : string;
+  beneMsisdn : string;
+  beneAcctTp : string;
+  benePrxyVal : string;
+  beneDistISO : string;
+  beneBankRoutingCd : string;
+  txnType : string;
+  paymentDetails : string;
+  pymtPurposeCode : string;
+}
+export type DbsResponse = {
+  request: DbsResponseRequest;
+  response : DbsResponseResponse
+}
+export type DbsResponseRequest = {
+  customerReference : string;
+  orderingCustNm : string;
+  orderingCustAdr : string[];
+  orderingCustCtry : string;
+  orderingCustGender : string;
+  orderingCustDocTp : string;
+  orderingCustDocNo : string;
+  orderingCustDOB : string;
+  orderingCustMsisdn : string;
+  orderingCustTp : string;
+  dbtrBankCdTp : string;
+  dbtrBankCd : string;
+  dbtrAcctNo : string;
+  dbtrAcctCcy : string;
+  dbtrAcctNm : string;
+  dbtrCtryCd : string;
+  dbtrTp : string;
+  dbtrAdr : string[];
+  remitAmt : string;
+  remitCcy : string;
+  fxContractRef : string;
+  valueDate : string;
+  chrgOption : string;
+  beneAcctNo : string;
+  beneAcctName : string;
+  beneAdr : string[];
+  beneTp : string;
+  beneResSts : string;
+  beneNationality : string;
+  beneRel : string;
+  beneMsisdn : string[];
+  beneAcctTp : string;
+  benePrxyVal : string;
+  beneDistISO : string;
+  beneBankCdTp : string;
+  beneBankCd : string;
+  beneBankCtry : string;
+  txnType : string;
+  paymentDetails : string;
+  pymtPurposeCode : string;
+}
+export type DbsResponseResponse = {
+  header : DbsResponseHeader;
+  requestHeader : DbsResponseHeader;
+  body : DbsResponseBody;
+}
+export type DbsResponseHeader = {
+  timeStamp : string;
+  msgId : string;
+  orgId : string;
+  ctry : string;
+  lang : string;
+}
+export type DbsResponseBody = {
+  requestStatus : string;
+  requestStatusDescription : string;
+  responseType : string;
+  msgRefId : string;
+  customerReference : string;
+  valueDate : string;
+  txnDate : string;
+  txnStatus : string;
+  txnStatusDescription : string;
+}

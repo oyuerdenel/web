@@ -121,7 +121,10 @@ export const APIS = {
   USER_INFO_SENDCODE: {path: "/userinfo/sendcode"},
   USER_INFO_VERIFY:{path: "/userinfo/verify"},
   DBS_ALL_RATES: { path: "/globesend/allrate", isSecure: false, method: "GET" },
-  DBS_QUOTE: { path: "/globesend/firstrate" }
+  DBS_QUOTE: { path: "/globesend/firstrate" },
+  DBS_COUNTRY: { path: "/globesend/countries" },
+  DBS_PURPOSE: { path : "/globesend/purposecode"},
+  DBS: { path : "/globesend/dbs"}
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

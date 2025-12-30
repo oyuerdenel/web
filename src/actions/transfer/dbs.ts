@@ -1,6 +1,6 @@
 "use server"
 import { APIS, callApi } from "@/lib/data/api.server"
-import { ApiResponse, DbsAllRatesResponse, DbsQuoteRequest, DbsQuoteResponse } from "@/lib/data/types"
+import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse } from "@/lib/data/types"
 import { dataResponse, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
 
@@ -15,8 +15,7 @@ export const fetchDbsAllRates = async () =>{
     }
 }
 
-export const requestDbsQuote = async ( body : DbsQuoteRequest)=>{
-    console.log("dbs quote body", body);
+export const requestDbsQuote = async ( body : DbsQuoteRequest )=>{
     try {
         const resp= (await callApi(
             APIS.DBS_QUOTE,
@@ -26,5 +25,39 @@ export const requestDbsQuote = async ( body : DbsQuoteRequest)=>{
         return dataResponse(resp.data);
     } catch (e) {
         return errorResponse(e);
+    }
+}
+
+export const requestDbsCountry = async ( body: DbsCountryRequest) => {
+  try {
+    const resp = await callApi(
+      APIS.DBS_COUNTRY, body
+    ) as ApiResponse<DbsCountryResponse>
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+
+export const requestDbsPurpose = async () => {
+    try {
+        const resp = await callApi(
+            APIS.DBS_PURPOSE, {lang : "MGL"}
+        ) as ApiResponse<DbsPurposeCodeResponse>
+        return dataResponse(resp.data)
+    } catch (e) {
+        return errorResponse(e);
+    }
+}
+
+export const requestDbs = async ( body: DbsRequest ) => {
+    try {
+        const resp = await callApi(
+            APIS.DBS, body
+        ) as ApiResponse<DbsResponse>
+        console.log("resp",resp)
+        return dataResponse(resp.data) as BogdResponse<DbsResponse>
+    } catch (e) {
+        return errorResponse(e)
     }
 }
