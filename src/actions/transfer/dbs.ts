@@ -1,6 +1,6 @@
 "use server"
 import { APIS, callApi } from "@/lib/data/api.server"
-import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse } from "@/lib/data/types"
+import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse } from "@/lib/data/types"
 import { dataResponse, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
 
@@ -14,6 +14,16 @@ export const fetchDbsAllRates = async () =>{
         return errorResponse(e);
     }
 }
+export const fetchDbsCurrList = async () =>{
+    try{
+        const resp = (await callApi(
+            APIS.DBS_CURRENCYS
+        )) as ApiResponse<DbsCurrListResponse>
+        return dataResponse(resp.data) as BogdResponse<DbsCurrListResponse>
+    } catch (e) {
+        return errorResponse(e);
+    }
+}
 
 export const requestDbsQuote = async ( body : DbsQuoteRequest )=>{
     try {
@@ -21,7 +31,6 @@ export const requestDbsQuote = async ( body : DbsQuoteRequest )=>{
             APIS.DBS_QUOTE,
             body
         )) as ApiResponse<DbsQuoteResponse>
-        console.log("dbs quote resp", resp);
         return dataResponse(resp.data);
     } catch (e) {
         return errorResponse(e);
@@ -33,7 +42,7 @@ export const requestDbsCountry = async ( body: DbsCountryRequest) => {
     const resp = await callApi(
       APIS.DBS_COUNTRY, body
     ) as ApiResponse<DbsCountryResponse>
-    return dataResponse(resp.data);
+    return dataResponse(resp.data)
   } catch (e) {
     return errorResponse(e);
   }
@@ -52,11 +61,8 @@ export const requestDbsPurpose = async () => {
 
 export const requestDbs = async ( body: DbsRequest ) => {
     try {
-        const resp = await callApi(
-            APIS.DBS, body
-        ) as ApiResponse<DbsResponse>
-        console.log("resp",resp)
-        return dataResponse(resp.data) as BogdResponse<DbsResponse>
+        const resp = await callApi(APIS.DBS, body) as ApiResponse<DbsResponse>
+        return dataResponse(resp)
     } catch (e) {
         return errorResponse(e)
     }

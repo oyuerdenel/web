@@ -538,6 +538,10 @@ export type DbsAllRates = {
   bid: number;
   created_at: number;
 };
+export type DbsCurrListResponse = DbsCurr[];
+export type DbsCurr = {
+  CCY:string
+}
 export type DbsQuoteRequest = {
   sendCurCode: string;
   sendTxnAmount: string;
@@ -583,27 +587,31 @@ export type DbsRequest = {
   beneAdr : string;
   beneTp : string;
   beneNationality : string;
-  beneResSts : string;
-  beneDOB : string;
-  beneRel : string;
-  beneGender : string;
-  beneMsisdn : string;
-  beneAcctTp : string;
-  benePrxyVal : string;
-  beneDistISO : string;
+  beneResSts : string | null;
+  beneDOB : string| null;
+  beneRel : string| null;
+  beneGender : string| null;
+  beneMsisdn : string| null;
+  beneAcctTp : string| null;
+  benePrxyVal : string| null;
+  beneDistISO : string| null;
   beneBankRoutingCd : string;
-  txnType : string;
+  txnType : string| null;
   paymentDetails : string;
   pymtPurposeCode : string;
 }
 export type DbsResponse = {
   request: DbsResponseRequest;
-  response : DbsResponseResponse
+  response : DbsResponseResponse;
+  success: boolean
 }
+type AddressLine = {
+  adrLine: string;
+};
 export type DbsResponseRequest = {
   customerReference : string;
   orderingCustNm : string;
-  orderingCustAdr : string[];
+  orderingCustAdr : AddressLine[];
   orderingCustCtry : string;
   orderingCustGender : string;
   orderingCustDocTp : string;
@@ -618,7 +626,7 @@ export type DbsResponseRequest = {
   dbtrAcctNm : string;
   dbtrCtryCd : string;
   dbtrTp : string;
-  dbtrAdr : string[];
+  dbtrAdr : AddressLine[];
   remitAmt : string;
   remitCcy : string;
   fxContractRef : string;
@@ -626,21 +634,21 @@ export type DbsResponseRequest = {
   chrgOption : string;
   beneAcctNo : string;
   beneAcctName : string;
-  beneAdr : string[];
+  beneAdr : AddressLine[];
   beneTp : string;
-  beneResSts : string;
+  beneResSts : string | null;
   beneNationality : string;
-  beneRel : string;
-  beneMsisdn : string[];
+  beneRel : string | null;
+  beneMsisdn : string | null;
   beneAcctTp : string;
-  benePrxyVal : string;
-  beneDistISO : string;
+  benePrxyVal : string | null;
+  beneDistISO : string | null;
   beneBankCdTp : string;
   beneBankCd : string;
   beneBankCtry : string;
-  txnType : string;
+  txnType : string | null;
   paymentDetails : string;
-  pymtPurposeCode : string;
+  pymtPurposeCode : string | null;
 }
 export type DbsResponseResponse = {
   header : DbsResponseHeader;

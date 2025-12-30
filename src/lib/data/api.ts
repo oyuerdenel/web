@@ -121,6 +121,7 @@ export const APIS = {
   USER_INFO_SENDCODE: {path: "/userinfo/sendcode"},
   USER_INFO_VERIFY:{path: "/userinfo/verify"},
   DBS_ALL_RATES: { path: "/globesend/allrate", isSecure: false, method: "GET" },
+  DBS_CURRENCYS: { path: "/globesend/currencys", isSecure: false, method: "GET" },
   DBS_QUOTE: { path: "/globesend/firstrate" },
   DBS_COUNTRY: { path: "/globesend/countries" },
   DBS_PURPOSE: { path : "/globesend/purposecode"},
@@ -271,7 +272,7 @@ export const postApi = async (
     body: data,
   };
 
-  // console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
+  console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
   /**
    * encrypt data for server External
    */
@@ -335,7 +336,7 @@ const doFetch = async (
     // console.debug("fetch error");
     // console.debug("url:", HOST + api.path);
     if (response) {
-      // console.debug("response.text: ", await response.text());
+      console.debug("response.text: ", await response.text());
     }
     if (!(typeof e === "string")) {
       e = new Error(e as string);
@@ -353,7 +354,6 @@ const doFetch = async (
         // console.log("response.json: ", json);
       } catch (e) {}
     }
-
     if (response.status === 401) {
       throw new AuthError(
         ErrorCode.TokenExpired,

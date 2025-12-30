@@ -64,30 +64,20 @@ export type TicketFormData = z.infer<ReturnType<typeof TicketFormSchema>>;
 
 export const DbsFormSchema = (availableBalance?: number) =>
   z.object({
-    fromAmount: z.number().positive(),
+    account: z.string().min(1),
     balance:
       availableBalance !== undefined
         ? z.number().refine((val) => val <= availableBalance)
         : z.number(),
-    senderName: z.string(),
-    senderMobile: z.string(),
-    senderEmail: z.string(),
-    senderRegNo: z.string(),
-    country: z.string(),
-    swift: z
-      .string()
-      .refine(val => val.length > 0, {
-        message: "dbs.swift-required",
-      })
-      .refine(val => /^[A-Za-z0-9]{8,11}$/.test(val), {
-        message: "dbs.swift-invalid",
-      }),
-    recipientBankName: z.string(),
-    recipientBankAddress: z.string(),
-    recipientAccountNumber: z.string(),
-    recipientAccountName: z.string(),
+    recipientAmount: z.number().gt(0),
+    recipientCurrCode:z.string().regex(/^[A-Z]{3}$/),
+    country: z.string().regex(/^[A-Z]{2}$/),
+    swift: z.string().regex(/^[A-Za-z0-9]{8,11}$/),
+    recipientAccountNumber: z.string().regex(/^[a-zA-Z0-9]{1,34}$/),
+    recipientAccountName: z.string().regex(/^[A-Za-z0-9\/\-\?\:\(\)\.\,\'\+\ ]{1,35}$/),
     recipientAddress: z.string(),
     recipientType: z.string(),
+    beneBankRoutingCd: z.string().optional(),
     description: z.string(),
   });
 
