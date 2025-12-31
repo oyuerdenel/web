@@ -1,8 +1,10 @@
 "use server"
+import { authOptions } from "@/app/auth.config"
 import { APIS, callApi } from "@/lib/data/api.server"
-import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse } from "@/lib/data/types"
+import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse, SendCodeResponse } from "@/lib/data/types"
 import { dataResponse, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
+import { getServerSession } from "next-auth"
 
 export const fetchDbsAllRates = async () =>{
     try {
@@ -64,6 +66,23 @@ export const requestDbs = async ( body: DbsRequest ) => {
         const resp = await callApi(APIS.DBS, body) as ApiResponse<DbsResponse>
         return dataResponse(resp)
     } catch (e) {
+        return errorResponse(e)
+    }
+}
+
+export const requestConfirmation = async () => {
+    console.log()
+    const session = await getServerSession(authOptions);
+    try {
+        const resp = await callApi(APIS.REQUEST_2FA, {
+            v_type : "BSEND",
+            v_method : "PHONE",
+            v_value : session?.user.mobile
+        }) as ApiResponse<SendCodeResponse>
+        console.log(resp)
+        return dataResponse(resp)
+    }
+    catch(e){
         return errorResponse(e)
     }
 }

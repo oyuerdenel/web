@@ -587,16 +587,16 @@ export type DbsRequest = {
   beneAdr : string;
   beneTp : string;
   beneNationality : string;
-  beneResSts : string | null;
-  beneDOB : string| null;
-  beneRel : string| null;
-  beneGender : string| null;
-  beneMsisdn : string| null;
-  beneAcctTp : string| null;
-  benePrxyVal : string| null;
-  beneDistISO : string| null;
+  beneResSts : string ;
+  beneDOB : string;
+  beneRel : string;
+  beneGender : string;
+  beneMsisdn : string;
+  beneAcctTp : string;
+  benePrxyVal : string;
+  beneDistISO : string;
   beneBankRoutingCd : string;
-  txnType : string| null;
+  txnType : string;
   paymentDetails : string;
   pymtPurposeCode : string;
 }
@@ -672,4 +672,8 @@ export type DbsResponseBody = {
   txnDate : string;
   txnStatus : string;
   txnStatusDescription : string;
+}
+export type SendCodeResponse = {
+  access_token:string,
+  v_id:number
 }

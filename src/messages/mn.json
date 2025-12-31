@@ -378,8 +378,12 @@
     "dbs": {
       "swift-invalid": "SWIFT код нь 8–11 үсэг, тооноос бүрдсэн байх ёстой.",
       "account-number-invalid": "Зөвхөн латин үсэг болон тоо оруулна (хамгийн ихдээ 34 тэмдэгт)",
-      "account-name-invalid":"Зөвхөн SWIFT тэмдэгтүүд (A–Z, a–z, 0–9, зай болон / - ? : ( ) . , ' +), хамгийн ихдээ 35 тэмдэгт"
-
+      "account-name-invalid":"Зөвхөн SWIFT тэмдэгтүүд (A–Z, a–z, 0–9, зай болон / - ? : ( ) . , ' +), хамгийн ихдээ 35 тэмдэгт",
+      "description-invalid":"Гүйлгээний утга заавал оруулна уу. Санамж оруулах: Жишээ: baraanii tulbur зөвшөөрөхгүй",
+      "invalid-country":"Хүлээн авах улсаа оруулна уу",
+      "invalid-address":"Хүлээн авагчийн хаягийг оруулна уу",
+      "invalid-sortcode":"sortcode buruu",
+      "invalid-routing":"routing buruu"
     }
   },
   "statement": {

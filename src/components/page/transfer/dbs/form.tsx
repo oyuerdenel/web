@@ -5,28 +5,22 @@ import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib
 import { useTranslations } from "next-intl"
 import Separator from "@/components/atom/separator";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import { Account, DbsAllRatesResponse, DbsCountry, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteResponse, DbsResponse, ExchangeRate } from "@/lib/data/types";
+import { Account, DbsAllRatesResponse, DbsCountry, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteResponse, DbsRequest, DbsResponse, ExchangeRate } from "@/lib/data/types";
 import { z } from "zod";
-import { DbsFormData, DbsFormSchema } from "@/types/transfer";
+import { DbsFormBaseSchema, DbsFormData, DbsFormSchema } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
-import { Radio, RadioGroup, SelectedItemProps, SelectItem, SharedSelection } from "@heroui/react";
+import { NumberInputProps, Radio, RadioGroup, SelectedItemProps, SelectItem, SelectSection, SharedSelection } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
-import { getSession } from "next-auth/react";
-import { error } from "console";
 import CurrencySelecter from "@/components/atom/currency-selecter";
 import NumberInput from "@/components/atom/number-input";
 import { WeekNumberClickEventHandler } from "react-day-picker";
-import { fetchDbsAllRates, fetchDbsCurrList, requestDbs, requestDbsPurpose, requestDbsQuote } from "@/actions/transfer/dbs";
+import { fetchDbsAllRates, fetchDbsCurrList, requestConfirmation, requestDbs, requestDbsPurpose, requestDbsQuote } from "@/actions/transfer/dbs";
 import { requestDbsCountry } from "@/actions/transfer/dbs";
 import { processResponse } from "@/lib/utils/client";
-import { send } from "process";
-import { last } from "lodash";
-import { IoRemove } from "react-icons/io5";
 import { toast } from "sonner";
-import { BogdResponse } from "@/types";
-import { Ravi_Prakash } from "next/font/google";
+import { error } from "console";
 type RecipientType = "corporate" | "Individual";
 export default function DBS(){
     const t = useTranslations("transfer");
@@ -55,7 +49,8 @@ export default function DBS(){
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-    const [senderCurrCode, setSenderCurrCode] = useState("" as string);
+    const [fromAccount, setFromAccount] = useState("" as string);
+    const [fromCurrCode, setFromCurrCode] = useState("" as string);
     const [senderAmount, setSenderAmount] = useState(0)
     const [availBalance, setAvailBalance] = useState(0);
 
@@ -65,7 +60,6 @@ export default function DBS(){
     const [recipientCountry, setRecipientCountry] = useState(undefined as DbsCountry | undefined);
 
     const [swift, setSwift] = useState("" as string);
-    const [recipientBankAddress, setRecipientBankAddress] = useState("" as string);
     const [recipientAccountNumber, setRecipientAccountNumber] = useState("" as string);
     const [recipientAccountName, setRecipientAccountName] = useState("" as string);
     const [recipientAddress, setRecipientAddress] = useState("" as string);
@@ -86,30 +80,41 @@ export default function DBS(){
     const [errorMessageQuote, setErrorMessageQuote] = useState("" as string);
 
     const handleSelectionAccount = (accts: any) => {
+        setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
         if (accts.length > 0) {
           setSelectedAcct(accts[0]);
-          setSenderCurrCode(accts[0].currency);
+          setFromAccount(accts[0].account_iban);
+          setFromCurrCode(accts[0].currency);
           setAvailBalance(accts[0].avail_balance);
+          setErrors(prev => removeError("fromAmount", senderAmount, prev, accts[0].avail_balance));
         }
         else {
           setSelectedAcct(undefined);
-          setSenderCurrCode("");
+          setFromAccount("");
+          setFromCurrCode("");
         }
     }
     const handleOnPress = () => {
+        // requestConfirmation().then((rsp)=>{
+        //     const response = processResponse(rsp);
+        //     console.log(response)
+        // })
+        console.log("")
+
         const parse = DbsFormSchema(availBalance).safeParse({
-            // balance:fromAmount,
-            account: selectedAcct,
+            fromAmount:senderAmount,
             balance: senderAmount,
             recipientAmount,
+            fromAccount,
             recipientCurrCode,
             country: selectedCountry,
             swift,
             recipientAccountNumber,
             recipientAccountName,
-            recipientBankAddress,
+            recipientAddress,
             recipientType,
             beneBankRoutingCd: recipientBankCode,
+            purposeCode : selectedCode,
             description
         });
         if (!parse.success) {
@@ -117,67 +122,39 @@ export default function DBS(){
             console.log("error",errors)
         }
         else {
-           console.log("No Error")
+           const body = {
+                acntCode : fromAccount,
+                remitAmt : recipientAmount.toString(),
+                remitCcy : recipientCurrCode,
+                beneBankCd : swift,
+                beneBankCtry : recipientCountry?.COUNTRY_ISO2,
+                beneAcctNo : recipientAccountNumber,
+                beneAcctName : recipientAccountName,
+                beneAdr : recipientAddress,
+                beneTp : recipientType,
+                beneNationality : "MN",
+                beneResSts : "",
+                beneDOB : "",
+                beneRel : "",
+                beneGender : "",
+                beneMsisdn : "",
+                beneAcctTp : "",
+                benePrxyVal : "",
+                beneDistISO : "",
+                beneBankRoutingCd : recipientBankCode,
+                txnType : "",
+                paymentDetails : description,
+                pymtPurposeCode : "",
+            } as DbsRequest
+            requestDbs(body).then((rsp)=>{
+                const response = processResponse(rsp);
+                if(response.status==="false"){
+                }
+                if(response.status==="true"){
+                }
+            })
         }
-        const body = {
-            acntCode : selectedAcct,
-            remitAmt : recipientAmount,
-            remitCcy : recipientCurrCode,
-            beneBankCd : swift,
-            beneBankCtry : recipientCountry?.COUNTRY_ISO2,
-            beneAcctNo : recipientAccountNumber,
-            beneAcctName : recipientAccountName,
-            beneAdr : recipientAddress,
-            beneTp : recipientType,
-            beneNationality : "MN",
-            beneResSts : "",
-            beneDOB : "",
-            beneRel : "",
-            beneGender : "",
-            beneMsisdn : "",
-            beneAcctTp : "",
-            benePrxyVal : "",
-            beneDistISO : "",
-            beneBankRoutingCd : recipientBankCode,
-            txnType : "",
-            paymentDetails : "",
-            pymtPurposeCode : "",
-        }
-        // const body = {
-        //     acntCode : "MN860038008080116305",
-        //     remitAmt : "2",
-        //     remitCcy : "EUR",
-        //     beneBankCd : "KREDBEBBXXX",
-        //     beneBankCtry : "BE",
-        //     beneAcctNo : "BE28735063819520",
-        //     beneAcctName : "Bold Luvsanvandan",
-        //     beneAdr : "Ave. Besme 18, Brussels",
-        //     beneTp : "Individual",
-        //     beneNationality : "MN",
-        //     beneResSts : "",
-        //     beneDOB : "",
-        //     beneRel : "",
-        //     beneGender : "",
-        //     beneMsisdn : "",
-        //     beneAcctTp : "",
-        //     benePrxyVal : "",
-        //     beneDistISO : "",
-        //     beneBankRoutingCd : "",
-        //     txnType : "",
-        //     paymentDetails : "oyuu",
-        //     pymtPurposeCode : "",
-        // }
-        console.log("body",body)
-        requestDbs(body).then((rsp)=>{
-            const response = processResponse(rsp);
-            console.log("response",response)
-            if(response.status==="false"){
-                console.log("message",response.message)
-            }
-            if(response.status==="true"){
-                console.log("guilgee amjilttai")
-            }
-        })
+
     }
     useEffect(() => {
         fetchDbsCurrList().then((rsp) => {
@@ -199,8 +176,8 @@ export default function DBS(){
     };
     const calculate = () => {
         setErrorMessage("")
-        console.log(recipientCurrCode, senderCurrCode, senderAmount, recipientAmount, lastChanged);
-        if (!senderCurrCode){
+        console.log(recipientCurrCode, fromCurrCode, senderAmount, recipientAmount, lastChanged);
+        if (!fromCurrCode){
             setErrorMessage("Илгээх дансийг сонгоно уу");
             return;
         }
@@ -224,7 +201,7 @@ export default function DBS(){
         }
 
         const body = {
-            sendCurCode: senderCurrCode,
+            sendCurCode: fromCurrCode,
             sendTxnAmount: sendAmount.toString(),
             receiveCurCode: recipientCurrCode,
             receiveTxnAmount: receiveAmount.toString()
@@ -239,6 +216,7 @@ export default function DBS(){
                     setRecipientAmount(response.txnAmount);
                 } else if (sendAmount === 0) {
                     setSenderAmount(response.txnAmount);
+
                     if (response.txnAmount > availBalance) {
                         setErrorMessageQuote("uldegdel hurehgui bna");
                     }
@@ -272,13 +250,19 @@ export default function DBS(){
                         classNames={{ trigger: "min-h-[3rem]" }}
                         isRequired
                         aria-label="Шилжүүлэгч"
-                        name="send_account_no"
+                        name="  "
                         onSelectionChange={handleSelectionAccount}
                         selectedKeys={
                             selectedAcct ? new Set([selectedAcct.account_no]) : []
                         }
                         useFilter={true}
                         selectorIcon={<LuChevronDown size={"1rem"} />}
+                        isInvalid={!!getError("fromAccount", errors)}
+                        errorMessage={
+                            getError("fromAccount", errors)
+                                ? t("please-enter-account-no")
+                                : undefined
+                        }
                     />
                 </div>
                 <div className="col-span-3">
@@ -295,19 +279,23 @@ export default function DBS(){
                     />
                 </div>
                 <Separator className="my-xs col-span-6"/>
-                <div className="col-span-6 flex items-center justify-center gap-4">
+                <div className="col-span-6 flex items-start justify-center gap-4">
                     <div className="flex-1">
                         <CurrencyAmountInput
                             value={senderAmount}
-                            onValueChange={(value) => {setSenderAmount(value ?? 0); setLastChanged("send")}}
-                            currencySymbol={currencySymbol[senderCurrCode] || ""}
+                            onValueChange={(value) => {setSenderAmount(value ?? 0); setLastChanged("send"); setErrors(prevErrors => removeError("fromAmount", value, prevErrors));}}
+                            currencySymbol={currencySymbol[fromCurrCode] || ""}
                             endContent={
                                 <div className="w-[12rem] h-[40px] min-h-[40px] px-md flex items-center justify-between rounded-r-md rounded-l-none bg-content3 text-sm font-medium text-default-600">
                                     <div className="flex items-center gap-2">
-                                        <CurrencyFlag currCode={senderCurrCode} />
-                                        <span>{senderCurrCode}</span>
+                                        <CurrencyFlag currCode={fromCurrCode} />
+                                        <span>{fromCurrCode}</span>
                                     </div>
                                 </div>
+                            }
+                            isInvalid={!!getError("fromAmount", errors) || !!getError("balance", errors)}
+                            errorMessage={
+                                getError("fromAmount", errors) ? t("greater-than-0-amount") : t("insufficient balance")
                             }
                         />
                     </div>
@@ -336,7 +324,12 @@ export default function DBS(){
                                     }}
                                     label=""
                                     name="toCurrCode"
+
                                 />
+                            }
+                            isInvalid={!!getError("recipientAmount", errors)}
+                            errorMessage={
+                                getError("recipientAmount", errors) ? t("greater-than-0-amount") : undefined
                             }
                         />
                     </div>
@@ -359,7 +352,7 @@ export default function DBS(){
                     className="col-span-3"
                     isRequired
                     aria-label="Хүлээн авах улс"
-                    name="recipientCountry"
+                    name="country"
                     placeholder="Хүлээн авах улс"
                     selectedKeys={
                         selectedCountry
@@ -372,12 +365,19 @@ export default function DBS(){
                     onSelectionChange={(keys) => {
                         const key = [...keys][0] as string;
                         setSelectedCountry(key);
+                        setErrors(prevErrors => removeError("country", key, prevErrors));
                         const countryObj = dbsCountryResponse.find(
                             (item) => item.COUNTRY_ISO2 === key
                         );
                         setRecipientCountry(countryObj);
                     }}
-                    >
+                    isInvalid={!!getError("country", errors)}
+                        errorMessage={
+                            getError("country", errors)
+                                ? t_dbs("invalid-country")
+                                : undefined
+                        }
+                >
                     {dbsCountryResponse.map((item) => (
                         <SelectItem key={item.COUNTRY_ISO2}>
                             {item.COUNTRY_NAME1}
@@ -452,7 +452,7 @@ export default function DBS(){
                     isInvalid={!!getError("recipientAddress", errors)}
                     errorMessage={
                     getError("recipientAddress", errors)
-                        ? t("please-enter-valid-phone")
+                        ? t("invalid-address")
                         : undefined
                     }
                 />
@@ -471,22 +471,12 @@ export default function DBS(){
                         }
                         placeholder=" "
                         onValueChange={(value) => {
-                            recipientCountry?.COUNTRY_ISO2 === "GB" ? setErrors(prevErrors => removeError("recipientSortCode", value, prevErrors))
-                            : setErrors(prevErrors => removeError("recipientRoutingNumber", value, prevErrors))
+                            setErrors(prevErrors => removeError("beneBankRoutingCd", value, prevErrors))
                             setRecipientBankCode(value);
                         }}
                         value={recipientBankCode}
-                        isInvalid={!!getError("recipientSortCode", errors) || !!getError("recipientRoutingNumber",errors)}
-                        errorMessage={
-                            recipientCountry?.COUNTRY_ISO2 === "GB" ?
-                            getError("recipientSortCode", errors)
-                                ? "recipientSortCode buruu baina"
-                                : undefined
-                            :
-                            getError("recipientRoutingNumber", errors)
-                                ? "recipientRoutingNumber buruu baina"
-                                : undefined
-                        }
+                        isInvalid={!!getError("beneBankRoutingCd", errors)}
+                        errorMessage={getError("beneBankRoutingCd", errors)? t_dbs(getError("beneBankRoutingCd", errors)?.message ): undefined}
                     />
                 }
                 <Select
@@ -498,31 +488,49 @@ export default function DBS(){
                         setSelectedCode(code);
                         setSelectedDetail("");
                     }}
-                    >
+                    isInvalid={!!getError("purposeCode", errors)}
+                    errorMessage={getError("purposeCode", errors)? t_dbs(getError("purposeCode", errors)?.message ): undefined}
+                >
                     {dbsPurposeCodeResponse.map((item) => (
-                        <SelectItem key={item.code}>
-                            {item.name}
-                        </SelectItem>
+                        <SelectSection
+                            key={item.code}
+                            title={item.name}
+                            classNames={{
+                                heading: "text-md font-semibold",
+                                group: "ml-md"
+                            }}
+                        >
+                            {item.details.map((detail) => (
+                                <SelectItem
+                                    // className="ml-sm"
+                                    key={`${item.code}-${detail}`}
+                                    textValue={detail}
+                                    >
+                                    {detail}
+                                </SelectItem>
+                            ))}
+                        </SelectSection>
                     ))}
                 </Select>
-                <Select
+                <Input
+                    isRequired
                     className="col-span-3"
-                    label="Дэлгэрэнгүй зорилго"
-                    isDisabled={!selectedCode}
-                    selectedKeys={selectedDetail ? new Set([selectedDetail]) : new Set()}
-                    onSelectionChange={(keys) => {
-                        setSelectedDetail([...keys][0] as string);
+                    name="description"
+                    label={"Утга:"}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("description", value, prevErrors));
+                        setDescription(value);
                     }}
-                    >
-                    {dbsPurposeCodeResponse
-                        .find((item) => item.code === selectedCode)
-                        ?.details.map((detail) => (
-                        <SelectItem key={detail}>
-                            {detail}
-                        </SelectItem>
-                        ))}
-                </Select>
-                <div className="col-span-3 flex items-center gap-4">
+                    value={description}
+                    isInvalid={!!getError("description", errors)}
+                    errorMessage={
+                    getError("description", errors)
+                        ? t_dbs("description-invalid")
+                        : undefined
+                    }
+                />
+                <div className="col-span-6 flex items-center gap-4">
                     <span className="text-sm text-content6 whitespace-nowrap">
                         Хүлээн авагчийн төрөл:
                     </span>
@@ -538,24 +546,6 @@ export default function DBS(){
                         <Radio value="corporate">Байгууллага</Radio>
                     </RadioGroup>
                 </div>
-                <Input
-                    isRequired
-                    className="col-span-3"
-                    name="description"
-                    label={"Утга:"}
-                    placeholder=" "
-                    onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("description", value, prevErrors));
-                        setDescription(value);
-                    }}
-                    value={description}
-                    isInvalid={!!getError("description", errors)}
-                    errorMessage={
-                    getError("description", errors)
-                        ? t("please-enter-valid-phone")
-                        : undefined
-                    }
-                />
                 <SubmitButton
                     color="primary"
                     onPress={handleOnPress}
@@ -585,17 +575,18 @@ type FormError = {
 const getError = (name: string, errors: FormError[] | undefined) => {
   return errors?.find(err => err.path.includes(name));
 };
-
 function removeError(
   name: keyof DbsFormData,
   value: any,
   prevErrors: ZodError[] | undefined,
   availableBalance?: number
 ): ZodError[] | undefined {
-  const fieldSchema = z.object({
-    [name]: DbsFormSchema(availableBalance).shape[name],
-  });
 
+  const baseSchema = DbsFormBaseSchema(availableBalance);
+
+  const fieldSchema = z.object({
+    [name]: baseSchema.shape[name], // ✅ ОДОО OK
+  });
 
   const result = fieldSchema.safeParse({ [name]: value });
   if (!result.success) return prevErrors;
@@ -620,13 +611,9 @@ export const CurrencyAmountInput = ({
   currencySymbol,
   endContent,
   placeholder = "0.00",
-}:{
-  value: number;
-  onValueChange: (value: number | undefined) => void;
-  currencySymbol: string;
-  endContent: ReactNode;
-  placeholder?: string;
-}) => {
+  isInvalid,
+  errorMessage
+}:NumberInputProps&{currencySymbol: string, onValueChange: (value: number | undefined) => void;}) => {
   return (
     <NumberInput
       variant="bordered"
@@ -651,6 +638,8 @@ export const CurrencyAmountInput = ({
         </span>
       }
       endContent={endContent}
+      isInvalid={isInvalid}
+      errorMessage={errorMessage}
     />
   );
 };

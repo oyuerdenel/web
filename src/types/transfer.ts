@@ -61,25 +61,77 @@ export const TicketFormSchema = (availableBalance?: number) =>
   });
 
 export type TicketFormData = z.infer<ReturnType<typeof TicketFormSchema>>;
-
-export const DbsFormSchema = (availableBalance?: number) =>
+export const DbsFormBaseSchema = (availableBalance?: number) =>
   z.object({
-    account: z.string().min(1),
+    fromAccount: z
+      .custom<Account>()
+      .refine(Boolean, { message: "Илгээгчийн данс сонгоно уу" }),
+
     balance:
       availableBalance !== undefined
-        ? z.number().refine((val) => val <= availableBalance)
+        ? z.number().refine(val => val <= availableBalance, {
+            message: "Үлдэгдэл хүрэлцэхгүй",
+          })
         : z.number(),
+
+    fromAmount: z.number().gt(0),
     recipientAmount: z.number().gt(0),
-    recipientCurrCode:z.string().regex(/^[A-Z]{3}$/),
+
+    recipientCurrCode: z.string().regex(/^[A-Z]{3}$/),
     country: z.string().regex(/^[A-Z]{2}$/),
+
     swift: z.string().regex(/^[A-Za-z0-9]{8,11}$/),
     recipientAccountNumber: z.string().regex(/^[a-zA-Z0-9]{1,34}$/),
-    recipientAccountName: z.string().regex(/^[A-Za-z0-9\/\-\?\:\(\)\.\,\'\+\ ]{1,35}$/),
-    recipientAddress: z.string(),
+    recipientAccountName: z.string().regex(
+      /^[A-Za-z0-9\/\-\?\:\(\)\.\,\'\+\ ]{1,35}$/
+    ),
+    recipientAddress: z.string().min(1),
     recipientType: z.string(),
+
     beneBankRoutingCd: z.string().optional(),
-    description: z.string(),
+    purposeCode: z.string().optional(),
+    description: z.string().min(1),
   });
+export const DbsFormSchema = (availableBalance?: number) =>
+  DbsFormBaseSchema(availableBalance).superRefine((data, ctx) => {
+    if (data.fromAmount > data.balance) {
+      ctx.addIssue({
+        path: ["fromAmount"],
+        code: z.ZodIssueCode.custom,
+        message: "Үлдэгдэл хүрэлцэхгүй",
+      });
+    }
+
+    if (data.recipientCurrCode === "EUR" && data.country === "GB") {
+      if (!data.beneBankRoutingCd || !/^\d{6}$/.test(data.beneBankRoutingCd)) {
+        ctx.addIssue({
+          path: ["beneBankRoutingCd"],
+          code: z.ZodIssueCode.custom,
+          message: "invalid-sortcode",
+        });
+      }
+    }
+
+    if (data.recipientCurrCode === "USD" && data.country === "US") {
+      if (!data.beneBankRoutingCd || !/^\d{9}$/.test(data.beneBankRoutingCd)) {
+        ctx.addIssue({
+          path: ["beneBankRoutingCd"],
+          code: z.ZodIssueCode.custom,
+          message: "invalid-routing",
+        });
+      }
+    }
+    if (data.recipientCurrCode === "CNY" && data.country === "CN") {
+      if (!data.purposeCode) {
+        ctx.addIssue({
+          path: ["purposeCode"],
+          code: z.ZodIssueCode.custom,
+          message: "invalid-purposeCode",
+        });
+      }
+    }
+  });
+
 
 export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
 
