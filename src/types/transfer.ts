@@ -67,12 +67,12 @@ export const DbsFormBaseSchema = (availableBalance?: number) =>
       .custom<Account>()
       .refine(Boolean, { message: "Илгээгчийн данс сонгоно уу" }),
 
-    balance:
-      availableBalance !== undefined
-        ? z.number().refine(val => val <= availableBalance, {
-            message: "Үлдэгдэл хүрэлцэхгүй",
-          })
-        : z.number(),
+    // balance:
+    //   availableBalance !== undefined
+    //     ? z.number().refine(val => val <= availableBalance, {
+    //         message: "Үлдэгдэл хүрэлцэхгүй",
+    //       })
+    //     : z.number(),
 
     fromAmount: z.number().gt(0),
     recipientAmount: z.number().gt(0),
@@ -94,14 +94,6 @@ export const DbsFormBaseSchema = (availableBalance?: number) =>
   });
 export const DbsFormSchema = (availableBalance?: number) =>
   DbsFormBaseSchema(availableBalance).superRefine((data, ctx) => {
-    if (data.fromAmount > data.balance) {
-      ctx.addIssue({
-        path: ["fromAmount"],
-        code: z.ZodIssueCode.custom,
-        message: "Үлдэгдэл хүрэлцэхгүй",
-      });
-    }
-
     if (data.recipientCurrCode === "EUR" && data.country === "GB") {
       if (!data.beneBankRoutingCd || !/^\d{6}$/.test(data.beneBankRoutingCd)) {
         ctx.addIssue({

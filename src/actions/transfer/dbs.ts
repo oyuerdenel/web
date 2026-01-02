@@ -2,9 +2,10 @@
 import { authOptions } from "@/app/auth.config"
 import { APIS, callApi } from "@/lib/data/api.server"
 import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse, SendCodeResponse } from "@/lib/data/types"
-import { dataResponse, errorResponse } from "@/lib/utils"
+import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
 import { getServerSession } from "next-auth"
+import { VALID_LOADERS } from "next/dist/shared/lib/image-config"
 
 export const fetchDbsAllRates = async () =>{
     try {
@@ -71,7 +72,6 @@ export const requestDbs = async ( body: DbsRequest ) => {
 }
 
 export const requestConfirmation = async () => {
-    console.log()
     const session = await getServerSession(authOptions);
     try {
         const resp = await callApi(APIS.REQUEST_2FA, {
@@ -79,8 +79,24 @@ export const requestConfirmation = async () => {
             v_method : "PHONE",
             v_value : session?.user.mobile
         }) as ApiResponse<SendCodeResponse>
-        console.log(resp)
         return dataResponse(resp)
+    }
+    catch(e){
+        return errorResponse(e)
+    }
+}
+
+export const verifyConfirmation = async (v_id : string, v_code : string) => {
+    console.log("csallinf verify",v_id,v_code)
+    try {
+        const resp = await callApi(APIS.VERIFY_CODE, {
+            v_id : v_code,
+            v_code : v_id
+        })
+        console.log("resp",resp)
+        if(resp?.data?.verified) {
+            return dataResponse({ message: resp.message });
+        }
     }
     catch(e){
         return errorResponse(e)

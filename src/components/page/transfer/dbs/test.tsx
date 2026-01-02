@@ -3,7 +3,7 @@ import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react";
 import { z, ZodIssue } from "zod";
-import { DbsFormData, DbsFormSchema } from "@/types/transfer";
+import { DbsFormBaseSchema, DbsFormData, DbsFormSchema } from "@/types/transfer";
 export default function Test(){
     const t = useTranslations("transfer");
     const [availBalance, setAvailBalance] = useState(0);
@@ -63,8 +63,10 @@ function removeError(
   prevErrors: ZodIssue[] | undefined,
   availableBalance?: number
 ): ZodIssue[] | undefined {
+  const baseSchema = DbsFormBaseSchema(availableBalance);
+
   const fieldSchema = z.object({
-    [name]: DbsFormSchema(availableBalance).shape[name],
+    [name]: baseSchema.shape[name],
   });
 
   const result = fieldSchema.safeParse({ [name]: value });

@@ -16,11 +16,12 @@ import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import CurrencySelecter from "@/components/atom/currency-selecter";
 import NumberInput from "@/components/atom/number-input";
 import { WeekNumberClickEventHandler } from "react-day-picker";
-import { fetchDbsAllRates, fetchDbsCurrList, requestConfirmation, requestDbs, requestDbsPurpose, requestDbsQuote } from "@/actions/transfer/dbs";
+import { fetchDbsAllRates, fetchDbsCurrList, requestConfirmation, requestDbs, requestDbsPurpose, requestDbsQuote, verifyConfirmation } from "@/actions/transfer/dbs";
 import { requestDbsCountry } from "@/actions/transfer/dbs";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
-import { error } from "console";
+import ConfirmDetail from "./confirm-detail";
+import ConfirmOtpModal from "./confirm-otp";
 type RecipientType = "corporate" | "Individual";
 export default function DBS(){
     const t = useTranslations("transfer");
@@ -78,6 +79,9 @@ export default function DBS(){
     const [loadingQuote, setLoadingQuote] = useState(false);
     const [errorMessage, setErrorMessage] = useState("" as string);
     const [errorMessageQuote, setErrorMessageQuote] = useState("" as string);
+    const [errorFormResponse, setErrorFormResponse] = useState("");
+    const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
+    const [sending, setSending] = useState(false)
 
     const handleSelectionAccount = (accts: any) => {
         setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
@@ -99,11 +103,10 @@ export default function DBS(){
         //     const response = processResponse(rsp);
         //     console.log(response)
         // })
-        console.log("")
 
         const parse = DbsFormSchema(availBalance).safeParse({
             fromAmount:senderAmount,
-            balance: senderAmount,
+            // balance: senderAmount,
             recipientAmount,
             fromAccount,
             recipientCurrCode,
@@ -122,39 +125,41 @@ export default function DBS(){
             console.log("error",errors)
         }
         else {
-           const body = {
-                acntCode : fromAccount,
-                remitAmt : recipientAmount.toString(),
-                remitCcy : recipientCurrCode,
-                beneBankCd : swift,
-                beneBankCtry : recipientCountry?.COUNTRY_ISO2,
-                beneAcctNo : recipientAccountNumber,
-                beneAcctName : recipientAccountName,
-                beneAdr : recipientAddress,
-                beneTp : recipientType,
-                beneNationality : "MN",
-                beneResSts : "",
-                beneDOB : "",
-                beneRel : "",
-                beneGender : "",
-                beneMsisdn : "",
-                beneAcctTp : "",
-                benePrxyVal : "",
-                beneDistISO : "",
-                beneBankRoutingCd : recipientBankCode,
-                txnType : "",
-                paymentDetails : description,
-                pymtPurposeCode : "",
-            } as DbsRequest
-            requestDbs(body).then((rsp)=>{
-                const response = processResponse(rsp);
-                if(response.status==="false"){
-                }
-                if(response.status==="true"){
-                }
-            })
+            setIsOpenConfirmModal(true)
         }
-
+    }
+    const request = () => {
+        const body = {
+            acntCode : fromAccount,
+            remitAmt : recipientAmount.toString(),
+            remitCcy : recipientCurrCode,
+            beneBankCd : swift,
+            beneBankCtry : recipientCountry?.COUNTRY_ISO2,
+            beneAcctNo : recipientAccountNumber,
+            beneAcctName : recipientAccountName,
+            beneAdr : recipientAddress,
+            beneTp : recipientType,
+            beneNationality : "MN",
+            beneResSts : "",
+            beneDOB : "",
+            beneRel : "",
+            beneGender : "",
+            beneMsisdn : "",
+            beneAcctTp : "",
+            benePrxyVal : "",
+            beneDistISO : "",
+            beneBankRoutingCd : recipientBankCode,
+            txnType : "",
+            paymentDetails : description,
+            pymtPurposeCode : "",
+        } as DbsRequest
+        requestDbs(body).then((rsp)=>{
+            const response = processResponse(rsp);
+            if(response.status==="false"){
+            }
+            if(response.status==="true"){
+            }
+        })
     }
     useEffect(() => {
         fetchDbsCurrList().then((rsp) => {
@@ -238,6 +243,13 @@ export default function DBS(){
         //     const response = processResponse(rsp) as DbsPurposeCodeResponse;
         //     console.log("response",response)
         // })
+    }
+    const handleConfirmModalClose = () => {
+        setIsOpenConfirmModal(false);
+    }
+    const handleConfirmModal = (otp: string, v_id: number) => {
+        verifyConfirmation(otp,v_id.toString())
+        setSending(false);
     }
     return (
         <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
@@ -552,6 +564,26 @@ export default function DBS(){
                     >
                     {t("transfer")}
                 </SubmitButton>
+                <ConfirmOtpModal
+                    onClose={handleConfirmModalClose}
+                    onSubmit={handleConfirmModal}
+                    isOpen={isOpenConfirmModal}
+                    sending={sending}
+                    >
+                    <ConfirmDetail
+                        from_acc={'jsf'}
+                        to_curr={'jsf'}
+                        to_amount={'jsf'}
+                        country={'jsf'}
+                        address={'jsf'}
+                        description={'jsf'}
+                    />
+                    {
+                        errorFormResponse && (
+                        <span>{errorFormResponse}</span>
+                        )
+                    }
+                </ConfirmOtpModal>
             </div>
         </div>
     )
