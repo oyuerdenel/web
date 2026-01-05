@@ -127,6 +127,21 @@ export const DbsFormSchema = (availableBalance?: number) =>
 
 export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
 
+export const QuoteSchema = z
+  .object({
+    recipientCurrCode: z.string().min(1),
+    fromAmount: z.number(),
+    recipientAmount: z.number(),
+  })
+  .refine(
+    (data) => !(data.fromAmount === 0 && data.recipientAmount === 0),
+    {
+      message: "Илгээх эсвэл хүлээн авах дүнг оруулна уу",
+      path: ["recipientAmount"],
+    }
+)
+
+
 export const SwiftFormSchema = z.object({
   formData: z.object({
     senderAccount: z.string().trim().min(1, "Required"),

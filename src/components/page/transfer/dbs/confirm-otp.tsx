@@ -25,7 +25,7 @@ import { SendCodeResponse } from "@/lib/data/types";
 
 export default function ConfirmOtpModal({
   onClose = () => { },
-  onSubmit = (otp: string, v_id: number) => { },
+  onSubmit = (otp: string, v_id: string) => { },
   onSuccess = (message, transId) => { },
   children = null,
   sending = false,
@@ -41,15 +41,13 @@ export default function ConfirmOtpModal({
   header?: ReactNode;
   onSuccess?: (message: string, transId?: number) => void;
   sending?: boolean;
-  onSubmit?: (otp: string, v_id: number) => void;
+  onSubmit?: (otp: string, v_id: string) => void;
 }) {
   const t = useTranslations("transfer");
-  const [cookies] = useCookies(["isCorporate", "roles"]);
 
   const [errorMessage, setErrorMessage] = useState("" as string | undefined);
   const [otp, setOtp] = useState("");
-  const [v_id, setVId] = useState(0)
-  const [password, setPassword] = useState("");
+  const [v_id, setVId] = useState("")
   const [otpMessage, setOtpMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -60,13 +58,13 @@ export default function ConfirmOtpModal({
         .then((rsp) => {
           return Promise.resolve(processResponse(rsp));
         })
-        .then((resp: { message: string, data : SendCodeResponse }) => {
-            console.log("resp",resp.data.v_id)
-            setVId(resp.data.v_id)
+        .then((resp: { message: string, vId : string }) => {
+            setVId(resp.vId)
             setOtpMessage(resp.message);
         })
         .catch((e) => {
           setOtpMessage("");
+          setVId("")
           if (e instanceof Error) {
             setErrorMessage(e.message);
             toast.error(e.message);
@@ -87,7 +85,7 @@ export default function ConfirmOtpModal({
   const reset = () => {
     setOtpMessage("");
     setOtp("");
-    setPassword("");
+    setVId("");
     setLoading(false);
     setErrorMessage("");
   }
@@ -112,7 +110,6 @@ export default function ConfirmOtpModal({
       <ModalContent className="bg-background">
         <ModalHeader>{header}</ModalHeader>
         <ModalBody>
-          {children}
           <Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
             {loading && <Spinner />}
@@ -126,8 +123,8 @@ export default function ConfirmOtpModal({
           {!!errorMessage && (
             <span className="text-warning">{errorMessage}</span>
           )}
+          {children}
         </ModalBody>
-        {otp}{v_id}
         <ModalFooter>
           <Button
             isDisabled={loading}
@@ -138,7 +135,7 @@ export default function ConfirmOtpModal({
             {t("change")}
           </Button>
           <SubmitButton
-            isDisabled={loading || sending || (!v_id && !otp)}
+            // isDisabled={loading || sending || (!v_id && !otp)}
             onPress={handleSubmit}
             color="primary"
             endContent={<HiOutlineArrowRight className="text-[1.5em]" />}

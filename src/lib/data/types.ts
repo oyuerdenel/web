@@ -675,5 +675,5 @@ export type DbsResponseBody = {
 }
 export type SendCodeResponse = {
   access_token:string,
-  v_id:number
+  v_id:string
 }

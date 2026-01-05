@@ -79,24 +79,23 @@ export const requestConfirmation = async () => {
             v_method : "PHONE",
             v_value : session?.user.mobile
         }) as ApiResponse<SendCodeResponse>
-        return dataResponse(resp)
+        return dataResponse({message:resp.message,vId:resp.data.v_id})
     }
     catch(e){
         return errorResponse(e)
     }
 }
 
-export const verifyConfirmation = async (v_id : string, v_code : string) => {
-    console.log("csallinf verify",v_id,v_code)
+export const verifyConfirmation = async ( v_code : string, v_id : string) => {
+    console.log("v",v_code,v_id)
     try {
         const resp = await callApi(APIS.VERIFY_CODE, {
-            v_id : v_code,
-            v_code : v_id
+            v_id : v_id,
+            v_code : v_code
         })
-        console.log("resp",resp)
-        if(resp?.data?.verified) {
-            return dataResponse({ message: resp.message });
-        }
+        console.log('resp.message',resp.message)
+        console.log("resp.data.verified",resp.data.verified)
+        return dataResponse({message:resp.message, verify: resp.data.verified as boolean})
     }
     catch(e){
         return errorResponse(e)

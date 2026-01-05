@@ -4,10 +4,10 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl"
 import Separator from "@/components/atom/separator";
-import { ReactNode, useEffect, useMemo, useState } from "react";
-import { Account, DbsAllRatesResponse, DbsCountry, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteResponse, DbsRequest, DbsResponse, ExchangeRate } from "@/lib/data/types";
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { Account, DbsAllRatesResponse, DbsCountry, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteResponse, DbsRequest, DbsResponse, DbsResponseResponse, ExchangeRate } from "@/lib/data/types";
 import { z } from "zod";
-import { DbsFormBaseSchema, DbsFormData, DbsFormSchema } from "@/types/transfer";
+import { DbsFormBaseSchema, DbsFormData, DbsFormSchema, QuoteSchema } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
 import { NumberInputProps, Radio, RadioGroup, SelectedItemProps, SelectItem, SelectSection, SharedSelection } from "@heroui/react";
@@ -22,6 +22,7 @@ import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 import ConfirmDetail from "./confirm-detail";
 import ConfirmOtpModal from "./confirm-otp";
+import { BogdResponse } from "@/types";
 type RecipientType = "corporate" | "Individual";
 export default function DBS(){
     const t = useTranslations("transfer");
@@ -35,18 +36,7 @@ export default function DBS(){
         HKD:"HK$",
         JPY:"¥"
     }
-
-
     const [currencies, setCurrencies] = useState<DbsCurrListResponse>([]);
-    // const uniqueByCCY = Array.from(
-    //     data.reduce((map, item) => {
-    //         if (!map.has(item.CCY)) {
-    //         map.set(item.CCY, item);
-    //         }
-    //         return map;
-    //     }, new Map<string, typeof data[0]>())
-    //     .values()
-    // );
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
@@ -58,44 +48,59 @@ export default function DBS(){
     //receiver variables
     const [recipientCurrCode, setRecipientCurrCode] = useState("" as string);
     const [recipientAmount, setRecipientAmount] = useState(0)
+    const [selectedCountry, setSelectedCountry] = useState("" as string);
     const [recipientCountry, setRecipientCountry] = useState(undefined as DbsCountry | undefined);
-
     const [swift, setSwift] = useState("" as string);
     const [recipientAccountNumber, setRecipientAccountNumber] = useState("" as string);
     const [recipientAccountName, setRecipientAccountName] = useState("" as string);
     const [recipientAddress, setRecipientAddress] = useState("" as string);
     const [recipientBankCode, setRecipientBankCode] = useState("" as string);
     const [recipientType, setRecipientType] = useState<RecipientType>("Individual");
-    const [selectedCode, setSelectedCode] = useState("" as string);
+    const [purposeCode, setPurposeCode] = useState("" as string);
     const [description, setDescription] = useState("" as string);
 
     const [dbsCountryResponse, setDbsCountryResponse] = useState<DbsCountryResponse>([]);
-    const [selectedCountry, setSelectedCountry] = useState("" as string);
-    const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
     const [dbsPurposeCodeResponse, setDbsPurposeCodeResponse] = useState<DbsPurposeCodeResponse>([]);
-    const [selectedDetail, setSelectedDetail] = useState("" as string);
 
     const [lastChanged, setLastChanged] = useState("" as string);
-    const [loadingQuote, setLoadingQuote] = useState(false);
+
+
+    //loading states
+    const [isQuoteLoading, setIsQuoteLoading] = useState(false);
+    const [isCurrencyListLoading, setIsCurrencyListLoading] = useState(false);
+
+
+    const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
     const [errorMessage, setErrorMessage] = useState("" as string);
     const [errorMessageQuote, setErrorMessageQuote] = useState("" as string);
     const [errorFormResponse, setErrorFormResponse] = useState("");
     const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
     const [sending, setSending] = useState(false)
+    const [success,setSuccess] = useState(false)
+    const prevCode = useRef<string | null>(null);
 
+    const reset = () => {
+        setFromAccount("");
+        setFromCurrCode("");
+        setSenderAmount(0);
+    };
     const handleSelectionAccount = (accts: any) => {
         setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
         if (accts.length > 0) {
-          setSelectedAcct(accts[0]);
-          setFromAccount(accts[0].account_iban);
-          setFromCurrCode(accts[0].currency);
-          setAvailBalance(accts[0].avail_balance);
-          setErrors(prev => removeError("fromAmount", senderAmount, prev, accts[0].avail_balance));
+            setSelectedAcct(accts[0]);
+            setFromAccount(accts[0].account_iban);
+            setFromCurrCode(accts[0].currency);
+            // if(fromCurrCode !== accts[0].currency) {
+            //     setSenderAmount(0);
+            // }
+            setAvailBalance(accts[0].avail_balance);
+            setErrors(prev => removeError("fromAmount", senderAmount, prev, accts[0].avail_balance));
         }
         else {
           setSelectedAcct(undefined);
           setFromAccount("");
           setFromCurrCode("");
+          setSenderAmount(0)
         }
     }
     const handleOnPress = () => {
@@ -117,7 +122,7 @@ export default function DBS(){
             recipientAddress,
             recipientType,
             beneBankRoutingCd: recipientBankCode,
-            purposeCode : selectedCode,
+            purposeCode,
             description
         });
         if (!parse.success) {
@@ -175,34 +180,58 @@ export default function DBS(){
         if (value instanceof Set) {
             const temp_currency = Array.from(value)[0];
             setRecipientCurrCode(temp_currency as string);
+            setErrors(prevErrors => removeError("recipientCurrCode", temp_currency, prevErrors));
             setRecipientAmount(0);
-            setSelectedCountry("")
         }
     };
+    useEffect(() => {
+        if (!recipientCurrCode) return;
+        if (recipientCurrCode === prevCode.current) return;
+
+        prevCode.current = recipientCurrCode;
+        setIsCurrencyListLoading(true);
+        requestDbsCountry({ CCY: recipientCurrCode })
+            .then((rsp) => {
+            const response = processResponse(rsp) as DbsCountryResponse;
+            setDbsCountryResponse(response);
+            })
+            .catch((e) => toast.error(e.message))
+            .finally(()=>{setIsCurrencyListLoading(false)})
+    }, [recipientCurrCode]);
     const calculate = () => {
         setErrorMessage("")
         console.log(recipientCurrCode, fromCurrCode, senderAmount, recipientAmount, lastChanged);
-        if (!fromCurrCode){
-            setErrorMessage("Илгээх дансийг сонгоно уу");
+        const result = QuoteSchema.safeParse({
+            recipientCurrCode,
+            fromAmount: senderAmount,
+            recipientAmount
+        });
+        if (!result.success) {
+            setErrors(result.error.errors as ZodError[]);
+            console.log(result.error.errors  as ZodError[])
             return;
         }
-        if (!recipientCurrCode) {
-            setErrorMessage("Хүлээн авагчийн валютыг сонгоно уу");
+        if (!fromCurrCode){
+            setErrorMessage("Илгээх дансийг сонгоно уу");
             return;
         }
         if (senderAmount === 0 && recipientAmount === 0) {
             setErrorMessage("Илгээх эсвэл хүлээн авах дүнг оруулна уу");
             return;
         }
-        setLoadingQuote(true);
+        setIsQuoteLoading(true);
 
         let sendAmount = senderAmount;
         let receiveAmount = recipientAmount;
 
         if (lastChanged === "send") {
-            receiveAmount = 0;
+            if(sendAmount!==0){
+                receiveAmount = 0;
+            }
         } else if (lastChanged === "receive") {
-            sendAmount = 0;
+            if(receiveAmount!==0){
+                sendAmount = 0
+            }
         }
 
         const body = {
@@ -219,38 +248,93 @@ export default function DBS(){
                 }
                 if (receiveAmount === 0) {
                     setRecipientAmount(response.txnAmount);
+                    setErrors(prevErrors => removeError("recipientAmount", response.txnAmount, prevErrors));
                 } else if (sendAmount === 0) {
                     setSenderAmount(response.txnAmount);
-
+                    setErrors(prevErrors => removeError("fromAmount", response.txnAmount, prevErrors));
                     if (response.txnAmount > availBalance) {
                         setErrorMessageQuote("uldegdel hurehgui bna");
                     }
                 }
-                return requestDbsCountry({ CCY: recipientCurrCode }); // promise butsaana.
-            })
-            .then((rsp) => {
-                const response = processResponse(rsp) as DbsCountryResponse;
-                setDbsCountryResponse(response);
             })
             .catch((e) => {
                 toast.error(e.message)
             })
-            .finally(() => setLoadingQuote(false));
+            .finally(() => setIsQuoteLoading(false));
     };
-    const handlePurpose = () => {
-
-        // requestDbsPurpose().then((rsp) => {
-        //     const response = processResponse(rsp) as DbsPurposeCodeResponse;
-        //     console.log("response",response)
-        // })
-    }
     const handleConfirmModalClose = () => {
         setIsOpenConfirmModal(false);
     }
-    const handleConfirmModal = (otp: string, v_id: number) => {
-        verifyConfirmation(otp,v_id.toString())
-        setSending(false);
+    const handleConfirmModal = (v_code: string, v_id: string) => {
+        console.log("v_code",v_code,v_id)
+        setSending(true);
+        verifyConfirmation(v_code,v_id).then((rsp)=>{
+            const resp = processResponse(rsp)
+            console.log("resp.verify",resp.verify)
+            if(resp.verify){
+                const body = {
+                    acntCode : fromAccount,
+                    remitAmt : recipientAmount.toString(),
+                    remitCcy : recipientCurrCode,
+                    beneBankCd : swift,
+                    beneBankCtry : recipientCountry?.COUNTRY_ISO2,
+                    beneAcctNo : recipientAccountNumber,
+                    beneAcctName : recipientAccountName,
+                    beneAdr : recipientAddress,
+                    beneTp : recipientType,
+                    beneNationality : "MN",
+                    beneResSts : "",
+                    beneDOB : "",
+                    beneRel : "",
+                    beneGender : "",
+                    beneMsisdn : "",
+                    beneAcctTp : "",
+                    benePrxyVal : "",
+                    beneDistISO : "",
+                    beneBankRoutingCd : recipientBankCode,
+                    txnType : "",
+                    paymentDetails : description,
+                    pymtPurposeCode : "",
+                } as DbsRequest
+                    (
+                    requestDbs(body).then(
+                        (rsp=>{
+                            const resp = processResponse(rsp)
+                            if(resp.status==="true"){
+                                setIsOpenConfirmModal(false);
+                                setSuccess(true);
+                                // setIsOpenResultModal(true);
+                                reset();
+                            }
+                            else{
+                                setErrorFormResponse(resp.message)
+                            }
+                        })
+                    )).catch((e) => {
+                    if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+                    setErrors(e.data);
+                    setIsOpenConfirmModal(false);
+                    toast.error(t("validation-error-message"));
+                    }
+                    else if (e instanceof Error) {
+                    setErrorFormResponse(e.message);
+                    toast.error(e.message);
+                    } else if (!!e) {
+                    setErrorFormResponse(e as string);
+                    toast.error(e as string);
+                    }
+                })
+                .finally(() => {
+                    setSending(false);
+                });
+            }
+            else{
+                setErrorFormResponse(resp.message);
+            }
+        })
     }
+    const amountError = getError("amount", errors)?.message;
+
     return (
         <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
             <div className="grid grid-cols-6 gap-4 items-start">
@@ -291,7 +375,7 @@ export default function DBS(){
                     />
                 </div>
                 <Separator className="my-xs col-span-6"/>
-                <div className="col-span-6 flex items-start justify-center gap-4">
+                <div className="col-span-6 flex items-start justify-center gap-4 items-stretch">
                     <div className="flex-1">
                         <CurrencyAmountInput
                             value={senderAmount}
@@ -317,7 +401,7 @@ export default function DBS(){
                     <div className="flex-1">
                         <CurrencyAmountInput
                             value={recipientAmount}
-                            onValueChange={(value) => { setRecipientAmount(value ?? 0); setLastChanged("receive")}}
+                            onValueChange={(value) => { setRecipientAmount(value ?? 0); setLastChanged("receive"); setErrors(prevErrors => removeError("recipientAmount", value, prevErrors))}}
                             currencySymbol={currencySymbol[recipientCurrCode] || ""}
                             endContent={
                                 <CurrencySelecter
@@ -336,23 +420,28 @@ export default function DBS(){
                                     }}
                                     label=""
                                     name="toCurrCode"
-
                                 />
                             }
-                            isInvalid={!!getError("recipientAmount", errors)}
+                            isInvalid={!!getError("recipientAmount", errors)|| !!getError("recipientCurrCode", errors)}
                             errorMessage={
-                                getError("recipientAmount", errors) ? t("greater-than-0-amount") : undefined
+                                getError("recipientAmount", errors) ?
+                                getError("recipientAmount", errors)?.message || t("greater-than-0-amount")
+                                : "curr error"
                             }
                         />
                     </div>
                     <SubmitButton
+                        className="min-w-[8rem]"
                         color="primary"
                         onPress={calculate}
-                        isLoading={loadingQuote}
+                        isLoading={isQuoteLoading}
                     >
                         Тооцоолох
                     </SubmitButton>
                 </div>
+                {amountError && (
+  <p className="text-danger text-sm">{amountError}</p>
+)}
                 <div className="col-span-6 text-end">
                     {errorMessage}
                 </div>
@@ -361,6 +450,7 @@ export default function DBS(){
                     <TitleSection>{t("receiver")}</TitleSection>
                 </div>
                 <Select
+                    isLoading={isCurrencyListLoading}
                     className="col-span-3"
                     isRequired
                     aria-label="Хүлээн авах улс"
@@ -494,11 +584,10 @@ export default function DBS(){
                 <Select
                     className="col-span-3"
                     label="Шилжүүлгийн төрөл"
-                    selectedKeys={selectedCode ? new Set([selectedCode]) : new Set()}
+                    selectedKeys={purposeCode ? new Set([purposeCode]) : new Set()}
                     onSelectionChange={(keys) => {
                         const code = [...keys][0] as string;
-                        setSelectedCode(code);
-                        setSelectedDetail("");
+                        setPurposeCode(code);
                     }}
                     isInvalid={!!getError("purposeCode", errors)}
                     errorMessage={getError("purposeCode", errors)? t_dbs(getError("purposeCode", errors)?.message ): undefined}
@@ -559,9 +648,10 @@ export default function DBS(){
                     </RadioGroup>
                 </div>
                 <SubmitButton
+                    className="col-span-6"
                     color="primary"
                     onPress={handleOnPress}
-                    >
+                >
                     {t("transfer")}
                 </SubmitButton>
                 <ConfirmOtpModal
@@ -569,7 +659,7 @@ export default function DBS(){
                     onSubmit={handleConfirmModal}
                     isOpen={isOpenConfirmModal}
                     sending={sending}
-                    >
+                >
                     <ConfirmDetail
                         from_acc={'jsf'}
                         to_curr={'jsf'}
@@ -580,9 +670,10 @@ export default function DBS(){
                     />
                     {
                         errorFormResponse && (
-                        <span>{errorFormResponse}</span>
+                            <span className="text-warning">{errorFormResponse}</span>
                         )
                     }
+
                 </ConfirmOtpModal>
             </div>
         </div>
