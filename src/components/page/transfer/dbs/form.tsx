@@ -224,7 +224,6 @@ export default function DBS() {
     });
     if (!result.success) {
       setErrors(result.error.errors as ZodError[]);
-      console.log("result:", result.error.errors);
       return;
     }
     setIsQuoteLoading(true);

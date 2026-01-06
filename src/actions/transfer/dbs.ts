@@ -2,10 +2,9 @@
 import { authOptions } from "@/app/auth.config"
 import { APIS, callApi } from "@/lib/data/api.server"
 import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse, SendCodeResponse } from "@/lib/data/types"
-import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
+import { dataResponse, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
 import { getServerSession } from "next-auth"
-import { VALID_LOADERS } from "next/dist/shared/lib/image-config"
 
 export const fetchDbsAllRates = async () =>{
     try {
@@ -63,10 +62,8 @@ export const requestDbsPurpose = async () => {
 }
 
 export const requestDbs = async ( body: DbsRequest ) => {
-    console.log("body:",body)
     try {
         const resp = await callApi(APIS.DBS, body) as ApiResponse<DbsResponse>
-        console.log("resp:",resp)
         return dataResponse(resp)
     } catch (e) {
         return errorResponse(e)
@@ -89,14 +86,11 @@ export const requestConfirmation = async () => {
 }
 
 export const verifyConfirmation = async ( v_code : string, v_id : string) => {
-    console.log("v",v_code,v_id)
     try {
         const resp = await callApi(APIS.VERIFY_CODE, {
             v_id : v_id,
             v_code : v_code
         })
-        console.log('resp.message',resp.message)
-        console.log("resp.data.verified",resp.data.verified)
         return dataResponse({message:resp.message, verify: resp.data.verified as boolean})
     }
     catch(e){

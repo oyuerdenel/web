@@ -272,7 +272,7 @@ export const postApi = async (
     body: data,
   };
 
-  console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
+  // console.debug("post.unencryptedData(", api.path, "): ", unencryptedData);
   /**
    * encrypt data for server External
    */
@@ -335,9 +335,9 @@ const doFetch = async (
   } catch (e) {
     // console.debug("fetch error");
     // console.debug("url:", HOST + api.path);
-    if (response) {
-      console.debug("response.text: ", await response.text());
-    }
+    // if (response) {
+    //   console.debug("response.text: ", await response.text());
+    // }
     if (!(typeof e === "string")) {
       e = new Error(e as string);
     }

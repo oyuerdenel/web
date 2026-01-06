@@ -36,7 +36,6 @@ export default async function AccountsList({ }) {
   const saving = accounts?.types?.find((type) => type.id == 30);
 
   const session = await getServerSession();
-  console.log("accessToken::::::::",session?.user.remoteAccessToken)
   const user = session?.user
   return (
     <div className="-m-sm sm:-m-md p-md w-full">
