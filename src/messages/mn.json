@@ -353,6 +353,7 @@
     "type": "Төрөл",
     "pay": "Төлөх",
     "validation-error-message": "Оруулсан мэдээлэлд алдаа байна. Засварлаад дахин илгээнэ үү.",
+    "resend":"Дахин илгээх",
     "ticket": {
       "ticket": "Хэлцэл",
       "success": "Таны хүсэлт амжилттай илгээгдлээ.",
@@ -386,10 +387,12 @@
       "invalid-address":"Хүлээн авагчийн хаягийг оруулна уу",
       "invalid-sort-code":"Их британи руу гүйлгээ хийх бол SORTCODE дугаар  заавал оруулна уу. /6 орон/",
       "invalid-routing-number":"USD-ээр USA руу гүйлгээ хийх бол ABA заавал оруулна уу. /9 орон/",
-      "invalid-purpose-code":"Хятал улс руу бол шилжүүлгийн төрлийг заавал оруулна уу.",
+      "invalid-purpose-сode":"Хятал улс руу бол шилжүүлгийн төрлийг заавал оруулна уу.",
       "required-fromAmount-toAmount":"Илгээх эсвэл хүлээн авах дүнг оруулна уу.",
       "greater-than-0-amount":"Тэгээс дээш дүн оруулна уу",
-      "required-recipient-currency":"Хүлээн авах валютыг оруулна уу"
+      "required-recipient-currency":"Хүлээн авах валютыг оруулна уу",
+      "individual":"Хувь хүн",
+      "corporate":"Байгууллага"
     }
   },
   "statement": {

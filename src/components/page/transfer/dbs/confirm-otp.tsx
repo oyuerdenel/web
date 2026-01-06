@@ -27,11 +27,13 @@ export default function ConfirmOtpModal({
   onClose = () => { },
   onSubmit = (otp: string, v_id: string) => { },
   onSuccess = (message, transId) => { },
+  onResend = () => {},
   children = null,
   sending = false,
   isOpen = false,
   header,
   amount = 0,
+  error = false,
   ...props
 }: {
   children?: ReactNode;
@@ -42,45 +44,51 @@ export default function ConfirmOtpModal({
   onSuccess?: (message: string, transId?: number) => void;
   sending?: boolean;
   onSubmit?: (otp: string, v_id: string) => void;
+  onResend?: () => void;
+  error: boolean;
 }) {
   const t = useTranslations("transfer");
 
-  const [errorMessage, setErrorMessage] = useState("" as string | undefined);
+  const [errorMessage, setErrorMessage] = useState("" as string);
   const [otp, setOtp] = useState("");
   const [v_id, setVId] = useState("")
   const [otpMessage, setOtpMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const OTP_DURATION = 600;
+  const OTP_DURATION = 60;
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [canResend, setCanResend] = useState(true);
   const sendCode = () => {
+    onResend();
+    setErrorMessage("")
     setLoading(true);
-    // requestConfirmation()
-    //   .then((rsp) => {
-    //     return Promise.resolve(processResponse(rsp));
-    //   })
-    //   .then((resp: { message: string, vId : string }) => {
-    //     setVId(resp.vId)
-    //     setOtpMessage(resp.message);
-    //     setTimeLeft(OTP_DURATION);
-    //     setCanResend(false);
-    //   })
-    //   .catch((e) => {
-    //     setOtpMessage("");
-    //     setVId("")
-    //     if (e instanceof Error) {
-    //       setErrorMessage(e.message);
-    //       toast.error(e.message);
-    //     } else if (!!e) {
-    //       setErrorMessage(e as string);
-    //       toast.error(e as string);
-    //     }
-    //   })
-    //   .finally(() => {
-    //     setLoading(false);
-    //   });
+    setOtp("");
+    setVId("");
+    requestConfirmation()
+      .then((rsp) => {
+        return Promise.resolve(processResponse(rsp));
+      })
+      .then((resp: { message: string, vId : string }) => {
+        setVId(resp.vId)
+        setOtpMessage(resp.message);
+        setTimeLeft(OTP_DURATION);
+        setCanResend(false);
+      })
+      .catch((e) => {
+        setOtpMessage("");
+        setVId("")
+        if (e instanceof Error) {
+          setErrorMessage(e.message);
+          toast.error(e.message);
+        } else if (!!e) {
+          setErrorMessage(e as string);
+          toast.error(e as string);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }
 
   useEffect(() => {
@@ -103,11 +111,9 @@ export default function ConfirmOtpModal({
       setCanResend(true);
       return;
     }
-
     const timer = setInterval(() => {
       setTimeLeft((prev) => prev - 1);
     }, 1000);
-
     return () => clearInterval(timer);
   }, [timeLeft]);
 
@@ -140,7 +146,7 @@ export default function ConfirmOtpModal({
         <ModalHeader>{header}</ModalHeader>
         <ModalBody>
           {children}
-          <Section>
+          {error&&<Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
             <div className="flex flex-row gap-md w-full justify-between mb-md">
               <TwoFactAuth value={otp} onChange={(val) => { setOtp(val); setErrorMessage("")}} classNames="!gap-md"/>
@@ -152,7 +158,7 @@ export default function ConfirmOtpModal({
                   isDisabled={!canResend || loading}
                   variant="light"
                 >
-                  {canResend ? "Дахин илгээх" : `Дахин илгээх (${formatTime(timeLeft)})`}
+                  {t("resend")} {!canResend && `(${formatTime(timeLeft)})`}
                 </Button>
               </div>
             </div>
@@ -160,7 +166,7 @@ export default function ConfirmOtpModal({
             {!loading && !!otpMessage && (
               <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
             )}
-          </Section>
+          </Section>}
           {!!errorMessage && (
             <span className="text-warning">{errorMessage}</span>
           )}
@@ -174,8 +180,8 @@ export default function ConfirmOtpModal({
           >
             {t("change")}
           </Button>
-          <SubmitButton
-            // isDisabled={loading || sending || (!v_id && !otp)}
+          { error && <SubmitButton
+            isDisabled={loading || sending || (!v_id && !otp)}
             onPress={handleSubmit}
             color="primary"
             endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
@@ -183,7 +189,7 @@ export default function ConfirmOtpModal({
             isLoading={loading || sending}
           >
             {t("confirm")}
-          </SubmitButton>
+          </SubmitButton>}
         </ModalFooter>
       </ModalContent>
     </Modal>

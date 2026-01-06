@@ -25,7 +25,7 @@ export default function ConfirmDetail({
     //optional
     toBankCode,
     toNationality,
-    toPurpose
+    toPurpose,
 }:{
     fromAcc: string;
     fromAmount: string;
@@ -107,20 +107,21 @@ export default function ConfirmDetail({
                         </CompactPanel>
                     }
                 </Section>
-            {!!toPurpose&&
-                <>
-                    <Separator />
-                    <Section>
-                        <SectionHeader>{t("transfer-info")}</SectionHeader>
-                        <CompactPanel>
-                            <Subtitle>{t("transfer-type")}</Subtitle>
-                            <Title>
-                                {toPurpose}
-                            </Title>
-                        </CompactPanel>
-                    </Section>
-                </>
-            }
+                {!!toPurpose&&
+                    <>
+                        <Separator />
+                        <Section>
+                            <SectionHeader>{t("transfer-info")}</SectionHeader>
+                            <CompactPanel>
+                                <Subtitle>{t("transfer-type")}</Subtitle>
+                                <Title>
+                                    {toPurpose}
+                                </Title>
+                            </CompactPanel>
+                        </Section>
+                    </>
+                }
+
         </div>
     )
 }
