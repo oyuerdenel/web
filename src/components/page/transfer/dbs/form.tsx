@@ -40,26 +40,30 @@ export default function DBS(){
 
     //sender variables
     const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-    const [fromAccount, setFromAccount] = useState("" as string);
-    const [fromCurrCode, setFromCurrCode] = useState("" as string);
-    const [senderAmount, setSenderAmount] = useState(0)
+    const [fromAccount, setFromAccount] = useState("MN470038009099984804" as string);
+    const [fromCurrCode, setFromCurrCode] = useState("MNT" as string);
+    const [fromAmount, setFromAmount] = useState(0)
+
     const [availBalance, setAvailBalance] = useState(0);
 
     //receiver variables
-    const [recipientCurrCode, setRecipientCurrCode] = useState("" as string);
-    const [recipientAmount, setRecipientAmount] = useState(0)
-    const [selectedCountry, setSelectedCountry] = useState("" as string);
-    const [recipientCountry, setRecipientCountry] = useState(undefined as DbsCountry | undefined);
-    const [swift, setSwift] = useState("" as string);
-    const [recipientAccountNumber, setRecipientAccountNumber] = useState("" as string);
-    const [recipientAccountName, setRecipientAccountName] = useState("" as string);
-    const [recipientAddress, setRecipientAddress] = useState("" as string);
-    const [recipientBankCode, setRecipientBankCode] = useState("" as string);
-    const [recipientType, setRecipientType] = useState<RecipientType>("Individual");
+    const [toCurrCode, setToCurrCode] = useState("EUR" as string);
+    const [toAmount, setToAmount] = useState(77.24)
+
+    const [selectedCountry, setSelectedCountry] = useState("BE" as string);
+    const [country, setCountry] = useState<DbsCountry>();
+
+    const [swift, setSwift] = useState("KREDBEBBXXX" as string);
+    const [toAccountNumber, setToAccountNumber] = useState("BE28735063819520" as string);
+    const [toAccountName, setToAccountName] = useState("Bold Luvsanvandan" as string);
+    const [address, setAddress] = useState("Ave. Besme 18, Brussels" as string);
+    const [toBankRoutingCode, setRecipientBankCode] = useState("" as string);
+    const [toType, setToType] = useState<RecipientType>("Individual");
     const [purposeCode, setPurposeCode] = useState("" as string);
-    const [description, setDescription] = useState("" as string);
+    const [description, setDescription] = useState("3" as string);
 
     const [dbsCountryResponse, setDbsCountryResponse] = useState<DbsCountryResponse>([]);
+
     const [dbsPurposeCodeResponse, setDbsPurposeCodeResponse] = useState<DbsPurposeCodeResponse>([]);
 
     const [lastChanged, setLastChanged] = useState("" as string);
@@ -69,20 +73,20 @@ export default function DBS(){
     const [isQuoteLoading, setIsQuoteLoading] = useState(false);
     const [isCurrencyListLoading, setIsCurrencyListLoading] = useState(false);
 
-
     const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
-    const [errorMessage, setErrorMessage] = useState("" as string);
+
     const [errorMessageQuote, setErrorMessageQuote] = useState("" as string);
     const [errorFormResponse, setErrorFormResponse] = useState("");
     const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
     const [sending, setSending] = useState(false)
     const [success,setSuccess] = useState(false)
     const prevCode = useRef<string | null>(null);
+    const isFirstAccountSelect = useRef(true);
 
     const reset = () => {
         setFromAccount("");
         setFromCurrCode("");
-        setSenderAmount(0);
+        setFromAmount(0);
     };
     const handleSelectionAccount = (accts: any) => {
         setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
@@ -90,17 +94,13 @@ export default function DBS(){
             setSelectedAcct(accts[0]);
             setFromAccount(accts[0].account_iban);
             setFromCurrCode(accts[0].currency);
-            // if(fromCurrCode !== accts[0].currency) {
-            //     setSenderAmount(0);
-            // }
             setAvailBalance(accts[0].avail_balance);
-            setErrors(prev => removeError("fromAmount", senderAmount, prev, accts[0].avail_balance));
         }
         else {
           setSelectedAcct(undefined);
           setFromAccount("");
           setFromCurrCode("");
-          setSenderAmount(0)
+          setFromAmount(0);
         }
     }
     const handleOnPress = () => {
@@ -109,25 +109,23 @@ export default function DBS(){
         //     console.log(response)
         // })
 
-        const parse = DbsFormSchema(availBalance).safeParse({
-            fromAmount:senderAmount,
-            // balance: senderAmount,
-            recipientAmount,
+        const parse = DbsFormSchema().safeParse({
             fromAccount,
-            recipientCurrCode,
+            fromAmount,
+            toAmount,
+            toCurrCode,
             country: selectedCountry,
             swift,
-            recipientAccountNumber,
-            recipientAccountName,
-            recipientAddress,
-            recipientType,
-            beneBankRoutingCd: recipientBankCode,
+            toAccountNumber,
+            toAccountName,
+            address,
+            toType,
+            toBankRoutingCode,
             purposeCode,
             description
         });
         if (!parse.success) {
             setErrors(parse.error.errors as ZodError[])
-            console.log("error",errors)
         }
         else {
             setIsOpenConfirmModal(true)
@@ -136,14 +134,14 @@ export default function DBS(){
     const request = () => {
         const body = {
             acntCode : fromAccount,
-            remitAmt : recipientAmount.toString(),
-            remitCcy : recipientCurrCode,
+            remitAmt : toAmount.toString(),
+            remitCcy : toCurrCode,
             beneBankCd : swift,
-            beneBankCtry : recipientCountry?.COUNTRY_ISO2,
-            beneAcctNo : recipientAccountNumber,
-            beneAcctName : recipientAccountName,
-            beneAdr : recipientAddress,
-            beneTp : recipientType,
+            beneBankCtry : country?.COUNTRY_ISO2,
+            beneAcctNo : toAccountNumber,
+            beneAcctName : toAccountName,
+            beneAdr : address,
+            beneTp : toType,
             beneNationality : "MN",
             beneResSts : "",
             beneDOB : "",
@@ -153,7 +151,7 @@ export default function DBS(){
             beneAcctTp : "",
             benePrxyVal : "",
             beneDistISO : "",
-            beneBankRoutingCd : recipientBankCode,
+            beneBankRoutingCd : toBankRoutingCode,
             txnType : "",
             paymentDetails : description,
             pymtPurposeCode : "",
@@ -176,53 +174,71 @@ export default function DBS(){
             setDbsPurposeCodeResponse(response)
         })
     }, []);
+    useEffect(() => {
+        if (!fromCurrCode) return;
+
+        if (isFirstAccountSelect.current) {
+            isFirstAccountSelect.current = false;
+            return;
+        }
+
+        setLastChanged("receive");
+        calculate();
+
+    }, [fromCurrCode]);
     const handleRecipientCurrencyChange = (value: SharedSelection) => {
         if (value instanceof Set) {
             const temp_currency = Array.from(value)[0];
-            setRecipientCurrCode(temp_currency as string);
-            setErrors(prevErrors => removeError("recipientCurrCode", temp_currency, prevErrors));
-            setRecipientAmount(0);
+            setToCurrCode(temp_currency as string);
+            setErrors(prevErrors => removeError("toCurrCode", temp_currency, prevErrors));
+            setToAmount(0);
         }
     };
     useEffect(() => {
-        if (!recipientCurrCode) return;
-        if (recipientCurrCode === prevCode.current) return;
-
-        prevCode.current = recipientCurrCode;
+        if (!toCurrCode) return;
+        if (toCurrCode === prevCode.current) return;
+        prevCode.current = toCurrCode;
         setIsCurrencyListLoading(true);
-        requestDbsCountry({ CCY: recipientCurrCode })
+        setSelectedCountry("");
+        setCountry(undefined)
+        requestDbsCountry({ CCY: toCurrCode })
             .then((rsp) => {
             const response = processResponse(rsp) as DbsCountryResponse;
             setDbsCountryResponse(response);
             })
             .catch((e) => toast.error(e.message))
             .finally(()=>{setIsCurrencyListLoading(false)})
-    }, [recipientCurrCode]);
+    }, [toCurrCode]);
+    useEffect(() => {
+        if (dbsCountryResponse?.length === 1) {
+            setSelectedCountry(dbsCountryResponse[0].COUNTRY_ISO2);
+            setCountry(dbsCountryResponse[0]);
+            setErrors(prev => removeError("country",dbsCountryResponse[0].COUNTRY_ISO2,prev));
+        }
+    }, [dbsCountryResponse]);
     const calculate = () => {
-        setErrorMessage("")
-        console.log(recipientCurrCode, fromCurrCode, senderAmount, recipientAmount, lastChanged);
         const result = QuoteSchema.safeParse({
-            recipientCurrCode,
-            fromAmount: senderAmount,
-            recipientAmount
+            toCurrCode,
+            fromAmount,
+            toAmount
         });
         if (!result.success) {
             setErrors(result.error.errors as ZodError[]);
-            console.log(result.error.errors  as ZodError[])
+            console.log("result:",result.error.errors)
             return;
         }
-        if (!fromCurrCode){
-            setErrorMessage("Илгээх дансийг сонгоно уу");
-            return;
-        }
-        if (senderAmount === 0 && recipientAmount === 0) {
-            setErrorMessage("Илгээх эсвэл хүлээн авах дүнг оруулна уу");
-            return;
-        }
+        // if (!fromCurrCode){
+        //     setErrorMessage("Илгээх дансийг сонгоно уу");
+        //     return;
+        // }
+        // if (senderAmount === 0 && recipientAmount === 0) {
+        //     setErrorMessage("Илгээх эсвэл хүлээн авах дүнг оруулна уу");
+        //     return;
+        // }
         setIsQuoteLoading(true);
 
-        let sendAmount = senderAmount;
-        let receiveAmount = recipientAmount;
+        let sendAmount = fromAmount;
+        let receiveAmount = toAmount;
 
         if (lastChanged === "send") {
             if(sendAmount!==0){
@@ -237,7 +253,7 @@ export default function DBS(){
         const body = {
             sendCurCode: fromCurrCode,
             sendTxnAmount: sendAmount.toString(),
-            receiveCurCode: recipientCurrCode,
+            receiveCurCode: toCurrCode,
             receiveTxnAmount: receiveAmount.toString()
         }
         requestDbsQuote(body)
@@ -247,13 +263,13 @@ export default function DBS(){
                     response.txnAmount = 0;
                 }
                 if (receiveAmount === 0) {
-                    setRecipientAmount(response.txnAmount);
-                    setErrors(prevErrors => removeError("recipientAmount", response.txnAmount, prevErrors));
+                    setToAmount(response.txnAmount);
+                    setErrors(prevErrors => removeError("toAmount", response.txnAmount, prevErrors));
                 } else if (sendAmount === 0) {
-                    setSenderAmount(response.txnAmount);
+                    setFromAmount(response.txnAmount);
                     setErrors(prevErrors => removeError("fromAmount", response.txnAmount, prevErrors));
                     if (response.txnAmount > availBalance) {
-                        setErrorMessageQuote("uldegdel hurehgui bna");
+                        setErrors(prevErrors => removeError("toAmount", response.txnAmount, prevErrors));
                     }
                 }
             })
@@ -266,22 +282,20 @@ export default function DBS(){
         setIsOpenConfirmModal(false);
     }
     const handleConfirmModal = (v_code: string, v_id: string) => {
-        console.log("v_code",v_code,v_id)
         setSending(true);
         verifyConfirmation(v_code,v_id).then((rsp)=>{
             const resp = processResponse(rsp)
-            console.log("resp.verify",resp.verify)
             if(resp.verify){
                 const body = {
                     acntCode : fromAccount,
-                    remitAmt : recipientAmount.toString(),
-                    remitCcy : recipientCurrCode,
+                    remitAmt : toAmount.toString(),
+                    remitCcy : toCurrCode,
                     beneBankCd : swift,
-                    beneBankCtry : recipientCountry?.COUNTRY_ISO2,
-                    beneAcctNo : recipientAccountNumber,
-                    beneAcctName : recipientAccountName,
-                    beneAdr : recipientAddress,
-                    beneTp : recipientType,
+                    beneBankCtry : country?.COUNTRY_ISO2,
+                    beneAcctNo : toAccountNumber,
+                    beneAcctName : toAccountName,
+                    beneAdr : address,
+                    beneTp : toType,
                     beneNationality : "MN",
                     beneResSts : "",
                     beneDOB : "",
@@ -291,7 +305,7 @@ export default function DBS(){
                     beneAcctTp : "",
                     benePrxyVal : "",
                     beneDistISO : "",
-                    beneBankRoutingCd : recipientBankCode,
+                    beneBankRoutingCd : toBankRoutingCode,
                     txnType : "",
                     paymentDetails : description,
                     pymtPurposeCode : "",
@@ -333,8 +347,6 @@ export default function DBS(){
             }
         })
     }
-    const amountError = getError("amount", errors)?.message;
-
     return (
         <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
             <div className="grid grid-cols-6 gap-4 items-start">
@@ -378,8 +390,8 @@ export default function DBS(){
                 <div className="col-span-6 flex items-start justify-center gap-4 items-stretch">
                     <div className="flex-1">
                         <CurrencyAmountInput
-                            value={senderAmount}
-                            onValueChange={(value) => {setSenderAmount(value ?? 0); setLastChanged("send"); setErrors(prevErrors => removeError("fromAmount", value, prevErrors));}}
+                            value={fromAmount}
+                            onValueChange={(value) => {setFromAmount(value ?? 0); setLastChanged("send"); setErrors(prevErrors => removeError("fromAmount", value, prevErrors));}}
                             currencySymbol={currencySymbol[fromCurrCode] || ""}
                             endContent={
                                 <div className="w-[12rem] h-[40px] min-h-[40px] px-md flex items-center justify-between rounded-r-md rounded-l-none bg-content3 text-sm font-medium text-default-600">
@@ -400,9 +412,9 @@ export default function DBS(){
                     </div>
                     <div className="flex-1">
                         <CurrencyAmountInput
-                            value={recipientAmount}
-                            onValueChange={(value) => { setRecipientAmount(value ?? 0); setLastChanged("receive"); setErrors(prevErrors => removeError("recipientAmount", value, prevErrors))}}
-                            currencySymbol={currencySymbol[recipientCurrCode] || ""}
+                            value={toAmount}
+                            onValueChange={(value) => { setToAmount(value ?? 0); setLastChanged("receive"); setErrors(prevErrors => removeError("toAmount", value, prevErrors))}}
+                            currencySymbol={currencySymbol[toCurrCode] || ""}
                             endContent={
                                 <CurrencySelecter
                                     aria-label="To currency"
@@ -422,11 +434,11 @@ export default function DBS(){
                                     name="toCurrCode"
                                 />
                             }
-                            isInvalid={!!getError("recipientAmount", errors)|| !!getError("recipientCurrCode", errors)}
+                            isInvalid={!!getError("toAmount", errors)|| !!getError("toCurrCode", errors)}
                             errorMessage={
-                                getError("recipientAmount", errors) ?
-                                getError("recipientAmount", errors)?.message || t("greater-than-0-amount")
-                                : "curr error"
+                                getError("toAmount", errors)?
+                                t_dbs(getError("toAmount", errors)?.message)
+                                : t_dbs("required-recipient-currency")
                             }
                         />
                     </div>
@@ -439,12 +451,6 @@ export default function DBS(){
                         Тооцоолох
                     </SubmitButton>
                 </div>
-                {amountError && (
-  <p className="text-danger text-sm">{amountError}</p>
-)}
-                <div className="col-span-6 text-end">
-                    {errorMessage}
-                </div>
                 <Separator className="my-xs col-span-6"/>
                 <div className="col-span-6">
                     <TitleSection>{t("receiver")}</TitleSection>
@@ -453,9 +459,9 @@ export default function DBS(){
                     isLoading={isCurrencyListLoading}
                     className="col-span-3"
                     isRequired
-                    aria-label="Хүлээн авах улс"
+                    aria-label={t("country-code")}
                     name="country"
-                    placeholder="Хүлээн авах улс"
+                    label={t("country-code")}
                     selectedKeys={
                         selectedCountry
                         ? new Set([selectedCountry])
@@ -471,14 +477,14 @@ export default function DBS(){
                         const countryObj = dbsCountryResponse.find(
                             (item) => item.COUNTRY_ISO2 === key
                         );
-                        setRecipientCountry(countryObj);
+                        setCountry(countryObj);
                     }}
                     isInvalid={!!getError("country", errors)}
-                        errorMessage={
-                            getError("country", errors)
-                                ? t_dbs("invalid-country")
-                                : undefined
-                        }
+                    errorMessage={
+                        getError("country", errors)
+                            ? t("country-code-required")
+                            : undefined
+                    }
                 >
                     {dbsCountryResponse.map((item) => (
                         <SelectItem key={item.COUNTRY_ISO2}>
@@ -490,7 +496,7 @@ export default function DBS(){
                     isRequired
                     className="col-span-3"
                     name="swift"
-                    label={"SWIFT код:"}
+                    label={t("swift-code")}
                     placeholder=" "
                     onValueChange={(value) => {
                         setErrors(prevErrors => removeError("swift", value, prevErrors));
@@ -507,17 +513,17 @@ export default function DBS(){
                 <Input
                     isRequired
                     className="col-span-3"
-                    name="recipientAccountNumber"
-                    label={"Хүлээн авах дансны дугаар:"}
+                    name="toAccountNumber"
+                    label={t("receivers-account")}
                     placeholder=" "
                     onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("recipientAccountNumber", value, prevErrors));
-                        setRecipientAccountNumber(value);
+                        setErrors(prevErrors => removeError("toAccountNumber", value, prevErrors));
+                        setToAccountNumber(value);
                     }}
-                    value={recipientAccountNumber}
-                    isInvalid={!!getError("recipientAccountNumber", errors)}
+                    value={toAccountNumber}
+                    isInvalid={!!getError("toAccountNumber", errors)}
                     errorMessage={
-                        getError("recipientAccountNumber", errors)
+                        getError("toAccountNumber", errors)
                             ? t_dbs("account-number-invalid")
                             : undefined
                     }
@@ -525,17 +531,17 @@ export default function DBS(){
                 <Input
                     isRequired
                     className="col-span-3"
-                    name="recipientAccountName"
-                    label={"Хүлээн авах дансны нэр:"}
+                    name="toAccountName"
+                    label={t("receivers-name")}
                     placeholder=" "
                     onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("recipientAccountName", value, prevErrors));
-                        setRecipientAccountName(value);
+                        setErrors(prevErrors => removeError("toAccountName", value, prevErrors));
+                        setToAccountName(value);
                     }}
-                    value={recipientAccountName}
-                    isInvalid={!!getError("recipientAccountName", errors)}
+                    value={toAccountName}
+                    isInvalid={!!getError("toAccountName", errors)}
                     errorMessage={
-                    getError("recipientAccountName", errors)
+                    getError("toAccountName", errors)
                         ? t_dbs("account-name-invalid")
                         : undefined
                     }
@@ -543,54 +549,86 @@ export default function DBS(){
                 <Input
                     isRequired
                     className="col-span-6"
-                    name="recipientAddress"
-                    label={"Хүлээн авагчийн хаяг"}
+                    name="address"
+                    label={t("receivers-address")}
                     placeholder=" "
                     onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("recipientAddress", value, prevErrors));
-                        setRecipientAddress(value);
+                        setErrors(prevErrors => removeError("address", value, prevErrors));
+                        setAddress(value);
                     }}
-                    value={recipientAddress}
-                    isInvalid={!!getError("recipientAddress", errors)}
+                    value={address}
+                    isInvalid={!!getError("address", errors)}
                     errorMessage={
-                    getError("recipientAddress", errors)
-                        ? t("invalid-address")
-                        : undefined
+                        getError("address", errors)
+                            ? t_dbs("invalid-address")
+                            : undefined
                     }
                 />
                 {
-                    ((recipientCountry?.COUNTRY_ISO2 as string) === "GB" ||
-                      (recipientCountry?.COUNTRY_ISO2 as string) === "US") &&
+                    ((country?.COUNTRY_ISO2 as string) === "GB" ||
+                      (country?.COUNTRY_ISO2 as string) === "US") &&
                     <Input
                         type="number"
                         isRequired
                         className="col-span-6"
-                        name="recipientBankCode"
+                        name="toBankRoutingCode"
                         label={
-                            recipientCountry?.COUNTRY_ISO2 === "GB"
-                            ? "Sort Code"
-                            : "Routing Number"
+                            country?.COUNTRY_ISO2 === "GB"
+                            ? t_dbs("sort-code")
+                            : t_dbs("routing-number")
                         }
                         placeholder=" "
                         onValueChange={(value) => {
-                            setErrors(prevErrors => removeError("beneBankRoutingCd", value, prevErrors))
+                            setErrors(prevErrors => removeError("toBankRoutingCode", value, prevErrors))
                             setRecipientBankCode(value);
                         }}
-                        value={recipientBankCode}
-                        isInvalid={!!getError("beneBankRoutingCd", errors)}
-                        errorMessage={getError("beneBankRoutingCd", errors)? t_dbs(getError("beneBankRoutingCd", errors)?.message ): undefined}
+                        value={toBankRoutingCode}
+                        isInvalid={!!getError("toBankRoutingCode", errors)}
+                        errorMessage={getError("toBankRoutingCode", errors)? t_dbs(getError("toBankRoutingCode", errors)?.message ): undefined}
                     />
                 }
+                <Input
+                    isRequired
+                    className="col-span-3"
+                    name="description"
+                    label={t("description")}
+                    placeholder=" "
+                    onValueChange={(value) => {
+                        setErrors(prevErrors => removeError("description", value, prevErrors));
+                        setDescription(value);
+                    }}
+                    value={description}
+                    isInvalid={!!getError("description", errors)}
+                    errorMessage={
+                    getError("description", errors)
+                        ? t_dbs("description-invalid")
+                        : undefined
+                    }
+                />
+                <div className="col-span-3 flex items-center gap-4 px-md py-xs pb-sm rounded">
+                    <RadioGroup
+                        label={t_dbs("recipient-type")}
+                        classNames={{label:"text-sm text-content6"}}
+                        orientation="horizontal"
+                        value={toType}
+                        onValueChange={(value) => {
+                            setToType(value as RecipientType);
+                        }}
+                    >
+                        <Radio value="Individual">Хувь хүн</Radio>
+                        <Radio value="corporate">Байгууллага</Radio>
+                    </RadioGroup>
+                </div>
                 <Select
                     className="col-span-3"
-                    label="Шилжүүлгийн төрөл"
+                    label={t("transfer-type")}
                     selectedKeys={purposeCode ? new Set([purposeCode]) : new Set()}
                     onSelectionChange={(keys) => {
                         const code = [...keys][0] as string;
                         setPurposeCode(code);
                     }}
                     isInvalid={!!getError("purposeCode", errors)}
-                    errorMessage={getError("purposeCode", errors)? t_dbs(getError("purposeCode", errors)?.message ): undefined}
+                    errorMessage={getError("purposeCode", errors) ? t_dbs(getError("purposeCode", errors)?.message): undefined}
                 >
                     {dbsPurposeCodeResponse.map((item) => (
                         <SelectSection
@@ -613,40 +651,6 @@ export default function DBS(){
                         </SelectSection>
                     ))}
                 </Select>
-                <Input
-                    isRequired
-                    className="col-span-3"
-                    name="description"
-                    label={"Утга:"}
-                    placeholder=" "
-                    onValueChange={(value) => {
-                        setErrors(prevErrors => removeError("description", value, prevErrors));
-                        setDescription(value);
-                    }}
-                    value={description}
-                    isInvalid={!!getError("description", errors)}
-                    errorMessage={
-                    getError("description", errors)
-                        ? t_dbs("description-invalid")
-                        : undefined
-                    }
-                />
-                <div className="col-span-6 flex items-center gap-4">
-                    <span className="text-sm text-content6 whitespace-nowrap">
-                        Хүлээн авагчийн төрөл:
-                    </span>
-                    <RadioGroup
-                        classNames={{label:"text-sm text-content6"}}
-                        orientation="horizontal"
-                        value={recipientType}
-                        onValueChange={(value) => {
-                            setRecipientType(value as RecipientType);
-                        }}
-                    >
-                        <Radio value="Individual">Хувь хүн</Radio>
-                        <Radio value="corporate">Байгууллага</Radio>
-                    </RadioGroup>
-                </div>
                 <SubmitButton
                     className="col-span-6"
                     color="primary"
@@ -661,12 +665,22 @@ export default function DBS(){
                     sending={sending}
                 >
                     <ConfirmDetail
-                        from_acc={'jsf'}
-                        to_curr={'jsf'}
-                        to_amount={'jsf'}
-                        country={'jsf'}
-                        address={'jsf'}
-                        description={'jsf'}
+                        fromAcc={fromAccount}
+                        fromAmount={fromAmount.toString()}
+                        fromCurr={fromCurrCode}
+                        toAmount={toAmount.toString()}
+                        toCurr={toCurrCode}
+                        country={country}
+                        swift={swift}
+                        toAcc={toAccountNumber}
+                        toAccName={toAccountName}
+                        address={address}
+                        toType={toType === "Individual" ? "Хувь хүн" : "Байгууллага"}
+                        description={description}
+                        //optional
+                        toBankCode={toBankRoutingCode}
+                        toNationality={""}
+                        toPurpose={purposeCode}
                     />
                     {
                         errorFormResponse && (

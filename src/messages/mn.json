@@ -376,14 +376,20 @@
     "bulk-transfer-title": "Багц гүйлгээний нэр",
     "two-fa":"Та хоёр шатлалт баталгаажуулалт идэвхжүүлсэн тул гүйлгээг баталгаажуулахын өмнө Authenticator апп-аасаа үүссэн 6 оронтой нууц кодыг оруулна уу.",
     "dbs": {
+      "sort-code":"SortCode",
+      "routing-number":"ABA",
+      "recipient-type":"Хүлээн авагчийн төрөл",
       "swift-invalid": "SWIFT код нь 8–11 үсэг, тооноос бүрдсэн байх ёстой.",
       "account-number-invalid": "Зөвхөн латин үсэг болон тоо оруулна (хамгийн ихдээ 34 тэмдэгт)",
       "account-name-invalid":"Зөвхөн SWIFT тэмдэгтүүд (A–Z, a–z, 0–9, зай болон / - ? : ( ) . , ' +), хамгийн ихдээ 35 тэмдэгт",
       "description-invalid":"Гүйлгээний утга заавал оруулна уу. Санамж оруулах: Жишээ: baraanii tulbur зөвшөөрөхгүй",
-      "invalid-country":"Хүлээн авах улсаа оруулна уу",
       "invalid-address":"Хүлээн авагчийн хаягийг оруулна уу",
-      "invalid-sortcode":"sortcode buruu",
-      "invalid-routing":"routing buruu"
+      "invalid-sort-code":"Их британи руу гүйлгээ хийх бол SORTCODE дугаар  заавал оруулна уу. /6 орон/",
+      "invalid-routing-number":"USD-ээр USA руу гүйлгээ хийх бол ABA заавал оруулна уу. /9 орон/",
+      "invalid-purpose-code":"Хятал улс руу бол шилжүүлгийн төрлийг заавал оруулна уу.",
+      "required-fromAmount-toAmount":"Илгээх эсвэл хүлээн авах дүнг оруулна уу.",
+      "greater-than-0-amount":"Тэгээс дээш дүн оруулна уу",
+      "required-recipient-currency":"Хүлээн авах валютыг оруулна уу"
     }
   },
   "statement": {

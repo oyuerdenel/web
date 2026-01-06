@@ -6,9 +6,11 @@ import useDigitInput, { InputAttributes } from "react-digit-input";
 export default function TwoFactAuth({
   value,
   onChange,
+  classNames
 }: {
   value: string;
   onChange: (value: string) => void;
+  classNames?: string;
 }) {
   const digits = useDigitInput({
     acceptedCharacters: /^[0-9]$/,
@@ -20,7 +22,7 @@ export default function TwoFactAuth({
   const className = "w-12 !text-xl text-center";
 
   return (
-    <div className="flex justify-start items-center is-filled gap-1">
+    <div className={`flex justify-start items-center is-filled gap-1 ${classNames}`}>
       <Input2fa
         className={className}
         name="2fa1"

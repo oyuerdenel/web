@@ -63,8 +63,10 @@ export const requestDbsPurpose = async () => {
 }
 
 export const requestDbs = async ( body: DbsRequest ) => {
+    console.log("body:",body)
     try {
         const resp = await callApi(APIS.DBS, body) as ApiResponse<DbsResponse>
+        console.log("resp:",resp)
         return dataResponse(resp)
     } catch (e) {
         return errorResponse(e)

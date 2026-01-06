@@ -51,36 +51,65 @@ export default function ConfirmOtpModal({
   const [otpMessage, setOtpMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const OTP_DURATION = 600;
+
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [canResend, setCanResend] = useState(true);
+  const sendCode = () => {
+    setLoading(true);
+    // requestConfirmation()
+    //   .then((rsp) => {
+    //     return Promise.resolve(processResponse(rsp));
+    //   })
+    //   .then((resp: { message: string, vId : string }) => {
+    //     setVId(resp.vId)
+    //     setOtpMessage(resp.message);
+    //     setTimeLeft(OTP_DURATION);
+    //     setCanResend(false);
+    //   })
+    //   .catch((e) => {
+    //     setOtpMessage("");
+    //     setVId("")
+    //     if (e instanceof Error) {
+    //       setErrorMessage(e.message);
+    //       toast.error(e.message);
+    //     } else if (!!e) {
+    //       setErrorMessage(e as string);
+    //       toast.error(e as string);
+    //     }
+    //   })
+    //   .finally(() => {
+    //     setLoading(false);
+    //   });
+  }
+
   useEffect(() => {
     if (isOpen) {
-      setLoading(true);
-      requestConfirmation()
-        .then((rsp) => {
-          return Promise.resolve(processResponse(rsp));
-        })
-        .then((resp: { message: string, vId : string }) => {
-            setVId(resp.vId)
-            setOtpMessage(resp.message);
-        })
-        .catch((e) => {
-          setOtpMessage("");
-          setVId("")
-          if (e instanceof Error) {
-            setErrorMessage(e.message);
-            toast.error(e.message);
-          } else if (!!e) {
-            setErrorMessage(e as string);
-            toast.error(e as string);
-          }
-        })
-        .finally(() => {
-          setLoading(false);
-        });
+      sendCode()
     } else {
       reset();
     }
-
   }, [isOpen])
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0");
+    const s = (seconds % 60).toString().padStart(2, "0");
+    return `${m}:${s}`;
+  };
+
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      setCanResend(true);
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft]);
 
   const reset = () => {
     setOtpMessage("");
@@ -104,26 +133,37 @@ export default function ConfirmOtpModal({
       isOpen={isOpen}
       onClose={handleModalClose}
       backdrop="blur"
-      size="xl"
+      size="2xl"
       {...props}
     >
       <ModalContent className="bg-background">
         <ModalHeader>{header}</ModalHeader>
         <ModalBody>
+          {children}
           <Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
+            <div className="flex flex-row gap-md w-full justify-between mb-md">
+              <TwoFactAuth value={otp} onChange={(val) => { setOtp(val); setErrorMessage("")}} classNames="!gap-md"/>
+              <input type="hidden" name="code" value={otp} />
+              <input type="hidden" name="v_id" value={v_id} />
+              <div>
+                <Button
+                  onPress={sendCode}
+                  isDisabled={!canResend || loading}
+                  variant="light"
+                >
+                  {canResend ? "Дахин илгээх" : `Дахин илгээх (${formatTime(timeLeft)})`}
+                </Button>
+              </div>
+            </div>
             {loading && <Spinner />}
             {!loading && !!otpMessage && (
               <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
             )}
-            <TwoFactAuth value={otp} onChange={(val) => { setOtp(val); setErrorMessage(""); }} />
-            <input type="hidden" name="code" value={otp} />
-            <input type="hidden" name="v_id" value={v_id} />
           </Section>
           {!!errorMessage && (
             <span className="text-warning">{errorMessage}</span>
           )}
-          {children}
         </ModalBody>
         <ModalFooter>
           <Button

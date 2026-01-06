@@ -61,64 +61,51 @@ export const TicketFormSchema = (availableBalance?: number) =>
   });
 
 export type TicketFormData = z.infer<ReturnType<typeof TicketFormSchema>>;
-export const DbsFormBaseSchema = (availableBalance?: number) =>
+export const DbsFormBaseSchema = () =>
   z.object({
-    fromAccount: z
-      .custom<Account>()
-      .refine(Boolean, { message: "Илгээгчийн данс сонгоно уу" }),
-
-    // balance:
-    //   availableBalance !== undefined
-    //     ? z.number().refine(val => val <= availableBalance, {
-    //         message: "Үлдэгдэл хүрэлцэхгүй",
-    //       })
-    //     : z.number(),
-
+    fromAccount: z.custom<Account>((val) => !!val),
     fromAmount: z.number().gt(0),
-    recipientAmount: z.number().gt(0),
-
-    recipientCurrCode: z.string().regex(/^[A-Z]{3}$/),
+    toAmount: z.number().gt(0,{message: "greater-than-0-amount" }),
+    toCurrCode: z.string().regex(/^[A-Z]{3}$/),
     country: z.string().regex(/^[A-Z]{2}$/),
-
     swift: z.string().regex(/^[A-Za-z0-9]{8,11}$/),
-    recipientAccountNumber: z.string().regex(/^[a-zA-Z0-9]{1,34}$/),
-    recipientAccountName: z.string().regex(
+    toAccountNumber: z.string().regex(/^[a-zA-Z0-9]{1,34}$/),
+    toAccountName: z.string().regex(
       /^[A-Za-z0-9\/\-\?\:\(\)\.\,\'\+\ ]{1,35}$/
     ),
-    recipientAddress: z.string().min(1),
-    recipientType: z.string(),
-
-    beneBankRoutingCd: z.string().optional(),
+    address: z.string().min(1),
+    toType: z.string(),
+    toBankRoutingCode: z.string().optional(),
     purposeCode: z.string().optional(),
     description: z.string().min(1),
   });
-export const DbsFormSchema = (availableBalance?: number) =>
-  DbsFormBaseSchema(availableBalance).superRefine((data, ctx) => {
-    if (data.recipientCurrCode === "EUR" && data.country === "GB") {
-      if (!data.beneBankRoutingCd || !/^\d{6}$/.test(data.beneBankRoutingCd)) {
+export const DbsFormSchema = () =>
+  DbsFormBaseSchema().superRefine((data, ctx) => {
+    if (data.toCurrCode === "EUR" && data.country === "GB") {
+      if (!data.toBankRoutingCode || !/^\d{6}$/.test(data.toBankRoutingCode)) {
         ctx.addIssue({
-          path: ["beneBankRoutingCd"],
+          path: ["toBankRoutingCode"],
           code: z.ZodIssueCode.custom,
-          message: "invalid-sortcode",
+          message: "invalid-sort-code",
         });
       }
     }
 
-    if (data.recipientCurrCode === "USD" && data.country === "US") {
-      if (!data.beneBankRoutingCd || !/^\d{9}$/.test(data.beneBankRoutingCd)) {
+    if (data.toCurrCode === "USD" && data.country === "US") {
+      if (!data.toBankRoutingCode || !/^\d{9}$/.test(data.toBankRoutingCode)) {
         ctx.addIssue({
-          path: ["beneBankRoutingCd"],
+          path: ["toBankRoutingCode"],
           code: z.ZodIssueCode.custom,
-          message: "invalid-routing",
+          message: "invalid-routing-number",
         });
       }
     }
-    if (data.recipientCurrCode === "CNY" && data.country === "CN") {
+    if (data.toCurrCode === "CNY" && data.country === "CN") {
       if (!data.purposeCode) {
         ctx.addIssue({
           path: ["purposeCode"],
           code: z.ZodIssueCode.custom,
-          message: "invalid-purposeCode",
+          message: "invalid-purpose-сode",
         });
       }
     }
@@ -129,18 +116,17 @@ export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
 
 export const QuoteSchema = z
   .object({
-    recipientCurrCode: z.string().min(1),
+    toCurrCode: z.string().min(1),
     fromAmount: z.number(),
-    recipientAmount: z.number(),
+    toAmount: z.number(),
   })
   .refine(
-    (data) => !(data.fromAmount === 0 && data.recipientAmount === 0),
+    (data) => !(data.fromAmount === 0 && data.toAmount === 0),
     {
-      message: "Илгээх эсвэл хүлээн авах дүнг оруулна уу",
-      path: ["recipientAmount"],
+      message: "required-fromAmount-toAmount",
+      path: ["toAmount"],
     }
 )
-
 
 export const SwiftFormSchema = z.object({
   formData: z.object({
