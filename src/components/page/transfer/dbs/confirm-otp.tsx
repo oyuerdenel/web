@@ -48,6 +48,7 @@ export default function ConfirmOtpModal({
   error: boolean;
 }) {
   const t = useTranslations("transfer");
+  const t_global = useTranslations("global");
 
   const [errorMessage, setErrorMessage] = useState("" as string);
   const [otp, setOtp] = useState("");
@@ -148,8 +149,12 @@ export default function ConfirmOtpModal({
           {children}
           {error&&<Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
-            <div className="flex flex-row gap-md w-full justify-between mb-md">
-              <TwoFactAuth value={otp} onChange={(val) => { setOtp(val); setErrorMessage("")}} classNames="!gap-md"/>
+            {loading && <Spinner />}
+            {!loading && !!otpMessage && (
+              <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
+            )}
+            <div className="flex flex-row gap-md w-full my-md justify-center">
+              <TwoFactAuth value={otp} onChange={(val) => { setOtp(val); setErrorMessage("")}} classNames="!gap-sm"/>
               <input type="hidden" name="code" value={otp} />
               <input type="hidden" name="v_id" value={v_id} />
               <div>
@@ -158,14 +163,11 @@ export default function ConfirmOtpModal({
                   isDisabled={!canResend || loading}
                   variant="light"
                 >
-                  {t("resend")} {!canResend && `(${formatTime(timeLeft)})`}
+                  {!canResend ? `${t_global("send")} (${formatTime(timeLeft)})` : `${t("resend")}`}
                 </Button>
               </div>
             </div>
-            {loading && <Spinner />}
-            {!loading && !!otpMessage && (
-              <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
-            )}
+
           </Section>}
           {!!errorMessage && (
             <span className="text-warning">{errorMessage}</span>
@@ -178,7 +180,7 @@ export default function ConfirmOtpModal({
             startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
             className="flex-1"
           >
-            {t("change")}
+            {error ? `${t("change")}` : `${t_global("back")}`}
           </Button>
           { error && <SubmitButton
             isDisabled={loading || sending || (!v_id && !otp)}

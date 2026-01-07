@@ -9,10 +9,13 @@ import { DbsCountry, TicketRequestBody } from "@/lib/data/types";
 import Title from "@/components/atom/title";
 import Subtitle from "@/components/atom/subtitle";
 import Panel from "@/components/atom/panel";
+import CurrencyFlag from "@/components/atom/curr-flag";
+import { CurrencyDisplay } from "./form";
 export default function ConfirmDetail({
     fromAcc,
     fromAmount,
     fromCurr,
+    availBalance,
     toAmount,
     toCurr,
     country,
@@ -30,6 +33,7 @@ export default function ConfirmDetail({
     fromAcc: string;
     fromAmount: string;
     fromCurr: string;
+    availBalance: string;
     toAmount: string;
     toCurr: string;
     country?: DbsCountry;
@@ -40,7 +44,10 @@ export default function ConfirmDetail({
     toType: string;
     description: string;
     //optional
-    toBankCode?: string;
+    toBankCode?: {
+        label:string;
+        value:string
+    };
     toNationality?: string;
     toPurpose?: string;
 }){
@@ -56,11 +63,32 @@ export default function ConfirmDetail({
                     <Title>{fromAcc}</Title>
                 </CompactPanel>
                 <CompactPanel>
-                    <Subtitle>{t("ticket.transfer-amount")}</Subtitle>
-                    <Title>{fromAmount} {fromCurr}</Title>
+                    <Subtitle>{t("available-balance")}</Subtitle>
+                    <Title>{availBalance} {fromCurr}</Title>
                 </CompactPanel>
             </div>
             </Section>
+            <Separator />
+            <div className="gap-sm flex flex-row">
+                <CompactPanel>
+                    <Subtitle>{t("ticket.transfer-amount")}</Subtitle>
+                    <Title className="w-full flex flex-row justify-between items-center">
+                        <span>
+                            {fromAmount} <span className="text-content6">{fromCurr}</span>
+                        </span>
+                        <CurrencyFlag currCode={fromCurr} />
+                    </Title>
+                </CompactPanel>
+                <CompactPanel>
+                    <Subtitle>{t("ticket.receivers-amount")}</Subtitle>
+                    <Title className="w-full flex flex-row justify-between items-center">
+                        <span>
+                            {toAmount} <span className="text-content6">{toCurr}</span>
+                        </span>
+                        <CurrencyFlag currCode={toCurr} />
+                    </Title>
+                </CompactPanel>
+            </div>
             <Separator />
                 <Section>
                     <SectionHeader>{t("receiver")}</SectionHeader>
@@ -99,11 +127,10 @@ export default function ConfirmDetail({
                         </CompactPanel>
                     </div>
                     {
-                        ((country?.COUNTRY_ISO2 as string) === "GB" ||
-                        (country?.COUNTRY_ISO2 as string) === "US") &&
+                        !!toBankCode?.value &&
                         <CompactPanel>
-                            <Subtitle>{toCurr === "USD" ? t("routing-number") : t("sort-code")}</Subtitle>
-                            <Title>{toBankCode}</Title>
+                            <Subtitle>{toBankCode.label}</Subtitle>
+                            <Title>{toBankCode.value}</Title>
                         </CompactPanel>
                     }
                 </Section>
@@ -126,5 +153,5 @@ export default function ConfirmDetail({
     )
 }
 export const CompactPanel = ({ children }: { children: ReactNode }) => (
-  <Panel className="flex-1 !py-xs">{children}</Panel>
+  <Panel className="flex-1 !py-xs" contentClassName="w-full">{children}</Panel>
 );

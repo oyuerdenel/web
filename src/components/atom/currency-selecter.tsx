@@ -34,7 +34,6 @@ export default function CurrencySelecter({
   }, [value, selectedKeys]);
   return (
     <Select
-      label={t("ticket.currency")}
       isLoading={!currencies?.length}
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
