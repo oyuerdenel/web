@@ -4,7 +4,7 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import {
   Account,
   DbsCountry,
@@ -30,6 +30,7 @@ import {
   SelectItem,
   SelectSection,
   SharedSelection,
+  useInput,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";

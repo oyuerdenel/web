@@ -49,11 +49,13 @@ export default function ConfirmOtpModal({
 }) {
   const t = useTranslations("transfer");
   const t_global = useTranslations("global");
+  const t_dbs = useTranslations("transfer.dbs");
 
   const [errorMessage, setErrorMessage] = useState("" as string);
   const [otp, setOtp] = useState("");
   const [v_id, setVId] = useState("")
   const [otpMessage, setOtpMessage] = useState("");
+  const [otpHasError, setOtpHasError] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const OTP_DURATION = 60;
@@ -132,7 +134,22 @@ export default function ConfirmOtpModal({
   };
 
   const handleSubmit = useCallback(() => {
-    onSubmit(otp,v_id);
+    setErrorMessage("");
+    setOtpHasError(false);
+
+    if (otp.length === 0) {
+      setErrorMessage(t_dbs("otp-required"));
+      setOtpHasError(true);
+      return;
+    }
+
+    if (otp.length !== 6) {
+      setErrorMessage(t_dbs("otp-length"));
+      setOtpHasError(true);
+      return;
+    }
+
+    onSubmit(otp, v_id);
   }, [otp, v_id]);
 
   return (
@@ -154,7 +171,7 @@ export default function ConfirmOtpModal({
               <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
             )}
             <div className="flex flex-row gap-md w-full my-md justify-center">
-              <TwoFactAuth value={otp} onChange={(val) => { setOtp(val); setErrorMessage("")}} classNames="!gap-sm"/>
+              <TwoFactAuth value={otp} onChange={(val) => setOtp(val.replace(/\D/g, ""))} classNames="!gap-sm" hasError={otpHasError}/>
               <input type="hidden" name="code" value={otp} />
               <input type="hidden" name="v_id" value={v_id} />
               <div>

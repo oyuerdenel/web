@@ -6,11 +6,13 @@ import useDigitInput, { InputAttributes } from "react-digit-input";
 export default function TwoFactAuth({
   value,
   onChange,
-  classNames
+  classNames,
+  hasError
 }: {
   value: string;
   onChange: (value: string) => void;
   classNames?: string;
+  hasError?: boolean;
 }) {
   const digits = useDigitInput({
     acceptedCharacters: /^[0-9]$/,
@@ -20,10 +22,11 @@ export default function TwoFactAuth({
   });
 
   const className = "w-12 !text-xl text-center";
-
+  const wrapperClassName = `${hasError && "border-1 border-danger-100"}`;
   return (
     <div className={`flex justify-start items-center is-filled gap-1 ${classNames}`}>
       <Input2fa
+        wrapperClassName={wrapperClassName}
         className={className}
         name="2fa1"
         inputMode="decimal"
@@ -32,6 +35,7 @@ export default function TwoFactAuth({
         autoComplete="one-time-code"
       />
       <Input2fa
+        wrapperClassName={wrapperClassName}
         className={className}
         name="2fa2"
         inputMode="decimal"
@@ -39,6 +43,7 @@ export default function TwoFactAuth({
         autoComplete="one-time-code"
       />
       <Input2fa
+        wrapperClassName={wrapperClassName}
         className={className}
         name="2fa3"
         inputMode="decimal"
@@ -46,6 +51,7 @@ export default function TwoFactAuth({
         autoComplete="one-time-code"
       />
       <Input2fa
+        wrapperClassName={wrapperClassName}
         className={className}
         name="2fa4"
         inputMode="decimal"
@@ -53,6 +59,7 @@ export default function TwoFactAuth({
         autoComplete="one-time-code"
       />
       <Input2fa
+        wrapperClassName={wrapperClassName}
         className={className}
         name="2fa5"
         inputMode="decimal"
@@ -60,6 +67,7 @@ export default function TwoFactAuth({
         autoComplete="one-time-code"
       />
       <Input2fa
+        wrapperClassName={wrapperClassName}
         className={className}
         name="2fa6"
         inputMode="decimal"
@@ -70,12 +78,12 @@ export default function TwoFactAuth({
   );
 }
 
-const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => {
+const Input2fa = forwardRef(({ className, wrapperClassName, ...props }: any, ref): JSX.Element => {
   const { getInputWrapperProps, getInputProps, domRef } = useInput({
     ...props,
     classNames: {
       input: "w-8 text-center bg-transparent",
-      inputWrapper: "items-center justify-center px-1 w-10",
+      inputWrapper: `items-center justify-center px-1 w-10 ${wrapperClassName}`,
     },
   });
 
