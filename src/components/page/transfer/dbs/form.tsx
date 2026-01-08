@@ -4,7 +4,7 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Account,
   DbsCountry,
@@ -30,7 +30,6 @@ import {
   SelectItem,
   SelectSection,
   SharedSelection,
-  useInput,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
@@ -52,6 +51,9 @@ import ResponseModal, {
   ResponseSuccess,
 } from "@/components/modal/response";
 import Alert from "@/components/molecules/alert";
+import countries from "i18n-iso-countries";
+import enLocale from "i18n-iso-countries/langs/en.json";
+import NationalitySelect from "../../../atom/nationality-select";
 type RecipientType = "corporate" | "individual";
 export default function DBS() {
   const t = useTranslations("transfer");
@@ -95,6 +97,7 @@ export default function DBS() {
   const [address, setAddress] = useState("Ave. Besme 18, Brussels" as string);
   const [recipientBankCode, setRecipientBankCode] = useState("" as string);
   const [toType, setToType] = useState<RecipientType>("individual");
+  const [nationality, setNationality] = useState("");
   const [purposeCode, setPurposeCode] = useState("" as string);
   const [description, setDescription] = useState("3" as string);
 
@@ -322,6 +325,7 @@ export default function DBS() {
       address,
       toType,
       toBankRoutingCode:recipientBankCode,
+      nationality:nationality,
       purposeCode,
       description,
     });
@@ -351,7 +355,7 @@ export default function DBS() {
         beneAcctName: toAccountName,
         beneAdr: address,
         beneTp: toType,
-        beneNationality: "MN",
+        beneNationality: nationality,
         beneResSts: "",
         beneDOB: "",
         beneRel: "",
@@ -660,6 +664,11 @@ export default function DBS() {
             </SelectSection>
           ))}
         </Select>
+        <NationalitySelect
+            value={nationality}
+            onChange={setNationality}
+            label={t_dbs("recipient-nationality")}
+        />
         {!!country?.CUT_OFF_TIME && (
             <div className="col-span-6">
                 <Alert title={t("note").toUpperCase()}>{country?.CUT_OFF_TIME} {t_dbs("cut-off-time")}</Alert>

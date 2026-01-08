@@ -78,6 +78,7 @@ export const DbsFormBaseSchema = () =>
     toBankRoutingCode: z.string().optional(),
     purposeCode: z.string().optional(),
     description: z.string().min(1),
+    nationality: z.string().optional(),
   });
 export const DbsFormSchema = () =>
   DbsFormBaseSchema().superRefine((data, ctx) => {
