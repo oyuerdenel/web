@@ -11,7 +11,7 @@ import {
   ModalHeader,
   Spinner,
 } from "@heroui/react";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { Children, ReactNode, useCallback, useEffect, useState } from "react";
 import Alert from "@/components/molecules/alert";
 import { requestOtp } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
@@ -47,6 +47,10 @@ export default function ConfirmOtpModal({
   onResend?: () => void;
   error: boolean;
 }) {
+  const childrenArray = Children.toArray(children);
+  const detailContent = childrenArray[0] ?? null;
+  const errorContent = childrenArray[1] ?? null;
+
   const t = useTranslations("transfer");
   const t_global = useTranslations("global");
   const t_dbs = useTranslations("transfer.dbs");
@@ -163,7 +167,7 @@ export default function ConfirmOtpModal({
       <ModalContent className="bg-background">
         <ModalHeader>{header}</ModalHeader>
         <ModalBody>
-          {children}
+          {detailContent}
           {error&&<Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
             {loading && <Spinner />}
@@ -189,6 +193,7 @@ export default function ConfirmOtpModal({
           {!!errorMessage && (
             <span className="text-warning">{errorMessage}</span>
           )}
+          {errorContent}
         </ModalBody>
         <ModalFooter>
           <Button

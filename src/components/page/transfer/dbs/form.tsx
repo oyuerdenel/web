@@ -679,6 +679,7 @@ export default function DBS() {
           sending={sending}
           error={!error}
           onResend={handleResend}
+
         >
           <ConfirmDetail
             fromAcc={fromAccount}
@@ -700,7 +701,8 @@ export default function DBS() {
             toPurpose={purposeDetail}
           />
           {errorFormResponse && (
-            <Alert title={t("warning").toUpperCase()} variant="danger">{errorFormResponse}</Alert>
+            <div>{errorFormResponse}</div>
+            // <Alert title={t("warning").toUpperCase()} variant="danger">{errorFormResponse}</Alert>
           )}
         </ConfirmOtpModal>
         <ResponseModal
