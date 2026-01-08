@@ -148,6 +148,7 @@ export default function DBS() {
     prevCode.current = toCurrCode;
     setIsCurrencyListLoading(true);
     setCountry(undefined);
+    setRecipientBankCode("")
     requestDbsCountry({ CCY: toCurrCode })
       .then((rsp) => {
         const response = processResponse(rsp) as DbsCountryResponse;
@@ -164,6 +165,11 @@ export default function DBS() {
       setErrors((prev) => removeError("country", dbsCountryResponse[0].COUNTRY_ISO2, prev));
     }
   }, [dbsCountryResponse]);
+  useEffect(() => {
+    setErrors((prev) =>
+        (prev ?? []).filter((e) => e.path[0] !== "toBankRoutingCode")
+    );
+  }, [toCurrCode, country?.COUNTRY_ISO2]);
   const handleSelectionAccount = (accts: any) => {
     setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
     if (accts.length > 0) {
@@ -206,7 +212,7 @@ export default function DBS() {
     );
     setCountry(countryObj);
     setErrors((prevErrors) => removeError("country", countryObj?.COUNTRY_ISO2, prevErrors));
-}
+    }
   const handleSwiftChange = (value: string) => {
     setErrors((prevErrors) => removeError("swift", value, prevErrors));
     setSwift(value);
