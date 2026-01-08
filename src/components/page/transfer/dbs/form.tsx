@@ -654,6 +654,11 @@ export default function DBS() {
             </SelectSection>
           ))}
         </Select>
+        {!!country?.CUT_OFF_TIME && (
+            <div className="col-span-6">
+                <Alert title={t("note").toUpperCase()}>{country?.CUT_OFF_TIME} {t_dbs("cut-off-time")}</Alert>
+            </div>
+        )}
         <SubmitButton
           className="col-span-6"
           color="primary"
