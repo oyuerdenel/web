@@ -77,13 +77,13 @@ export default function DBS() {
     "MN470038009099984804" as string
   );
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
-  const [fromAmount, setFromAmount] = useState(0);
+  const [fromAmount, setFromAmount] = useState(0 as number);
 
   const [availBalance, setAvailBalance] = useState(0);
 
   //receiver variables
   const [toCurrCode, setToCurrCode] = useState("" as string);
-  const [toAmount, setToAmount] = useState(0);
+  const [toAmount, setToAmount] = useState(0 as number);
 
   const [country, setCountry] = useState<DbsCountry>();
 
@@ -188,6 +188,9 @@ export default function DBS() {
     }
   };
     const handleFromAmountChange = (value: number | undefined) => {
+        if (value !== undefined && !Number.isFinite(value)) {
+            return;
+        }
         setFromAmount(value ?? 0);
         setLastChanged("send");
         setErrors((prevErrors) =>
@@ -195,6 +198,9 @@ export default function DBS() {
         );
   };
   const handleToAmountChange = (value: number | undefined) => {
+    if (value !== undefined && !Number.isFinite(value)) {
+        return;
+    }
     setToAmount(value ?? 0);
     setLastChanged("receive");
     setErrors((prevErrors) =>
