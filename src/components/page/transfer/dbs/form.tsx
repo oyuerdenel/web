@@ -91,13 +91,13 @@ export default function DBS() {
     "MN470038009099984804" as string
   );
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
-  const [fromAmount, setFromAmount] = useState(0 as number);
+  const [fromAmount, setFromAmount] = useState<number>(0);
 
   const [availBalance, setAvailBalance] = useState(0);
 
   //receiver variables
   const [toCurrCode, setToCurrCode] = useState("" as string);
-  const [toAmount, setToAmount] = useState(0 as number);
+  const [toAmount, setToAmount] = useState<number>(0);
 
   const [country, setCountry] = useState<DbsCountry>();
 
