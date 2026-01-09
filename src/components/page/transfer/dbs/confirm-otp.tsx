@@ -154,7 +154,7 @@ export default function ConfirmOtpModal({
     }
 
     onSubmit(otp, v_id);
-  }, [otp, v_id]);
+  }, [otp, v_id, onSubmit]);
 
   return (
     <Modal

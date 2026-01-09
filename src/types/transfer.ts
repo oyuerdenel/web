@@ -75,7 +75,7 @@ export const DbsFormBaseSchema = () =>
     ),
     address: z.string().min(1),
     toType: z.string(),
-    toBankRoutingCode: z.string().optional(),
+    recipientBankCode: z.string().optional(),
     purposeCode: z.string().optional(),
     description: z.string().min(1),
     nationality: z.string().optional(),
@@ -83,9 +83,9 @@ export const DbsFormBaseSchema = () =>
 export const DbsFormSchema = () =>
   DbsFormBaseSchema().superRefine((data, ctx) => {
     if (data.toCurrCode === "EUR" && data.country === "GB") {
-      if (!data.toBankRoutingCode || !/^\d{6}$/.test(data.toBankRoutingCode)) {
+      if (!data.recipientBankCode || !/^\d{6}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
-          path: ["toBankRoutingCode"],
+          path: ["recipientBankCode"],
           code: z.ZodIssueCode.custom,
           message: "invalid-sort-code",
         });
@@ -93,9 +93,9 @@ export const DbsFormSchema = () =>
     }
 
     if (data.toCurrCode === "USD" && data.country === "US") {
-      if (!data.toBankRoutingCode || !/^\d{9}$/.test(data.toBankRoutingCode)) {
+      if (!data.recipientBankCode || !/^\d{9}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
-          path: ["toBankRoutingCode"],
+          path: ["recipientBankCode"],
           code: z.ZodIssueCode.custom,
           message: "invalid-routing-number",
         });
