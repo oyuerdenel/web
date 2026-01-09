@@ -66,7 +66,7 @@ export default function ConfirmOtpModal({
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [canResend, setCanResend] = useState(true);
-  const sendCode = () => {
+  const sendCode = useCallback(() => {
     onResend();
     setErrorMessage("")
     setLoading(true);
@@ -96,7 +96,16 @@ export default function ConfirmOtpModal({
       .finally(() => {
         setLoading(false);
       });
-  }
+  }, [
+    onResend, OTP_DURATION
+  ]);
+  const reset = useCallback(() => {
+    setOtpMessage("");
+    setOtp("");
+    setVId("");
+    setLoading(false);
+    setErrorMessage("");
+  }, [])
 
   useEffect(() => {
     if (isOpen) {
@@ -104,7 +113,7 @@ export default function ConfirmOtpModal({
     } else {
       reset();
     }
-  }, [isOpen])
+  }, [isOpen, reset, sendCode]);
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60)
       .toString()
@@ -123,14 +132,6 @@ export default function ConfirmOtpModal({
     }, 1000);
     return () => clearInterval(timer);
   }, [timeLeft]);
-
-  const reset = () => {
-    setOtpMessage("");
-    setOtp("");
-    setVId("");
-    setLoading(false);
-    setErrorMessage("");
-  }
 
   const handleModalClose = () => {
     reset();
@@ -154,7 +155,7 @@ export default function ConfirmOtpModal({
     }
 
     onSubmit(otp, v_id);
-  }, [otp, v_id, onSubmit]);
+  }, [otp, v_id, onSubmit, t_dbs]);
 
   return (
     <Modal

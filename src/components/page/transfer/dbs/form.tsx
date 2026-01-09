@@ -146,6 +146,62 @@ export default function DBS() {
       setDbsPurposeCodeResponse(response);
     });
   }, []);
+  const calculate = useCallback(() => {
+    const result = QuoteSchema.safeParse({
+      fromCurrCode,
+      toCurrCode,
+      fromAmount,
+      toAmount,
+    });
+    if (!result.success) {
+      setErrors(result.error.errors as ZodError[]);
+      return;
+    }
+    let fromAmt = fromAmount;
+    let toAmt = toAmount;
+    if (fromAmt > 0 && toAmt > 0) {
+      if (lastChanged === "send") {
+        toAmt = 0;
+      } else {
+        fromAmt = 0;
+      }
+    }
+    const body = {
+      sendCurCode: fromCurrCode,
+      sendTxnAmount: String(fromAmt),
+      receiveCurCode: toCurrCode,
+      receiveTxnAmount: String(toAmt),
+    };
+    setIsQuoteLoading(true);
+    requestDbsQuote(body)
+      .then((rsp) => {
+        const response = processResponse(rsp) as DbsQuoteResponse;
+        if (response.txnAmount <= 0) {
+          response.txnAmount = 0;
+          toast.error(t_dbs("calculated-error"));
+        }
+        if (toAmt === 0) {
+          setToAmount(response.txnAmount);
+          setErrors((prevErrors) =>
+            removeError("toAmount", response.txnAmount, prevErrors)
+          );
+        } else {
+          setFromAmount(response.txnAmount);
+          setErrors((prevErrors) =>
+            removeError("fromAmount", response.txnAmount, prevErrors)
+          );
+          //   if (response.txnAmount > availBalance) {
+          //     setErrors((prevErrors) =>
+          //       removeError("toAmount", response.txnAmount, prevErrors)
+          //     );
+          //   }
+        }
+      })
+      .catch((e) => {
+        toast.error(e.message);
+      })
+      .finally(() => setIsQuoteLoading(false));
+  }, [fromAmount, toAmount, fromCurrCode, toCurrCode, t_dbs, lastChanged]);
   useEffect(() => {
     if (!fromCurrCode) return;
     if (isFirstAccountSelect.current) {
@@ -153,12 +209,12 @@ export default function DBS() {
       return;
     }
     calculate();
-  }, [fromCurrCode]);
+  }, [fromCurrCode, calculate]);
   useEffect(() => {
     if (toCurrCode) {
       calculate();
     }
-  }, [toCurrCode]);
+  }, [toCurrCode, calculate]);
   useEffect(() => {
     if (!toCurrCode) return;
     if (toCurrCode === prevCode.current) return;
@@ -276,62 +332,6 @@ export default function DBS() {
     setPurposeDetail(selectedDetail);
     setErrors((prev) => removeError("purposeCode", found.code, prev));
   };
-  const calculate = useCallback(() => {
-    const result = QuoteSchema.safeParse({
-      fromCurrCode,
-      toCurrCode,
-      fromAmount,
-      toAmount,
-    });
-    if (!result.success) {
-      setErrors(result.error.errors as ZodError[]);
-      return;
-    }
-    let fromAmt = fromAmount;
-    let toAmt = toAmount;
-    if (fromAmt > 0 && toAmt > 0) {
-      if (lastChanged === "send") {
-        toAmt = 0;
-      } else {
-        fromAmt = 0;
-      }
-    }
-    const body = {
-      sendCurCode: fromCurrCode,
-      sendTxnAmount: String(fromAmt),
-      receiveCurCode: toCurrCode,
-      receiveTxnAmount: String(toAmt),
-    };
-    setIsQuoteLoading(true);
-    requestDbsQuote(body)
-      .then((rsp) => {
-        const response = processResponse(rsp) as DbsQuoteResponse;
-        if (response.txnAmount <= 0) {
-          response.txnAmount = 0;
-          toast.error(t_dbs("calculated-error"));
-        }
-        if (toAmt === 0) {
-          setToAmount(response.txnAmount);
-          setErrors((prevErrors) =>
-            removeError("toAmount", response.txnAmount, prevErrors)
-          );
-        } else {
-          setFromAmount(response.txnAmount);
-          setErrors((prevErrors) =>
-            removeError("fromAmount", response.txnAmount, prevErrors)
-          );
-          //   if (response.txnAmount > availBalance) {
-          //     setErrors((prevErrors) =>
-          //       removeError("toAmount", response.txnAmount, prevErrors)
-          //     );
-          //   }
-        }
-      })
-      .catch((e) => {
-        toast.error(e.message);
-      })
-      .finally(() => setIsQuoteLoading(false));
-  }, [fromAmount, toAmount, fromCurrCode, toCurrCode]);
   const handlePress = useCallback(() => {
     const parse = DbsFormSchema().safeParse({
       fromAccount,
