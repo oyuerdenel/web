@@ -335,9 +335,9 @@ const doFetch = async (
   } catch (e) {
     // console.debug("fetch error");
     // console.debug("url:", HOST + api.path);
-    // if (response) {
-    //   console.debug("response.text: ", await response.text());
-    // }
+    if (response) {
+      // console.debug("response.text: ", await response.text());
+    }
     if (!(typeof e === "string")) {
       e = new Error(e as string);
     }
@@ -354,6 +354,7 @@ const doFetch = async (
         // console.log("response.json: ", json);
       } catch (e) {}
     }
+
     if (response.status === 401) {
       throw new AuthError(
         ErrorCode.TokenExpired,
