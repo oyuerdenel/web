@@ -52,6 +52,7 @@ import Alert from "@/components/molecules/alert";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import NationalitySelect from "../../../atom/nationality-select";
+import { useDebouncedCallback } from "use-debounce";
 type RecipientType = "corporate" | "individual";
 type DbsFormValues = {
   fromAccount: string;
@@ -135,18 +136,8 @@ export default function DBS() {
 
   const prevCode = useRef<string | null>(null);
   const isFirstAccountSelect = useRef(true);
-
-  useEffect(() => {
-    fetchDbsCurrList().then((rsp) => {
-      var response = processResponse(rsp) as DbsCurrListResponse;
-      setCurrencies(response);
-    });
-    requestDbsPurpose().then((rsp) => {
-      const response = processResponse(rsp) as DbsPurposeCodeResponse;
-      setDbsPurposeCodeResponse(response);
-    });
-  }, []);
   const calculate = useCallback(() => {
+    console.log("calculate called");
     const result = QuoteSchema.safeParse({
       fromCurrCode,
       toCurrCode,
@@ -202,19 +193,32 @@ export default function DBS() {
       })
       .finally(() => setIsQuoteLoading(false));
   }, [fromAmount, toAmount, fromCurrCode, toCurrCode, t_dbs, lastChanged]);
+  const debouncedCalculate = useDebouncedCallback(calculate, 2000);
+
+  useEffect(() => {
+    fetchDbsCurrList().then((rsp) => {
+      var response = processResponse(rsp) as DbsCurrListResponse;
+      setCurrencies(response);
+    });
+    requestDbsPurpose().then((rsp) => {
+      const response = processResponse(rsp) as DbsPurposeCodeResponse;
+      setDbsPurposeCodeResponse(response);
+    });
+  }, []);
+
   useEffect(() => {
     if (!fromCurrCode) return;
     if (isFirstAccountSelect.current) {
       isFirstAccountSelect.current = false;
       return;
     }
-    calculate();
-  }, [fromCurrCode, calculate]);
+    debouncedCalculate();
+  }, [fromCurrCode, debouncedCalculate]);
   useEffect(() => {
     if (toCurrCode) {
-      calculate();
+      debouncedCalculate();
     }
-  }, [toCurrCode, calculate]);
+  }, [toCurrCode, debouncedCalculate]);
   useEffect(() => {
     if (!toCurrCode) return;
     if (toCurrCode === prevCode.current) return;
@@ -260,20 +264,30 @@ export default function DBS() {
     }
   };
   const handleFromAmountChange = (value: number | undefined) => {
-    if (value !== undefined && !Number.isFinite(value)) {
-      return;
+    if (value === undefined) {
+        return;
+    }
+
+    if (!Number.isFinite(value)) {
+        return;
     }
     setFromAmount(value ?? 0);
     setLastChanged("send");
     setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
+    debouncedCalculate();
   };
   const handleToAmountChange = (value: number | undefined) => {
-    if (value !== undefined && !Number.isFinite(value)) {
-      return;
+    if (value === undefined) {
+        return;
+    }
+
+    if (!Number.isFinite(value)) {
+        return;
     }
     setToAmount(value ?? 0);
     setLastChanged("receive");
     setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
+    debouncedCalculate();
   };
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
     if (value instanceof Set) {
