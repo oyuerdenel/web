@@ -137,7 +137,6 @@ export default function DBS() {
   const prevCode = useRef<string | null>(null);
   const isFirstAccountSelect = useRef(true);
   const calculate = useCallback(() => {
-    console.log("calculate called");
     const result = QuoteSchema.safeParse({
       fromCurrCode,
       toCurrCode,
