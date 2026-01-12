@@ -25,55 +25,28 @@ export default function TwoFactAuth({
   const wrapperClassName = `${hasError && "border-1 border-danger-100"}`;
   return (
     <div className={`flex justify-start items-center is-filled gap-1 ${classNames}`}>
-      <Input2fa
-        wrapperClassName={wrapperClassName}
-        className={className}
-        name="2fa1"
-        inputMode="decimal"
-        {...digits[0]}
-        autoFocus
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        wrapperClassName={wrapperClassName}
-        className={className}
-        name="2fa2"
-        inputMode="decimal"
-        {...digits[1]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        wrapperClassName={wrapperClassName}
-        className={className}
-        name="2fa3"
-        inputMode="decimal"
-        {...digits[2]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        wrapperClassName={wrapperClassName}
-        className={className}
-        name="2fa4"
-        inputMode="decimal"
-        {...digits[3]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        wrapperClassName={wrapperClassName}
-        className={className}
-        name="2fa5"
-        inputMode="decimal"
-        {...digits[4]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        wrapperClassName={wrapperClassName}
-        className={className}
-        name="2fa6"
-        inputMode="decimal"
-        {...digits[5]}
-        autoComplete="one-time-code"
-      />
+      {digits.map((digitProps, idx) => {
+        const isFilled = Boolean(digitProps.value);
+
+        const wrapperClassName = hasError
+          ? "border-1 border-danger-500"
+          : isFilled
+          ? "border-1 border-success-500"
+          : "border-1 border-default-300";
+
+        return (
+          <Input2fa
+            key={idx}
+            wrapperClassName={wrapperClassName}
+            className="w-12 !text-xl text-center"
+            name={`2fa${idx + 1}`}
+            inputMode="decimal"
+            {...digitProps}
+            autoComplete="one-time-code"
+            autoFocus={idx === 0}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -98,7 +71,7 @@ const Input2fa = forwardRef(({ className, wrapperClassName, ...props }: any, ref
     >
       <input
         {...props}
-        ref={ref}
+        ref={ref ?? inputRef}
         className={`${inputClassName} ${className}`}
       />
     </div>

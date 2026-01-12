@@ -328,6 +328,11 @@ export default function DBS() {
     setPurposeDetail(selectedDetail);
     setErrors((prev) => removeError("purposeCode", found.code, prev));
   };
+  const handleRecipientTypeChange = (keys: SharedSelection) => {
+    const value = [...keys][0] as RecipientType;
+    setToType(value);
+    setErrors((prevErrors) => removeError("toType", value, prevErrors));
+  };
   const handlePress = useCallback(() => {
     const parse = DbsFormSchema().safeParse({
       fromAccount,
@@ -664,34 +669,33 @@ export default function DBS() {
             }
           />
         )}
-        <div className="col-span-3 flex items-center gap-4 px-md py-xs pb-sm rounded">
-          <RadioGroup
-            label={t_dbs("recipient-type")}
-            classNames={{ label: "text-sm text-content6" }}
-            orientation="horizontal"
-            value={toType}
-            onValueChange={(value) => setToType(value as RecipientType)}
-          >
-            <Radio value="individual">{t_dbs("individual")}</Radio>
-            <Radio value="corporate">{t_dbs("corporate")}</Radio>
-          </RadioGroup>
-        </div>
-        <Input
-          isRequired
-          className="col-span-3"
-          name="description"
-          label={t("description")}
-          placeholder=" "
-          onValueChange={handleDescriptionChange}
-          value={description}
-          isInvalid={!!getError("description", errors)}
-          errorMessage={
-            getError("description", errors)
-              ? t_dbs("description-invalid")
-              : undefined
-          }
-        />
         <Select
+            isRequired
+            className="col-span-3"
+            label={t_dbs("recipient-type")}
+            selectedKeys={toType ? new Set([toType]) : new Set()}
+            onSelectionChange={handleRecipientTypeChange}
+            isInvalid={!!getError("toType", errors)}
+            errorMessage={
+                getError("toType", errors)
+                ? t_dbs("invalid-to-type")
+                : undefined
+            }
+        >
+            <SelectItem key="individual">{t_dbs("individual")}</SelectItem>
+            <SelectItem key="corporate">{t_dbs("corporate")}</SelectItem>
+        </Select>
+        <NationalitySelect
+          value={nationality}
+          onChange={setNationality}
+          label={t_dbs("recipient-nationality")}
+        />
+        <Separator className="my-xs col-span-6" />
+        <div className="col-span-6">
+          <TitleSection>{t("transfer-info")}</TitleSection>
+        </div>
+        <Select
+          isRequired={countryCode === "CN"}
           className="col-span-3"
           classNames={{ popoverContent: "" }}
           label={t("transfer-type")}
@@ -725,10 +729,20 @@ export default function DBS() {
             </SelectSection>
           ))}
         </Select>
-        <NationalitySelect
-          value={nationality}
-          onChange={setNationality}
-          label={t_dbs("recipient-nationality")}
+        <Input
+          isRequired
+          className="col-span-3"
+          name="description"
+          label={t("description")}
+          placeholder=" "
+          onValueChange={handleDescriptionChange}
+          value={description}
+          isInvalid={!!getError("description", errors)}
+          errorMessage={
+            getError("description", errors)
+              ? t_dbs("description-invalid")
+              : undefined
+          }
         />
         {!!country?.CUT_OFF_TIME && (
           <div className="col-span-6">

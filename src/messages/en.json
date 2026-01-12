@@ -388,6 +388,7 @@
       "invalid-sort-code": "For transfers to the United Kingdom, the Sort Code is required (6 digits, e.g., 123456).",
       "invalid-routing-number": "For USD transfers to the United States, the ABA Routing Number is required (9 digits, e.g., 021000021).",
       "invalid-purpose-code": "For transfers to China, the transfer purpose code is required.",
+      "invalid-to-type":"Recipient type is required.",
       "required-fromAmount-toAmount": "Please enter either the send amount or the receive amount.",
       "greater-than-0-amount": "Please enter an amount greater than zero.",
       "required-recipient-currency": "Please select the recipient currency.",
