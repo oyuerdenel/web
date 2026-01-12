@@ -395,7 +395,7 @@
       "individual": "Individual",
       "corporate": "Corporate",
       "calculate": "Calculate",
-      "calculated-error": "Unable to calculate with the entered amount.",
+      "min-amount-error": "Unable to calculate with the entered amount.",
       "otp-required": "Please enter the one-time password (OTP).",
       "otp-length": "The one-time password must be 6 digits.",
       "cut-off-time": "Transfers made after this time (GMT+8) will be processed on the next business day.",

@@ -4,7 +4,7 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Account,
   DbsCountry,
@@ -24,12 +24,14 @@ import {
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
 import {
+    Alert,
   NumberInputProps,
   Radio,
   RadioGroup,
   SelectItem,
   SelectSection,
   SharedSelection,
+  Spinner,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
@@ -48,28 +50,11 @@ import { toast } from "sonner";
 import ConfirmDetail from "./confirm-detail";
 import ConfirmOtpModal from "./confirm-otp";
 import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
-import Alert from "@/components/molecules/alert";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
 type RecipientType = "corporate" | "individual";
-type DbsFormValues = {
-  fromAccount: string;
-  fromAmount: number;
-  toAmount: number;
-  toCurrCode: string;
-  country?: string;
-  swift?: string;
-  toAccountNumber: string;
-  toAccountName: string;
-  address?: string;
-  toType: string;
-  toBankRoutingCode?: string;
-  nationality?: string;
-  purposeCode?: string;
-  description?: string;
-};
 export default function DBS() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
@@ -128,6 +113,7 @@ export default function DBS() {
   const [isCurrencyListLoading, setIsCurrencyListLoading] = useState(false);
 
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+  const [minAmountMessage, setMinAmountMessage] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
   const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
@@ -137,6 +123,7 @@ export default function DBS() {
   const prevCode = useRef<string | null>(null);
   const isFirstAccountSelect = useRef(true);
   const calculate = useCallback(() => {
+    setMinAmountMessage(false)
     const result = QuoteSchema.safeParse({
       fromCurrCode,
       toCurrCode,
@@ -168,7 +155,7 @@ export default function DBS() {
         const response = processResponse(rsp) as DbsQuoteResponse;
         if (response.txnAmount <= 0) {
           response.txnAmount = 0;
-          toast.error(t_dbs("calculated-error"));
+          setMinAmountMessage(true)
         }
         if (toAmt === 0) {
           setToAmount(response.txnAmount);
@@ -180,18 +167,13 @@ export default function DBS() {
           setErrors((prevErrors) =>
             removeError("fromAmount", response.txnAmount, prevErrors)
           );
-          //   if (response.txnAmount > availBalance) {
-          //     setErrors((prevErrors) =>
-          //       removeError("toAmount", response.txnAmount, prevErrors)
-          //     );
-          //   }
         }
       })
       .catch((e) => {
         toast.error(e.message);
       })
       .finally(() => setIsQuoteLoading(false));
-  }, [fromAmount, toAmount, fromCurrCode, toCurrCode, t_dbs, lastChanged]);
+  }, [fromAmount, toAmount, fromCurrCode, toCurrCode, lastChanged]);
   const debouncedCalculate = useDebouncedCallback(calculate, 2000);
 
   useEffect(() => {
@@ -273,6 +255,7 @@ export default function DBS() {
     setFromAmount(value ?? 0);
     setLastChanged("send");
     setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
+    setMinAmountMessage(false);
     debouncedCalculate();
   };
   const handleToAmountChange = (value: number | undefined) => {
@@ -549,10 +532,11 @@ export default function DBS() {
                   ? t("greater-than-0-amount")
                   : t_dbs("required-sender-currency")
               }
+              description={!!minAmountMessage && (<div className="col-span-6 text-xs text-danger">{t_dbs("min-amount-error")}</div>)}
             />
           </div>
           <div className="flex justify-center items-center text-content6">
-            <LuArrowRight size="1.5em" />
+            {isQuoteLoading ? <Spinner size="sm" /> : <LuArrowRight size="1.5em" />}
           </div>
           <div className="flex-1">
             <CurrencyAmountInput
@@ -578,14 +562,6 @@ export default function DBS() {
               }
             />
           </div>
-          <SubmitButton
-            className="min-w-[8rem]"
-            color="primary"
-            onPress={calculate}
-            isLoading={isQuoteLoading}
-          >
-            {t_dbs("calculate")}
-          </SubmitButton>
         </div>
         <Separator className="my-xs col-span-6" />
         <div className="col-span-6">
@@ -756,15 +732,18 @@ export default function DBS() {
         />
         {!!country?.CUT_OFF_TIME && (
           <div className="col-span-6">
-            <Alert title={t("note").toUpperCase()}>
-              {country?.CUT_OFF_TIME} {t_dbs("cut-off-time")}
-            </Alert>
+            <Alert
+                color="warning"
+                description={`${country?.CUT_OFF_TIME} ${t_dbs("cut-off-time")}`}
+                title={t("note").toUpperCase()}
+            />
           </div>
         )}
         <SubmitButton
           className="col-span-6"
           color="primary"
           onPress={handlePress}
+          isDisabled={isQuoteLoading}
         >
           {t("transfer")}
         </SubmitButton>
@@ -863,7 +842,7 @@ export const CurrencyAmountInput = ({
   description,
 }: NumberInputProps & {
   currencySymbol: string;
-  description?: string;
+  description?: React.ReactNode;
   onValueChange: (value: number | undefined) => void;
 }) => {
   return (

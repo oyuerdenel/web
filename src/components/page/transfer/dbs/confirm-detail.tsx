@@ -3,7 +3,7 @@ import { ReactNode } from "react";
 import Section from "@/components/page/transfer-section";
 import SectionHeader from "@/components/page/transfer/transfer-section-header";
 import Separator from "@/components/atom/separator";
-import { Image } from "@heroui/react";
+import { Alert, Image } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { DbsCountry, TicketRequestBody } from "@/lib/data/types";
 import Title from "@/components/atom/title";
@@ -89,6 +89,13 @@ export default function ConfirmDetail({
                     </Title>
                 </CompactPanel>
             </div>
+            {/* <Alert
+                hideIconWrapper
+                color="warning"
+                description="Хүлээн авах дүнд шимтгэл багтсан ба илгээгдэх үед ханшаас хамаарч өөрчлөгдөж болно."
+                variant="bordered"
+                className="p-xs"
+            /> */}
             <Separator />
                 <Section>
                     <SectionHeader>{t("receiver")}</SectionHeader>
