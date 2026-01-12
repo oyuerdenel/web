@@ -26,8 +26,6 @@ import Select from "@/components/atom/select";
 import {
     Alert,
   NumberInputProps,
-  Radio,
-  RadioGroup,
   SelectItem,
   SelectSection,
   SharedSelection,
@@ -50,10 +48,9 @@ import { toast } from "sonner";
 import ConfirmDetail from "./confirm-detail";
 import ConfirmOtpModal from "./confirm-otp";
 import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
-import countries from "i18n-iso-countries";
-import enLocale from "i18n-iso-countries/langs/en.json";
 import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
+import { DbsCountryCode } from "@/lib/data/consts";
 type RecipientType = "corporate" | "individual";
 export default function DBS() {
   const t = useTranslations("transfer");
@@ -478,9 +475,9 @@ export default function DBS() {
     setError(false);
   };
   const countryCode = country?.COUNTRY_ISO2;
-  const requiresBankRoutingCode = countryCode === "GB" || countryCode === "US";
+  const requiresBankRoutingCode = countryCode === DbsCountryCode.GB || countryCode === DbsCountryCode.US;
   const bankCodeLabel =
-    countryCode === "GB" ? t_dbs("sort-code") : t_dbs("routing-number");
+    countryCode === DbsCountryCode.GB ? t_dbs("sort-code") : t_dbs("routing-number");
   return (
     <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
       <div className="grid grid-cols-6 gap-4 items-start">
@@ -695,7 +692,7 @@ export default function DBS() {
           <TitleSection>{t("transfer-info")}</TitleSection>
         </div>
         <Select
-          isRequired={countryCode === "CN"}
+          isRequired={countryCode === DbsCountryCode.CN}
           className="col-span-3"
           classNames={{ popoverContent: "" }}
           label={t("transfer-type")}

@@ -1,6 +1,7 @@
 "use server"
 import { authOptions } from "@/app/auth.config"
 import { APIS, callApi } from "@/lib/data/api.server"
+import { DbsOtpMethod } from "@/lib/data/consts"
 import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse, SendCodeResponse } from "@/lib/data/types"
 import { dataResponse, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
@@ -74,8 +75,8 @@ export const requestConfirmation = async () => {
     const session = await getServerSession(authOptions);
     try {
         const resp = await callApi(APIS.REQUEST_2FA, {
-            v_type : "BSEND",
-            v_method : "PHONE",
+            v_type : DbsOtpMethod.BSEND,
+            v_method : DbsOtpMethod.PHONE,
             v_value : session?.user.mobile
         }) as ApiResponse<SendCodeResponse>
         return dataResponse({message:resp.message,vId:resp.data.v_id})

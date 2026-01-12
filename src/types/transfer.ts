@@ -1,3 +1,4 @@
+import { DbsCountryCode } from "@/lib/data/consts";
 import { Account } from "@/lib/data/types";
 import { bogdRegex, confirmIban } from "@/lib/utils";
 import { z } from "zod";
@@ -65,14 +66,14 @@ export const DbsFormBaseSchema = () =>
   z.object({
     fromAccount: z.custom<Account>((val) => !!val),
     fromAmount: z.number().gt(0),
-    toAmount: z.number().gt(0,{message: "greater-than-0-amount" }),
+    toAmount: z.number().min(1, { message: "gte-1-amount" }),
     toCurrCode: z.string().regex(/^[A-Z]{3}$/),
     country: z.string().regex(/^[A-Z]{2}$/),
     swift: z.string().regex(/^[A-Za-z0-9]{8,11}$/),
     toAccountNumber: z.string().regex(/^[a-zA-Z0-9]{1,34}$/),
-    toAccountName: z.string().regex(
-      /^[A-Za-z0-9\/\-\?\:\(\)\.\,\'\+\ ]{1,35}$/
-    ),
+    toAccountName: z
+      .string()
+      .regex(/^[A-Za-z0-9\/\-\?\:\(\)\.\,\'\+\ ]{1,35}$/),
     address: z.string().min(1),
     toType: z.string(),
     recipientBankCode: z.string().optional(),
@@ -82,7 +83,7 @@ export const DbsFormBaseSchema = () =>
   });
 export const DbsFormSchema = () =>
   DbsFormBaseSchema().superRefine((data, ctx) => {
-    if (data.toCurrCode === "EUR" && data.country === "GB") {
+    if (data.country === DbsCountryCode.GB) {
       if (!data.recipientBankCode || !/^\d{6}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
           path: ["recipientBankCode"],
@@ -92,7 +93,7 @@ export const DbsFormSchema = () =>
       }
     }
 
-    if (data.toCurrCode === "USD" && data.country === "US") {
+    if (data.country === DbsCountryCode.GB) {
       if (!data.recipientBankCode || !/^\d{9}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
           path: ["recipientBankCode"],
@@ -101,7 +102,7 @@ export const DbsFormSchema = () =>
         });
       }
     }
-    if (data.toCurrCode === "CNY" && data.country === "CN") {
+    if (data.country === DbsCountryCode.CN) {
       if (!data.purposeCode) {
         ctx.addIssue({
           path: ["purposeCode"],
@@ -119,15 +120,12 @@ export const QuoteSchema = z
   .object({
     toCurrCode: z.string().min(1),
     fromAmount: z.number(),
-    toAmount: z.number(),
+    toAmount: z.number().min(1, { message: "gte-1-amount" }),
   })
-  .refine(
-    (data) => !(data.fromAmount === 0 && data.toAmount === 0),
-    {
-      message: "required-fromAmount-toAmount",
-      path: ["toAmount"],
-    }
-)
+  .refine((data) => !(data.fromAmount === 0 && data.toAmount === 0), {
+    message: "required-fromAmount-toAmount",
+    path: ["toAmount"],
+  });
 
 export const SwiftFormSchema = z.object({
   formData: z.object({
