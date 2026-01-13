@@ -3,8 +3,9 @@ import { authOptions } from "@/app/auth.config"
 import { APIS, callApi } from "@/lib/data/api.server"
 import { DbsOtpMethod } from "@/lib/data/consts"
 import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse, SendCodeResponse } from "@/lib/data/types"
-import { dataResponse, errorResponse } from "@/lib/utils"
+import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
+import { DbsFormSchema } from "@/types/transfer"
 import { getServerSession } from "next-auth"
 
 export const fetchDbsAllRates = async () =>{
@@ -63,6 +64,24 @@ export const requestDbsPurpose = async () => {
 }
 
 export const requestDbs = async ( body: DbsRequest ) => {
+    const parse = DbsFormSchema().safeParse({
+        fromAccount: body.acntCode,
+        toAmount: Number(body.remitAmt),
+        toCurrCode: body.remitCcy ,
+        country: body.beneBankCtry,
+        swift: body.beneBankCd,
+        toAccountNumber: body.beneAcctNo,
+        toAccountName: body.beneAcctName,
+        address: body.beneAdr,
+        toType: body.beneTp,
+        recipientBankCode: body.beneBankRoutingCd,
+        nationality: body.beneNationality,
+        purposeCode: body.pymtPurposeCode,
+        description: body.paymentDetails,
+    });
+    if (!parse.success) {
+        return errorResponse(new BogdError(ErrorCode.ValidationError, parse.error.errors));
+    }
     try {
         const resp = await callApi(APIS.DBS, body) as ApiResponse<DbsResponse>
         return dataResponse(resp)

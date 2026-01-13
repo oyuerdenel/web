@@ -403,10 +403,14 @@ export default function DBS() {
         beneBankRoutingCd: recipientBankCode,
         txnType: "",
         paymentDetails: description,
-        pymtPurposeCode: "",
+        pymtPurposeCode: purposeCode,
       } as DbsRequest;
-      const dbsRsp = await requestDbs(body);
+      const dbsRsp = await requestDbs(body)
       const dbsResp = processResponse(dbsRsp);
+      if (!dbsResp.success && dbsResp.code === ErrorCode.ValidationError) {
+        setErrors(dbsResp.errors);
+        return;
+      }
       if (dbsResp.status === "true") {
         setIsOpenConfirmModal(false);
         setRequestError(false);
@@ -445,6 +449,7 @@ export default function DBS() {
     recipientBankCode,
     description,
     t,
+    purposeCode
   ]);
   const handleConfirmModalClose = () => {
     setErrorFormResponse("");
