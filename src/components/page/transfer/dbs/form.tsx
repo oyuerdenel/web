@@ -24,7 +24,7 @@ import {
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
 import {
-    Alert,
+  Alert,
   NumberInputProps,
   SelectItem,
   SelectSection,
@@ -115,7 +115,7 @@ export default function DBS() {
   const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState(false);
+  const [requestError, setRequestError] = useState(false);
 
   const prevCode = useRef<string | null>(null);
   const isFirstAccountSelect = useRef(true);
@@ -406,12 +406,12 @@ export default function DBS() {
       const dbsResp = processResponse(dbsRsp);
       if (dbsResp.status === "true") {
         setIsOpenConfirmModal(false);
-        setError(false);
+        setRequestError(false);
         setIsOpenResultModal(true);
         reset();
       } else {
         setErrorFormResponse(dbsResp.message);
-        setError(true);
+        setRequestError(true);
       }
     } catch (e) {
       if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
@@ -445,7 +445,7 @@ export default function DBS() {
   ]);
   const handleConfirmModalClose = () => {
     setErrorFormResponse("");
-    setError(false);
+    setRequestError(false);
     setIsOpenConfirmModal(false);
     setSending(false);
   };
@@ -472,7 +472,7 @@ export default function DBS() {
     setLastChanged("");
     setErrors(undefined);
     setErrorFormResponse("");
-    setError(false);
+    setRequestError(false);
   };
   const countryCode = country?.COUNTRY_ISO2;
   const requiresBankRoutingCode = countryCode === DbsCountryCode.GB || countryCode === DbsCountryCode.US;
@@ -763,7 +763,7 @@ export default function DBS() {
           onSubmit={handleConfirmModal}
           isOpen={isOpenConfirmModal}
           sending={sending}
-          error={!error}
+          requestError={requestError}
           onResend={handleResend}
         >
           <ConfirmDetail
@@ -788,8 +788,12 @@ export default function DBS() {
             toPurpose={purposeDetail}
           />
           {errorFormResponse && (
-            <div>{errorFormResponse}</div>
-            // <Alert title={t("warning").toUpperCase()} variant="danger">{errorFormResponse}</Alert>
+            <Alert
+              hideIconWrapper
+              color="danger"
+              description={errorFormResponse}
+              className="p-xs mt-md"
+            />
           )}
         </ConfirmOtpModal>
         <ResponseModal

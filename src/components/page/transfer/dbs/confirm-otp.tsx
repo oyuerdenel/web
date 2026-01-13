@@ -3,6 +3,7 @@ import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
 import { Input, SubmitButton } from "@/components/atom";
 import { useTranslations } from "next-intl";
 import {
+  Alert,
   Button,
   Modal,
   ModalBody,
@@ -12,16 +13,13 @@ import {
   Spinner,
 } from "@heroui/react";
 import { Children, ReactNode, useCallback, useEffect, useState } from "react";
-import Alert from "@/components/molecules/alert";
-import { requestOtp } from "@/actions/security";
-import { processResponse } from "@/lib/utils/client";
-import { toast } from "sonner";
-import { useCookies } from "react-cookie";
-import { requestConfirmation } from "@/actions/transfer/dbs";
 import Section from "../../transfer-section";
 import SectionHeader from "../transfer-section-header";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
-import { SendCodeResponse } from "@/lib/data/types";
+import Separator from "@/components/atom/separator";
+import { requestConfirmation } from "@/actions/transfer/dbs";
+import { processResponse } from "@/lib/utils";
+import { toast } from "sonner";
 
 export default function ConfirmOtpModal({
   onClose = () => { },
@@ -33,7 +31,7 @@ export default function ConfirmOtpModal({
   isOpen = false,
   header,
   amount = 0,
-  error = false,
+  requestError = false,
   ...props
 }: {
   children?: ReactNode;
@@ -45,7 +43,7 @@ export default function ConfirmOtpModal({
   sending?: boolean;
   onSubmit?: (otp: string, v_id: string) => void;
   onResend?: () => void;
-  error: boolean;
+  requestError: boolean;
 }) {
   const childrenArray = Children.toArray(children);
   const detailContent = childrenArray[0] ?? null;
@@ -139,17 +137,16 @@ export default function ConfirmOtpModal({
   };
 
   const handleSubmit = useCallback(() => {
-    setErrorMessage("");
     setOtpHasError(false);
 
     if (otp.length === 0) {
-      setErrorMessage(t_dbs("otp-required"));
+      toast.error(t_dbs("otp-required"));
       setOtpHasError(true);
       return;
     }
 
     if (otp.length !== 6) {
-      setErrorMessage(t_dbs("otp-length"));
+      toast.error(t_dbs("otp-length"));
       setOtpHasError(true);
       return;
     }
@@ -169,32 +166,41 @@ export default function ConfirmOtpModal({
         <ModalHeader>{header}</ModalHeader>
         <ModalBody>
           {detailContent}
-          {error&&<Section>
+          <Separator className="my-xs col-span-6" />
+          {!requestError&&<Section>
             <SectionHeader>{t("confirm")}</SectionHeader>
-            {loading && <Spinner />}
-            {!loading && !!otpMessage && (
-              <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
-            )}
-            <div className="flex flex-row gap-md w-full my-md justify-center">
+            <div className="w-full flex justify-center">
+              {loading && <Spinner />}
+              {!loading && !!otpMessage && (
+                otpMessage
+              )}
+            </div>
+            <div className="flex flex-row gap-md w-full mt-md justify-center">
               <TwoFactAuth value={otp} onChange={(val) => setOtp(val.replace(/\D/g, ""))} classNames="!gap-sm" hasError={otpHasError}/>
               <input type="hidden" name="code" value={otp} />
               <input type="hidden" name="v_id" value={v_id} />
-              <div>
-                <Button
-                  onPress={sendCode}
-                  isDisabled={!canResend || loading}
-                  variant="light"
-                >
-                  {!canResend ? `${t_global("send")} (${formatTime(timeLeft)})` : `${t("resend")}`}
-                </Button>
-              </div>
             </div>
-
+            <div  className="w-full flex justify-center items-center gap-sm">
+              <span className="text-sm">
+                {t_dbs("didnt-receive-otp")}
+              </span>
+              <Button
+                onPress={sendCode}
+                isDisabled={!canResend || loading}
+                variant="light"
+                className="px-0 font-semibold text-primary-500"
+              >
+                {!canResend
+                  ? `${t_dbs("resend_short")} ( ${formatTime(timeLeft)} )`
+                  : `${t_dbs("resend")}`}
+              </Button>
+            </div>
           </Section>}
-          {!!errorMessage && (
+          {errorMessage ? (
             <span className="text-warning">{errorMessage}</span>
+          ) : (
+            errorContent
           )}
-          {errorContent}
         </ModalBody>
         <ModalFooter>
           <Button
@@ -203,9 +209,9 @@ export default function ConfirmOtpModal({
             startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
             className="flex-1"
           >
-            {error ? `${t("change")}` : `${t_global("back")}`}
+            {!requestError ? `${t("change")}` : `${t_global("back")}`}
           </Button>
-          { error && <SubmitButton
+          { !requestError && <SubmitButton
             isDisabled={loading || sending || (!v_id && !otp)}
             onPress={handleSubmit}
             color="primary"

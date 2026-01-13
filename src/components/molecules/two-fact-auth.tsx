@@ -20,20 +20,15 @@ export default function TwoFactAuth({
     value,
     onChange,
   });
-
-  const className = "w-12 !text-xl text-center";
-  const wrapperClassName = `${hasError && "border-1 border-danger-100"}`;
   return (
-    <div className={`flex justify-start items-center is-filled gap-1 ${classNames}`}>
+    <div className={`flex justify-start items-center is-filled gap-1 ${classNames} ${hasError ? "animate-shake" : ""}`}>
       {digits.map((digitProps, idx) => {
         const isFilled = Boolean(digitProps.value);
-
-        const wrapperClassName = hasError
-          ? "border-1 border-danger-500"
-          : isFilled
+        const wrapperClassName = isFilled
           ? "border-1 border-success-500"
-          : "border-1 border-default-300";
-
+          : hasError
+          ? "border-1 border-danger-500"
+          : "border-1 border-content6";
         return (
           <Input2fa
             key={idx}
@@ -51,32 +46,36 @@ export default function TwoFactAuth({
   );
 }
 
-const Input2fa = forwardRef(({ className, wrapperClassName, ...props }: any, ref): JSX.Element => {
-  const { getInputWrapperProps, getInputProps, domRef } = useInput({
-    ...props,
-    classNames: {
-      input: "w-8 text-center bg-transparent",
-      inputWrapper: `items-center justify-center px-1 w-10 ${wrapperClassName}`,
-    },
-  });
+const Input2fa = forwardRef(
+  ({ className, wrapperClassName, ...props }: any, ref): JSX.Element => {
+    const { getInputWrapperProps, getInputProps, domRef } = useInput({
+      ...props,
+      classNames: {
+        input: "w-8 text-center bg-transparent",
+        inputWrapper: `items-center justify-center px-1 w-10 ${wrapperClassName}`,
+      },
+    });
 
-  const { className: inputClassName, ref: inputRef } = getInputProps();
-  return (
-    <div
-      {...getInputWrapperProps()}
-      role="button"
-      onClick={() => {
-        domRef.current?.focus();
-      }}
-    >
-      <input
-        {...props}
-        ref={ref ?? inputRef}
-        className={`${inputClassName} ${className}`}
-      />
-    </div>
-  );
-});
+    const {
+      className: inputClassName,
+      ref: inputRef,
+      ...inputProps
+    } = getInputProps();
+
+    return (
+      <div
+        {...getInputWrapperProps()}
+        onClick={() => domRef.current?.focus()}
+      >
+        <input
+          {...inputProps}
+          ref={ref ?? inputRef}
+          className={`${inputClassName} ${className}`}
+        />
+      </div>
+    );
+  }
+);
 
 Input2fa.displayName = "Input2fa";
 

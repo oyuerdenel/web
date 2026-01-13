@@ -400,7 +400,10 @@
       "otp-required": "Please enter the one-time password (OTP).",
       "otp-length": "The one-time password must be 6 digits.",
       "cut-off-time": "Transfers made after this time (GMT+8) will be processed on the next business day.",
-      "recipient-nationality": "Recipient Nationality"
+      "recipient-nationality": "Recipient Nationality",
+      "didnt-receive-otp": "Didn’t receive the code?",
+      "resend_short":"Resend",
+      "resend":"Resend"
     }
   },
   "statement": {
