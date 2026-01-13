@@ -134,23 +134,21 @@ export default function ConfirmOtpModal({
   const handleModalClose = () => {
     reset();
     onClose();
+    setOtpHasError(false);
   };
 
   const handleSubmit = useCallback(() => {
     setOtpHasError(false);
-
     if (otp.length === 0) {
       toast.error(t_dbs("otp-required"));
       setOtpHasError(true);
       return;
     }
-
     if (otp.length !== 6) {
       toast.error(t_dbs("otp-length"));
       setOtpHasError(true);
       return;
     }
-
     onSubmit(otp, v_id);
   }, [otp, v_id, onSubmit, t_dbs]);
 

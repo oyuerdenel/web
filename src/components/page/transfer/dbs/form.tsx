@@ -122,9 +122,9 @@ export default function DBS() {
   const calculate = useCallback(() => {
     setMinAmountMessage(false)
     const result = QuoteSchema.safeParse({
+      fromAmount,
       fromCurrCode,
       toCurrCode,
-      fromAmount,
       toAmount,
     });
     if (!result.success) {
@@ -275,6 +275,7 @@ export default function DBS() {
       setErrors((prevErrors) =>
         removeError("toCurrCode", temp_currency, prevErrors)
       );
+      debouncedCalculate();
     }
   };
   const handleCountryChange = (keys: SharedSelection) => {
@@ -551,6 +552,7 @@ export default function DBS() {
                   currencies={currencies}
                   onSelectionChange={handleRecipientCurrencyChange}
                   classNames={currencySelecterClassNames}
+                  isDisabled={isQuoteLoading}
                 />
               }
               isInvalid={

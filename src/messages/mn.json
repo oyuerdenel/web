@@ -391,6 +391,7 @@
       "invalid-to-type":"Хүлээн авагчийн төрлийг заавал оруулна уу.",
       "required-fromAmount-toAmount":"Илгээх эсвэл хүлээн авах дүнг оруулна уу.",
       "greater-than-0-amount":"Тэгээс дээш дүн оруулна уу",
+      "greater-than-1-amount":"1-ээс дээш дүн оруулна уу",
       "required-recipient-currency":"Хүлээн авах валютыг оруулна уу",
       "required-sender-currency":"Илгээх валютыг оруулна уу",
       "individual":"Хувь хүн",

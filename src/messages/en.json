@@ -391,6 +391,7 @@
       "invalid-to-type":"Recipient type is required.",
       "required-fromAmount-toAmount": "Please enter either the send amount or the receive amount.",
       "greater-than-0-amount": "Please enter an amount greater than zero.",
+      "greater-than-1-amount":"Please enter an amount greater than 1.",
       "required-recipient-currency": "Please select the recipient currency.",
       "required-sender-currency": "Please select the sender currency.",
       "individual": "Individual",

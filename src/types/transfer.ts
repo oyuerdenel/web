@@ -66,7 +66,7 @@ export const DbsFormBaseSchema = () =>
   z.object({
     fromAccount: z.custom<Account>((val) => !!val),
     fromAmount: z.number().gt(0),
-    toAmount: z.number().min(1, { message: "gte-1-amount" }),
+    toAmount: z.number().min(1, { message: "greater-than-1-amount" }),
     toCurrCode: z.string().regex(/^[A-Z]{3}$/),
     country: z.string().regex(/^[A-Z]{2}$/),
     swift: z.string().regex(/^[A-Za-z0-9]{8,11}$/),
@@ -93,7 +93,7 @@ export const DbsFormSchema = () =>
       }
     }
 
-    if (data.country === DbsCountryCode.GB) {
+    if (data.country === DbsCountryCode.US) {
       if (!data.recipientBankCode || !/^\d{9}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
           path: ["recipientBankCode"],
@@ -120,7 +120,7 @@ export const QuoteSchema = z
   .object({
     toCurrCode: z.string().min(1),
     fromAmount: z.number(),
-    toAmount: z.number().min(1, { message: "gte-1-amount" }),
+    toAmount: z.number().min(0, { message: "greater-than-0-amount" }),
   })
   .refine((data) => !(data.fromAmount === 0 && data.toAmount === 0), {
     message: "required-fromAmount-toAmount",
