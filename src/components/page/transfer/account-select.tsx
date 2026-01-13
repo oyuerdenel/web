@@ -1,7 +1,7 @@
 
 "use client";
 import { Account } from "@/lib/data/types";
-import { SelectItem, SelectProps, SelectedItemProps } from "@heroui/react";
+import { SelectItem, SelectProps, SelectedItemProps, select } from "@heroui/react";
 import { Select } from "@heroui/react";
 import { useEffect, useState, ReactNode } from "react";
 import { AuthError, confirmIban, formatIban } from "@/lib/utils";
@@ -24,8 +24,8 @@ export default function AccountSelect({
   const { accounts, load: loadAccounts, loading: loadingAccounts } = useAccounts()
 
   useEffect(() => {
-    loadAccounts(useFilter ? ((acct) => acct.can_transfer) : undefined);
-  }, [selectedKeys]);
+    loadAccounts(useFilter ? (acct) => acct.can_transfer : undefined, true );
+  }, [useFilter]);
 
   /**
    * setting default selected account
