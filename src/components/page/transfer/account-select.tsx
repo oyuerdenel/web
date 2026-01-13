@@ -13,11 +13,13 @@ export default function AccountSelect({
   defaultAccount,
   onSelectionChange = () => { },
   useFilter = true,
+  selectedCurr = [],
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   defaultAccount?: string;
   useFilter?: boolean;
+  selectedCurr?: string[];
   onSelectionChange?: (accounts: Account[]) => void;
 }) {
   const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
@@ -30,8 +32,15 @@ export default function AccountSelect({
   const filteredAccounts = useMemo(() => {
     if (!accounts) return [];
     if (!useFilter) return accounts;
-    return accounts.filter(account => account.can_transfer);
-  }, [accounts, useFilter]);
+
+    return accounts.filter(account =>
+      account.can_transfer &&
+      (
+        selectedCurr.length === 0 ||
+        selectedCurr.includes(account.currency)
+      )
+    );
+  }, [accounts, useFilter, selectedCurr]);
 
   /**
    * setting default selected account

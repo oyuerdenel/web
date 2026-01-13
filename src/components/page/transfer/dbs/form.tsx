@@ -64,6 +64,8 @@ export default function DBS() {
     HKD: "HK$",
     JPY: "¥",
   };
+
+  const TRANSFER_CURRENCIES : string[] = ["USD", "MNT"] as const;
   const [currencies, setCurrencies] = useState<DbsCurrListResponse>([]);
 
   //sender variables
@@ -496,6 +498,7 @@ export default function DBS() {
               selectedAcct ? new Set([selectedAcct.account_no]) : []
             }
             useFilter={true}
+            selectedCurr={TRANSFER_CURRENCIES}
             selectorIcon={<LuChevronDown size={"1rem"} />}
             isInvalid={!!getError("fromAccount", errors)}
             errorMessage={
