@@ -7,6 +7,7 @@ import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils"
 import { BogdResponse } from "@/types"
 import { DbsFormSchema } from "@/types/transfer"
 import { getServerSession } from "next-auth"
+import { cookies } from "next/headers"
 
 export const fetchDbsAllRates = async () =>{
     try {
@@ -53,9 +54,15 @@ export const requestDbsCountry = async ( body: DbsCountryRequest) => {
 }
 
 export const requestDbsPurpose = async () => {
+    let locale = cookies().get("NEXT_LOCALE")?.value;
+    if(locale == "en"){
+        locale = "ENG"
+    } else {
+        locale = "MGL"
+    }
     try {
         const resp = await callApi(
-            APIS.DBS_PURPOSE, {lang : "MGL"}
+            APIS.DBS_PURPOSE, {lang : locale}
         ) as ApiResponse<DbsPurposeCodeResponse>
         return dataResponse(resp.data)
     } catch (e) {
