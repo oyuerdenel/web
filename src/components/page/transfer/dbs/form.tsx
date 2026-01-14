@@ -12,7 +12,6 @@ import {
   DbsCurrListResponse,
   DbsPurposeCodeResponse,
   DbsQuoteResponse,
-  DbsRequest,
 } from "@/lib/data/types";
 import { z } from "zod";
 import {
@@ -52,6 +51,22 @@ import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 type RecipientType = "corporate" | "individual";
+export type DbsTransferForm ={
+  fromAccount: string;
+  fromAmount: number;
+  toCurrCode: string;
+  toAmount: number;
+  country: string;
+  swift: string;
+  toAccountNumber: string;
+  toAccountName: string;
+  address: string;
+  toType: RecipientType;
+  recipientBankCode: string;
+  nationality: string;
+  purposeCode: string;
+  description: string;
+}
 export default function DBS() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
@@ -382,29 +397,21 @@ export default function DBS() {
         return;
       }
       const body = {
-        acntCode: fromAccount,
-        remitAmt: toAmount.toString(),
-        remitCcy: toCurrCode,
-        beneBankCd: swift,
-        beneBankCtry: country?.COUNTRY_ISO2,
-        beneAcctNo: toAccountNumber,
-        beneAcctName: toAccountName,
-        beneAdr: address,
-        beneTp: toType,
-        beneNationality: nationality,
-        beneResSts: "",
-        beneDOB: "",
-        beneRel: "",
-        beneGender: "",
-        beneMsisdn: "",
-        beneAcctTp: "",
-        benePrxyVal: "",
-        beneDistISO: "",
-        beneBankRoutingCd: recipientBankCode,
-        txnType: "",
-        paymentDetails: description,
-        pymtPurposeCode: purposeCode,
-      } as DbsRequest;
+          fromAccount,
+          fromAmount: fromAmount,
+          toCurrCode,
+          toAmount,
+          country: country?.COUNTRY_ISO2,
+          swift,
+          toAccountNumber,
+          toAccountName,
+          address,
+          toType,
+          recipientBankCode,
+          nationality,
+          purposeCode,
+          description,
+      } as DbsTransferForm;
       const dbsRsp = await requestDbs(body)
       const dbsResp = processResponse(dbsRsp);
       if (!dbsResp.success && dbsResp.code === ErrorCode.ValidationError) {
@@ -437,6 +444,7 @@ export default function DBS() {
     }
   }, [
     fromAccount,
+    fromAmount,
     toAmount,
     toCurrCode,
     swift,
@@ -448,8 +456,8 @@ export default function DBS() {
     nationality,
     recipientBankCode,
     description,
+    purposeCode,
     t,
-    purposeCode
   ]);
   const handleConfirmModalClose = () => {
     setErrorFormResponse("");

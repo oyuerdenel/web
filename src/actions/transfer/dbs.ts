@@ -1,5 +1,6 @@
 "use server"
 import { authOptions } from "@/app/auth.config"
+import { DbsTransferForm } from "@/components/page/transfer/dbs/form"
 import { APIS, callApi } from "@/lib/data/api.server"
 import { DbsOtpMethod } from "@/lib/data/consts"
 import { ApiResponse, DbsAllRatesResponse, DbsCountryRequest, DbsCountryResponse, DbsCurrListResponse, DbsPurposeCodeResponse, DbsQuoteRequest, DbsQuoteResponse, DbsRequest, DbsResponse, SendCodeResponse } from "@/lib/data/types"
@@ -9,16 +10,6 @@ import { DbsFormSchema } from "@/types/transfer"
 import { getServerSession } from "next-auth"
 import { cookies } from "next/headers"
 
-export const fetchDbsAllRates = async () =>{
-    try {
-        const resp = (await callApi(
-            APIS.DBS_ALL_RATES
-        )) as ApiResponse<DbsAllRatesResponse>
-        return dataResponse(resp.data) as BogdResponse<DbsAllRatesResponse>;
-    } catch (e) {
-        return errorResponse(e);
-    }
-}
 export const fetchDbsCurrList = async () =>{
     try{
         const resp = (await callApi(
@@ -70,27 +61,53 @@ export const requestDbsPurpose = async () => {
     }
 }
 
-export const requestDbs = async ( body: DbsRequest ) => {
-    const parse = DbsFormSchema().safeParse({
-        fromAccount: body.acntCode,
-        toAmount: Number(body.remitAmt),
-        toCurrCode: body.remitCcy ,
-        country: body.beneBankCtry,
-        swift: body.beneBankCd,
-        toAccountNumber: body.beneAcctNo,
-        toAccountName: body.beneAcctName,
-        address: body.beneAdr,
-        toType: body.beneTp,
-        recipientBankCode: body.beneBankRoutingCd,
-        nationality: body.beneNationality,
-        purposeCode: body.pymtPurposeCode,
-        description: body.paymentDetails,
+export const requestDbs = async ( body: DbsTransferForm ) => {
+    const parse = DbsFormSchema()
+    .safeParse({
+        fromAccount:body.fromAccount,
+        fromAmount: body.fromAmount,
+        toAmount: body.toAmount,
+        toCurrCode: body.toCurrCode ,
+        country: body.country,
+        swift: body.swift,
+        toAccountNumber: body.toAccountNumber,
+        toAccountName: body.toAccountName,
+        address: body.address,
+        toType: body.toType,
+        recipientBankCode: body.recipientBankCode,
+        nationality: body.nationality,
+        purposeCode: body.purposeCode,
+        description: body.description,
     });
     if (!parse.success) {
         return errorResponse(new BogdError(ErrorCode.ValidationError, parse.error.errors));
     }
+    const req_body: DbsRequest = {
+        acntCode: body.fromAccount,
+        remitAmt: body.toAmount.toString(),
+        remitCcy: body.toCurrCode,
+        beneBankCd: body.swift,
+        beneBankCtry: body.country,
+        beneAcctNo: body.toAccountNumber,
+        beneAcctName: body.toAccountName,
+        beneAdr: body.address,
+        beneTp: body.toType,
+        beneNationality: body.nationality,
+        beneBankRoutingCd: body.recipientBankCode,
+        paymentDetails: body.description,
+        pymtPurposeCode: body.purposeCode,
+        beneResSts: "",
+        beneDOB: "",
+        beneRel: "",
+        beneGender: "",
+        beneMsisdn: "",
+        beneAcctTp: "",
+        benePrxyVal: "",
+        beneDistISO: "",
+        txnType: "",
+    };
     try {
-        const resp = await callApi(APIS.DBS, body) as ApiResponse<DbsResponse>
+        const resp = await callApi(APIS.DBS, req_body) as ApiResponse<DbsResponse>
         return dataResponse(resp)
     } catch (e) {
         return errorResponse(e)
