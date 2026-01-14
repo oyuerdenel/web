@@ -3,7 +3,7 @@
 import { Account } from "@/lib/data/types";
 import { SelectItem, SelectProps, SelectedItemProps, select } from "@heroui/react";
 import { Select } from "@heroui/react";
-import { useEffect, useState, ReactNode } from "react";
+import { useEffect, useState, ReactNode, useMemo, useCallback } from "react";
 import { AuthError, confirmIban, formatIban } from "@/lib/utils";
 import { type Selection } from "@heroui/react";
 import { LuArrowDown } from "react-icons/lu";
@@ -24,44 +24,22 @@ export default function AccountSelect({
   const { accounts, load: loadAccounts, loading: loadingAccounts } = useAccounts()
 
   useEffect(() => {
-    loadAccounts(useFilter ? (acct) => acct.can_transfer : undefined, true );
-  }, [useFilter]);
+    loadAccounts();
+  }, [loadAccounts]);
+
+  const filteredAccounts = useMemo(() => {
+    if (!accounts) return [];
+    if (!useFilter) return accounts;
+    return accounts.filter(account => account.can_transfer);
+  }, [accounts, useFilter]);
 
   /**
    * setting default selected account
    */
-  useEffect(() => {
-    if (!Array.isArray(accounts) || accounts.length === 0) return;
-    if (selectedKeys && selectedKeys.size > 0) return;
-
-    let selection = new Set<string>();
-
-    if (defaultAccount) {
-      const selectedAccount = accounts.find(
-        (acct) => acct.account_no == defaultAccount
-      );
-      if (selectedAccount) {
-        selection.add(selectedAccount.account_no);
-      }
-    } else if (accounts.length === 1) {
-      selection.add(accounts[0].account_no);
-    } else {
-      const mainAccount = accounts.find((acct) => acct.is_default === true);
-      if (mainAccount) {
-        selection.add(mainAccount.account_no);
-      }
-    }
-
-    if (selection.size > 0) {
-      handleSelectionChange(selection);
-    }
-  }, [accounts, defaultAccount]);
-
-
-  const handleSelectionChange = (selectedAccounts: Selection) => {
-    if (accounts && !!selectedAccounts && selectedAccounts instanceof Set) {
+  const handleSelectionChange = useCallback((selectedAccounts: Selection) => {
+    if (filteredAccounts && !!selectedAccounts && selectedAccounts instanceof Set) {
       onSelectionChange(
-        accounts.filter(
+        filteredAccounts.filter(
           (acct) =>
             (
               Array.from(
@@ -72,11 +50,40 @@ export default function AccountSelect({
       );
     }
     setSelected(selectedAccounts as Set<string>);
-  };
+  },[filteredAccounts,onSelectionChange]);
+  useEffect(() => {
+    if (!Array.isArray(filteredAccounts) || filteredAccounts.length === 0) return;
+    if (selectedKeys && selectedKeys.size > 0) return;
+
+    let selection = new Set<string>();
+
+    if (defaultAccount) {
+      const selectedAccount = filteredAccounts.find(
+        (acct) => acct.account_no == defaultAccount
+      );
+      if (selectedAccount) {
+        selection.add(selectedAccount.account_no);
+      }
+    } else if (filteredAccounts.length === 1) {
+      selection.add(filteredAccounts[0].account_no);
+    } else {
+      const mainAccount = filteredAccounts.find((acct) => acct.is_default === true);
+      if (mainAccount) {
+        selection.add(mainAccount.account_no);
+      }
+    }
+
+    if (selection.size > 0) {
+      handleSelectionChange(selection);
+    }
+  }, [filteredAccounts, defaultAccount,handleSelectionChange, selectedKeys ]);
+
+
+
   return (
     <Select
       // @ts-ignore
-      items={accounts ?? ([] as Account[])}
+      items={filteredAccounts ?? ([] as Account[])}
       aria-label={`select account`}
       // placeholder={t("choose")}
       placeholder=""

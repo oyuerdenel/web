@@ -712,7 +712,7 @@ export default function TransactionForm({
                 setFinishedModalVisible(false);
                 handleReset();
                 if (finishSuccess) {
-                  await loadAccounts(undefined, true);
+                  await loadAccounts(true);
                   router.push(
                     `/transfer`
                   );

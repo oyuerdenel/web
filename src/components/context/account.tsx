@@ -7,16 +7,13 @@ import { fetchAccounts } from "@/actions/account";
 
 type AccountsContextType = {
     accounts: Account[] | undefined;
-    load: (
-        filter?: (acct: Account) => boolean,
-        forceReload?: boolean
-    ) => Promise<void>;
+    load: (force?: boolean) => Promise<void>;
     loading: boolean;
 };
 
 const AccountsContext = createContext<AccountsContextType>({
     accounts: undefined,
-    load: async (filter: ((accts: Account) => boolean) | undefined = undefined, force: boolean = false) => { },
+    load: async (force: boolean = false) => { },
     loading: false
 });
 
@@ -27,8 +24,10 @@ export const AccountProvider = ({ children }: { children: React.ReactNode }) => 
     const [loading, setLoading] = useState(false);
     const [loaded, setLoaded] = useState(false);
 
-    const load = async (filter: ((accts: Account) => boolean) | undefined = undefined, force: boolean = false) => {
-        if (loading || loaded && !force) return;
+    const load = async (force: boolean = false) => {
+        if (loading || loaded && !force){
+            return
+        };
 
         setLoading(true);
         try {
@@ -36,11 +35,7 @@ export const AccountProvider = ({ children }: { children: React.ReactNode }) => 
             const response = processResponse(rsp) as AccountListResponse;
             var accounts = response.types
                 .map((type: AccountTypeResponse) => type.accounts)
-                .flat();
-
-            if (filter) {
-                accounts = accounts.filter(filter);
-            }
+                .flat()
             setAccounts(accounts);
             setLoaded(true);
         } catch (err) {
