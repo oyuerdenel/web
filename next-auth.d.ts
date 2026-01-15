@@ -11,6 +11,7 @@ declare module "next-auth" {
     remoteAccessToken: string | null | undefined;
     user: User & DefaultSession["user"];
     otp?: string;
+    txpwd_method?: string;
   }
 
   interface User {
@@ -21,6 +22,7 @@ declare module "next-auth" {
     remoteRefreshToken: string;
     companyName: string;
     regNo: string;
+    txpwd_method?: string;
     accountRoles: {
       [key: string]: string[];
     };

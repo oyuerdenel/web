@@ -170,9 +170,37 @@ export const verificationVerify = async (
     })) as ApiResponse<any>;
     if (response.success) {
       const dataRes = dataResponse(response.data) as BogdResponse<any>;
-      console.log("response data", dataRes);
-      console.log("response message", response.message);
-      console.log("response success", response.success);
+      return { ...dataRes, message: response.message }
+     
+    
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+
+
+
+
+export const settingsMethod = async (
+  method: string,
+  old_pwd: string,
+  new_pwd: string
+) => {
+  try {
+    const response = (await callApi(APIS.SETTINGS_METHOD, {
+      method,
+      old_pwd,
+      new_pwd
+    })) as ApiResponse<any>;
+    if (response.success) {
+      const dataRes = dataResponse(response.data) as BogdResponse<any>;
+      console.log("dataRes", dataRes);
+      console.log("response.message", response.message);
       return { ...dataRes, message: response.message }
     } else {
       return errorResponse(

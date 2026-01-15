@@ -3,6 +3,7 @@ import React, { forwardRef } from "react";
 import { useInput } from "@heroui/react";
 import useDigitInput, { InputAttributes } from "react-digit-input";
 
+
 export default function TwoFactAuth({
   value,
   onChange,
@@ -16,7 +17,8 @@ export default function TwoFactAuth({
 }) {
   const digits = useDigitInput({
     acceptedCharacters: /^[0-9]$/,
-    length: 6,
+    // length: 6,
+    length,
     value,
     onChange,
   });

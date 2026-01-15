@@ -132,7 +132,8 @@ export const APIS = {
   DBS: { path: "/globesend/dbs" },
   DBS_STATEMENT: { path: "/globesend/statement"},
   VERIFICATION_SENDCODE: {path: "/verification/sendcode2"},
-  VERIFICATION_VERIFY: {path: "/verification/verify2"}
+  VERIFICATION_VERIFY: {path: "/verification/verify2"},
+  SETTINGS_METHOD: {path: "/settings/txnpwd_method"}
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

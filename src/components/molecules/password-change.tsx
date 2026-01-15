@@ -6,9 +6,11 @@ import useDigitInput, { InputAttributes } from "react-digit-input";
 export default function PasswordChange({
   value,
   onChange,
+  type = "text",
 }: {
   value: string;
   onChange: (value: string) => void;
+  type?: React.HTMLInputTypeAttribute;
 }) {
   const digits = useDigitInput({
     acceptedCharacters: /^[0-9]$/,
@@ -28,24 +30,28 @@ export default function PasswordChange({
         {...digits[0]}
         autoFocus
         autoComplete="one-time-code"
+        type={type}
       />
       <Input2fa
         className={className}
         name="2fa2"
         inputMode="decimal"
         {...digits[1]}
+        type={type}
       />
       <Input2fa
         className={className}
         name="2fa3"
         inputMode="decimal"
         {...digits[2]}
+        type={type}
       />
       <Input2fa
         className={className}
         name="2fa4"
         inputMode="decimal"
         {...digits[3]}
+        type={type}
       />
     </div>
   );

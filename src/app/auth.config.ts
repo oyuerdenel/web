@@ -107,7 +107,7 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    async jwt({ token, user }: { token: JWT; user: User }) {
+     async jwt({ token, user, trigger, session }: { token: JWT; user: User, trigger?: string; session?: Session }) {
       // console.log(`jwt({token, user)}: `, token, user);
       if (user) {
         token.id = user.id;
@@ -121,7 +121,13 @@ export const authOptions: NextAuthOptions = {
         if (user.otp) {
           token.otp = user.otp;
         }
+        token.txpwd_method = user.txpwd_method;
       }
+
+        if (trigger === "update" && session?.txpwd_method) {
+      token.txpwd_method = session.txpwd_method;
+    }
+
       return token;
     },
     async session({ session, token }: { session: Session; token: JWT }) {
@@ -134,6 +140,7 @@ export const authOptions: NextAuthOptions = {
       session.accountRoles = token.accountRoles as { [key: string]: string[] };
       session.remoteAccessToken = token.remoteAccessToken as string;
       session.remoteRefreshToken = token.remoteRefreshToken as string;
+      session.txpwd_method = token.txpwd_method as string;
       if (token.otp) {
         session.otp = token.otp as string;
       }
@@ -203,6 +210,7 @@ async function processAuthResponse(
     },
     remoteAccessToken: data.access_token,
     remoteRefreshToken: data.refresh_token,
+    txpwd_method: data.txpwd_method,
   };
 
   if (payload.scopes.indexOf("ROLE_RESET_PWD") > -1) {

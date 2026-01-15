@@ -1,18 +1,25 @@
 "use client";
 
-import { resettxPassword, verificationSendCode } from "@/actions/settings";
+import { resettxPassword, settingsMethod, verificationSendCode, verificationVerify } from "@/actions/settings";
 import { Input } from "@/components/atom";
 import { processResponse } from "@/lib/utils";
 import { TransactionChangePasswordData, TransactionChangePasswordSchema } from "@/types/settings";
-import { Button, Tab, Tabs } from "@heroui/react";
+import { Button, Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, Select, SelectItem, Tab, Tabs } from "@heroui/react";
 import React, { useEffect, useState } from "react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 import { useTranslations } from "next-intl";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import PasswordChange from "@/components/molecules/password-change";
-import { BogdResponse } from "@/types";
 import { getSession } from "next-auth/react";
+import { set } from "lodash";
+import SixDigitPasswordSection from "./sixDigitPasswordSection";
+import FourDigitPasswordSection from "./fourDigitPasswordSection";
+import TextPasswordSection from "./textPasswordSection";
+import PasswordVerifyModal from "@/components/organism/password-verify-modal";
+import Separator from "@/components/atom/separator";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
 export default function TransferChangePassword() {
 
@@ -23,6 +30,7 @@ export default function TransferChangePassword() {
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [confirmPassword, setConfirmPassword] = useState(false)
     const [isOpen, setIsOpen] = useState(false);
+    // const [isOpenModal, setIsOpenModal] = useState(false);
     const t = useTranslations("settings");
     const [formData, setFormData] = useState({
         currentTransactionPassword: '',
@@ -45,113 +53,101 @@ export default function TransferChangePassword() {
     const [newCode, setNewCode] = useState("");
     const [repeatCode, setRepeatCode] = useState("");
 
-    const [sixDigitCode, setSixDigitCode] = useState("");
+    // const [sixDigitCode, setSixDigitCode] = useState("");
     const [twoFaKey, setTwoFaKey] = useState(0);
     const [phone, setPhone] = useState("");
     const [vId, setVId] = useState("");
-    const [vCode, setVCode] = useState("");
+    // const [vCode, setVCode] = useState("");
+    const [verifyMessage, setVerifyMessage] = useState<string | undefined>();
+    const [verifySuccess, setVerifySuccess] = useState(false);
+    const [method, setMethod] = useState<string | undefined>("");
+    const [txnpwdMethod, setTxnpwdMethod] = useState("");
+    const [resetKey, setResetKey] = useState(0);
+    const { data: session, update } = useSession();
+    const router = useRouter();
+
+
+    const [passwordType, setPasswordType] = useState<"sixNumber" | "fourNumber" | "text">("sixNumber");
+
+    const passwordOptions = [
+        { key: "sixNumber", label: "6 оронтой нууц үг /тоо/" },
+        { key: "fourNumber", label: "4 оронтой нууц үг /тоо/" },
+        { key: "text", label: "Үсэг, тэмдэгт, тооноос бүрдсэн нууц үг" },
+    ] as const;
 
     useEffect(() => {
-
         getSession().then(session => {
-            if (session?.user) {
+            if (session) {
                 setPhone(session.user.mobile);
+                setMethod(session.txpwd_method);
+                console.log("session user method", session.txpwd_method);
             }
         });
     }, [])
 
+    // const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    //     const { name, value } = e.target;
+    //     setFormData(prev => {
+    //         const updated = { ...prev, [name]: value };
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => {
-            const updated = { ...prev, [name]: value };
+    //         if (updated.newTransactionPassword === updated.repeatTransactionPassword) {
+    //             setConfirmPassword(false);
+    //         }
+    //         return updated;
+    //     });
+    //     const isFieldValid = name in TransactionChangePasswordSchema.shape.formData.shape;
 
-            if (updated.newTransactionPassword === updated.repeatTransactionPassword) {
-                setConfirmPassword(false);
-            }
-            return updated;
-        });
-        const isFieldValid = name in TransactionChangePasswordSchema.shape.formData.shape;
+    //     if (isFieldValid) {
+    //         setErrors(prevErrors =>
+    //             removeError(name as keyof TransactionChangePasswordData["formData"], value, prevErrors)
+    //         );
+    //     }
+    // };
+    // const handleOnPress = () => {
+    //     const parse = TransactionChangePasswordSchema.safeParse({
+    //         formData: {
+    //             ...formData,
+    //         }
+    //     });
+    //     if (!parse.success) {
+    //         setErrors(parse.error.errors as ZodError[])
+    //     }
+    //     else {
+    //         formData.newTransactionPassword === formData.repeatTransactionPassword ?
+    //             (resettxPassword(formData.currentTransactionPassword, formData.newTransactionPassword)
+    //                 .then(resp => {
+    //                     const passwordResponse = processResponse(resp)
+    //                     setMessage(passwordResponse.message);
+    //                     setSuccess(passwordResponse.success);
+    //                     // setIsOpenResultModal(true);
+    //                     setIsOpen(true)
 
-        if (isFieldValid) {
-            setErrors(prevErrors =>
-                removeError(name as keyof TransactionChangePasswordData["formData"], value, prevErrors)
-            );
-        }
-    };
-    const handleOnPress = () => {
-        const parse = TransactionChangePasswordSchema.safeParse({
-            formData: {
-                ...formData,
-            }
-        });
-        if (!parse.success) {
-            setErrors(parse.error.errors as ZodError[])
-        }
-        else {
-            formData.newTransactionPassword === formData.repeatTransactionPassword ?
-                (resettxPassword(formData.currentTransactionPassword, formData.newTransactionPassword)
-                    .then(resp => {
-                        const passwordResponse = processResponse(resp)
-                        setMessage(passwordResponse.message);
-                        setSuccess(passwordResponse.success);
-                        // setIsOpenResultModal(true);
-                        setIsOpen(true)
-
-                    })
-                    .catch(e => {
-                        if (e instanceof Error) {
-                            setError(e.message);
-                        } else if (!!e) {
-                            setError(e as string);
-                        }
-                    })
-                ) : (
-                    setConfirmPassword(true)
-                )
-        }
-    }
+    //                 })
+    //                 .catch(e => {
+    //                     if (e instanceof Error) {
+    //                         setError(e.message);
+    //                     } else if (!!e) {
+    //                         setError(e as string);
+    //                     }
+    //                 })
+    //             ) : (
+    //                 setConfirmPassword(true)
+    //             )
+    //     }
+    // }
 
     const handleSixDigitSubmit = () => {
-        if (sixDigitCode.length !== 6) {
-            setError("6 оронтой тоо оруулна уу");
-            return;
+        if (newCode !== repeatCode) {
+            setError("Шинэ нууц үг хоорондоо таарахгүй байна");
         }
-        setError("");
-        if (step === 1) {
-            setOldCode(sixDigitCode);
-            setSixDigitCode("");
-            setStep(2);
-            return;
-        }
-
-        if (step === 2) {
-            setNewCode(sixDigitCode);
-            setSixDigitCode("");
-            setStep(3);
-            return;
-        }
-
-        if (step === 3) {
-            if (sixDigitCode !== newCode) {
-                setError("Шинэ нууц үг хоорондоо таарахгүй байна");
-                setSixDigitCode("");
-                setStep(2);
-                setTwoFaKey(k => k + 1);
-                return;
-            }
-            console.log("Хуучин:", oldCode);
-            console.log("Шинэ:", newCode);
-
-            setRepeatCode(sixDigitCode);
-
+        else {
             verificationSendCode("TX_PWD", "PHONE", phone)
                 .then(resp => {
-                    const verifyResponse = processResponse(resp) as BogdResponse<any>
-                    console.log("data", verifyResponse);
-                    console.log("dataresp", resp);
-                    // setVId(verifyResponse.data.v_id);
+                    const verifyData = resp.data;
+                    setVId(verifyData.v_id);
+                    console.log("VVVVVVVVVVV", verifyData.v_id);
                     setMessage(resp.message);
+
                     setSuccess(true);
                     setIsOpen(true)
                 })
@@ -163,86 +159,184 @@ export default function TransferChangePassword() {
                     }
                 })
 
-            // setSuccess(true);
-            // setMessage("Гүйлгээний нууц үг амжилттай солигдлоо");
-            // setIsOpen(true);
+        }
 
-            // RESET
-            setSixDigitCode("");
-            setOldCode("");
-            setNewCode("");
-            setRepeatCode("");
-            setStep(1);
-            setTwoFaKey(k => k + 1);
+    };
+
+    // const handleVerifySubmit = async (vCodeFromModal: string) => {
+    //     if (!vId) return;
+    //      try {
+    //           const rsp = await verificationVerify(vId, vCodeFromModal);
+    //           const response = processResponse(rsp) as any;
+    //           if (response.verified) {
+    //             console.log("ajillaj baina")
+    //             setIsOpenResultModal(true)
+    //               settingsMethod("6_DIGIT_CODE", oldCode, newCode)
+    //                   .then(resp => {
+    //                         console.log("settingsMethod response:", resp);
+    //                         console.log("oldCode:", oldCode);
+    //                         console.log("newCode:", newCode);
+    //                         console.log("mess:", resp.message);
+    //                       setVerifyMessage(resp.message);
+
+    //                       setVerifySuccess(true);
+    //                       setIsOpenResultModal(true);
+    //                     })
+    //                     .catch(e => {
+    //                         if (e instanceof Error) {
+    //                             setError(e.message);
+    //                         }   
+    //                         else if (!!e) {
+    //                             setError(e as string);
+    //                         }   
+    //                     })
+    //             } 
+    //         }
+    //     catch (e) {
+    //         if (e instanceof Error) {
+    //             setError(e.message);
+    //         } else if (e) {
+    //             setError(e as string);
+    //         }
+    //     }
+    // };
+
+    const handleVerifySubmit = async (vCodeFromModal: string) => {
+        if (!vId) return;
+
+        try {
+            const rsp = await verificationVerify(vId, vCodeFromModal);
+            const response = processResponse(rsp) as any;
+
+            if (!response.verified) {
+                setError(t("verification-failed"));
+                return;
+            }
+
+            let methodToSend: "ALPHANUMERIC" | "6_DIGIT_CODE" | "4_DIGIT_CODE";
+
+            if (passwordType === "text") {
+                console.log(" text ajillaj baina2")
+                methodToSend = "ALPHANUMERIC";
+            } else if (passwordType === "sixNumber") {
+                console.log(" six ajillaj baina2")
+                methodToSend = "6_DIGIT_CODE";
+            } else {
+                console.log(" four ajillaj baina2")
+                methodToSend = "4_DIGIT_CODE";
+            }
+
+            console.log("ajillaj baina niit", methodToSend);
+
+            const resp = await settingsMethod(methodToSend, oldCode, newCode);
+
+            await update({
+                txpwd_method: methodToSend,
+            });
+            setIsOpen(false);
+            setVerifyMessage(resp.message);
+            setVerifySuccess(true);
+
+            setIsOpenResultModal(true);
+
+
+
+        } catch (e) {
+            setVerifySuccess(false);
+            setIsOpenResultModal(true);
+            if (e instanceof Error) setError(e.message);
+            else if (e) setError(e as string);
         }
     };
+
+
     const resultModal = () => {
-        setIsOpen(false);
-        setConfirmPassword(false);
-        setFormData({
-            currentTransactionPassword: '',
-            newTransactionPassword: '',
-            repeatTransactionPassword: ''
-        });
+        setIsOpenResultModal(false);
+        setVerifySuccess(false);
+        setVerifyMessage(undefined);
+        setError(undefined);
+
+        setOldCode("");
+        setNewCode("");
+        setRepeatCode("");
+        setResetKey(prev => prev + 1);
+
+        router.push("/accounts");
     }
     return (
         <>
             <div className="px-4 pt-2 border-1 border-content3 mr-xl  flex flex-col gap-2 max-w-[40rem]">
-                <Tabs key="sm" aria-label="change password" size="sm">
-                    <Tab key="sixNumber" title="6 оронтой тоо" >
-                        <p className="pb-2">
-                            {step === 1 && "Хуучин гүйлгээний нууц үгээ оруулна уу"}
-                            {step === 2 && "Шинэ гүйлгээний нууц үг оруулна уу"}
-                            {step === 3 && "Шинэ нууц үгээ давтан оруулна уу"}
-                        </p>
-                        <div className="flex flex-row gap-4">
-                            <TwoFactAuth
-                                key={twoFaKey}
-                                value={sixDigitCode}
-                                onChange={setSixDigitCode}
-                            />
-                            {error}
-                            <Button color="primary" onPress={handleSixDigitSubmit}>
-                                {t("save")}
-                            </Button>
-                        </div>
-                        {/* <div className="flex flex-row gap-4">
-                            <TwoFactAuth
-                                key={twoFaKey}
-                                value={sixDigitCode}
-                                onChange={(val) => {
-                                    setSixDigitCode(val)
-                                }}
-                            />
-                            <input
-                                type="hidden"
-                                name="password"
-                                value={sixDigitCode}
 
-                            />
-                            <Button
-                                color="primary"
-                                onPress={showTitle ? handleSixCodeOnPress : handleRepeatOnPress}
-                            >
-                                {t("save")}
-                            </Button>
-                        </div> */}
-                    </Tab>
-                    <Tab key="fourNumber" title="4 оронтой тоо" >
-                        {/* <p className="pb-2">Шинэ гүйлгээний нууц үг оруулна уу</p> */}
-                        <div className="flex flex-row gap-4">
-                            <PasswordChange value={fourDigitCode} onChange={(val) => { setFourDigitCode(val) }} />
-                            <Button
-                                color="primary"
-                            // onPress={handleOnPress}
-                            >
-                                {t("save")}
-                            </Button>
-                        </div>
-                    </Tab>
-                    <Tab key="text" title="Үсэг, тэмдэгт, тоо" >
+                <p className="">Нууц үгийн төрлөө сонгоно уу</p>
+                <Select
+                    // label="Нууц үгийн төрөл"
+                    name="passwordType"
+                    selectedKeys={[passwordType]}
+                    className="max-w-md"
+                    onSelectionChange={(keys) => {
+                        const selected = Array.from(keys)[0] as
+                            | "sixNumber"
+                            | "fourNumber"
+                            | "text";
+                        setPasswordType(selected);
+                    }}
+                >
+                    {passwordOptions.map((option) => (
+                        <SelectItem key={option.key}>
+                            {option.label}
+                        </SelectItem>
+                    ))}
+                </Select>
+                <Separator className="my-xs" />
+
+                {passwordType === "sixNumber" && (
+                    <SixDigitPasswordSection
+                        oldCode={oldCode}
+                        newCode={newCode}
+                        repeatCode={repeatCode}
+                        setOldCode={setOldCode}
+                        setNewCode={setNewCode}
+                        setRepeatCode={setRepeatCode}
+                        error={error}
+                        method={method}
+                        key={resetKey}
+                        onSubmit={handleSixDigitSubmit}
+                    />
+                )}
+
+                {passwordType === "fourNumber" && (
+                    <FourDigitPasswordSection
+                        oldCode={oldCode}
+                        newCode={newCode}
+                        repeatCode={repeatCode}
+                        setOldCode={setOldCode}
+                        setNewCode={setNewCode}
+                        setRepeatCode={setRepeatCode}
+                        error={error}
+                        method={method}
+                        key={resetKey}
+                        onSubmit={handleSixDigitSubmit}
+                    />
+                )}
+
+                {passwordType === "text" && (
+                    <TextPasswordSection
+                        oldCode={oldCode}
+                        newCode={newCode}
+                        repeatCode={repeatCode}
+                        setOldCode={setOldCode}
+                        setNewCode={setNewCode}
+                        setRepeatCode={setRepeatCode}
+                        error={error}
+                        method={method}
+                        key={resetKey}
+                        onSubmit={handleSixDigitSubmit}
+                    />
+                )}
+                {/* 
+               
                         <div className="flex flex-col gap-2 ">
-                            {/* <p>Үсэг тоо тэмдэгтээс бүрдсэн...</p> */}
+                            <p>Үсэг тоо тэмдэгтээс бүрдсэн...</p>
                             <Input
                                 isRequired
                                 name="newTransactionPassword"
@@ -298,86 +392,42 @@ export default function TransferChangePassword() {
                                 <Button color="primary" onPress={handleOnPress}> {t("save")} </Button>
                             </div>
 
-                        </div>
-                    </Tab>
-                </Tabs>
+                        </div> */}
+
             </div>
-            {/* <ResponseModal
-                size="sm"
+
+            <PasswordVerifyModal
                 isOpen={isOpen}
-                success={success}
-                onClose={resultModal}
-                backdrop={"blur"}
-                isDismissable={false}
-                hideCloseButton={true}
+                onOpenChange={(open) => setIsOpen(open)}
+                onClose={() => setIsOpen(false)}
+                phone={phone}
+                message={message}
+                onSubmit={handleVerifySubmit}
             >
-                {success && (
+
+            </PasswordVerifyModal>
+
+
+            <ResponseModal
+                size="sm"
+                isOpen={isOpenResultModal}
+                success={verifySuccess}
+                backdrop={"blur"}
+                onClose={resultModal}
+                isDismissable={false}
+            >
+                {verifySuccess && (
                     <ResponseSuccess
                         title={t("success")}
                     >
                         <div>
-                            {message}
-                            <div className="flex flex-row gap-4">
-                            <TwoFactAuth
-                                value={vCode}
-                                onChange={vCode => setVCode(vCode)}
-                            />
-                           
-                            <Button color="primary" onPress={handleSixDigitSubmit}>
-                                {t("verify")}
-                            </Button>
-                        </div>
-
+                            {verifyMessage}
                         </div>
                     </ResponseSuccess>
                 )}
-                {!success && (
+
+                {!verifySuccess && (
                     <ResponseFailed title={t("save")}>{error}</ResponseFailed>
-                )}
-                    
-            </ResponseModal> */}
-            <ResponseModal
-                size="sm"
-                isOpen={isOpen}
-                success={success}
-                onClose={resultModal}
-                backdrop={"blur"}
-                isDismissable={false}
-                hideCloseButton={true}
-            >
-                {success ? (
-                    <ResponseSuccess title={t("success")}>
-                        <div className="flex flex-col gap-4">
-                            <p>{message}</p>
-                            <TwoFactAuth
-                                value={vCode}
-                                onChange={v => setVCode(v)}
-                            />
-                            <div className="flex flex-row justify-end gap-3 mt-2">
-                                <Button
-                                    color="default"
-                                    variant="bordered"
-                                    onPress={() => {
-                                        setVCode("");
-                                        setIsOpen(false);
-                                    }}
-                                >
-                                    {t("back")}
-                                </Button>
-                                <Button
-                                    color="primary"
-                                    onPress={handleSixDigitSubmit}
-                                >
-                                    {t("verify")}
-                                </Button>
-
-                            </div>
-                        </div>
-                    </ResponseSuccess>
-                ) : (
-                    <ResponseFailed title={t("save")}>
-                        {error}
-                    </ResponseFailed>
                 )}
             </ResponseModal>
         </>
