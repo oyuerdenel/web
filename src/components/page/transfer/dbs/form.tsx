@@ -808,10 +808,10 @@ export default function DBS() {
         >
           <ConfirmDetail
             fromAcc={fromAccount}
-            fromAmount={fromAmount.toString()}
+            fromAmount={fromAmount}
             fromCurr={fromCurrCode}
-            availBalance={String(availBalance)}
-            toAmount={toAmount.toString()}
+            availBalance={availBalance}
+            toAmount={toAmount}
             toCurr={toCurrCode}
             country={country}
             swift={swift}
@@ -824,7 +824,7 @@ export default function DBS() {
             description={description}
             //optional
             toBankCode={{ label: bankCodeLabel, value: recipientBankCode }}
-            toNationality={""}
+            toNationality={"english"}
             toPurpose={purposeDetail}
           />
           {errorFormResponse && (
