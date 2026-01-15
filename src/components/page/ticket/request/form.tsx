@@ -19,7 +19,7 @@ import { Spinner } from "@heroui/react";
 import { FiEdit2 } from "react-icons/fi";
 import { LOCAL_CURR } from "@/global";
 import NumberInput from "@/components/atom/number-input";
-import ConfirmDetail from "../../transfer/dbs/confirm-detail";
+import ConfirmDetail from "./confirm-detail";
 export default function TicketForm() {
   const [fromAccount, setFromAccount] = useState(("" as string));
   const [fromCurrCode, setFromCurrCode] = useState(("" as string));

@@ -9,6 +9,16 @@ import Title from "@/components/atom/title";
 import Subtitle from "@/components/atom/subtitle";
 import Panel from "@/components/atom/panel";
 import CurrencyFlag from "@/components/atom/curr-flag";
+type SectionItem = {
+  label: ReactNode;
+  value?: ReactNode;
+  col?: 1 | 2 | 3 | 4;
+};
+
+type SectionConfig = {
+  header?: ReactNode;
+  items: SectionItem[];
+};
 export default function ConfirmDetail({
     toRate,
     fromRate,
@@ -55,142 +65,143 @@ export default function ConfirmDetail({
 }){
     const t = useTranslations("transfer");
     const t_dbs = useTranslations("transfer.dbs");
-    return(
-        <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1 w-full max-w-[700px]">
-            <Section>
-            <SectionHeader>{t("sender")}</SectionHeader>
-            <div className="gap-sm flex flex-row">
-                <CompactPanel>
-                    <Subtitle>{t("outgoing-account")}</Subtitle>
-                    <Title>{fromAcc}</Title>
-                </CompactPanel>
-                <CompactPanel>
-                    <Subtitle>{t("available-balance")}</Subtitle>
-                    <Title>{availBalance} {fromCurr}</Title>
-                </CompactPanel>
-            </div>
-            </Section>
-            <Separator />
-            <div className="gap-sm flex flex-row">
-                <CompactPanel>
-                    <Subtitle>{t("ticket.transfer-amount")}</Subtitle>
-                    <Title className="w-full flex flex-row justify-between items-center">
+    const sections: SectionConfig[] = [
+        {
+            header: t("sender"),
+            items: [
+                {
+                    label: t("sender"),
+                    value: fromAcc,
+                    col:2
+                },
+                {
+                    label: t("available-balance"),
+                    value: `${availBalance} ${fromCurr}`,
+                    col:2
+                },
+            ]
+        },
+        {
+            items: [
+                {
+                    label: t("ticket.transfer-amount"),
+                    value: <div className="w-full flex flex-row justify-between items-center">
                         <span>
                             {fromAmount} <span className="text-content6">{fromCurr}</span>
                         </span>
                         <CurrencyFlag currCode={fromCurr} />
-                    </Title>
-                </CompactPanel>
+                            </div>,
+                    col:2
+                },
                 {
-                    fromRate &&
-                    <CompactPanel>
-                        <Subtitle>{t("ticket.sender-rate")}</Subtitle>
-                        <Title>{fromRate}</Title>
-                    </CompactPanel>
-                }
-                <CompactPanel>
-                    <Subtitle>{t("ticket.outgoing-rate")}</Subtitle>
-                    <Title className="w-full flex flex-row justify-between items-center">
+                    label: t("ticket.outgoing-rate"),
+                    value: fromRate,
+                    col:2
+                },
+                {
+                    label: t("ticket.receivers-amount"),
+                    value: <div className="w-full flex flex-row justify-between items-center">
                         <span>
                             {toAmount} <span className="text-content6">{toCurr}</span>
                         </span>
                         <CurrencyFlag currCode={toCurr} />
-                    </Title>
-                </CompactPanel>
+                            </div>,
+                    col:2
+                },
                 {
-                    toRate &&
-                    <CompactPanel>
-                        <Subtitle>{t("ticket.receiving-rate")}</Subtitle>
-                        <Title>{toRate}</Title>
-                    </CompactPanel>
-                }
-            </div>
-            {/* <Alert
-                hideIconWrapper
-                color="warning"
-                description="Хүлээн авах дүнд шимтгэл багтсан ба илгээгдэх үед ханшаас хамаарч өөрчлөгдөж болно."
-                variant="bordered"
-                className="p-xs"
-            /> */}
-            <Separator />
-                <Section>
-                    <SectionHeader>{t("receiver")}</SectionHeader>
-                    {
-                        country?.COUNTRY_NAME1 &&
-                        <div className="gap-sm flex flex-row">
-                            <CompactPanel>
-                                <Subtitle>{t("country-code")}</Subtitle>
-                                <Title>{country?.COUNTRY_NAME1}</Title>
-                            </CompactPanel>
-                            <CompactPanel>
-                                <Subtitle>{t("swift-code")}</Subtitle>
-                                <Title>{swift}</Title>
-                            </CompactPanel>
+                    label: t("ticket.receiving-rate"),
+                    value: toRate,
+                    col:2
+                },
+            ]
+        },
+        {
+            header: t("receiver"),
+            items: [
+            {
+                label: t("country-code"),
+                value: country?.COUNTRY_NAME1,
+                col: 2,
+            },
+            {
+                label: t("swift-code"),
+                value: swift,
+                col: 2,
+            },
+            {
+                label: t("receivers-account"),
+                value: toAcc,
+                col: 2,
+            },
+            {
+                label: t("receivers-name"),
+                value: toAccName,
+                col: 2,
+            },
+            {
+                label: t("receivers-address"),
+                value: address,
+                col: 4,
+            },
+            {
+                label: toBankCode?.label,
+                value: toBankCode?.value,
+                col: 2,
+            },
+            {
+                label: t_dbs("recipient-type"),
+                value: toType,
+                col: 2,
+            },
+            {
+                label: t_dbs("recipient-nationality"),
+                value: toNationality,
+                col: 2,
+            },
+            ],
+        },
+        {
+            header: t("transfer-info"),
+            items: [
+            {
+                label: t("transfer-type"),
+                value: toPurpose,
+                col: 2,
+            },
+            {
+                label: t("description"),
+                value: description,
+                col: 2,
+            },
+            {
+                label: t("ticket.contact-number"),
+                value: custPhone,
+                col: description ? 2 : 4,
+            },
+            ],
+        },
+        ];
+
+    return(
+        <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1 w-full max-w-[700px]">
+            {sections.map((section, sIdx) => (
+            <Section key={sIdx}>
+                <SectionHeader>{section.header}</SectionHeader>
+                <div className="grid grid-cols-4 gap-sm">
+                {section.items.map(
+                    (item, iIdx) =>
+                    item.value && (
+                        <div key={iIdx} className={`col-span-${item.col} ${iIdx}`}>
+                            <Panel className="flex-1 !py-xs" contentClassName="w-full">
+                                <Subtitle>{item.label}</Subtitle>
+                                <Title>{item.value}</Title>
+                            </Panel>
                         </div>
-                    }
-                    <div className="gap-sm flex flex-row">
-                        <CompactPanel>
-                            <Subtitle>{t("receivers-account")}</Subtitle>
-                            <Title>{toAcc}</Title>
-                        </CompactPanel>
-                        <CompactPanel>
-                            <Subtitle>{t("receivers-name")}</Subtitle>
-                            <Title>{toAccName}</Title>
-                        </CompactPanel>
-                    </div>
-                    {address&&<CompactPanel>
-                        <Subtitle>{t("receivers-address")}</Subtitle>
-                        <Title>{address}</Title>
-                    </CompactPanel>}
-                    {
-                        !!toBankCode?.value &&
-                        <CompactPanel>
-                            <Subtitle>{toBankCode.label}</Subtitle>
-                            <Title>{toBankCode.value}</Title>
-                        </CompactPanel>
-                    }
-                    {toType&&<div className="gap-sm flex flex-row">
-                        <CompactPanel>
-                            <Subtitle>{t_dbs("recipient-type")}</Subtitle>
-                            <Title>{toType}</Title>
-                        </CompactPanel>
-
-                    </div>}
-                    {toNationality&&<div className="gap-sm flex flex-row">
-                        <CompactPanel>
-                            <Subtitle>{t_dbs("recipient-nationality")}</Subtitle>
-                            <Title>{toNationality}</Title>
-                        </CompactPanel>
-
-                    </div>}
-                </Section>
-                <Separator />
-                <Section>
-                    <SectionHeader>{t("transfer-info")}</SectionHeader>
-                    {!!toPurpose&&
-                        <CompactPanel>
-                            <Subtitle>{t("transfer-type")}</Subtitle>
-                            <Title>
-                                {toPurpose}
-                            </Title>
-                        </CompactPanel>
-                    }
-                    <CompactPanel>
-                        <Subtitle>{t("description")}</Subtitle>
-                        <Title>{description}</Title>
-                    </CompactPanel>
-                    {custPhone&&
-                        <CompactPanel>
-                            <Subtitle>{t("ticket.contact-number")}</Subtitle>
-                            <Title>
-                                {custPhone}
-                            </Title>
-                        </CompactPanel>
-                    }
-                </Section>
+                    )
+                )}
+                </div>
+            </Section>
+            ))}
         </div>
     )
 }
-export const CompactPanel = ({ children }: { children: ReactNode }) => (
-  <Panel className="flex-1 !py-xs" contentClassName="w-full">{children}</Panel>
-);

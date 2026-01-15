@@ -50,13 +50,13 @@ import {
 import { requestDbsCountry } from "@/actions/transfer/dbs";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
-import ConfirmDetail from "./confirm-detail";
 import ConfirmOtpModal from "./confirm-otp";
 import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
 import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 import CurrencyBaseSelect from "@/components/atom/currency-select-base";
+import ConfirmDetail from "../../ticket/request/confirm-detail";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
