@@ -4,7 +4,13 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Account,
   DbsCountry,
@@ -50,8 +56,9 @@ import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
 import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
+import CurrencyBaseSelect from "@/components/atom/currency-select-base";
 type RecipientType = "corporate" | "individual";
-export type DbsTransferForm ={
+export type DbsTransferForm = {
   fromAccount: string;
   fromAmount: number;
   toCurrCode: string;
@@ -66,7 +73,7 @@ export type DbsTransferForm ={
   nationality: string;
   purposeCode: string;
   description: string;
-}
+};
 export default function DBS() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
@@ -80,7 +87,7 @@ export default function DBS() {
     JPY: "¥",
   };
 
-  const TRANSFER_CURRENCIES : string[] = ["USD", "MNT"] as const;
+  const TRANSFER_CURRENCIES: string[] = ["USD", "MNT"] as const;
   const [currencies, setCurrencies] = useState<DbsCurrListResponse>([]);
 
   //sender variables
@@ -137,7 +144,7 @@ export default function DBS() {
   const prevCode = useRef<string | null>(null);
   const isFirstAccountSelect = useRef(true);
   const calculate = useCallback(() => {
-    setMinAmountMessage(false)
+    setMinAmountMessage(false);
     const result = QuoteSchema.safeParse({
       fromAmount,
       fromCurrCode,
@@ -169,7 +176,7 @@ export default function DBS() {
         const response = processResponse(rsp) as DbsQuoteResponse;
         if (response.txnAmount <= 0) {
           response.txnAmount = 0;
-          setMinAmountMessage(true)
+          setMinAmountMessage(true);
         }
         if (toAmt === 0) {
           setToAmount(response.txnAmount);
@@ -260,11 +267,11 @@ export default function DBS() {
   };
   const handleFromAmountChange = (value: number | undefined) => {
     if (value === undefined) {
-        return;
+      return;
     }
 
     if (!Number.isFinite(value)) {
-        return;
+      return;
     }
     setFromAmount(value ?? 0);
     setLastChanged("send");
@@ -274,11 +281,11 @@ export default function DBS() {
   };
   const handleToAmountChange = (value: number | undefined) => {
     if (value === undefined) {
-        return;
+      return;
     }
 
     if (!Number.isFinite(value)) {
-        return;
+      return;
     }
     setToAmount(value ?? 0);
     setLastChanged("receive");
@@ -386,17 +393,18 @@ export default function DBS() {
     purposeCode,
     description,
   ]);
-  const handleConfirmModal = useCallback ( async (v_code: string, v_id: string) => {
-    setErrorFormResponse("");
-    setSending(true);
-    try {
-      const verifyRsp = await verifyConfirmation(v_code, v_id);
-      const verifyResp = processResponse(verifyRsp);
-      if (!verifyResp.verify) {
-        setErrorFormResponse(verifyResp.message);
-        return;
-      }
-      const body = {
+  const handleConfirmModal = useCallback(
+    async (v_code: string, v_id: string) => {
+      setErrorFormResponse("");
+      setSending(true);
+      try {
+        const verifyRsp = await verifyConfirmation(v_code, v_id);
+        const verifyResp = processResponse(verifyRsp);
+        if (!verifyResp.verify) {
+          setErrorFormResponse(verifyResp.message);
+          return;
+        }
+        const body = {
           fromAccount,
           fromAmount: fromAmount,
           toCurrCode,
@@ -411,54 +419,56 @@ export default function DBS() {
           nationality,
           purposeCode,
           description,
-      } as DbsTransferForm;
-      const dbsRsp = await requestDbs(body)
-      const dbsResp = processResponse(dbsRsp);
-      if (!dbsResp.success && dbsResp.code === ErrorCode.ValidationError) {
-        setErrors(dbsResp.errors);
-        return;
+        } as DbsTransferForm;
+        const dbsRsp = await requestDbs(body);
+        const dbsResp = processResponse(dbsRsp);
+        if (!dbsResp.success && dbsResp.code === ErrorCode.ValidationError) {
+          setErrors(dbsResp.errors);
+          return;
+        }
+        if (dbsResp.status === "true") {
+          setIsOpenConfirmModal(false);
+          setRequestError(false);
+          setIsOpenResultModal(true);
+          reset();
+        } else {
+          setErrorFormResponse(dbsResp.message);
+          setRequestError(true);
+        }
+      } catch (e) {
+        if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+          setErrors(e.data);
+          setIsOpenConfirmModal(false);
+          toast.error(t("validation-error-message"));
+        } else if (e instanceof Error) {
+          setErrorFormResponse(e.message);
+          toast.error(e.message);
+        } else if (!!e) {
+          setErrorFormResponse(e as string);
+          toast.error(e as string);
+        }
+      } finally {
+        setSending(false);
       }
-      if (dbsResp.status === "true") {
-        setIsOpenConfirmModal(false);
-        setRequestError(false);
-        setIsOpenResultModal(true);
-        reset();
-      } else {
-        setErrorFormResponse(dbsResp.message);
-        setRequestError(true);
-      }
-    } catch (e) {
-      if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
-        setErrors(e.data);
-        setIsOpenConfirmModal(false);
-        toast.error(t("validation-error-message"));
-      } else if (e instanceof Error) {
-        setErrorFormResponse(e.message);
-        toast.error(e.message);
-      } else if (!!e) {
-        setErrorFormResponse(e as string);
-        toast.error(e as string);
-      }
-    } finally {
-      setSending(false);
-    }
-  }, [
-    fromAccount,
-    fromAmount,
-    toAmount,
-    toCurrCode,
-    swift,
-    country,
-    toAccountNumber,
-    toAccountName,
-    address,
-    toType,
-    nationality,
-    recipientBankCode,
-    description,
-    purposeCode,
-    t,
-  ]);
+    },
+    [
+      fromAccount,
+      fromAmount,
+      toAmount,
+      toCurrCode,
+      swift,
+      country,
+      toAccountNumber,
+      toAccountName,
+      address,
+      toType,
+      nationality,
+      recipientBankCode,
+      description,
+      purposeCode,
+      t,
+    ]
+  );
   const handleConfirmModalClose = () => {
     setErrorFormResponse("");
     setRequestError(false);
@@ -491,9 +501,12 @@ export default function DBS() {
     setRequestError(false);
   };
   const countryCode = country?.COUNTRY_ISO2;
-  const requiresBankRoutingCode = countryCode === DbsCountryCode.GB || countryCode === DbsCountryCode.US;
+  const requiresBankRoutingCode =
+    countryCode === DbsCountryCode.GB || countryCode === DbsCountryCode.US;
   const bankCodeLabel =
-    countryCode === DbsCountryCode.GB ? t_dbs("sort-code") : t_dbs("routing-number");
+    countryCode === DbsCountryCode.GB
+      ? t_dbs("sort-code")
+      : t_dbs("routing-number");
   return (
     <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
       <div className="grid grid-cols-6 gap-4 items-start">
@@ -551,11 +564,21 @@ export default function DBS() {
                   ? t("greater-than-0-amount")
                   : t_dbs("required-sender-currency")
               }
-              description={!!minAmountMessage && (<div className="col-span-6 text-xs text-danger">{t_dbs("min-amount-error")}</div>)}
+              description={
+                !!minAmountMessage && (
+                  <div className="col-span-6 text-xs text-danger">
+                    {t_dbs("min-amount-error")}
+                  </div>
+                )
+              }
             />
           </div>
           <div className="flex justify-center items-center text-content6">
-            {isQuoteLoading ? <Spinner size="sm" /> : <LuArrowRight size="1.5em" />}
+            {isQuoteLoading ? (
+              <Spinner size="sm" />
+            ) : (
+              <LuArrowRight size="1.5em" />
+            )}
           </div>
           <div className="flex-1">
             <CurrencyAmountInput
@@ -563,12 +586,13 @@ export default function DBS() {
               onValueChange={handleToAmountChange}
               currencySymbol={currencySymbol[toCurrCode] || ""}
               endContent={
-                <CurrencySelecter
+                <CurrencyBaseSelect
                   aria-label="To currency"
-                  currencies={currencies}
+                  currencies={currencies.map((c: any) => ({ code: c.CCY }))}
                   onSelectionChange={handleRecipientCurrencyChange}
                   classNames={currencySelecterClassNames}
                   isDisabled={isQuoteLoading}
+                  showFlag={true}
                 />
               }
               isInvalid={
@@ -685,20 +709,18 @@ export default function DBS() {
           />
         )}
         <Select
-            isRequired
-            className="col-span-3"
-            label={t_dbs("recipient-type")}
-            selectedKeys={toType ? new Set([toType]) : new Set()}
-            onSelectionChange={handleRecipientTypeChange}
-            isInvalid={!!getError("toType", errors)}
-            errorMessage={
-                getError("toType", errors)
-                ? t_dbs("invalid-to-type")
-                : undefined
-            }
+          isRequired
+          className="col-span-3"
+          label={t_dbs("recipient-type")}
+          selectedKeys={toType ? new Set([toType]) : new Set()}
+          onSelectionChange={handleRecipientTypeChange}
+          isInvalid={!!getError("toType", errors)}
+          errorMessage={
+            getError("toType", errors) ? t_dbs("invalid-to-type") : undefined
+          }
         >
-            <SelectItem key="individual">{t_dbs("individual")}</SelectItem>
-            <SelectItem key="corporate">{t_dbs("corporate")}</SelectItem>
+          <SelectItem key="individual">{t_dbs("individual")}</SelectItem>
+          <SelectItem key="corporate">{t_dbs("corporate")}</SelectItem>
         </Select>
         <NationalitySelect
           value={nationality}
@@ -762,9 +784,9 @@ export default function DBS() {
         {!!country?.CUT_OFF_TIME && (
           <div className="col-span-6">
             <Alert
-                color="warning"
-                description={`${country?.CUT_OFF_TIME} ${t_dbs("cut-off-time")}`}
-                title={t("note").toUpperCase()}
+              color="warning"
+              description={`${country?.CUT_OFF_TIME} ${t_dbs("cut-off-time")}`}
+              title={t("note").toUpperCase()}
             />
           </div>
         )}
