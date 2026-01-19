@@ -20,7 +20,7 @@ import {
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { SwiftFormData, SwiftFormSchema, SwiftFormStepThreeData, SwiftFormStepThreeSchema } from "@/types/transfer";
-import { Input, CurrencySelect, SubmitButton, Button } from "@/components/atom";
+import { Input, SubmitButton, Button } from "@/components/atom";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { getSession } from "next-auth/react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
@@ -28,6 +28,7 @@ import { LuArrowDown } from "react-icons/lu";
 import { fetchPurpose, fetchPurposeCode } from "@/actions/transfer/swift";
 import { processResponse } from "@/lib/utils";
 import z from 'zod';
+import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 
 const initialFormData = {
     transferAmount: 0,
@@ -184,7 +185,7 @@ function StepThree({ prevStep, nextStep }: {
                             : undefined
                     }
                 />
-                <CurrencySelect
+                <CurrencySelectWithData
                     onSelectionChange={handleSelectionFromCurrency}
                     name="fromCurrCode"
                     classNames={{
