@@ -1,71 +1,86 @@
 "use client";
-import React from "react";
-import { SelectItem, SelectProps, SelectedItemProps } from "@heroui/react";
+import React, { useCallback } from "react";
+import { SelectItem, SelectProps } from "@heroui/react";
 import { useState, useEffect } from "react";
 import { type Selection } from "@heroui/react";
 import Select from "@/components/atom/select";
-import { useCurrencies } from "../context/currencies";
 import { LOCAL_CURR } from "@/global";
-import { useTranslations } from "next-intl";
+import CurrencyFlag from "./curr-flag";
 
-type TempCurrency = {
+type CurrencyItem = {
   code: string;
 };
 
 export default function CurrencySelect({
+  currencies,
   onSelectionChange,
   value,
+  showFlag,
   ...props
-}: Omit<SelectProps, "children"> & { value?: string }) {
-  const { currencies, load: loadCurrencies, loading: currenciesLoading } = useCurrencies();
+}: Omit<SelectProps, "children"> & {
+  currencies: CurrencyItem[];
+  value?: string;
+  showFlag?: boolean;
+}) {
+  const mnt = currencies?.find((c) => c.code === LOCAL_CURR);;
   const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
-  const handleSelectionChange = (selectedCurrencies: Selection) => {
-    if (!!selectedCurrencies && selectedCurrencies instanceof Set) {
-      setSelected(selectedCurrencies as Set<string>);
-    }
-    if (onSelectionChange) onSelectionChange(selectedCurrencies);
-  };
-  const t = useTranslations("transfer");
+  const handleSelectionChange = useCallback(
+    (selectedCurrencies: Selection) => {
+      if (selectedCurrencies instanceof Set && selectedCurrencies.size === 0) {
+        if (mnt) {
+          const defaultCurrency = new Set([mnt.code]);
+          setSelected(defaultCurrency);
+          onSelectionChange?.(defaultCurrency);
+        }
+        return;
+      }
+      if (selectedCurrencies instanceof Set) {
+        setSelected(selectedCurrencies as Set<string>);
+      }
+      if (onSelectionChange) onSelectionChange(selectedCurrencies);
+    },
+    [onSelectionChange, currencies]
+  );
 
   useEffect(() => {
-    loadCurrencies();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (!currencies || selectedKeys.size > 0) return;
+    if (mnt) {
+      setSelected(new Set([mnt.code]));
+    }
+  }, [currencies]);
 
   useEffect(() => {
-    if (currencies && selectedKeys.size == 0) {
-      var selection = new Set<string>();
-      var mnt = currencies.find((curr) => curr.code == LOCAL_CURR);
-      if (value) selection.add(value);
-      else if (mnt) selection.add(mnt.code);
-      handleSelectionChange(selection);
+    if (typeof value === "string" && !selectedKeys.has(value)) {
+      setSelected(new Set([value]));
     }
-  }, [currencies])
-
-  useEffect(() => {
-    var selection = new Set<string>();
-    if (typeof value === "string" && !selectedKeys.has(value as string)) {
-      selection.add(value as string);
-      setSelected(selection as Set<string>);
-    }
+    //selectedKeys-ийг dependency-дээ оруулж өөрчлөгдөх бүрт шалгах нь зөв биш.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
+  const renderItem = (code: string) => (
+    <div className="flex items-center gap-2">
+      {showFlag && <CurrencyFlag currCode={code} />}
+      <span>{code}</span>
+    </div>
+  );
+
   return (
     <Select
-      items={currencies ?? ([] as TempCurrency[])}
-      label={t("ticket.currency")}
-      isLoading={!currencies}
+      items={currencies ?? ([] as CurrencyItem[])}
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
+      renderValue={(items) => {
+        const selectedKey = items[0]?.key as string;
+        return renderItem(selectedKey);
+      }}
       {...props}
     >
       {
         // @ts-ignore
-        (curr: TempCurrency) => (
+        (curr: CurrencyItem) => (
           <SelectItem key={curr.code} textValue={curr.code}>
-            {curr.code}
+            {renderItem(curr.code)}
           </SelectItem>
         )
       }

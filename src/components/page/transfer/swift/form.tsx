@@ -1,6 +1,6 @@
 "use client";
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import { Input, CurrencySelect } from "@/components/atom";
+import { Input } from "@/components/atom";
 import { Button } from "@heroui/react"
 
 import {
@@ -41,6 +41,7 @@ import { useExchangeRates } from "@/components/context/ex-rates";
 import { useCountries } from "@/components/context/countries";
 import { useSwiftData } from "@/components/context/swift-data";
 import DataInput from "@/components/atom/data-input";
+import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 
 const initialFormData = {
   senderAccount: '',
@@ -481,7 +482,7 @@ export default function SwiftForm({
                     : undefined
               }
             />
-            <CurrencySelect
+            <CurrencySelectWithData
               onSelectionChange={handleSelectionFromCurrency}
               name="fromCurrCode"
               classNames={{

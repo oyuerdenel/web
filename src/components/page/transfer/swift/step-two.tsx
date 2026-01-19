@@ -20,7 +20,7 @@ import {
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { SwiftFormData, SwiftFormSchema, SwiftFormStepTwoData, SwiftFormStepTwoSchema } from "@/types/transfer";
-import { Input, CurrencySelect, SubmitButton, Button } from "@/components/atom";
+import { Input, SubmitButton, Button } from "@/components/atom";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { LuArrowDown } from "react-icons/lu";
 import { fetchCountry, fetchFees } from "@/actions/transfer/swift";
