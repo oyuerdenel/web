@@ -515,6 +515,7 @@ export default function DBS() {
         </div>
         <div className="col-span-3">
           <AccountSelect
+            showCurr={true}
             classNames={{ trigger: "min-h-[3rem]" }}
             isRequired
             aria-label="fromAccount"

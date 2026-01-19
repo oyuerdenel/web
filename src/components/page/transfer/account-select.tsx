@@ -14,12 +14,14 @@ export default function AccountSelect({
   onSelectionChange = () => { },
   useFilter = true,
   selectedCurr = [],
+  showCurr = false,
   ...props
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   defaultAccount?: string;
   useFilter?: boolean;
   selectedCurr?: string[];
+  showCurr?: boolean;
   onSelectionChange?: (accounts: Account[]) => void;
 }) {
   const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
@@ -109,6 +111,7 @@ export default function AccountSelect({
           <AccountDisplay
             key={(item as SelectedItemProps<Account>).data?.account_no}
             acct={(item as SelectedItemProps<Account>).data}
+            showCurr={false}
           />
         ))
       }
@@ -120,7 +123,7 @@ export default function AccountSelect({
             key={acct.account_no}
             textValue={acct.account_no}
           >
-            <AccountDisplay acct={acct} />
+            <AccountDisplay acct={acct} showCurr={showCurr}/>
           </SelectItem>
         )
       }
@@ -128,18 +131,25 @@ export default function AccountSelect({
   );
 }
 
-function AccountDisplay({ acct }: { acct?: Account | null }) {
+function AccountDisplay({ acct, showCurr }: { acct?: Account | null; showCurr:boolean }) {
   var acctDisplay = acct?.account_no + " " + acct?.currency.toUpperCase();
   if (confirmIban(acct?.account_no)) {
     acctDisplay = formatIban(acct?.account_no) as string;
   }
 
   return (
-    <div className="flex flex-col">
-      <span className="text-semibold">
-        {acctDisplay}
-      </span>
-      <span className="text-content6 text-sm">{acct?.account_name}</span>
+    <div className="flex flex-row justify-between items-center">
+      <div className="flex flex-col">
+        <span className="text-semibold">
+          {acctDisplay}
+        </span>
+        <span className="text-content6 text-sm">{acct?.account_name}</span>
+      </div>
+      {
+        !!showCurr &&
+        <span className="text-xs">
+        {acct?.currency}
+      </span>}
     </div>
   );
 }
