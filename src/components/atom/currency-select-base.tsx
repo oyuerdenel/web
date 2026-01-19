@@ -22,12 +22,12 @@ export default function CurrencyBaseSelect({
   value?: string;
   showFlag?: boolean;
 }) {
+  const mnt = currencies?.find((c) => c.code === LOCAL_CURR);;
   const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
   const handleSelectionChange = useCallback(
     (selectedCurrencies: Selection) => {
       if (selectedCurrencies instanceof Set && selectedCurrencies.size === 0) {
-        const mnt = currencies?.find((c) => c.code === LOCAL_CURR);
         if (mnt) {
           const defaultCurrency = new Set([mnt.code]);
           setSelected(defaultCurrency);
@@ -45,12 +45,9 @@ export default function CurrencyBaseSelect({
 
   useEffect(() => {
     if (!currencies || selectedKeys.size > 0) return;
-    var mnt = currencies.find((curr) => curr.code == LOCAL_CURR);
     if (mnt) {
       setSelected(new Set([mnt.code]));
     }
-    //setSelected-ийг dependency-дээ оруулж өөрчлөгдөх бүрт шалгах нь зөв биш.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currencies]);
 
   useEffect(() => {
