@@ -1,5 +1,5 @@
 "use client";
-import { Input, SubmitButton } from "@/components/atom";
+import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
@@ -38,7 +38,6 @@ import {
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown } from "react-icons/lu";
-import CurrencySelecter from "@/components/atom/currency-selecter";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
@@ -55,7 +54,6 @@ import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
 import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
-import CurrencyBaseSelect from "@/components/atom/currency-select-base";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
@@ -587,11 +585,11 @@ export default function DBS() {
               onValueChange={handleToAmountChange}
               currencySymbol={currencySymbol[toCurrCode] || ""}
               endContent={
-                <CurrencyBaseSelect
+                <CurrencySelect
                   aria-label="To currency"
                   currencies={currencies.map((c: any) => ({ code: c.CCY }))}
                   onSelectionChange={handleRecipientCurrencyChange}
-                  classNames={currencySelecterClassNames}
+                  classNames={currencySelectClassNames}
                   isDisabled={isQuoteLoading}
                   showFlag={true}
                 />
@@ -941,7 +939,7 @@ export const CurrencyDisplay = ({ currCode }: { currCode?: string }) => {
     </div>
   );
 };
-export const currencySelecterClassNames = {
+export const currencySelectClassNames = {
   base: "w-[12rem] border-0 shadow-none bg-transparent",
   trigger: [
     "!bg-content3",
