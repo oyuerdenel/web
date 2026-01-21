@@ -194,7 +194,6 @@ export default function DBS() {
       })
       .finally(() => setIsQuoteLoading(false));
   }, [fromAmount, toAmount, fromCurrCode, toCurrCode, lastChanged]);
-  const debouncedCalculate = useDebouncedCallback(calculate, 2000);
 
   useEffect(() => {
     fetchDbsCurrList().then((rsp) => {
@@ -207,19 +206,21 @@ export default function DBS() {
     });
   }, []);
 
-  useEffect(() => {
-    if (!fromCurrCode) return;
-    if (isFirstAccountSelect.current) {
-      isFirstAccountSelect.current = false;
-      return;
-    }
-    debouncedCalculate();
-  }, [fromCurrCode, debouncedCalculate]);
-  useEffect(() => {
-    if (toCurrCode) {
-      debouncedCalculate();
-    }
-  }, [toCurrCode, debouncedCalculate]);
+  // useEffect(() => {
+  //   if (!fromCurrCode) return;
+  //   if (isFirstAccountSelect.current) {
+  //     isFirstAccountSelect.current = false;
+  //     return;
+  //   }
+  //   console.log("fromCurrCode,")
+  //   calculate();
+  // }, [fromCurrCode, calculate]);
+  // useEffect(() => {
+  //   if (toCurrCode) {
+  //     console.log("toCurrCode,")
+  //     calculate();
+  //   }
+  // }, [toCurrCode, calculate]);
   useEffect(() => {
     if (!toCurrCode) return;
     if (toCurrCode === prevCode.current) return;
@@ -264,11 +265,10 @@ export default function DBS() {
       setFromAmount(0);
     }
   };
-  const handleFromAmountChange = (value: number | undefined) => {
+  const handleFromAmountChange = useDebouncedCallback((value: number | undefined) => {
     if (value === undefined) {
       return;
     }
-
     if (!Number.isFinite(value)) {
       return;
     }
@@ -276,21 +276,20 @@ export default function DBS() {
     setLastChanged("send");
     setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
     setMinAmountMessage(false);
-    debouncedCalculate();
-  };
-  const handleToAmountChange = (value: number | undefined) => {
+    calculate()
+  },50);
+  const handleToAmountChange = useDebouncedCallback((value: number | undefined) => {
     if (value === undefined) {
       return;
     }
-
     if (!Number.isFinite(value)) {
       return;
     }
     setToAmount(value ?? 0);
     setLastChanged("receive");
     setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
-    debouncedCalculate();
-  };
+    calculate();
+  },50);
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
@@ -298,7 +297,7 @@ export default function DBS() {
       setErrors((prevErrors) =>
         removeError("toCurrCode", temp_currency, prevErrors)
       );
-      debouncedCalculate();
+      calculate();
     }
   };
   const handleCountryChange = (keys: SharedSelection) => {
@@ -554,6 +553,7 @@ export default function DBS() {
         <div className="col-span-6 flex items-start justify-center gap-4 items-stretch">
           <div className="flex-1">
             <CurrencyAmountInput
+              isDisabled={isQuoteLoading}
               value={fromAmount}
               onValueChange={handleFromAmountChange}
               currencySymbol={currencySymbol[fromCurrCode] || ""}
@@ -588,6 +588,7 @@ export default function DBS() {
               value={toAmount}
               onValueChange={handleToAmountChange}
               currencySymbol={currencySymbol[toCurrCode] || ""}
+              isDisabled={isQuoteLoading}
               endContent={
                 <CurrencySelect
                   aria-label="To currency"
