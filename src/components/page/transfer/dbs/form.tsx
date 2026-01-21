@@ -13,6 +13,7 @@ import React, {
 } from "react";
 import {
   Account,
+  CountryItem,
   DbsCountry,
   DbsCountryResponse,
   DbsCurrListResponse,
@@ -51,10 +52,10 @@ import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 import ConfirmOtpModal from "./confirm-otp";
 import ResponseModal, { ResponseSuccess } from "@/components/modal/response";
-import NationalitySelect from "../../../atom/nationality-select";
 import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
+import CountrySelect from "@/components/atom/country-select";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
@@ -116,7 +117,7 @@ export default function DBS() {
   const [address, setAddress] = useState("Ave. Besme 18, Brussels" as string);
   const [recipientBankCode, setRecipientBankCode] = useState("" as string);
   const [toType, setToType] = useState<RecipientType>("individual");
-  const [nationality, setNationality] = useState("");
+  const [nationality, setNationality] = useState(undefined as CountryItem | undefined);
   const [purposeCode, setPurposeCode] = useState("" as string);
   const [description, setDescription] = useState("3" as string);
 
@@ -338,6 +339,9 @@ export default function DBS() {
     setErrors((prevErrors) => removeError("description", value, prevErrors));
     setDescription(value);
   };
+  const handleNationalityChange = (value: CountryItem) =>{
+    setNationality(value)
+  }
   const handlePurposeChange = (keys: SharedSelection) => {
     const selectedDetail = [...keys][0] as string;
     const found = dbsPurposeCodeResponse.find((item) =>
@@ -414,7 +418,7 @@ export default function DBS() {
           address,
           toType,
           recipientBankCode,
-          nationality,
+          nationality: nationality?.code2,
           purposeCode,
           description,
         } as DbsTransferForm;
@@ -721,10 +725,11 @@ export default function DBS() {
           <SelectItem key="individual">{t_dbs("individual")}</SelectItem>
           <SelectItem key="corporate">{t_dbs("corporate")}</SelectItem>
         </Select>
-        <NationalitySelect
-          value={nationality}
-          onChange={setNationality}
+        <CountrySelect
+          className="w-full col-span-3"
           label={t_dbs("recipient-nationality")}
+          value={nationality?.id}
+          onChange={handleNationalityChange}
         />
         <Separator className="my-xs col-span-6" />
         <div className="col-span-6">
@@ -823,7 +828,7 @@ export default function DBS() {
             description={description}
             //optional
             toBankCode={{ label: bankCodeLabel, value: recipientBankCode }}
-            toNationality={"english"}
+            toNationality={nationality?.code2}
             toPurpose={purposeDetail}
           />
           {errorFormResponse && (
