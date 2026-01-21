@@ -31,6 +31,8 @@ import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
 import {
   Alert,
+  Autocomplete,
+  AutocompleteItem,
   NumberInputProps,
   SelectItem,
   SelectSection,
@@ -615,29 +617,40 @@ export default function DBS() {
         <div className="col-span-6">
           <TitleSection>{t("receiver")}</TitleSection>
         </div>
-        <Select
-          isLoading={isCurrencyListLoading}
-          className="col-span-3"
+        <Autocomplete
           isRequired
-          aria-label={t("country-code")}
+          size="sm"
+          className="col-span-3"
           name="country"
           label={t("country-code")}
-          selectedKeys={
-            country?.COUNTRY_ISO2 ? new Set([country?.COUNTRY_ISO2]) : new Set()
+          isLoading={isCurrencyListLoading}
+          selectedKey={country?.COUNTRY_ISO2}
+          allowsCustomValue={false}
+          isClearable={false}
+          defaultFilter={(textValue, inputValue) =>
+            textValue.toLowerCase().includes(inputValue.toLowerCase())
           }
-          classNames={{ trigger: "col-span-6 bg-content2" }}
-          onSelectionChange={handleCountryChange}
+          onSelectionChange={(key) => {
+            if (key) {
+              const countryObj = dbsCountryResponse.find(
+                (item) => item.COUNTRY_ISO2 === key
+              );
+              setCountry(countryObj);
+            }
+          }}
           isInvalid={!!getError("country", errors)}
           errorMessage={
             getError("country", errors) ? t("country-code-required") : undefined
           }
         >
-          {dbsCountryResponse.map((item) => (
-            <SelectItem key={item.COUNTRY_ISO2}>
-              {item.COUNTRY_NAME1}
-            </SelectItem>
-          ))}
-        </Select>
+          {Array.isArray(dbsCountryResponse)
+            ? dbsCountryResponse.map((item) => (
+              <AutocompleteItem  key={item.COUNTRY_ISO2} textValue={item.COUNTRY_NAME1}>
+                {item.COUNTRY_NAME1}
+              </AutocompleteItem>
+            ))
+            : null}
+        </Autocomplete>
         <Input
           isRequired
           className="col-span-3"
