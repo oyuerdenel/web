@@ -5,6 +5,7 @@ import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
 import React, {
+  Key,
   useCallback,
   useEffect,
   useMemo,
@@ -34,6 +35,8 @@ import {
   Autocomplete,
   AutocompleteItem,
   NumberInputProps,
+  Radio,
+  RadioGroup,
   SelectItem,
   SelectSection,
   SharedSelection,
@@ -302,15 +305,17 @@ export default function DBS() {
       calculate();
     }
   };
-  const handleCountryChange = (keys: SharedSelection) => {
-    const key = [...keys][0] as string;
-    const countryObj = dbsCountryResponse.find(
-      (item) => item.COUNTRY_ISO2 === key
-    );
-    setCountry(countryObj);
-    setErrors((prevErrors) =>
-      removeError("country", countryObj?.COUNTRY_ISO2, prevErrors)
-    );
+  const handleCountryChange = (key: Key | null) => {
+    if (!key) return;
+    if (key) {
+      const countryObj = dbsCountryResponse.find(
+        (item) => item.COUNTRY_ISO2 === key
+      );
+      setCountry(countryObj);
+      setErrors((prevErrors) =>
+        removeError("country", countryObj?.COUNTRY_ISO2, prevErrors)
+      );
+    }
   };
   const handleSwiftChange = (value: string) => {
     setErrors((prevErrors) => removeError("swift", value, prevErrors));
@@ -353,9 +358,8 @@ export default function DBS() {
     setPurposeDetail(selectedDetail);
     setErrors((prev) => removeError("purposeCode", found.code, prev));
   };
-  const handleRecipientTypeChange = (keys: SharedSelection) => {
-    const value = [...keys][0] as RecipientType;
-    setToType(value);
+  const handleToTypeChange = (value : string) => {
+    setToType(value as RecipientType);
     setErrors((prevErrors) => removeError("toType", value, prevErrors));
   };
   const handlePress = useCallback(() => {
@@ -630,14 +634,7 @@ export default function DBS() {
           defaultFilter={(textValue, inputValue) =>
             textValue.toLowerCase().includes(inputValue.toLowerCase())
           }
-          onSelectionChange={(key) => {
-            if (key) {
-              const countryObj = dbsCountryResponse.find(
-                (item) => item.COUNTRY_ISO2 === key
-              );
-              setCountry(countryObj);
-            }
-          }}
+          onSelectionChange={handleCountryChange}
           isInvalid={!!getError("country", errors)}
           errorMessage={
             getError("country", errors) ? t("country-code-required") : undefined
@@ -725,20 +722,23 @@ export default function DBS() {
             }
           />
         )}
-        <Select
+        <RadioGroup
           isRequired
-          className="col-span-3"
+          size="sm"
           label={t_dbs("recipient-type")}
-          selectedKeys={toType ? new Set([toType]) : new Set()}
-          onSelectionChange={handleRecipientTypeChange}
+          orientation="horizontal"
+          className="rounded col-span-3 bg-default-100 gap-xs h-full justify-center px-md text-default-600"
+          classNames={{label:"text-xs", wrapper:"gap-lg"}}
+          value={toType}
+          onValueChange={handleToTypeChange}
           isInvalid={!!getError("toType", errors)}
           errorMessage={
             getError("toType", errors) ? t_dbs("invalid-to-type") : undefined
           }
         >
-          <SelectItem key="individual">{t_dbs("individual")}</SelectItem>
-          <SelectItem key="corporate">{t_dbs("corporate")}</SelectItem>
-        </Select>
+          <Radio value="individual" classNames={{base:"gap-xs"}}>{t_dbs("individual")}</Radio>
+          <Radio value="corporate" classNames={{base:"gap-xs"}}>{t_dbs("corporate")}</Radio>
+        </RadioGroup>
         <CountrySelect
           className="w-full col-span-3"
           label={t_dbs("recipient-nationality")}
