@@ -190,7 +190,12 @@ export const settingsMethod = async (
   method: string,
   old_pwd: string,
   new_pwd: string
-) => {
+): Promise<{
+  success: boolean;
+  data?: any;
+  message?: string;
+  error?: any;
+}> => {
   try {
     const response = (await callApi(APIS.SETTINGS_METHOD, {
       method,
@@ -199,16 +204,22 @@ export const settingsMethod = async (
     })) as ApiResponse<any>;
     if (response.success) {
       const dataRes = dataResponse(response.data) as BogdResponse<any>;
-      console.log("dataRes", dataRes);
-      console.log("response.message", response.message);
-      return { ...dataRes, message: response.message }
-    } else {
-      return errorResponse(
-        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
-      );
-    }
+      
+      return {
+        success: true,
+        data: dataRes.data,
+        message: response.message
+      };
+    } 
+    return {
+      success: false,
+      message: response.message
+    };
   } catch (e) {
-    return errorResponse(e);
+   return {
+      success: false,
+      error: e
+    };
   }
 };
 

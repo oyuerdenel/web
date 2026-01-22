@@ -2,11 +2,22 @@
 
 import PasswordChange from "@/components/molecules/password-change";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
+// import { fourDigitSchema } from "@/types/settings";
 import { Button, Input } from "@heroui/react";
-import React from "react";
+import React, { useState } from "react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 
-
+type Props = {
+    oldCode: string;
+    newCode: string;
+    repeatCode: string;
+    setOldCode: (v: string) => void;
+    setNewCode: (v: string) => void;
+    setRepeatCode: (v: string) => void;
+    errors?: Record<string, string>;
+    method?: string;
+    onSubmit: () => void;
+}
 export default function FourDigitPasswordSection({
     oldCode,
     newCode,
@@ -14,74 +25,48 @@ export default function FourDigitPasswordSection({
     setOldCode,
     setNewCode,
     setRepeatCode,
+    errors,
     method,
-    error,
     onSubmit
-}: {
-    oldCode: string;
-    newCode: string;
-    repeatCode: string;
-    setOldCode: (v: string) => void;
-    setNewCode: (v: string) => void;
-    setRepeatCode: (v: string) => void;
-    method?: string;
-    error?: React.ReactNode;
-    onSubmit: () => void;
-}) {
-    const [showOld, setShowOld] = React.useState(false);
-    const [showNew, setShowNew] = React.useState(false);
-    const [showRepeat, setShowRepeat] = React.useState(false);
+}: Props) {
+    const [showOld, setShowOld] = useState(false);
+    const [showNew, setShowNew] = useState(false);
+    const [showRepeat, setShowRepeat] = useState(false);
     return (
 
         <>
             <div className="flex flex-col gap-4">
                 <div>
                     <p className="pb-2">Хуучин гүйлгээний нууц үгээ оруулна уу</p>
-                    {method === "6_DIGIT_CODE" && (
+                    {method === "ALPHANUMERIC" ? (
+                        <Input
+                            isRequired
+                            size="sm"
+                            type={showOld ? "text" : "password"}
+                            value={oldCode}
+                            onChange={(e) => setOldCode(e.target.value)}
+                            endContent={
+                                <button type="button" onClick={() => setShowOld(!showOld)}>
+                                    {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
+                                </button>
+                            }
+                        />
+                    ) : (
                         <div className="flex items-center gap-2">
                             <TwoFactAuth
                                 type={showOld ? "text" : "password"}
                                 value={oldCode}
                                 onChange={setOldCode}
+                                length={method === "4_DIGIT_CODE" ? 4 : 6}
+                                isInvalid={!!errors?.oldCode}
                             />
                             <button type="button" onClick={() => setShowOld(!showOld)}>
                                 {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                             </button>
                         </div>
                     )}
-                    {method === "4_DIGIT_CODE" && (
-                        <div className="flex items-center gap-2">
-                            <TwoFactAuth
-                                type={showOld ? "text" : "password"}
-                                value={oldCode}
-                                onChange={setOldCode}
-                                length={4}
-                            />
-                            <button type="button" onClick={() => setShowOld(!showOld)}>
-                                {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
-                            </button>
-                        </div>
-                    )}
-                    {method === "ALPHANUMERIC" && (
-                        <div className="flex items-center gap-2">
-                            <Input
-                                isRequired
-                                className="w-[28rem]"
-                                size="sm"
-                                name="newTransactionPassword"
-                                label="Хуучин гүйлгээний нууц үг"
-                                type={showOld ? "text" : "password"}
-                                onChange={(e) => setOldCode(e.target.value)}
-                                autoComplete="off"
-                                value={oldCode}
-                                endContent={
-                                    <button type="button" onClick={() => setShowOld(!showOld)}>
-                                        {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
-                                    </button>
-                                }
-                            // isInvalid={!!getError('formData', 'newTransactionPassword', errors)}
-                            />
-                        </div>
+                    {errors?.oldCode && (
+                        <p className="text-sm text-red-500">{errors.oldCode}</p>
                     )}
 
                 </div>
@@ -94,11 +79,15 @@ export default function FourDigitPasswordSection({
                             value={newCode}
                             onChange={setNewCode}
                             length={4}
+                            isInvalid={!!errors?.newCode}
                         />
                         <button type="button" onClick={() => setShowNew(!showNew)}>
                             {showNew ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                         </button>
                     </div>
+                    {errors?.newCode && (
+                        <p className="text-sm text-red-500">{errors.newCode}</p>
+                    )}
                 </div>
 
                 <div>
@@ -109,15 +98,16 @@ export default function FourDigitPasswordSection({
                             value={repeatCode}
                             onChange={setRepeatCode}
                             length={4}
+                            isInvalid={!!errors?.repeatCode}
                         />
                         <button type="button" onClick={() => setShowRepeat(!showRepeat)}>
                             {showRepeat ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                         </button>
                     </div>
+                    {errors?.newCode && (
+                        <p className="text-sm text-red-500">{errors.newCode}</p>
+                    )}
                 </div>
-
-                {error && <div className="text-red-500 text-sm">{error}</div>}
-
                 <Button color="primary" onPress={onSubmit}>
                     Хадгалах
                 </Button>
