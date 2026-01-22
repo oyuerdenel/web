@@ -385,7 +385,7 @@
       "account-name-invalid": "Only SWIFT characters are allowed (A–Z, a–z, 0–9, space and / - ? : ( ) . , ' +), maximum 35 characters.",
       "description-invalid": "Transaction description is required. Please enter a valid description (e.g., 'goods payment').",
       "invalid-address": "Please enter the recipient's address.",
-      "invalid-sort-code": "For transfers to the United Kingdom, the Sort Code is required (6 digits, e.g., 123456).",
+      "invalid-sort-code": "For transfers to the United Kingdom, the Sort Code is required (6 digits, e.g., 123456 or 12-34-56).",
       "invalid-routing-number": "For USD transfers to the United States, the ABA Routing Number is required (9 digits, e.g., 021000021).",
       "invalid-purpose-code": "For transfers to China, the transfer purpose code is required.",
       "invalid-to-type":"Recipient type is required.",

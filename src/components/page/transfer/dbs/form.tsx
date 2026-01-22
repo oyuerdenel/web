@@ -318,32 +318,45 @@ export default function DBS() {
     }
   };
   const handleSwiftChange = (value: string) => {
-    setErrors((prevErrors) => removeError("swift", value, prevErrors));
-    setSwift(value);
+    const sanitized = value.replace(/[^a-zA-Z0-9]/g, "") //AN(11)
+    setErrors((prevErrors) => removeError("swift", sanitized, prevErrors));
+    setSwift(sanitized);
   };
   const handleToAccountNumberChange = (value: string) => {
+    const sanitized = value.replace(/[^a-zA-Z0-9]/g, "") //AN(34)
     setErrors((prevErrors) =>
-      removeError("toAccountNumber", value, prevErrors)
+      removeError("toAccountNumber", sanitized, prevErrors)
     );
-    setToAccountNumber(value);
+    setToAccountNumber(sanitized);
   };
   const handleToAccountNameChange = (value: string) => {
-    setErrors((prevErrors) => removeError("toAccountName", value, prevErrors));
-    setToAccountName(value);
+    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, "") //S(35)
+    setErrors((prevErrors) => removeError("toAccountName", sanitized, prevErrors));
+    setToAccountName(sanitized);
   };
   const handleAddressChange = (value: string) => {
     setErrors((prevErrors) => removeError("address", value, prevErrors));
     setAddress(value);
   };
   const handleRecipientBankCodeChange = (value: string) => {
+    let sanitized = value;
+    console.log(sanitized)
+    if (countryCode === DbsCountryCode.GB) {
+      // зөвхөн 0-9 болон -
+      sanitized = value.replace(/[^0-9-]/g, "");
+    } else {
+      // зөвхөн тоо
+      sanitized = value.replace(/\D/g, "");
+    }
     setErrors((prevErrors) =>
-      removeError("recipientBankCode", value, prevErrors)
+      removeError("recipientBankCode", sanitized, prevErrors)
     );
-    setRecipientBankCode(value);
+    setRecipientBankCode(sanitized);
   };
   const handleDescriptionChange = (value: string) => {
-    setErrors((prevErrors) => removeError("description", value, prevErrors));
-    setDescription(value);
+    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, "") //S(105)
+    setErrors((prevErrors) => removeError("description", sanitized, prevErrors));
+    setDescription(sanitized);
   };
   const handleNationalityChange = (value: CountryItem) =>{
     setNationality(value)
@@ -374,7 +387,7 @@ export default function DBS() {
       toAccountName,
       address,
       toType,
-      recipientBankCode,
+      recipientBankCode: recipientBankCode?.replace(/-/g, ""),
       nationality,
       purposeCode,
       description,
@@ -706,7 +719,6 @@ export default function DBS() {
         />
         {requiresBankRoutingCode && (
           <Input
-            type="number"
             isRequired
             className="col-span-6"
             name="recipientBankCode"
