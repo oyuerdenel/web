@@ -22,9 +22,9 @@ import { processResponse } from "@/lib/utils";
 import { toast } from "sonner";
 
 export default function ConfirmOtpModal({
-  onClose = () => { },
-  onSubmit = (otp: string, v_id: string) => { },
-  onSuccess = (message, transId) => { },
+  onClose = () => {},
+  onSubmit = (otp: string, v_id: string) => {},
+  onSuccess = (message, transId) => {},
   onResend = () => {},
   children = null,
   sending = false,
@@ -55,7 +55,7 @@ export default function ConfirmOtpModal({
 
   const [errorMessage, setErrorMessage] = useState("" as string);
   const [otp, setOtp] = useState("");
-  const [v_id, setVId] = useState("")
+  const [v_id, setVId] = useState("");
   const [otpMessage, setOtpMessage] = useState("");
   const [otpHasError, setOtpHasError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -66,7 +66,7 @@ export default function ConfirmOtpModal({
   const [canResend, setCanResend] = useState(true);
   const sendCode = useCallback(() => {
     onResend();
-    setErrorMessage("")
+    setErrorMessage("");
     setLoading(true);
     setOtp("");
     setVId("");
@@ -74,15 +74,15 @@ export default function ConfirmOtpModal({
       .then((rsp) => {
         return Promise.resolve(processResponse(rsp));
       })
-      .then((resp: { message: string, vId : string }) => {
-        setVId(resp.vId)
+      .then((resp: { message: string; vId: string }) => {
+        setVId(resp.vId);
         setOtpMessage(resp.message);
         setTimeLeft(OTP_DURATION);
         setCanResend(false);
       })
       .catch((e) => {
         setOtpMessage("");
-        setVId("")
+        setVId("");
         if (e instanceof Error) {
           setErrorMessage(e.message);
           toast.error(e.message);
@@ -94,20 +94,18 @@ export default function ConfirmOtpModal({
       .finally(() => {
         setLoading(false);
       });
-  }, [
-    onResend, OTP_DURATION
-  ]);
+  }, [onResend, OTP_DURATION]);
   const reset = useCallback(() => {
     setOtpMessage("");
     setOtp("");
     setVId("");
     setLoading(false);
     setErrorMessage("");
-  }, [])
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
-      sendCode()
+      sendCode();
     } else {
       reset();
     }
@@ -165,35 +163,38 @@ export default function ConfirmOtpModal({
         <ModalBody>
           {detailContent}
           <Separator className="my-xs col-span-6" />
-          {!requestError&&<Section>
-            <SectionHeader>{t("confirm")}</SectionHeader>
-            <div className="w-full flex justify-center">
-              {loading && <Spinner />}
-              {!loading && !!otpMessage && (
-                otpMessage
-              )}
-            </div>
-            <div className="flex flex-row gap-md w-full mt-md justify-center">
-              <TwoFactAuth value={otp} onChange={(val) => setOtp(val.replace(/\D/g, ""))} classNames="!gap-sm" hasError={otpHasError}/>
-              <input type="hidden" name="code" value={otp} />
-              <input type="hidden" name="v_id" value={v_id} />
-            </div>
-            <div  className="w-full flex justify-center items-center gap-sm">
-              <span className="text-sm">
-                {t_dbs("didnt-receive-otp")}
-              </span>
-              <Button
-                onPress={sendCode}
-                isDisabled={!canResend || loading}
-                variant="light"
-                className="px-0 font-semibold text-primary-500"
-              >
-                {!canResend
-                  ? `${t_dbs("resend_short")} ( ${formatTime(timeLeft)} )`
-                  : `${t_dbs("resend")}`}
-              </Button>
-            </div>
-          </Section>}
+          {!requestError && (
+            <Section>
+              <SectionHeader>{t("confirm")}</SectionHeader>
+              <div className="w-full flex justify-center">
+                {loading && <Spinner />}
+                {!loading && !!otpMessage && otpMessage}
+              </div>
+              <div className="flex flex-row gap-md w-full mt-md justify-center">
+                <TwoFactAuth
+                  value={otp}
+                  onChange={(val) => setOtp(val.replace(/\D/g, ""))}
+                  classNames="!gap-sm"
+                  hasError={otpHasError}
+                />
+                <input type="hidden" name="code" value={otp} />
+                <input type="hidden" name="v_id" value={v_id} />
+              </div>
+              <div className="w-full flex justify-center items-center gap-sm">
+                <span className="text-sm">{t_dbs("didnt-receive-otp")}</span>
+                <Button
+                  onPress={sendCode}
+                  isDisabled={!canResend || loading}
+                  variant="light"
+                  className="px-0 font-semibold text-primary-500"
+                >
+                  {!canResend
+                    ? `${t_dbs("resend_short")} ( ${formatTime(timeLeft)} )`
+                    : `${t_dbs("resend")}`}
+                </Button>
+              </div>
+            </Section>
+          )}
           {errorMessage ? (
             <span className="text-warning">{errorMessage}</span>
           ) : (
@@ -209,19 +210,20 @@ export default function ConfirmOtpModal({
           >
             {!requestError ? `${t("change")}` : `${t_global("back")}`}
           </Button>
-          { !requestError && <SubmitButton
-            isDisabled={loading || sending || (!v_id && !otp)}
-            onPress={handleSubmit}
-            color="primary"
-            endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
-            className="flex-1"
-            isLoading={loading || sending}
-          >
-            {t("confirm")}
-          </SubmitButton>}
+          {!requestError && (
+            <SubmitButton
+              isDisabled={loading || sending || (!v_id && !otp)}
+              onPress={handleSubmit}
+              color="primary"
+              endContent={<HiOutlineArrowRight className="text-[1.5em]" />}
+              className="flex-1"
+              isLoading={loading || sending}
+            >
+              {t("confirm")}
+            </SubmitButton>
+          )}
         </ModalFooter>
       </ModalContent>
     </Modal>
   );
 }
-

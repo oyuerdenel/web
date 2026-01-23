@@ -4,13 +4,7 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
-import React, {
-  Key,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { Key, useCallback, useEffect, useRef, useState } from "react";
 import {
   Account,
   CountryItem,
@@ -97,9 +91,7 @@ export default function DBS() {
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
-  const [fromAccount, setFromAccount] = useState(
-    "" as string
-  );
+  const [fromAccount, setFromAccount] = useState("" as string);
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
   const [fromAmount, setFromAmount] = useState<number>(0);
 
@@ -112,16 +104,14 @@ export default function DBS() {
   const [country, setCountry] = useState<DbsCountry>();
 
   const [swift, setSwift] = useState("" as string);
-  const [toAccountNumber, setToAccountNumber] = useState(
-    "" as string
-  );
-  const [toAccountName, setToAccountName] = useState(
-    "" as string
-  );
+  const [toAccountNumber, setToAccountNumber] = useState("" as string);
+  const [toAccountName, setToAccountName] = useState("" as string);
   const [address, setAddress] = useState("" as string);
   const [recipientBankCode, setRecipientBankCode] = useState("" as string);
   const [toType, setToType] = useState<RecipientType>("individual");
-  const [nationality, setNationality] = useState(undefined as CountryItem | undefined);
+  const [nationality, setNationality] = useState(
+    undefined as CountryItem | undefined
+  );
   const [purposeCode, setPurposeCode] = useState("" as string);
   const [description, setDescription] = useState("3" as string);
 
@@ -262,30 +252,36 @@ export default function DBS() {
       setFromAmount(0);
     }
   };
-  const handleFromAmountChange = useDebouncedCallback((value: number | undefined) => {
-    if (value === undefined) {
-      return;
-    }
-    if (!Number.isFinite(value)) {
-      return;
-    }
-    setFromAmount(value ?? 0);
-    setLastChanged("send");
-    setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
-    setMinAmountMessage(false);
-  },50);
-  const handleToAmountChange = useDebouncedCallback((value: number | undefined) => {
-    if (value === undefined) {
-      return;
-    }
-    if (!Number.isFinite(value)) {
-      return;
-    }
-    setToAmount(value ?? 0);
-    setLastChanged("receive");
-    console.log("lastChange",lastChanged,value)
-    setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
-  },50);
+  const handleFromAmountChange = useDebouncedCallback(
+    (value: number | undefined) => {
+      if (value === undefined) {
+        return;
+      }
+      if (!Number.isFinite(value)) {
+        return;
+      }
+      setFromAmount(value ?? 0);
+      setLastChanged("send");
+      setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
+      setMinAmountMessage(false);
+    },
+    50
+  );
+  const handleToAmountChange = useDebouncedCallback(
+    (value: number | undefined) => {
+      if (value === undefined) {
+        return;
+      }
+      if (!Number.isFinite(value)) {
+        return;
+      }
+      setToAmount(value ?? 0);
+      setLastChanged("receive");
+      console.log("lastChange", lastChanged, value);
+      setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
+    },
+    50
+  );
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
@@ -308,20 +304,22 @@ export default function DBS() {
     }
   };
   const handleSwiftChange = (value: string) => {
-    const sanitized = value.replace(/[^a-zA-Z0-9]/g, "") //AN(11)
+    const sanitized = value.replace(/[^a-zA-Z0-9]/g, ""); //AN(11)
     setErrors((prevErrors) => removeError("swift", sanitized, prevErrors));
     setSwift(sanitized);
   };
   const handleToAccountNumberChange = (value: string) => {
-    const sanitized = value.replace(/[^a-zA-Z0-9]/g, "") //AN(34)
+    const sanitized = value.replace(/[^a-zA-Z0-9]/g, ""); //AN(34)
     setErrors((prevErrors) =>
       removeError("toAccountNumber", sanitized, prevErrors)
     );
     setToAccountNumber(sanitized);
   };
   const handleToAccountNameChange = (value: string) => {
-    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, "") //S(35)
-    setErrors((prevErrors) => removeError("toAccountName", sanitized, prevErrors));
+    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(35)
+    setErrors((prevErrors) =>
+      removeError("toAccountName", sanitized, prevErrors)
+    );
     setToAccountName(sanitized);
   };
   const handleAddressChange = (value: string) => {
@@ -330,7 +328,7 @@ export default function DBS() {
   };
   const handleRecipientBankCodeChange = (value: string) => {
     let sanitized = value;
-    console.log(sanitized)
+    console.log(sanitized);
     if (countryCode === DbsCountryCode.GB) {
       sanitized = value.replace(/[^0-9-]/g, "");
     } else {
@@ -342,13 +340,15 @@ export default function DBS() {
     setRecipientBankCode(sanitized);
   };
   const handleDescriptionChange = (value: string) => {
-    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, "") //S(105)
-    setErrors((prevErrors) => removeError("description", sanitized, prevErrors));
+    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(105)
+    setErrors((prevErrors) =>
+      removeError("description", sanitized, prevErrors)
+    );
     setDescription(sanitized);
   };
-  const handleNationalityChange = (value: CountryItem) =>{
-    setNationality(value)
-  }
+  const handleNationalityChange = (value: CountryItem) => {
+    setNationality(value);
+  };
   const handlePurposeChange = (keys: SharedSelection) => {
     const selectedDetail = [...keys][0] as string;
     const found = dbsPurposeCodeResponse.find((item) =>
@@ -359,7 +359,7 @@ export default function DBS() {
     setPurposeDetail(selectedDetail);
     setErrors((prev) => removeError("purposeCode", found.code, prev));
   };
-  const handleToTypeChange = (value : string) => {
+  const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
     setErrors((prevErrors) => removeError("toType", value, prevErrors));
   };
@@ -643,10 +643,13 @@ export default function DBS() {
         >
           {Array.isArray(dbsCountryResponse)
             ? dbsCountryResponse.map((item) => (
-              <AutocompleteItem  key={item.COUNTRY_ISO2} textValue={item.COUNTRY_NAME1}>
-                {item.COUNTRY_NAME1}
-              </AutocompleteItem>
-            ))
+                <AutocompleteItem
+                  key={item.COUNTRY_ISO2}
+                  textValue={item.COUNTRY_NAME1}
+                >
+                  {item.COUNTRY_NAME1}
+                </AutocompleteItem>
+              ))
             : null}
         </Autocomplete>
         <Input
@@ -728,7 +731,7 @@ export default function DBS() {
           label={t_dbs("recipient-type")}
           orientation="horizontal"
           className="rounded col-span-3 bg-default-100 gap-xs h-full justify-center px-md text-default-600"
-          classNames={{label:"text-xs", wrapper:"gap-lg"}}
+          classNames={{ label: "text-xs", wrapper: "gap-lg" }}
           value={toType}
           onValueChange={handleToTypeChange}
           isInvalid={!!getError("toType", errors)}
@@ -736,8 +739,12 @@ export default function DBS() {
             getError("toType", errors) ? t_dbs("invalid-to-type") : undefined
           }
         >
-          <Radio value="individual" classNames={{base:"gap-xs"}}>{t_dbs("individual")}</Radio>
-          <Radio value="corporate" classNames={{base:"gap-xs"}}>{t_dbs("corporate")}</Radio>
+          <Radio value="individual" classNames={{ base: "gap-xs" }}>
+            {t_dbs("individual")}
+          </Radio>
+          <Radio value="corporate" classNames={{ base: "gap-xs" }}>
+            {t_dbs("corporate")}
+          </Radio>
         </RadioGroup>
         <CountrySelect
           className="w-full col-span-3"
