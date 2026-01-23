@@ -113,7 +113,7 @@ export default function DBS() {
     undefined as CountryItem | undefined
   );
   const [purposeCode, setPurposeCode] = useState("" as string);
-  const [description, setDescription] = useState("3" as string);
+  const [description, setDescription] = useState("" as string);
 
   const [dbsCountryResponse, setDbsCountryResponse] =
     useState<DbsCountryResponse>([]);
@@ -277,7 +277,6 @@ export default function DBS() {
       }
       setToAmount(value ?? 0);
       setLastChanged("receive");
-      console.log("lastChange", lastChanged, value);
       setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
     },
     50
@@ -328,7 +327,6 @@ export default function DBS() {
   };
   const handleRecipientBankCodeChange = (value: string) => {
     let sanitized = value;
-    console.log(sanitized);
     if (countryCode === DbsCountryCode.GB) {
       sanitized = value.replace(/[^0-9-]/g, "");
     } else {
