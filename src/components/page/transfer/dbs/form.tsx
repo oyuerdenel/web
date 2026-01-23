@@ -8,7 +8,6 @@ import React, {
   Key,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -99,7 +98,7 @@ export default function DBS() {
     undefined as Account | undefined
   );
   const [fromAccount, setFromAccount] = useState(
-    "MN470038009099984804" as string
+    "" as string
   );
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
   const [fromAmount, setFromAmount] = useState<number>(0);
@@ -112,14 +111,14 @@ export default function DBS() {
 
   const [country, setCountry] = useState<DbsCountry>();
 
-  const [swift, setSwift] = useState("KREDBEBBXXX" as string);
+  const [swift, setSwift] = useState("" as string);
   const [toAccountNumber, setToAccountNumber] = useState(
-    "BE28735063819520" as string
+    "" as string
   );
   const [toAccountName, setToAccountName] = useState(
-    "Bold Luvsanvandan" as string
+    "" as string
   );
-  const [address, setAddress] = useState("Ave. Besme 18, Brussels" as string);
+  const [address, setAddress] = useState("" as string);
   const [recipientBankCode, setRecipientBankCode] = useState("" as string);
   const [toType, setToType] = useState<RecipientType>("individual");
   const [nationality, setNationality] = useState(undefined as CountryItem | undefined);
@@ -146,7 +145,6 @@ export default function DBS() {
   const [requestError, setRequestError] = useState(false);
 
   const prevCode = useRef<string | null>(null);
-  const isFirstAccountSelect = useRef(true);
   const calculate = useCallback(() => {
     setMinAmountMessage(false);
     const result = QuoteSchema.safeParse({
@@ -210,22 +208,16 @@ export default function DBS() {
       setDbsPurposeCodeResponse(response);
     });
   }, []);
+  const isCalculating = useRef(false);
+  useEffect(() => {
+    if (isCalculating.current) {
+      isCalculating.current = false;
+      return;
+    }
 
-  // useEffect(() => {
-  //   if (!fromCurrCode) return;
-  //   if (isFirstAccountSelect.current) {
-  //     isFirstAccountSelect.current = false;
-  //     return;
-  //   }
-  //   console.log("fromCurrCode,")
-  //   calculate();
-  // }, [fromCurrCode, calculate]);
-  // useEffect(() => {
-  //   if (toCurrCode) {
-  //     console.log("toCurrCode,")
-  //     calculate();
-  //   }
-  // }, [toCurrCode, calculate]);
+    isCalculating.current = true;
+    calculate();
+  }, [fromAmount, toAmount, fromCurrCode, toCurrCode]);
   useEffect(() => {
     if (!toCurrCode) return;
     if (toCurrCode === prevCode.current) return;
@@ -242,7 +234,7 @@ export default function DBS() {
       .finally(() => {
         setIsCurrencyListLoading(false);
       });
-  }, [toCurrCode]);
+  }, [toCurrCode]); // Улсаа татаж байгаа
   useEffect(() => {
     if (dbsCountryResponse?.length === 1) {
       setCountry(dbsCountryResponse[0]);
@@ -281,7 +273,6 @@ export default function DBS() {
     setLastChanged("send");
     setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
     setMinAmountMessage(false);
-    calculate()
   },50);
   const handleToAmountChange = useDebouncedCallback((value: number | undefined) => {
     if (value === undefined) {
@@ -292,8 +283,8 @@ export default function DBS() {
     }
     setToAmount(value ?? 0);
     setLastChanged("receive");
+    console.log("lastChange",lastChanged,value)
     setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
-    calculate();
   },50);
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
     if (value instanceof Set) {
@@ -302,7 +293,6 @@ export default function DBS() {
       setErrors((prevErrors) =>
         removeError("toCurrCode", temp_currency, prevErrors)
       );
-      calculate();
     }
   };
   const handleCountryChange = (key: Key | null) => {
@@ -342,10 +332,8 @@ export default function DBS() {
     let sanitized = value;
     console.log(sanitized)
     if (countryCode === DbsCountryCode.GB) {
-      // зөвхөн 0-9 болон -
       sanitized = value.replace(/[^0-9-]/g, "");
     } else {
-      // зөвхөн тоо
       sanitized = value.replace(/\D/g, "");
     }
     setErrors((prevErrors) =>
