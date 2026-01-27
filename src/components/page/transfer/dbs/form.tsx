@@ -608,7 +608,7 @@ export default function DBS() {
           />
         </div>
         <Separator className="my-xs col-span-6" />
-        <div className="col-span-6 flex items-start justify-center gap-4 items-stretch">
+        <div className="col-span-6 flex items-start justify-center gap-4">
           <div className="flex-1">
             <CurrencyAmountInput
               isDisabled={isQuoteLoading}
@@ -634,7 +634,7 @@ export default function DBS() {
               }
             />
           </div>
-          <div className="flex justify-center items-center text-content6">
+          <div className="flex h-[2.625rem] justify-center items-center text-content6">
             {isQuoteLoading ? (
               <Spinner size="sm" />
             ) : (
@@ -974,7 +974,7 @@ export const CurrencyAmountInput = ({
   onValueChange,
   currencySymbol,
   endContent,
-  placeholder = "0.00",
+  placeholder,
   isInvalid,
   errorMessage,
   description,
