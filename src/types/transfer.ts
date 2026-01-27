@@ -116,16 +116,6 @@ export const DbsFormSchema = () =>
 
 export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
 
-export const QuoteSchema = z
-  .object({
-    toCurrCode: z.string().min(1),
-    fromAmount: z.number(),
-    toAmount: z.number().min(0, { message: "greater-than-0-amount" }),
-  })
-  .refine((data) => !(data.fromAmount === 0 && data.toAmount === 0), {
-    message: "required-fromAmount-toAmount",
-    path: ["toAmount"],
-  });
 
 export const SwiftFormSchema = z.object({
   formData: z.object({

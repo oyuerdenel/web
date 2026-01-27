@@ -19,7 +19,6 @@ import {
   DbsFormBaseSchema,
   DbsFormData,
   DbsFormSchema,
-  QuoteSchema,
 } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
 import Select from "@/components/atom/select";
@@ -78,6 +77,10 @@ type CalculateArgs = {
   toAmount: number;
   toCurrency: string;
 };
+type QuoteError =
+  | { field: "from"; message: string }
+  | { field: "to"; message: string }
+  | null;
 export default function DBS() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
@@ -134,29 +137,54 @@ export default function DBS() {
   const [isCurrencyListLoading, setIsCurrencyListLoading] = useState(false);
 
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
-  const [minAmountMessage, setMinAmountMessage] = useState(false);
+
   const [errorFormResponse, setErrorFormResponse] = useState("");
   const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
   const [sending, setSending] = useState(false);
   const [requestError, setRequestError] = useState(false);
+  const [quoteError, setQuoteError] = useState<QuoteError>(null);
 
   const prevCode = useRef<string | null>(null);
-  const calculate = useCallback( ({ direction, fromAmount, fromCurrency, toAmount, toCurrency }: CalculateArgs) => {
+  const calculate = ({
+    direction,
+    fromAmount,
+    fromCurrency,
+    toAmount,
+    toCurrency,
+  }: CalculateArgs) => {
+    setQuoteError(null);
     const fromCurr = fromCurrency;
     const toCurr = toCurrency;
     const fromAmt = direction === "send" ? fromAmount : 0;
-    const toAmt   = direction === "receive" ? toAmount : 0;
+    const toAmt = direction === "receive" ? toAmount : 0;
 
-    setMinAmountMessage(false);
-    const result = QuoteSchema.safeParse({
-      fromAmount:fromAmt,
-      fromCurrCode:fromCurr,
-      toCurrCode:toCurr,
-      toAmount:toAmt,
-    });
-    if (!result.success) {
-      setErrors(result.error.errors as ZodError[]);
+    if (
+      (direction === "send" && fromAmount === 0) ||
+      (direction === "receive" && toAmount === 0)
+    ) {
+      setFromAmount(0);
+      setToAmount(0);
+      setQuoteError({
+        field: direction === "send" ? "from" : "to",
+        message: t_dbs("required-fromAmount-toAmount"),
+      });
+      return;
+    }
+
+    if (!fromCurr) {
+      setQuoteError({
+        field: "from",
+        message: t("please-enter-account-no"),
+      });
+      return;
+    }
+
+    if (!toCurr) {
+      setQuoteError({
+        field: "to",
+        message: t_dbs("required-recipient-currency"),
+      });
       return;
     }
     const body = {
@@ -166,25 +194,31 @@ export default function DBS() {
       receiveTxnAmount: String(toAmt),
     };
     setIsQuoteLoading(true);
-    console.log("body",body)
     requestDbsQuote(body)
       .then((rsp) => {
         const response = processResponse(rsp) as DbsQuoteResponse;
         if (response.txnAmount <= 0) {
-          response.txnAmount = 0;
-          setMinAmountMessage(true);
+          setQuoteError({
+            field: "from",
+            message: t_dbs("min-amount-error"),
+          });
+          if (direction === "send") {
+            setToAmount(0);
+          } else {
+            setFromAmount(0);
+          }
+          return;
         }
-        if (toAmt === 0) {
-          console.log("response.txnAmount",response.txnAmount)
+        if (direction === "send") {
           setToAmount(response.txnAmount);
           setErrors((prevErrors) =>
             removeError("toAmount", response.txnAmount, prevErrors)
           );
-
-        } else {
+        }
+        if (direction === "receive") {
           setFromAmount(response.txnAmount);
-          setErrors((prevErrors) =>
-            removeError("fromAmount", response.txnAmount, prevErrors)
+          setErrors((prev) =>
+            removeError("fromAmount", response.txnAmount, prev)
           );
         }
       })
@@ -192,7 +226,7 @@ export default function DBS() {
         toast.error(e.message);
       })
       .finally(() => setIsQuoteLoading(false));
-  }, [fromAmount, toAmount, fromCurrCode, toCurrCode, lastChanged]);
+  };
 
   useEffect(() => {
     fetchDbsCurrList().then((rsp) => {
@@ -240,7 +274,13 @@ export default function DBS() {
       setSelectedAcct(accts[0]);
       setFromAccount(accts[0].account_iban);
       setFromCurrCode(accts[0].currency);
-      calculate({direction:lastChanged, fromAmount: fromAmount, fromCurrency: accts[0].currency, toAmount: toAmount, toCurrency: toCurrCode})
+      calculate({
+        direction: lastChanged,
+        fromAmount: fromAmount,
+        fromCurrency: accts[0].currency,
+        toAmount: toAmount,
+        toCurrency: toCurrCode,
+      });
       setAvailBalance(accts[0].avail_balance);
     } else {
       setSelectedAcct(undefined);
@@ -251,27 +291,39 @@ export default function DBS() {
   };
   const handleFromAmountChange = useDebouncedCallback(
     (value: number | undefined) => {
-      if (value === undefined) {
-        return;
-      }
-      if (!Number.isFinite(value)) {
-        return;
-      }
-      setFromAmount(value ?? 0);
-      setErrors((prevErrors) => removeError("fromAmount", value, prevErrors));
-      setMinAmountMessage(false);
+      const safeValue: number =
+        typeof value === "number" && Number.isFinite(value) ? value : 0;
+
+      setFromAmount(safeValue ?? 0);
+      setErrors((prevErrors) =>
+        removeError("fromAmount", safeValue, prevErrors)
+      );
       setLastChanged("send");
-      calculate({direction:"send", fromAmount: value, fromCurrency: fromCurrCode, toAmount: toAmount, toCurrency: toCurrCode})
+      calculate({
+        direction: "send",
+        fromAmount: safeValue,
+        fromCurrency: fromCurrCode,
+        toAmount: toAmount,
+        toCurrency: toCurrCode,
+      });
     },
     50
   );
   const handleToAmountChange = useDebouncedCallback(
     (value: number | undefined) => {
-      const safeValue = Number.isFinite(value) ? value : 0;
+      const safeValue: number =
+        typeof value === "number" && Number.isFinite(value) ? value : 0;
+
       setToAmount(safeValue ?? 0);
-      setErrors((prevErrors) => removeError("toAmount", value, prevErrors));
+      setErrors((prevErrors) => removeError("toAmount", safeValue, prevErrors));
       setLastChanged("receive");
-      calculate({direction:"receive", fromAmount: fromAmount, fromCurrency: fromCurrCode, toAmount: value ?? 0, toCurrency: toCurrCode})
+      calculate({
+        direction: "receive",
+        fromAmount: fromAmount,
+        fromCurrency: fromCurrCode,
+        toAmount: safeValue,
+        toCurrency: toCurrCode,
+      });
     },
     50
   );
@@ -282,7 +334,13 @@ export default function DBS() {
       setErrors((prevErrors) =>
         removeError("toCurrCode", temp_currency, prevErrors)
       );
-      calculate({direction:lastChanged, fromAmount: fromAmount, fromCurrency: fromCurrCode, toAmount: toAmount, toCurrency: temp_currency as string})
+      calculate({
+        direction: lastChanged,
+        fromAmount: fromAmount,
+        fromCurrency: fromCurrCode,
+        toAmount: toAmount,
+        toCurrency: temp_currency as string,
+      });
     }
   };
   const handleCountryChange = (key: Key | null) => {
@@ -369,7 +427,7 @@ export default function DBS() {
       address,
       toType,
       recipientBankCode: recipientBankCode?.replace(/-/g, ""),
-      nationality,
+      nationality: nationality?.code2,
       purposeCode,
       description,
     });
@@ -565,13 +623,13 @@ export default function DBS() {
               errorMessage={
                 getError("fromAmount", errors)
                   ? t("greater-than-0-amount")
-                  : t_dbs("required-sender-currency")
+                  : t("please-enter-account-no")
               }
               description={
-                !!minAmountMessage && (
-                  <div className="col-span-6 text-xs text-danger">
-                    {t_dbs("min-amount-error")}
-                  </div>
+                quoteError?.field === "from" && (
+                  <span className="text-xs text-default-500">
+                    {quoteError.message}
+                  </span>
                 )
               }
             />
@@ -607,6 +665,13 @@ export default function DBS() {
                 getError("toAmount", errors)
                   ? t_dbs(getError("toAmount", errors)?.message)
                   : t_dbs("required-recipient-currency")
+              }
+              description={
+                quoteError?.field === "to" && (
+                  <span className="text-xs text-default-500">
+                    {quoteError.message}
+                  </span>
+                )
               }
             />
           </div>
@@ -842,7 +907,7 @@ export default function DBS() {
             description={description}
             //optional
             toBankCode={{ label: bankCodeLabel, value: recipientBankCode }}
-            toNationality={nationality?.code2}
+            toNationality={nationality?.name}
             toPurpose={purposeDetail}
           />
           {errorFormResponse && (
