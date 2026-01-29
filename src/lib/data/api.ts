@@ -114,18 +114,23 @@ export const APIS = {
 
   QR_CODE: { path: "/security/authenticator/qrcode" },
   QR_SET: { path: "/security/authenticator/set" },
-  RES_PASSWORD: { path: "/signup/resetpassword"},
-  RESET_TX_PASSWORD: {path: "/signup/resettxpassword"},
-  FORGOT_TX_PASSWORD: {path: "/signup/forgottxpassword"},
-  USER_INFO_UPDATE: {path: "/userinfo/update"},
-  USER_INFO_SENDCODE: {path: "/userinfo/sendcode"},
-  USER_INFO_VERIFY:{path: "/userinfo/verify"},
+  RES_PASSWORD: { path: "/signup/resetpassword" },
+  RESET_TX_PASSWORD: { path: "/signup/resettxpassword" },
+  FORGOT_TX_PASSWORD: { path: "/signup/forgottxpassword" },
+  USER_INFO_UPDATE: { path: "/userinfo/update" },
+  USER_INFO_SENDCODE: { path: "/userinfo/sendcode" },
+  USER_INFO_VERIFY: { path: "/userinfo/verify" },
   DBS_ALL_RATES: { path: "/globesend/allrate", isSecure: false, method: "GET" },
-  DBS_CURRENCYS: { path: "/globesend/currencys", isSecure: false, method: "GET" },
+  DBS_CURRENCYS: {
+    path: "/globesend/currencys",
+    isSecure: false,
+    method: "GET",
+  },
   DBS_QUOTE: { path: "/globesend/firstrate" },
   DBS_COUNTRY: { path: "/globesend/countries" },
-  DBS_PURPOSE: { path : "/globesend/purposecode"},
-  DBS: { path : "/globesend/dbs"}
+  DBS_PURPOSE: { path: "/globesend/purposecode" },
+  DBS: { path: "/globesend/dbs" },
+  DBS_STATEMENT: { path: "/globesend/statement"},
 };
 export const url = function (api: ApiObject) {
   return HOST + api.path;

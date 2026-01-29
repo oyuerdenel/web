@@ -1,5 +1,9 @@
 import { LoDashExplicitNumberArrayWrapper, StringToNumber } from "lodash";
-import { TicketHistoryBuySellType, TicketHistoryStatusType, TwoFaVerificationType } from "./consts";
+import {
+  TicketHistoryBuySellType,
+  TicketHistoryStatusType,
+  TwoFaVerificationType,
+} from "./consts";
 
 export interface ExchangeRate {
   rate_order: number;
@@ -153,7 +157,7 @@ export type CamIbanResponse = {
   masked_name: string;
   bic_code: string;
   acnt_code: string;
-  iban_code:string;
+  iban_code: string;
 };
 
 export type CustomerNameResponse = {
@@ -520,7 +524,6 @@ export type EnableResponse = {
 
 export type IsEnabled = "TXN_PWD" | null;
 
-
 export type UserUpdateResponse = {
   verify_email: string;
   verify_phone: string;
@@ -540,8 +543,8 @@ export type DbsAllRates = {
 };
 export type DbsCurrListResponse = DbsCurr[];
 export type DbsCurr = {
-  CCY:string
-}
+  CCY: string;
+};
 export type DbsQuoteRequest = {
   sendCurCode: string;
   sendTxnAmount: string;
@@ -568,112 +571,123 @@ export type DbsCountry = {
   FEE: any;
 };
 export type DbsCcyRequest = {
-  CCY : string
-}
+  CCY: string;
+};
 export type DbsPurposeCodeResponse = DbsPurposeCode[];
 export type DbsPurposeCode = {
   code: string;
   name: string;
   details: string[];
-}
+};
 export type DbsRequest = {
-  acntCode : string;
-  remitAmt : string;
-  remitCcy : string;
-  beneBankCd : string;
-  beneBankCtry : string;
-  beneAcctNo : string;
-  beneAcctName : string;
-  beneAdr : string;
-  beneTp : string;
-  beneNationality : string;
-  beneResSts : string ;
-  beneDOB : string;
-  beneRel : string;
-  beneGender : string;
-  beneMsisdn : string;
-  beneAcctTp : string;
-  benePrxyVal : string;
-  beneDistISO : string;
-  beneBankRoutingCd : string;
-  txnType : string;
-  paymentDetails : string;
-  pymtPurposeCode : string;
-}
+  acntCode: string;
+  remitAmt: string;
+  remitCcy: string;
+  beneBankCd: string;
+  beneBankCtry: string;
+  beneAcctNo: string;
+  beneAcctName: string;
+  beneAdr: string;
+  beneTp: string;
+  beneNationality: string;
+  beneResSts: string;
+  beneDOB: string;
+  beneRel: string;
+  beneGender: string;
+  beneMsisdn: string;
+  beneAcctTp: string;
+  benePrxyVal: string;
+  beneDistISO: string;
+  beneBankRoutingCd: string;
+  txnType: string;
+  paymentDetails: string;
+  pymtPurposeCode: string;
+};
 export type DbsResponse = {
   request: DbsResponseRequest;
-  response : DbsResponseResponse;
-  success: boolean
-}
+  response: DbsResponseResponse;
+  success: boolean;
+};
 type AddressLine = {
   adrLine: string;
 };
 export type DbsResponseRequest = {
-  customerReference : string;
-  orderingCustNm : string;
-  orderingCustAdr : AddressLine[];
-  orderingCustCtry : string;
-  orderingCustGender : string;
-  orderingCustDocTp : string;
-  orderingCustDocNo : string;
-  orderingCustDOB : string;
-  orderingCustMsisdn : string;
-  orderingCustTp : string;
-  dbtrBankCdTp : string;
-  dbtrBankCd : string;
-  dbtrAcctNo : string;
-  dbtrAcctCcy : string;
-  dbtrAcctNm : string;
-  dbtrCtryCd : string;
-  dbtrTp : string;
-  dbtrAdr : AddressLine[];
-  remitAmt : string;
-  remitCcy : string;
-  fxContractRef : string;
-  valueDate : string;
-  chrgOption : string;
-  beneAcctNo : string;
-  beneAcctName : string;
-  beneAdr : AddressLine[];
-  beneTp : string;
-  beneResSts : string | null;
-  beneNationality : string;
-  beneRel : string | null;
-  beneMsisdn : string | null;
-  beneAcctTp : string;
-  benePrxyVal : string | null;
-  beneDistISO : string | null;
-  beneBankCdTp : string;
-  beneBankCd : string;
-  beneBankCtry : string;
-  txnType : string | null;
-  paymentDetails : string;
-  pymtPurposeCode : string | null;
-}
+  customerReference: string;
+  orderingCustNm: string;
+  orderingCustAdr: AddressLine[];
+  orderingCustCtry: string;
+  orderingCustGender: string;
+  orderingCustDocTp: string;
+  orderingCustDocNo: string;
+  orderingCustDOB: string;
+  orderingCustMsisdn: string;
+  orderingCustTp: string;
+  dbtrBankCdTp: string;
+  dbtrBankCd: string;
+  dbtrAcctNo: string;
+  dbtrAcctCcy: string;
+  dbtrAcctNm: string;
+  dbtrCtryCd: string;
+  dbtrTp: string;
+  dbtrAdr: AddressLine[];
+  remitAmt: string;
+  remitCcy: string;
+  fxContractRef: string;
+  valueDate: string;
+  chrgOption: string;
+  beneAcctNo: string;
+  beneAcctName: string;
+  beneAdr: AddressLine[];
+  beneTp: string;
+  beneResSts: string | null;
+  beneNationality: string;
+  beneRel: string | null;
+  beneMsisdn: string | null;
+  beneAcctTp: string;
+  benePrxyVal: string | null;
+  beneDistISO: string | null;
+  beneBankCdTp: string;
+  beneBankCd: string;
+  beneBankCtry: string;
+  txnType: string | null;
+  paymentDetails: string;
+  pymtPurposeCode: string | null;
+};
 export type DbsResponseResponse = {
-  header : DbsResponseHeader;
-  requestHeader : DbsResponseHeader;
-  body : DbsResponseBody;
-}
+  header: DbsResponseHeader;
+  requestHeader: DbsResponseHeader;
+  body: DbsResponseBody;
+};
 export type DbsResponseHeader = {
-  timeStamp : string;
-  msgId : string;
-  orgId : string;
-  ctry : string;
-  lang : string;
-}
+  timeStamp: string;
+  msgId: string;
+  orgId: string;
+  ctry: string;
+  lang: string;
+};
 export type DbsResponseBody = {
-  requestStatus : string;
-  requestStatusDescription : string;
-  responseType : string;
-  msgRefId : string;
-  customerReference : string;
-  valueDate : string;
-  txnDate : string;
-  txnStatus : string;
-  txnStatusDescription : string;
-}
+  requestStatus: string;
+  requestStatusDescription: string;
+  responseType: string;
+  msgRefId: string;
+  customerReference: string;
+  valueDate: string;
+  txnDate: string;
+  txnStatus: string;
+  txnStatusDescription: string;
+};
 export type SendCodeResponse = {
-  access_token:string,
-  v_id:string
-}
+  access_token: string;
+  v_id: string;
+};
+export type DbsStatementResponse = DbsStatement[]
+export type DbsStatement = {
+  CREATED_AT: string;
+  REMIT_AMT: number;
+  REMIT_CCY: string;
+  ACNT_CODE: string;
+  BENE_BANK_CTRY: string;
+  BENE_ACCT_NO: string;
+  STATUS: string;
+  DESCRIPTION: string;
+};
