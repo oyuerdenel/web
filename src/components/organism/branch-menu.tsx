@@ -12,11 +12,13 @@ import {
   Tab,
 } from "@heroui/react";
 import { useEffect, useState } from "react";
-import { Tabs } from "../ui/tabs";
 import { cn } from "@/lib/tailwindUtils";
 import { LuClock4, LuPhoneIncoming } from "react-icons/lu";
 import { TfiLocationPin } from "react-icons/tfi";
 import LocationSkeleton from "@/app/[locale]/(secure)/locations/location-skeleton";
+import { Tabs } from "../ui/tabs";
+import Links from "@/lib/menu";
+import { useTranslations } from "next-intl";
 
 
 const BranchLocationMenu = ({
@@ -48,13 +50,14 @@ const BranchLocationMenu = ({
 
   const now = new Date();
 
+  const t = useTranslations("global")
   useEffect(() => {
     setSelected(selectedLocation);
   }, [selectedLocation]);
 
   useEffect(() => {
     tabRef.current = tab;
-    onTabChange(tab as "branch" | "atm"); 
+    onTabChange(tab as "branch" | "atm");
   }, [tab]);
 
   const handleSelectionChange = (loc: Location | undefined) => {
@@ -81,20 +84,22 @@ const BranchLocationMenu = ({
   const handleItemHover = (item?: Location) => {
     setHovered(item || null);
   }
-    if (loading) {
-    return <LocationSkeleton />; 
+  if (loading) {
+    return <LocationSkeleton/>;
   }
-
   return (
-    <div className={cn("flex flex-row p-4 pr-0 h-full", className)}>
+    <div className={cn("flex flex-row h-full", className)}>
       <div className="w-[400px] h-full">
         <Tabs
-          fullWidth
+          color="secondary"
           onSelectionChange={(key: Key) => setTab(key as string)}
           selectedKey={tab}
-          className="px-md"
+          classNames={{
+            base:"!w-full",
+            tabList:"!w-full"
+          }}
         >
-          <Tab key="branch" title="Branch" >
+          <Tab key="branch" title={t("branch")}>
             {Array.isArray(branchesData) && <LocationList ref={branchRef} now={now} locations={branchesData} onChange={handleSelectionChange} onHover={handleItemHover} selected={selected?.loc_type.toLowerCase() == 'br' && `${selected.loc_type}_${selected.loc_code}` || undefined} />}
           </Tab>
           <Tab key="atm" title="ATM">
@@ -130,7 +135,7 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
 
           const diffMin = (closingTime.getTime() - now.getTime()) / (1000 * 60);
           if (diffMin > 60) return 0;
-          if (diffMin > 0) return 1; 
+          if (diffMin > 0) return 1;
           return 2;
         };
 
@@ -165,7 +170,7 @@ export const LocationList = forwardRef(({ locations, onChange, onHover = () => {
           ),
         }}
       >
-        {sortedLocations.map((loc) =>{ 
+        {sortedLocations.map((loc) =>{
           const key = `${loc.loc_type}_${loc.loc_code}`;
           return (
           <ListboxItem
