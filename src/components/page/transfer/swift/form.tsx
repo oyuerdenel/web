@@ -1,5 +1,5 @@
 "use client";
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import { Input } from "@/components/atom";
 import { Button } from "@heroui/react"
 
@@ -42,6 +42,7 @@ import { useCountries } from "@/components/context/countries";
 import { useSwiftData } from "@/components/context/swift-data";
 import DataInput from "@/components/atom/data-input";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
+import CountrySelect from "@/components/atom/country-select";
 
 const initialFormData = {
   senderAccount: '',
@@ -244,26 +245,17 @@ export default function SwiftForm({
     (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
 
   }, []);
-  const handleCountryChange = useCallback(
-    (keys: Selection, name: keyof SwiftFormData["formData"]) => {
-      if (keys instanceof Set) {
-        const values = Array.from(keys.values()) as string[];
-        if (values.length > 0) {
-          const foundCountry = countries?.find((a) => String(a.code) === values[0]);
-          if (!foundCountry) return;
-          setCountrySelected(foundCountry);
-          setFormData((prev) => ({
-            ...prev,
-            country: foundCountry.name,
-          }));
-          setErrors((prevErrors) =>
-            removeError(name, foundCountry.name, prevErrors)
-          );
-        }
-      }
-    },
-    [countries]
-  );
+
+  const handleCountryChange = (val:CountryItem) => {
+    setCountrySelected(val);
+    setFormData((prev) => ({
+      ...prev,
+      country: val.name,
+    }));
+    setErrors((prevErrors) =>
+      removeError("country", val.name, prevErrors)
+    );
+  }
   const handleFeeChange = useCallback(
     (keys: Selection, name: keyof SwiftFormData["formData"]) => {
       if (keys instanceof Set) {
@@ -617,34 +609,24 @@ export default function SwiftForm({
                 : undefined
             }
           />
-          <Select
+          <CountrySelect
             isRequired
             name="country"
             placeholder={t("choose")}
             aria-label={`select account`}
             classNames={{
-              trigger: "bg-content2 w-352 min-w-[352px]",
+              base: "bg-content2 w-352 min-w-[352px] rounded-md",
             }}
-            selectedKeys={countrySelected
-              ? new Set([countrySelected.code] as string[])
-              : []}
-            selectorIcon={<LuArrowDown size={"1rem"} />}
-            isLoading={loadingCountries}
-            onSelectionChange={(keys) => handleCountryChange(keys, "country")}
+            label={t("country-code")}
+            value={countrySelected?.id}
+            onChange={handleCountryChange}
             isInvalid={!!getError('formData', 'country', errors)}
             errorMessage={
               getError('formData', 'country', errors)
                 ? t("country-code-required")
                 : undefined
             }
-          >
-            {Array.isArray(countries) && countries.length > 0 ? (
-              countries.map((item) => (
-                <SelectItem key={item.code}>{item.name}</SelectItem>
-              ))
-            ) : []}
-
-          </Select>
+          />
           <Separator className="my-xs" />
           <h6 className="text-primary-400 text-sm">{t("fill-it-out")}</h6>
           <div className="flex w-full flex-wrap md:flex-nowrap mb-6 md:mb-0 gap-4">

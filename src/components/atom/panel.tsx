@@ -4,10 +4,12 @@ export default function Panel({
   children,
   className = "",
   imgSrc,
+  contentClassName
 }: {
   children: ReactNode;
   className?: string;
   imgSrc?: string;
+  contentClassName?: string;
 }) {
   return (
     <div
@@ -16,7 +18,7 @@ export default function Panel({
       {imgSrc && (
         <Image alt={imgSrc} className="w-6 h-6 object-contain" src={imgSrc} />
       )}
-      <div className="flex-col flex">{children}</div>
+      <div className={`flex-col flex ${contentClassName}`}>{children}</div>
     </div>
   );
 }

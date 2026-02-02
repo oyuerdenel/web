@@ -6,9 +6,13 @@ import useDigitInput, { InputAttributes } from "react-digit-input";
 export default function TwoFactAuth({
   value,
   onChange,
+  classNames,
+  hasError
 }: {
   value: string;
   onChange: (value: string) => void;
+  classNames?: string;
+  hasError?: boolean;
 }) {
   const digits = useDigitInput({
     acceptedCharacters: /^[0-9]$/,
@@ -16,84 +20,62 @@ export default function TwoFactAuth({
     value,
     onChange,
   });
-
-  const className = "w-12 !text-xl text-center";
-
   return (
-    <div className="flex justify-start items-center is-filled gap-1">
-      <Input2fa
-        className={className}
-        name="2fa1"
-        inputMode="decimal"
-        {...digits[0]}
-        autoFocus
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        className={className}
-        name="2fa2"
-        inputMode="decimal"
-        {...digits[1]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        className={className}
-        name="2fa3"
-        inputMode="decimal"
-        {...digits[2]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        className={className}
-        name="2fa4"
-        inputMode="decimal"
-        {...digits[3]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        className={className}
-        name="2fa5"
-        inputMode="decimal"
-        {...digits[4]}
-        autoComplete="one-time-code"
-      />
-      <Input2fa
-        className={className}
-        name="2fa6"
-        inputMode="decimal"
-        {...digits[5]}
-        autoComplete="one-time-code"
-      />
+    <div className={`flex justify-start items-center is-filled gap-1 ${classNames} ${hasError ? "animate-shake" : ""}`}>
+      {digits.map((digitProps, idx) => {
+        const isFilled = Boolean(digitProps.value);
+        const wrapperClassName = isFilled
+          ? "border-1 border-success-500"
+          : hasError
+          ? "border-1 border-danger-500"
+          : "border-1 border-content6";
+        return (
+          <Input2fa
+            key={idx}
+            wrapperClassName={wrapperClassName}
+            className="w-12 !text-xl text-center"
+            name={`2fa${idx + 1}`}
+            inputMode="decimal"
+            {...digitProps}
+            autoComplete="one-time-code"
+            autoFocus={idx === 0}
+          />
+        );
+      })}
     </div>
   );
 }
 
-const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => {
-  const { getInputWrapperProps, getInputProps, domRef } = useInput({
-    ...props,
-    classNames: {
-      input: "w-8 text-center bg-transparent",
-      inputWrapper: "items-center justify-center px-1 w-10",
-    },
-  });
+const Input2fa = forwardRef(
+  ({ className, wrapperClassName, ...props }: any, ref): JSX.Element => {
+    const { getInputWrapperProps, getInputProps, domRef } = useInput({
+      ...props,
+      classNames: {
+        input: "w-8 text-center bg-transparent",
+        inputWrapper: `items-center justify-center px-1 w-10 ${wrapperClassName}`,
+      },
+    });
 
-  const { className: inputClassName, ref: inputRef } = getInputProps();
-  return (
-    <div
-      {...getInputWrapperProps()}
-      role="button"
-      onClick={() => {
-        domRef.current?.focus();
-      }}
-    >
-      <input
-        {...props}
-        ref={ref}
-        className={`${inputClassName} ${className}`}
-      />
-    </div>
-  );
-});
+    const {
+      className: inputClassName,
+      ref: inputRef,
+      ...inputProps
+    } = getInputProps();
+
+    return (
+      <div
+        {...getInputWrapperProps()}
+        onClick={() => domRef.current?.focus()}
+      >
+        <input
+          {...inputProps}
+          ref={ref ?? inputRef}
+          className={`${inputClassName} ${className}`}
+        />
+      </div>
+    );
+  }
+);
 
 Input2fa.displayName = "Input2fa";
 

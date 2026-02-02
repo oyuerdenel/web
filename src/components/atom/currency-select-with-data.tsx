@@ -21,6 +21,7 @@ export default function CurrencySelectWithData({
 
   return (
     <CurrencySelect
+      value={value}
       label={t("ticket.currency")}
       isLoading={!currencies}
       currencies={(currencies ?? []).map((c) => ({ code: c.code }))}

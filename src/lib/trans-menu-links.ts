@@ -20,7 +20,14 @@ export default function transMenuLinks({
       : undefined,
     !isCorporate || roles?.indexOf(ROLES.TRANSFER) > -1
       ? {
-          name: "international",
+          name: "international-fast",
+          href: "/transfer/dbs",
+          icon: "dbs",
+        }
+      : undefined,
+    !isCorporate || roles?.indexOf(ROLES.TRANSFER) > -1
+      ? {
+          name: "international-swift",
           href: "/transfer/international",
           icon: "international"
         }
