@@ -11,7 +11,10 @@ import {
     useDisclosure,
 } from "@heroui/react";
 import TwoFactAuth from "../molecules/two-fact-auth";
-import { verificationSendCode, verificationVerify } from "@/actions/settings";
+import { verificationSendCode } from "@/actions/settings";
+import PasswordTimer from "./password-timer";
+import { useTranslations } from "next-intl";
+import NumberInput from "../molecules/number-input";
 
 export default function PasswordVerifyModal({
     isOpen,
@@ -30,34 +33,29 @@ export default function PasswordVerifyModal({
     onSubmit?: (vCode: string) => void;
 }) {
     const [vCode, setVCode] = useState("");
-    // const [vId, setVId] = useState("");
     const [error, setError] = useState(undefined as string | undefined);
-    // const { isOpen, onOpen, onOpenChange } = useDisclosure();
+    const [canResend, setCanResend] = useState(false);
+    const [timerKey, setTimerKey] = useState(0);
+    const t = useTranslations("settings");
+    
     const handleResetCode = () => {
         verificationSendCode("TX_PWD", "PHONE", phone)
-            .then(resp => {
-                const verifyData = resp.data;
-                // setVId(verifyData.v_id);
-
-            })
             .catch(e => {
-                if (e instanceof Error) {
-                    setError(e.message);
-                } else if (!!e) {
-                    setError(e as string);
-                }
-            })
-    }
-
-       
+                setError(e instanceof Error ? e.message : String(e));
+            });
+    };
     return (
         <>
             <Modal
                 isOpen={isOpen}
                 onOpenChange={(open) => {
                     onOpenChange(open);
-                    if (!open) setVCode("");
 
+                    if (open) {
+                        setCanResend(false);
+                        setTimerKey((k) => k + 1);
+                        setVCode("");
+                    }
                 }}
                 backdrop="blur"
                 size="sm"
@@ -66,7 +64,11 @@ export default function PasswordVerifyModal({
                 <ModalContent>
                     <>
                         <ModalHeader>
-                            Баталгаажуулах
+                            <p className="mr-10">{t("verify")}</p>
+                            <PasswordTimer
+                                key={timerKey} 
+                                onExpire={() => setCanResend(true)}
+                            />
                         </ModalHeader>
 
                         <ModalBody>
@@ -80,15 +82,24 @@ export default function PasswordVerifyModal({
                                         : ""}
                                 </p>
 
-                                <TwoFactAuth
+                                <NumberInput
                                     value={vCode}
                                     onChange={v => setVCode(v)}
                                 />
+                                <p
+                                    className={`text-sm ${canResend
+                                            ? "text-primary-500 cursor-pointer hover:underline"
+                                            : "text-content5 cursor-not-allowed"
+                                        }`}
+                                    onClick={() => {
+                                        if (!canResend) return;
 
-                                <p className="text-sm text-primary-500 cursor-pointer hover:underline"
-                                    onClick={handleResetCode}
+                                        handleResetCode();
+                                        setCanResend(false);
+                                        setTimerKey((k) => k + 1); 
+                                    }}
                                 >
-                                    Дахин код авах
+                                    {t("new-code")}
                                 </p>
                             </div>
                         </ModalBody>
@@ -98,15 +109,14 @@ export default function PasswordVerifyModal({
                                 variant="light"
                                 onPress={onClose}
                             >
-                                Буцах
+                                {t("back")}
                             </Button>
-
                             <Button
                                 color="primary"
                                 onPress={() => onSubmit && onSubmit(vCode)}
                                 isDisabled={vCode.length !== 6}
                             >
-                                Баталгаажуулах
+                                {t("verify")}
                             </Button>
                         </ModalFooter>
                     </>

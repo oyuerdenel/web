@@ -179,11 +179,10 @@ export const verificationVerify = async (
       );
     }
   } catch (e) {
+    console.log("open3", e)
     return errorResponse(e);
   }
 };
-
-
 
 
 export const settingsMethod = async (

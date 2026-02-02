@@ -11,16 +11,13 @@ import SixDigitPasswordSection from "./sixDigitPasswordSection";
 import FourDigitPasswordSection from "./fourDigitPasswordSection";
 import TextPasswordSection from "./textPasswordSection";
 import PasswordVerifyModal from "@/components/organism/password-verify-modal";
-import Separator from "@/components/atom/separator";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 export default function TransferChangePassword() {
     const [error, setError] = useState(undefined as string | undefined);
-    const [success, setSuccess] = useState(false);
     const [message, setMessage] = useState(undefined as string | undefined);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
-    const [confirmPassword, setConfirmPassword] = useState(false)
     const [isOpen, setIsOpen] = useState(false);
     const t = useTranslations("settings");
 
@@ -30,12 +27,15 @@ export default function TransferChangePassword() {
 
     const [phone, setPhone] = useState("");
     const [vId, setVId] = useState("");
+    const [verified, setVerified] = useState<boolean>(false);
 
+    const [codeMessage, setCodeMessage] = useState<string | undefined>();
     const [verifyMessage, setVerifyMessage] = useState<string | undefined>();
     const [verifySuccess, setVerifySuccess] = useState(false);
     const [method, setMethod] = useState<string | undefined>("");
     const [resetKey, setResetKey] = useState(0);
     const { data: session, update } = useSession();
+    const [verifyModalKey, setVerifyModalKey] = useState(0);
     const router = useRouter();
 
     const [passwordType, setPasswordType] = useState<"sixNumber" | "fourNumber" | "text">("sixNumber");
@@ -43,71 +43,71 @@ export default function TransferChangePassword() {
         useState<Record<string, string>>({});
 
     const passwordOptions = [
-        { key: "sixNumber", label: "6 оронтой нууц үг /тоо/" },
-        { key: "fourNumber", label: "4 оронтой нууц үг /тоо/" },
-        { key: "text", label: "Үсэг, тэмдэгт, тооноос бүрдсэн нууц үг" },
+        { key: "sixNumber", label: t("six-digit") },
+        { key: "fourNumber", label: t("four-digit") },
+        { key: "text", label: t("text-password") },
     ] as const;
 
     const validate = () => {
         const errors: Record<string, string> = {};
 
         if (!oldCode) {
-            errors.oldCode = "Хуучин нууц үгээ оруулна уу";
+            errors.oldCode = t("old-password");
         } else {
             if (method === "ALPHANUMERIC") {
                 if (oldCode.length < 8) {
-                    errors.oldCode = "Хамгийн багадаа 8 тэмдэгт";
+                    errors.oldCode = t("characters");
                 }
             }
 
             if (method === "6_DIGIT_CODE") {
                 if (!/^\d{6}$/.test(oldCode)) {
-                    errors.oldCode = "6 оронтой тоо оруулна уу";
+                    errors.oldCode = t("six-number");
                 }
             }
 
             if (method === "4_DIGIT_CODE") {
                 if (!/^\d{4}$/.test(oldCode)) {
-                    errors.oldCode = "4 оронтой тоо оруулна уу";
+                    errors.oldCode = t("four-number");
                 }
             }
         }
 
-        
+
         if (!newCode) {
-            errors.newCode = "Шинэ нууц үг оруулна уу";
+            errors.newCode = t("new-pass");
         } else {
             if (passwordType === "sixNumber" && !/^\d{6}$/.test(newCode)) {
-                errors.newCode = "6 оронтой тоо байх ёстой";
+                errors.newCode = t("six-number");
             }
 
             if (passwordType === "fourNumber" && !/^\d{4}$/.test(newCode)) {
-                errors.newCode = "4 оронтой тоо байх ёстой";
+                errors.newCode = t("four-number");
             }
 
             if (passwordType === "text" && newCode.length < 8) {
-                errors.newCode = "Хамгийн багадаа 8 тэмдэгт";
+                errors.newCode = t("characters");
             }
         }
 
         if (!repeatCode) {
-            errors.repeatCode = "Давтан нууц үг оруулна уу";
+            errors.repeatCode = t("repeat-pass");
         } else {
             if (passwordType === "sixNumber" && !/^\d{6}$/.test(repeatCode)) {
-                errors.repeatCode = "6 оронтой тоо байх ёстой";
+                errors.repeatCode = t("six-number");
             }
 
             if (passwordType === "fourNumber" && !/^\d{4}$/.test(repeatCode)) {
-                errors.repeatCode = "4 оронтой тоо байх ёстой";
+                errors.repeatCode = t("four-number");
             }
 
             if (passwordType === "text" && repeatCode.length < 8) {
-                errors.repeatCode = "Хамгийн багадаа 8 тэмдэгт";
+                errors.repeatCode = t("characters");
             }
         }
 
         if (newCode !== repeatCode) {
-            errors.repeatCode = "Нууц үг хоорондоо таарахгүй байна";
+            errors.repeatCode = t("not-match");
         }
 
         return errors;
@@ -130,8 +130,6 @@ export default function TransferChangePassword() {
             setSectionErrors(validationErrors);
             return;
         }
-
-        // validation OK → SMS явуулна
         verificationSendCode("TX_PWD", "PHONE", phone)
             .then(resp => {
                 setVId(resp.data.v_id);
@@ -147,21 +145,21 @@ export default function TransferChangePassword() {
         if (!vId) return;
         try {
             const rsp = await verificationVerify(vId, vCodeFromModal);
+            const message = rsp.message
             const response = processResponse(rsp) as any;
-
             if (!response.verified) {
-                setError(t("verification-failed"));
+                setCodeMessage(message);
+                setIsOpenResultModal(true);
+                setVerifySuccess(false);
                 return;
+
             }
             let methodToSend: "ALPHANUMERIC" | "6_DIGIT_CODE" | "4_DIGIT_CODE";
             if (passwordType === "text") {
-                console.log(" text ajillaj baina2")
                 methodToSend = "ALPHANUMERIC";
             } else if (passwordType === "sixNumber") {
-                console.log(" six ajillaj baina2")
                 methodToSend = "6_DIGIT_CODE";
             } else {
-                console.log(" four ajillaj baina2")
                 methodToSend = "4_DIGIT_CODE";
             }
 
@@ -178,37 +176,44 @@ export default function TransferChangePassword() {
         } catch (e) {
             setVerifySuccess(false);
             setIsOpenResultModal(true);
-            if (e instanceof Error) setError(e.message);
-            else if (e) setError(e as string);
+            setError(e instanceof Error ? e.message : String(e));
         }
     };
-
-
-
+    const clearFieldError = (field: string) => {
+        setSectionErrors(prev => {
+            if (!prev[field]) return prev;
+            const updated = { ...prev };
+            delete updated[field];
+            return updated;
+        });
+    };
 
     const resultModal = () => {
         setIsOpenResultModal(false);
-        setVerifySuccess(false);
-        setVerifyMessage(undefined);
-        setError(undefined);
+        setCodeMessage("");
+        setVerifyModalKey((k) => k + 1);
 
-        setOldCode("");
-        setNewCode("");
-        setRepeatCode("");
-        setResetKey(prev => prev + 1);
+        if (verifySuccess) {
+            setVerifySuccess(false);
+            setVerifyMessage(undefined);
+            setError(undefined);
 
-        router.push("/accounts");
-    }
+            setOldCode("");
+            setNewCode("");
+            setRepeatCode("");
+            setResetKey(prev => prev + 1);
+
+            router.push("/accounts");
+        }
+    };
     return (
         <>
-            <div className="px-4 pt-2 border-1 border-content3 mr-xl  flex flex-col gap-2 max-w-[40rem]">
-
-                <p className="">Нууц үгийн төрлөө сонгоно уу</p>
+            <div className="py-6 pl-8 border-1 border-content3 mr-xl  flex flex-col gap-2 max-w-[40rem]">
+                <p className="">{t("password-type")}</p>
                 <Select
-                    // label="Нууц үгийн төрөл"
                     name="passwordType"
                     selectedKeys={[passwordType]}
-                    className="max-w-md"
+                    className="max-w-md pb-2"
                     onSelectionChange={(keys) => {
                         const selected = Array.from(keys)[0] as
                             | "sixNumber"
@@ -217,6 +222,8 @@ export default function TransferChangePassword() {
 
                         setNewCode("");
                         setRepeatCode("");
+
+                        setSectionErrors({});
 
                         setResetKey(prev => prev + 1);
                         setPasswordType(selected);
@@ -228,7 +235,6 @@ export default function TransferChangePassword() {
                         </SelectItem>
                     ))}
                 </Select>
-                <Separator className="my-xs" />
 
                 {passwordType === "sixNumber" && (
                     <SixDigitPasswordSection
@@ -242,6 +248,7 @@ export default function TransferChangePassword() {
                         method={method}
                         key={resetKey}
                         onSubmit={handleSixDigitSubmit}
+                        clearFieldError={clearFieldError}
                     />
                 )}
 
@@ -257,6 +264,7 @@ export default function TransferChangePassword() {
                         method={method}
                         key={resetKey}
                         onSubmit={handleSixDigitSubmit}
+                        clearFieldError={clearFieldError}
                     />
                 )}
 
@@ -272,10 +280,12 @@ export default function TransferChangePassword() {
                         method={method}
                         key={resetKey}
                         onSubmit={handleSixDigitSubmit}
+                        clearFieldError={clearFieldError}
                     />
                 )}
             </div>
             <PasswordVerifyModal
+                key={verifyModalKey}
                 isOpen={isOpen}
                 onOpenChange={(open) => setIsOpen(open)}
                 onClose={() => setIsOpen(false)}
@@ -303,8 +313,16 @@ export default function TransferChangePassword() {
                     </ResponseSuccess>
                 )}
 
+                {/* {!verifySuccess && (
+                    <ResponseFailed title={t("failed")}>{verifyMessage}</ResponseFailed>
+                )} */}
+
                 {!verifySuccess && (
-                    <ResponseFailed title="Амжилтгүй">{verifyMessage}</ResponseFailed>
+                    <ResponseFailed title={t("failed")}>
+                        {/* {!verified ? error : verifyMessage} */}
+                        {codeMessage && <div>{codeMessage}</div>}
+                        {verifyMessage && <div>{verifyMessage}</div>}
+                    </ResponseFailed>
                 )}
             </ResponseModal>
         </>

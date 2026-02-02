@@ -1,11 +1,10 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button, Input } from "@heroui/react";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
-import PasswordChange from "@/components/molecules/password-change";
 import { useTranslations } from "next-intl";
-// import { textPasswordSchema } from "@/types/settings";
+import NumberInput from "@/components/molecules/number-input";
 
 type Props = {
     oldCode: string;
@@ -18,6 +17,7 @@ type Props = {
     method?: string;
     closeBack?: boolean;
     onSubmit: () => void;
+    clearFieldError?: (field: "oldCode" | "newCode" | "repeatCode") => void;
 };
 
 export default function TextPasswordSection({
@@ -30,23 +30,31 @@ export default function TextPasswordSection({
     errors,
     method,
     onSubmit,
+    clearFieldError
 }: Props) {
     const [showOld, setShowOld] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showRepeat, setShowRepeat] = useState(false);
     const t = useTranslations("settings");
-   
+
     return (
         <div className="flex flex-col gap-4">
             <div>
-                <p className="pb-2">Хуучин гүйлгээний нууц үгээ оруулна уу</p>
+                <p className="pb-2">{t("transaction-old-password")}</p>
                 {method === "ALPHANUMERIC" ? (
                     <Input
                         isRequired
                         size="sm"
+                        name="oldPassword"
+                        label="Хуучин нууц үг"
+                        className="w-[28rem]"
                         type={showOld ? "text" : "password"}
                         value={oldCode}
-                        onChange={(e) => setOldCode(e.target.value)}
+                        onChange={(e) => {
+                            setOldCode(e.target.value);
+                            clearFieldError?.("oldCode");
+                        }}
+                        isInvalid={!!errors?.oldCode}
                         endContent={
                             <button type="button" onClick={() => setShowOld(!showOld)}>
                                 {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
@@ -55,10 +63,13 @@ export default function TextPasswordSection({
                     />
                 ) : (
                     <div className="flex items-center gap-2">
-                        <TwoFactAuth
+                        <NumberInput
                             type={showOld ? "text" : "password"}
                             value={oldCode}
-                            onChange={setOldCode}
+                            onChange={(val) => {
+                                setOldCode(val);
+                                clearFieldError?.("oldCode");
+                            }}
                             length={method === "4_DIGIT_CODE" ? 4 : 6}
                             isInvalid={!!errors?.oldCode}
                         />
@@ -78,24 +89,27 @@ export default function TextPasswordSection({
                     isRequired
                     name="newTransactionPassword"
                     label={t("new-transaction-pass")}
+                    className="w-[28rem]"
                     type={showNew ? "text" : "password"}
-                    onChange={(e) => setNewCode(e.target.value)}
+                    onChange={(e) => {
+                        setNewCode(e.target.value);
+                        clearFieldError?.("newCode");
+                    }}
                     autoComplete="off"
                     value={newCode}
-                    className="w-[28rem]"
                     size="sm"
+                    isInvalid={!!errors?.newCode}
                     endContent={
                         <button type="button" onClick={() => setShowNew(!showNew)}>
                             {showNew ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                         </button>
                     }
-                // isInvalid={!!getError('formData', 'newTransactionPassword', errors)}
                 />
 
             </div>
-           {errors?.newCode && (
-                    <p className="text-sm text-red-500">{errors.newCode}</p>
-                )}
+            {errors?.newCode && (
+                <p className="text-sm text-red-500">{errors.newCode}</p>
+            )}
 
             <div className="flex items-center gap-2">
                 <Input
@@ -103,27 +117,33 @@ export default function TextPasswordSection({
                     name="repeatTransactionPassword"
                     label={t("repeat_transaction_pass")}
                     type={showRepeat ? "text" : "password"}
-                    onChange={(e) => setRepeatCode(e.target.value)}
+                    onChange={(e) => {
+                        setRepeatCode(e.target.value);
+                        clearFieldError?.("repeatCode");
+                    }}
                     autoComplete="off"
                     value={repeatCode}
                     className="w-[28rem]"
                     size="sm"
+                    isInvalid={!!errors?.repeatCode}
                     endContent={
                         <button type="button" onClick={() => setShowRepeat(!showRepeat)}>
                             {showRepeat ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                         </button>
                     }
-                // isInvalid={!!getError('formData', 'repeatTransactionPassword', errors)}
+
                 />
 
             </div>
-             {errors?.repeatCode && (
-                    <p className="text-sm text-red-500">{errors.repeatCode}</p>
-                )}
+            {errors?.repeatCode && (
+                <p className="text-sm text-red-500">{errors.repeatCode}</p>
+            )}
 
-            <Button color="primary" onPress={onSubmit}>
-                Хадгалах
-            </Button>
+            <div className="flex justify-start">
+                <Button className="px-4 py-2" color="primary" onPress={onSubmit}>
+                    {t("save")}
+                </Button>
+            </div>
         </div>
     );
 }

@@ -1,9 +1,10 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Button, Input } from "@heroui/react";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
-// import { sixDigitSchema } from "@/types/settings";
+import { useTranslations } from "next-intl";
+import NumberInput from "@/components/molecules/number-input";
 
 type Props = {
     oldCode: string;
@@ -16,6 +17,7 @@ type Props = {
     method?: string;
     closeBack?: boolean;
     onSubmit: () => void;
+    clearFieldError?: (field: "oldCode" | "newCode" | "repeatCode") => void;
 };
 
 export default function SixDigitPasswordSection({
@@ -28,39 +30,49 @@ export default function SixDigitPasswordSection({
     errors,
     method,
     onSubmit,
+    clearFieldError,
 }: Props) {
     const [showOld, setShowOld] = useState(false);
     const [showNew, setShowNew] = useState(false);
     const [showRepeat, setShowRepeat] = useState(false);
-    const [oldPassword, setOldPassword] = useState<string>("");
-
+    const t = useTranslations("settings");
 
     return (
         <div className="flex flex-col gap-4">
             <div>
-                <p className="pb-2">Хуучин гүйлгээний нууц үгээ оруулна уу</p>
+                <p className="pb-2">{t("transaction-old-password")}</p>
                 {method === "ALPHANUMERIC" ? (
                     <Input
                         isRequired
+                        name="oldPassword"
+                        label="Хуучин нууц үг"
+                        className="w-[28rem]"
                         size="sm"
                         type={showOld ? "text" : "password"}
                         value={oldCode}
-                        onChange={(e) => setOldCode(e.target.value)}
+                        onChange={(e) => {
+                            setOldCode(e.target.value);
+                            clearFieldError?.("oldCode");
+                        }}
+                        isInvalid={!!errors?.oldCode}
                         endContent={
                             <button type="button" onClick={() => setShowOld(!showOld)}>
                                 {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                             </button>
                         }
                     />
+
                 ) : (
                     <div className="flex items-center gap-2">
-                        <TwoFactAuth
+                        <NumberInput
                             type={showOld ? "text" : "password"}
                             value={oldCode}
-                            onChange={setOldCode}
+                            onChange={(val) => {
+                                setOldCode(val);
+                                clearFieldError?.("oldCode");
+                            }}
                             length={method === "4_DIGIT_CODE" ? 4 : 6}
                             isInvalid={!!errors?.oldCode}
-
                         />
                         <button type="button" onClick={() => setShowOld(!showOld)}>
                             {showOld ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
@@ -74,15 +86,16 @@ export default function SixDigitPasswordSection({
             </div>
 
             <div>
-                <p className="pb-2">Шинэ гүйлгээний нууц үг оруулна уу</p>
+                <p className="pb-2">{t("transaction-new-password")}</p>
                 <div className="flex items-center gap-2">
-                    <TwoFactAuth
+                    <NumberInput
                         type={showNew ? "text" : "password"}
                         value={newCode}
-                        onChange={setNewCode}
+                        onChange={(val) => {
+                            setNewCode(val);
+                            clearFieldError?.("newCode");
+                        }}
                         isInvalid={!!errors?.newCode}
-
-
                     />
                     <button type="button" onClick={() => setShowNew(!showNew)}>
                         {showNew ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
@@ -95,30 +108,31 @@ export default function SixDigitPasswordSection({
             </div>
 
             <div>
-                <p className="pb-2">Шинэ нууц үгээ давтан оруулна уу</p>
+                <p className="pb-2">{t("transaction-repeat-password")}</p>
                 <div className="flex items-center gap-2">
-                    <TwoFactAuth
+                    <NumberInput
                         type={showRepeat ? "text" : "password"}
                         value={repeatCode}
-                        onChange={setRepeatCode}
+                        onChange={(val) => {
+                            setRepeatCode(val);
+                            clearFieldError?.("repeatCode");
+                        }}
                         isInvalid={!!errors?.repeatCode}
-
                     />
                     <button type="button" onClick={() => setShowRepeat(!showRepeat)}>
                         {showRepeat ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
                     </button>
-
                 </div>
                 {errors?.repeatCode && (
                     <p className="text-sm text-red-500">{errors.repeatCode}</p>
                 )}
             </div>
 
-            {/* {error && <div className="text-red-500 text-sm">{error}</div>} */}
-
-            <Button color="primary" onPress={onSubmit}>
-                Хадгалах
-            </Button>
+            <div className="flex justify-start">
+                <Button className="px-4 py-2" color="primary" onPress={onSubmit}>
+                    {t("save")}
+                </Button>
+            </div>
         </div>
     );
 }
