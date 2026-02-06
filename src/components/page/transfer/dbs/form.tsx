@@ -35,10 +35,11 @@ import {
   SelectItem,
   SelectSection,
   SharedSelection,
-  Spinner
+  Spinner,
+  Tab
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight, LuChevronDown } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown, LuNotebookTabs, LuRefreshCcw } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
@@ -57,9 +58,13 @@ import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
 import CountrySelect from "@/components/atom/country-select";
-import DbsHeader, { TableWidth } from "./history-header";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import MoneySpan from "@/components/atom/money-span";
+import HistoryHeader, { TableWidth } from "../../ticket/history/history-header";
+import { Tabs } from "@/components/ui/tabs";
+import classNames from "classnames";
+import { IoMdArrowDropright } from "react-icons/io";
+import Button from "@/components/atom/tab-button";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
@@ -88,7 +93,7 @@ type QuoteError =
   | { field: "from"; message: string }
   | { field: "to"; message: string }
   | null;
-export default function DBS() {
+export default function DbsForm() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
   const currencySymbol: Record<string, string> = {
@@ -894,61 +899,6 @@ export default function DBS() {
         >
           {t("transfer")}
         </SubmitButton>
-        {dbsStatement&&<div>
-          <DbsHeader>
-            <TableBody>
-              {
-                dbsStatement.length > 0 ? (
-                <>
-                {dbsStatement.map((item,index)=>(
-
-                  <TableRow key={index} className="hover:bg-content2 hover:border-b hover:border-b-primary cursor-pointer transition-colors font-semibold">
-                    <TableCell className={TableWidth.date}>
-                      {(() => {
-                        const { date, time } = formatDateTime(item.CREATED_AT);
-                        return (
-                          <div className="flex flex-col text-xs leading-tight">
-                            <span>{date}</span>
-                            <span className="text-default-500">{time}</span>
-                          </div>
-                        );
-                      })()}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.buy}`}>
-                      <MoneySpan decimalSameStyle>{item.REMIT_AMT}</MoneySpan>
-                    </TableCell>
-                    <TableCell className={`${TableWidth.curr}`}>
-                      {item.REMIT_CCY}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.account_code}`}>
-                      {item.ACNT_CODE}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.recipient_country}`}>
-                      {item.BENE_BANK_CTRY}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.recipient_account}`}>
-                      {item.BENE_ACCT_NO}
-                    </TableCell>
-                    <TableCell className={`${TableWidth.status}`}>
-                        <Chip variant="flat" color={`${item.STATUS === "WAITING" ? "default" : item.STATUS === "CANCELLED" ? "danger" : "success"}`}>
-                            {item.STATUS}
-                        </Chip>
-                    </TableCell>
-                    <TableCell className={`${TableWidth.description}`}>
-                      {item.DESCRIPTION}
-                    </TableCell>
-                  </TableRow>
-                ))}
-                </>)
-                : (
-                  <TableRow>
-                      <TableCell className="h-48 text-center">{t("list-empty")}</TableCell>
-                  </TableRow>
-                  )
-                }
-            </TableBody>
-          </DbsHeader>
-        </div>}
         <ConfirmOtpModal
           onClose={handleConfirmModalClose}
           onSubmit={handleConfirmModal}
@@ -1100,14 +1050,4 @@ export const currencySelectClassNames = {
     "h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-md rounded-l-none",
   ],
   value: "text-sm font-medium text-default-600",
-};
-const formatDateTime = (iso: string) => {
-  const d = new Date(iso);
-  return {
-    date: d.toLocaleDateString("en-CA"), // 2025-12-30
-    time: d.toLocaleTimeString("en-GB", {
-      hour: "2-digit",
-      minute: "2-digit",
-    }), // 08:44
-  };
 };
