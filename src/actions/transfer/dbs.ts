@@ -14,6 +14,8 @@ import {
   DbsQuoteResponse,
   DbsRequest,
   DbsResponse,
+  DbsStatement,
+  DbsStatementResponse,
   SendCodeResponse,
 } from "@/lib/data/types";
 import { BogdError, dataResponse, ErrorCode, errorResponse } from "@/lib/utils";
@@ -159,3 +161,12 @@ export const verifyConfirmation = async (v_code: string, v_id: string) => {
     return errorResponse(e);
   }
 };
+
+export const fetchStatement = async () => {
+  try {
+    const resp = (await callApi(APIS.DBS_STATEMENT,{"cifCode": "CIF-38004738"})) as ApiResponse<DbsStatementResponse>
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e)
+  }
+}

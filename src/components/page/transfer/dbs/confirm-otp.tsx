@@ -203,7 +203,7 @@ export default function ConfirmOtpModal({
         </ModalBody>
         <ModalFooter>
           <Button
-            isDisabled={loading}
+            isDisabled={loading || sending}
             onPress={handleModalClose}
             startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
             className="flex-1"

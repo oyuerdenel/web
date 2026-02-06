@@ -13,6 +13,8 @@ import {
   DbsCurrListResponse,
   DbsPurposeCodeResponse,
   DbsQuoteResponse,
+  DbsStatement,
+  DbsStatementResponse,
 } from "@/lib/data/types";
 import { z } from "zod";
 import {
@@ -26,6 +28,7 @@ import {
   Alert,
   Autocomplete,
   AutocompleteItem,
+  Chip,
   NumberInputProps,
   Radio,
   RadioGroup,
@@ -33,12 +36,14 @@ import {
   SelectSection,
   SharedSelection,
   Spinner,
+  Tab
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight, LuChevronDown } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown, LuNotebookTabs, LuRefreshCcw } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
+  fetchStatement,
   requestDbs,
   requestDbsPurpose,
   requestDbsQuote,
@@ -53,6 +58,13 @@ import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
 import CountrySelect from "@/components/atom/country-select";
+import { TableBody, TableCell, TableRow } from "@/components/ui/table";
+import MoneySpan from "@/components/atom/money-span";
+import HistoryHeader, { TableWidth } from "../../ticket/history/history-header";
+import { Tabs } from "@/components/ui/tabs";
+import classNames from "classnames";
+import { IoMdArrowDropright } from "react-icons/io";
+import Button from "@/components/atom/tab-button";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
@@ -81,7 +93,7 @@ type QuoteError =
   | { field: "from"; message: string }
   | { field: "to"; message: string }
   | null;
-export default function DBS() {
+export default function DbsForm() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
   const currencySymbol: Record<string, string> = {
@@ -144,6 +156,8 @@ export default function DBS() {
   const [sending, setSending] = useState(false);
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
+
+  const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([])
 
   const prevCode = useRef<string | null>(null);
   const calculate = ({
@@ -236,6 +250,10 @@ export default function DBS() {
     requestDbsPurpose().then((rsp) => {
       const response = processResponse(rsp) as DbsPurposeCodeResponse;
       setDbsPurposeCodeResponse(response);
+    });
+    fetchStatement().then((rsp) => {
+      const response = processResponse(rsp) as DbsStatementResponse;
+      setDbsStatement(response);
     });
   }, []);
   useEffect(() => {
