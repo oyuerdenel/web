@@ -1,5 +1,6 @@
 import { UUID_COOKIE_NAME } from "@/global";
 import { NextRequest, NextResponse } from "next/server";
+import { PipelineMutationFunc } from "./pipeline-func";
 
 /**
  * Unique browser болгох болон таних үйлдэл
@@ -12,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
  */
 export default async function prepareUuid(
   req: NextRequest,
-  executionChain: Array<Function>
+  executionChain: Array<PipelineMutationFunc>
 ) {
   if (!req.cookies.has(UUID_COOKIE_NAME)) {
     const uuid = await crypto.randomUUID();
