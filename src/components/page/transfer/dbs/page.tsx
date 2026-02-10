@@ -1,26 +1,24 @@
 "use client";
-import { useState } from "react";
-import { LuNotebookTabs } from "react-icons/lu";
+import { use, useState } from "react";
+import { LuChevronLeft, LuList } from "react-icons/lu";
 import Button from "@/components/atom/tab-button";
 import DbsForm from "./form";
 import DbsStatement from "@/components/page/transfer/dbs/statement/page";
+import { useTranslations } from "next-intl";
 
 export default function DBS() {
   const [showStatement, setShowStatement] = useState(false);
-
+  const t = useTranslations("transfer");
   return (
-    <div>
-      <div className="max-w-[700px] p-md flex flex-row">
+    <div className="p-md">
         <Button
-          onClick={() => setShowStatement(v => !v)}
-          className="basis-1/2 w-full bg-content2 font-semibold flex gap-xs"
+            onClick={() => setShowStatement(v => !v)}
+            className="w-[350px] bg-content2 font-semibold gap-xs mb-md"
         >
-          <LuNotebookTabs className="text-base" />
-          {showStatement ? "Буцах" : "Гүйлгээний төлөв харах"}
-        </Button>
-      </div>
 
-      {showStatement ? <DbsStatement /> : <DbsForm/>}
+            {showStatement ? <> <LuChevronLeft/> {t("back-step")} </> : <> <LuList/> {t("dbs.transaction-list")} </>}
+        </Button>
+        {showStatement ? <DbsStatement /> : <DbsForm/>}
     </div>
   );
 }

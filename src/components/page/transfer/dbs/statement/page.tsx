@@ -23,9 +23,9 @@ export default function DbsStatementTable(){
       }, []);
     const groupedData = _.groupBy(dbsStatement,(item) =>item.CREATED_AT.split("T")[0] )
     return(
-        <div className="p-md">
+        <>
         {
-            loading ? "Loading" :
+            loading ? <HistorySkeleton/> :
             <HistoryHeader className="border rounded">
                 <TableBody>
                     {
@@ -80,6 +80,6 @@ export default function DbsStatementTable(){
                 </TableBody>
             </HistoryHeader>
         }
-        </div>
+        </>
     )
 }

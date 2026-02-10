@@ -585,7 +585,7 @@ export default function DbsForm() {
       ? t_dbs("sort-code")
       : t_dbs("routing-number");
   return (
-    <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
+    <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-md">
       <div className="grid grid-cols-6 gap-4 items-start">
         <div className="col-span-6">
           <TitleSection>{t("sender")}</TitleSection>

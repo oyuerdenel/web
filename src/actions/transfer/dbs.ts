@@ -164,7 +164,7 @@ export const verifyConfirmation = async (v_code: string, v_id: string) => {
 
 export const fetchStatement = async () => {
   try {
-    const resp = (await callApi(APIS.DBS_STATEMENT,{"cifCode": "CIF-38004738"})) as ApiResponse<DbsStatementResponse>
+    const resp = (await callApi(APIS.DBS_STATEMENT)) as ApiResponse<DbsStatementResponse>;
     return dataResponse(resp.data);
   } catch (e) {
     return errorResponse(e)

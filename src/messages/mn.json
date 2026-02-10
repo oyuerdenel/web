@@ -403,7 +403,8 @@
       "recipient-nationality": "Хүлээн авагчийн иргэншил",
       "didnt-receive-otp": "Код ирээгүй юу?",
       "resend_short":"Дахин",
-      "resend":"Дахин илгээх"
+      "resend":"Дахин илгээх",
+      "transaction-list":"Гүйлгээний жагсаалт"
     }
   },
   "statement": {
