@@ -27,7 +27,6 @@ export default function TransferChangePassword() {
 
     const [phone, setPhone] = useState("");
     const [vId, setVId] = useState("");
-    const [verified, setVerified] = useState<boolean>(false);
 
     const [codeMessage, setCodeMessage] = useState<string | undefined>();
     const [verifyMessage, setVerifyMessage] = useState<string | undefined>();
@@ -55,7 +54,7 @@ export default function TransferChangePassword() {
             errors.oldCode = t("old-password");
         } else {
             if (method === "ALPHANUMERIC") {
-                if (oldCode.length < 8) {
+                if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(oldCode)) {
                     errors.oldCode = t("characters");
                 }
             }
@@ -85,7 +84,10 @@ export default function TransferChangePassword() {
                 errors.newCode = t("four-number");
             }
 
-            if (passwordType === "text" && newCode.length < 8) {
+            if (
+                passwordType === "text" &&
+                !/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(newCode)
+            ) {
                 errors.newCode = t("characters");
             }
         }
@@ -101,7 +103,10 @@ export default function TransferChangePassword() {
                 errors.repeatCode = t("four-number");
             }
 
-            if (passwordType === "text" && repeatCode.length < 8) {
+            if (
+                passwordType === "text" &&
+                !/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(repeatCode)
+            ) {
                 errors.repeatCode = t("characters");
             }
         }
@@ -118,7 +123,6 @@ export default function TransferChangePassword() {
             if (session) {
                 setPhone(session.user.mobile);
                 setMethod(session.txpwd_method);
-                console.log("session user method", session.txpwd_method);
             }
         });
     }, [])
@@ -312,10 +316,6 @@ export default function TransferChangePassword() {
                         </div>
                     </ResponseSuccess>
                 )}
-
-                {/* {!verifySuccess && (
-                    <ResponseFailed title={t("failed")}>{verifyMessage}</ResponseFailed>
-                )} */}
 
                 {!verifySuccess && (
                     <ResponseFailed title={t("failed")}>

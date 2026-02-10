@@ -1,243 +1,153 @@
 "use client";
 
-import { Input } from "@/components/atom";
-import { SettingsFormData, SettingsFormSchema } from "@/types/settings";
-import { Button } from "@heroui/react";
 import React, { useState } from "react";
+import { Input } from "@/components/atom";
+import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
-import { BogdResponse } from "@/types";
+import Alert from "@/components/molecules/alert";
+import ResponseModal, {
+    ResponseFailed,
+    ResponseSuccess,
+} from "@/components/modal/response";
+
+import { SettingsFormSchema } from "@/types/settings";
 import { resPassword } from "@/actions/settings";
 import { processResponse } from "@/lib/utils";
-import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import { ZodIssue } from "zod";
 
-const initialState: BogdResponse<any> = {
-    error: null,
-    data: null
+type FormData = {
+    password: string;
+    newPassword: string;
+    repeatPassword: string;
 };
-export default function ChangePassword() {
 
-    const [errors, setErrors] = useState<ZodError[] | undefined>(undefined);
-    const [message, setMessage] = useState(undefined as string | undefined);
-    const [success, setSuccess] = useState(false);
-    const [error, setError] = useState(undefined as string | undefined)
-    const [isOpen, setIsOpen] = useState(false);
-    const [confirmPassword, setConfirmPassword] = useState(false)
+export default function ChangePassword() {
     const t = useTranslations("settings");
 
-
-    const [isVisibleOne, setIsVisibleOne] = React.useState(false);
-    const [isVisibleTwo, setIsVisibleTwo] = React.useState(false);
-    const [isVisibleThree, setIsVisibleThree] = React.useState(false);
-    const toggleVisibilityOne = () => setIsVisibleOne(!isVisibleOne);
-    const toggleVisibilityTwo = () => setIsVisibleTwo(!isVisibleTwo);
-    const toggleVisibilityThree = () => setIsVisibleThree(!isVisibleThree);
-
-    const [formData, setFormData] = useState({
-        password: '',
-        newPassword: '',
-        repeatPassword: ''
-
+    const [formData, setFormData] = useState<FormData>({
+        password: "",
+        newPassword: "",
+        repeatPassword: "",
     });
 
+    const [errors, setErrors] = useState<ZodIssue[]>([]);
+    const [visible, setVisible] = useState([false, false, false]);
+
+    const [modal, setModal] = useState({
+        open: false,
+        success: false,
+        message: "",
+    });
+
+    const toggleVisibility = (index: number) =>
+        setVisible(v => v.map((x, i) => (i === index ? !x : x)));
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
 
-        setFormData(prev => {
-            const updated = { ...prev, [name]: value };
+        setFormData(prev => ({ ...prev, [name]: value }));
+        setErrors(prev => prev.filter(err => err.path[1] !== name));
+    };
 
-            if (updated.newPassword === updated.repeatPassword) {
-                setConfirmPassword(false);
-            }
-            return updated;
-        });
+    const submit = async () => {
+        const parsed = SettingsFormSchema.safeParse({ formData });
 
-        const isFieldValid = name in SettingsFormSchema.shape.formData.shape;
+        if (!parsed.success) {
+            setErrors(parsed.error.issues);
+            return;
+        }
 
-        if (isFieldValid) {
-            setErrors(prevErrors =>
-                removeError(name as keyof SettingsFormData["formData"], value, prevErrors)
-            );
+        try {
+            const resp = await resPassword(formData.password, formData.newPassword);
+            const result = processResponse(resp);
+
+            setModal({
+                open: true,
+                success: result.success,
+                message: result.message ?? "",
+            });
+        } catch (e) {
+            setModal({
+                open: true,
+                success: false,
+                message: e instanceof Error ? e.message : String(e),
+            });
         }
     };
-    const handleOnPress = () => {
-        const parse = SettingsFormSchema.safeParse({
-            formData: {
-                ...formData,
-            }
-        });
-        if (!parse.success) {
-            setErrors(parse.error.errors as ZodError[])
-        }
-        else {
-            formData.newPassword === formData.repeatPassword ?
-                (resPassword(formData.password, formData.newPassword)
-                    .then(resp => {
-                        const resetPassResp = processResponse(resp)
-                        setMessage(resetPassResp.message);
-                        setSuccess(resetPassResp.success);
-                        setIsOpen(true)
-                    })
-                    .catch(e => {
-                        if (e instanceof Error) {
-                            setError(e.message);
-                        } else if (!!e) {
-                            setError(e as string);
-                        }
-                    })
-
-                ) : (
-                    setConfirmPassword(true)
-                )
-        }
-    }
-
-    const resultModal = () => {
-        setIsOpen(false);
-        setConfirmPassword(false);
+    const resetForm = () => {
         setFormData({
-            password: '',
-            newPassword: '',
-            repeatPassword: ''
-
+            password: "",
+            newPassword: "",
+            repeatPassword: "",
         });
-    }
+        setErrors([]);
+        setVisible([false, false, false]);
+    };
+
+    const getError = (field: keyof FormData) =>
+        errors.find(e => e.path[1] === field)?.message;
+
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl  flex flex-col items-start gap-2 max-w-[40rem]">
-                <p className="mb-2 text-sm">{t("description")}</p>
-                <Input
-                    isRequired
-                    name="password"
-                    label={t("transaction-password")}
-                    onChange={handleChange}
-                    type={isVisibleOne ? "text" : "password"}
-                    value={formData.password}
-                    autoComplete="off"
-                    endContent={
-                        <button
-                            className="focus:outline-none"
-                            type="button"
-                            onClick={toggleVisibilityOne}
-                        >
-                            {isVisibleOne ? (
-                                <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
-                            ) : (
-                                <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
-                            )}
-                        </button>
-                    }
-                    isInvalid={!!getError('formData', 'password', errors)}
-                />
+            <div className="p-6 border-1 border-content3 flex flex-col gap-3 max-w-[40rem]">
+                <Alert>{t("description")}</Alert>
 
-                <Input
-                    isRequired
-                    name="newPassword"
-                    label={t("new-password")}
-                    type={isVisibleTwo ? "text" : "password"}
-                    onChange={handleChange}
-                    value={formData.newPassword}
-                    autoComplete="off"
-                    endContent={
-                        <button
-                            className="focus:outline-none"
-                            type="button"
-                            onClick={toggleVisibilityTwo}
-                        >
-                            {isVisibleTwo ? (
-                                <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
-                            ) : (
-                                <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
-                            )}
-                        </button>
-                    }
-                    isInvalid={!!getError('formData', 'newPassword', errors)}
-                />
-                <Input
-                    isRequired
-                    name="repeatPassword"
-                    label={t("repeat-new-password")}
-                    type={isVisibleThree ? "text" : "password"}
-                    onChange={handleChange}
-                    value={formData.repeatPassword}
-                    autoComplete="off"
-                    endContent={
-                        <button
-                            className="focus:outline-none"
-                            type="button"
-                            onClick={toggleVisibilityThree}
-                        >
-                            {isVisibleThree ? (
-                                <TbEyeOff className="text-xl text-default-400 pointer-events-none" />
-                            ) : (
-                                <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />
-                            )}
-                        </button>
-                    }
-                    isInvalid={!!getError('formData', 'repeatPassword', errors)}
-                />
-                {confirmPassword &&
-                    <p className="text-red-500 text-xs">{t("repead-pass-verify")}</p>
-                }
+                {(["password", "newPassword", "repeatPassword"] as const).map(
+                    (field, i) => (
+                        <Input
+                            key={field}
+                            isRequired
+                            name={field}
+                            label={t(field === "password"
+                                ? "transaction-password"
+                                : field === "newPassword"
+                                    ? "new-password"
+                                    : "repeat-new-password")}
+                            value={formData[field]}
+                            type={visible[i] ? "text" : "password"}
+                            onChange={handleChange}
+                            isInvalid={!!getError(field)}
+                            errorMessage={getError(field)}
+                            endContent={
+                                <button type="button" onClick={() => toggleVisibility(i)}>
+                                    {visible[i] ? <TbEyeOff className="text-xl text-default-400 pointer-events-none" /> : <TbEyeCheck className="text-xl text-default-400 pointer-events-none" />}
+                                </button>
+                            }
+                        />
+                    )
+                )}
 
-                <p className="text-red-500 text-sm">{!success && error}</p>
-                <Button color="primary" onPress={handleOnPress}> {t("save")} </Button>
+                <Button color="primary" onPress={submit}>
+                    {t("save")}
+                </Button>
             </div>
 
             <ResponseModal
                 size="sm"
-                isOpen={isOpen}
-                success={success}
-                onClose={resultModal}
-                backdrop={"blur"}
+                isOpen={modal.open}
+                success={modal.success}
+                onClose={() => {
+                    setModal({ open: false, success: false, message: "" });
+
+                    if (modal.success) {
+                        resetForm();
+                    }
+                }}
+                backdrop="blur"
                 isDismissable={false}
-                hideCloseButton={true}
+                hideCloseButton
             >
-                {success && (
-                    <ResponseSuccess
-                        title={t("success")}
-                    >
-                        <div>
-                            {message}
-                        </div>
+                {modal.success ? (
+                    <ResponseSuccess title={t("success")}>
+                        {modal.message}
                     </ResponseSuccess>
-                )}
-                {!success && (
-                    <ResponseFailed title={t("save")}>{error}</ResponseFailed>
+                ) : (
+                    <ResponseFailed title={t("save")}>
+                        {modal.message}
+                    </ResponseFailed>
                 )}
             </ResponseModal>
         </>
-    )
-}
-type ZodError = {
-    code: string;
-    minimum: number;
-    type: string;
-    inclusive: boolean;
-    exact: boolean;
-    message: string;
-    path: string[];
-};
-
-function getError(name: string, subName: string, errors: ZodError[] | undefined) {
-    if (!errors) return;
-    return errors.find((error) =>
-        JSON.stringify(error.path) === JSON.stringify([name, subName])
-    )
-}
-function removeError(
-    name: keyof SettingsFormData["formData"],
-    value: any,
-    errors?: ZodError[]
-): ZodError[] | undefined {
-    const fieldSchema = SettingsFormSchema.shape.formData.shape[name];
-
-    const isValid = fieldSchema.safeParse(value).success;
-
-    if (!isValid) return errors;
-
-    return errors?.filter(
-        (error) => !(error.path[0] === "formData" && error.path[1] === name)
     );
 }

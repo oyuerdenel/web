@@ -1,7 +1,6 @@
 "use client"
 
 import NumberInput from "@/components/molecules/number-input";
-import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { Button, Input } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
@@ -46,7 +45,7 @@ export default function FourDigitPasswordSection({
                             isRequired
                             size="sm"
                             name="oldPassword"
-                            label="Хуучин нууц үг"
+                            label={t("old-pass")}
                             className="w-[28rem]"
                             type={showOld ? "text" : "password"}
                             value={oldCode}

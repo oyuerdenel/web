@@ -8,9 +8,7 @@ import {
     ModalBody,
     ModalFooter,
     Button,
-    useDisclosure,
 } from "@heroui/react";
-import TwoFactAuth from "../molecules/two-fact-auth";
 import { verificationSendCode } from "@/actions/settings";
 import PasswordTimer from "./password-timer";
 import { useTranslations } from "next-intl";

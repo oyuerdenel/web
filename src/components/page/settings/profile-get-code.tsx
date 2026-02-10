@@ -95,7 +95,7 @@ export default function ProfileGetCode(
                     >
                         <MdOutlineChevronLeft size={12} />
                     </button>
-                    <h1 className="mt-1">Баталгаажуулах</h1>
+                    <h1 className="mt-1">{t("verify")}</h1>
                 </div>
 
                 <div className="mt-2 mb-2">

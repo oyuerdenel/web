@@ -586,7 +586,7 @@
     "four-digit" : "4 digit password /number/",
     "text-password" : "Password with letters, symbols, and numbers",
     "old-password":"Please enter your old password",
-    "characters": "At least 8 characters",
+    "characters": "The password must contain letters, numbers, and special characters.",
     "six-number":"Please enter a 6-digit number",
     "four-number": "Please enter a 4-digit number",
     "new-pass": "Please enter a new password",
@@ -598,6 +598,8 @@
     "transaction-old-password":"Please enter your old transaction password",
      "transaction-new-password":"Please enter your new transaction password",
      "transaction-repeat-password":"Please re-enter your new transaction password",
+     "update-phone-number": "Update phone number",
+     "old-pass":"Old password",
 
     "two-fa": {
       "setup-two-fa": "Setup Authenticator",

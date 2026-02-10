@@ -44,7 +44,7 @@ export default function Profile() {
             <input type="hidden" name="sendersEmail" value={formData.customerEmail} />
             <SubtitledData reversed classNames={inputStyle} subtitle={t("phone")}>{formData.customerPhone}</SubtitledData>
             <input type="hidden" name="customerPhone" value={formData.customerPhone} />
-            <Button color="primary" onPress={handleOnPress}> Утасны дугаар шинэчлэх </Button>
+            <Button color="primary" onPress={handleOnPress}> {t("update-phone-number")} </Button>
         </div>
     )
 }

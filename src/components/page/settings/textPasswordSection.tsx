@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import { Button, Input } from "@heroui/react";
-import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 import { useTranslations } from "next-intl";
 import NumberInput from "@/components/molecules/number-input";
@@ -46,7 +45,7 @@ export default function TextPasswordSection({
                         isRequired
                         size="sm"
                         name="oldPassword"
-                        label="Хуучин нууц үг"
+                        label={t("old-pass")}
                         className="w-[28rem]"
                         type={showOld ? "text" : "password"}
                         value={oldCode}

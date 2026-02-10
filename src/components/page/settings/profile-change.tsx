@@ -81,7 +81,7 @@ export default function ProfileChange() {
                     >
                         <MdOutlineChevronLeft size={12} />
                     </button>
-                    <h1 className="mt-1">Утасны дугаар шинэчлэх</h1>
+                    <h1 className="mt-1">{t("update-phone-number")}</h1>
                 </div>
                 <div className="grid grid-cols-3 gap-4 mt-2">
 
@@ -91,7 +91,6 @@ export default function ProfileChange() {
                             label={t("phone")}
                             placeholder=" "
                             maxLength={8}
-                            // type="number"
                             onChange={handleChange}
                             autoComplete="off"
                             value={formData.profile_phone}
