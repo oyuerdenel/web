@@ -19,7 +19,9 @@ export default async function Layout({
 }) {
   const t = await getTranslations("global");
   const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
+  if (!session) {
+    redirect("/login");
+  }
 
   const NavWithTranslations = WithTranslationsProvider(Nav, [
     "global",
@@ -32,7 +34,6 @@ export default async function Layout({
   );
 
   const { version } = require("../../../../package.json");
-  if (!session) redirect("/login");
 
   const links = Links(isCorporateSession(session), session.roles, t);
 
