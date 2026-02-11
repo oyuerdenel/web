@@ -404,7 +404,9 @@
       "didnt-receive-otp": "Код ирээгүй юу?",
       "resend_short":"Дахин",
       "resend":"Дахин илгээх",
-      "transaction-list":"Гүйлгээний жагсаалт"
+      "transaction-list":"Гүйлгээний жагсаалт",
+      "country": "Улс",
+      "amount": "Дүн"
     }
   },
   "statement": {

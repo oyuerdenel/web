@@ -23,7 +23,7 @@ export default function TicketHistoryList({
     }
     const { isOpen, onOpen, onClose } = useDisclosure();
     return(
-        <HistoryHeader  className="border rounded border-content2">
+        <HistoryHeader >
             <TableBody>
                 {
                     history?.history?.length > 0 ? (
