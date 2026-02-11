@@ -1,13 +1,15 @@
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
 import { Suspense} from "react";
 import TicketForm from "../../../../../components/page/ticket/request/form";
-import HistorySkeleton from "../../../../../components/page/ticket/history/history-skeleton";
 import TicketHistoryPage from "../../../../../components/page/ticket/history/history";
+import MainSkeleton from "@/components/atom/skeleton";
+import { useTranslations } from "next-intl";
 export default function Page(){
     const TicketFormTranslations = WithTranslationsProvider(TicketForm, [
         "transfer",
         "global"
     ]);
+    const t = useTranslations("transfer");
     return(
         <div className="w-full">
             <div className="flex flex-col sm:flex-col md:flex-row gap-md mb-lg">
@@ -16,10 +18,15 @@ export default function Page(){
                     <ExchangesRates/>
                 </div> */}
             </div>
-            <div className="bg-background inline-block rounded-lg">
-                <Suspense fallback={<HistorySkeleton/>}>
-                    <TicketHistoryPage/>
-                </Suspense>
+            <div className="bg-background w-full rounded-lg p-md border-collapse">
+                <div className="font-semibold text-lg pb-md">
+                    {t("ticket.ticket-history")}
+                </div>
+                <div>
+                    <Suspense fallback={<MainSkeleton/>}>
+                        <TicketHistoryPage/>
+                    </Suspense>
+                </div>
             </div>
         </div>
     )

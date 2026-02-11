@@ -1,6 +1,6 @@
 "use client"
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
-import HistoryHeader, { TableWidth } from "../../../ticket/history/history-header";
+import HistoryHeader from "../../../ticket/history/history-header";
 import MoneySpan from "@/components/atom/money-span";
 import { fetchStatement } from "@/actions/transfer/dbs";
 import { processResponse } from "@/lib/utils/client";
@@ -9,7 +9,7 @@ import _ from "lodash";
 import { Fragment, useEffect, useState } from "react";
 import { Chip } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import HistorySkeleton from "@/components/page/ticket/history/history-skeleton";
+import MainSkeleton from "@/components/atom/skeleton";
 export default function DbsStatementTable(){
     const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([])
     const [loading, setIsLoading] = useState(false)
@@ -25,7 +25,7 @@ export default function DbsStatementTable(){
     return(
         <>
         {
-            loading ? <HistorySkeleton/> :
+            loading ? <MainSkeleton/> :
             <HistoryHeader className="border rounded">
                 <TableBody>
                     {
