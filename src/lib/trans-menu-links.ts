@@ -18,7 +18,7 @@ export default function transMenuLinks({
           icon: "transaction",
         }
       : undefined,
-    !isCorporate || roles?.indexOf(ROLES.TRANSFER) > -1
+    !isCorporate
       ? {
           name: "international-fast",
           href: "/transfer/dbs",
@@ -39,7 +39,7 @@ export default function transMenuLinks({
           icon: "bulk"
         }
       : undefined,
-    !isCorporate || roles?.indexOf(ROLES.TRANSFER) > -1
+    !isCorporate
       ? {
           name: "ticket.ticket",
           href: "/transfer/ticket",

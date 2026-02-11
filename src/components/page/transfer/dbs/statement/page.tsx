@@ -11,16 +11,30 @@ import { useTranslations } from "next-intl";
 import MainSkeleton from "@/components/atom/skeleton";
 import { Cell, Head } from "@/components/page/statement/statement-header";
 import { NAV_BAR_HEIGHT } from "@/global";
+import { AuthError } from "@/lib/utils";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 export default function DbsStatementTable(){
     const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([])
     const [loading, setIsLoading] = useState(false)
     const t = useTranslations("transfer");
+    const { push } = useRouter();
     useEffect(() => {
         setIsLoading(true)
         fetchStatement().then((rsp) => {
           const response = processResponse(rsp) as DbsStatementResponse;
           setDbsStatement(response);
-        }).finally(()=>setIsLoading(false));
+        })
+        .catch((e) => {
+            if (e instanceof AuthError) {
+            push("/login");
+            } else if (e instanceof Error) {
+            toast.error(e.message);
+            } else if (!!e) {
+            toast.error(e as string);
+            }
+        })
+        .finally(()=>setIsLoading(false));
       }, []);
     const groupedData = _.groupBy(dbsStatement,(item) =>item.CREATED_AT.split("T")[0] )
     return(
