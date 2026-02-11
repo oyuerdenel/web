@@ -58,13 +58,6 @@ import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
 import CountrySelect from "@/components/atom/country-select";
-import { TableBody, TableCell, TableRow } from "@/components/ui/table";
-import MoneySpan from "@/components/atom/money-span";
-import HistoryHeader, { TableWidth } from "../../ticket/history/history-header";
-import { Tabs } from "@/components/ui/tabs";
-import classNames from "classnames";
-import { IoMdArrowDropright } from "react-icons/io";
-import Button from "@/components/atom/tab-button";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
