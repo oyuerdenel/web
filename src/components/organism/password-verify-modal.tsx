@@ -35,7 +35,7 @@ export default function PasswordVerifyModal({
     const [canResend, setCanResend] = useState(false);
     const [timerKey, setTimerKey] = useState(0);
     const t = useTranslations("settings");
-    
+
     const handleResetCode = () => {
         verificationSendCode("TX_PWD", "PHONE", phone)
             .catch(e => {
@@ -63,10 +63,6 @@ export default function PasswordVerifyModal({
                     <>
                         <ModalHeader>
                             <p className="mr-10">{t("verify")}</p>
-                            <PasswordTimer
-                                key={timerKey} 
-                                onExpire={() => setCanResend(true)}
-                            />
                         </ModalHeader>
 
                         <ModalBody>
@@ -84,21 +80,27 @@ export default function PasswordVerifyModal({
                                     value={vCode}
                                     onChange={v => setVCode(v)}
                                 />
-                                <p
-                                    className={`text-sm ${canResend
+                                <div className="flex items-center gap-2">
+                                    <p
+                                        className={`text-sm ${canResend
                                             ? "text-primary-500 cursor-pointer hover:underline"
                                             : "text-content5 cursor-not-allowed"
-                                        }`}
-                                    onClick={() => {
-                                        if (!canResend) return;
+                                            }`}
+                                        onClick={() => {
+                                            if (!canResend) return;
 
-                                        handleResetCode();
-                                        setCanResend(false);
-                                        setTimerKey((k) => k + 1); 
-                                    }}
-                                >
-                                    {t("new-code")}
-                                </p>
+                                            handleResetCode();
+                                            setCanResend(false);
+                                            setTimerKey((k) => k + 1);
+                                        }}
+                                    >
+                                        {t("new-code")}
+                                    </p>
+                                    <PasswordTimer
+                                        key={timerKey}
+                                        onExpire={() => setCanResend(true)}
+                                    />
+                                </div>
                             </div>
                         </ModalBody>
 

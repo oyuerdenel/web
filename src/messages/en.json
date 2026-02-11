@@ -584,7 +584,7 @@
     "not-match": "Passwords do not match",
     "password-type":"Please select your password type",
     "repeat-password":"Please re-enter your new password",
-    "new-code":"Request a new code",
+    "new-code":"Request a new code:",
     "transaction-old-password":"Please enter your old transaction password",
      "transaction-new-password":"Please enter your new transaction password",
      "transaction-repeat-password":"Please re-enter your new transaction password",

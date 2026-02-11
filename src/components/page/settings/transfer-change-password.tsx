@@ -13,6 +13,7 @@ import TextPasswordSection from "./textPasswordSection";
 import PasswordVerifyModal from "@/components/organism/password-verify-modal";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { set } from "lodash";
 
 export default function TransferChangePassword() {
     const [error, setError] = useState(undefined as string | undefined);
@@ -195,6 +196,7 @@ export default function TransferChangePassword() {
     const resultModal = () => {
         setIsOpenResultModal(false);
         setCodeMessage("");
+        setVerifyMessage("");
         setVerifyModalKey((k) => k + 1);
 
         if (verifySuccess) {
@@ -319,7 +321,6 @@ export default function TransferChangePassword() {
 
                 {!verifySuccess && (
                     <ResponseFailed title={t("failed")}>
-                        {/* {!verified ? error : verifyMessage} */}
                         {codeMessage && <div>{codeMessage}</div>}
                         {verifyMessage && <div>{verifyMessage}</div>}
                     </ResponseFailed>
