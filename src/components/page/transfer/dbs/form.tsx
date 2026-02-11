@@ -2,7 +2,7 @@
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
 import React, { Key, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -87,6 +87,7 @@ type QuoteError =
   | { field: "to"; message: string }
   | null;
 export default function DbsForm() {
+  const locale = useLocale();
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
   const currencySymbol: Record<string, string> = {
@@ -714,9 +715,9 @@ export default function DbsForm() {
             ? dbsCountryResponse.map((item) => (
                 <AutocompleteItem
                   key={item.COUNTRY_ISO2}
-                  textValue={item.COUNTRY_NAME1}
+                  textValue={locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2}
                 >
-                  {item.COUNTRY_NAME1}
+                  {locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2}
                 </AutocompleteItem>
               ))
             : null}
