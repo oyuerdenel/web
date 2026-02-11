@@ -1,7 +1,8 @@
-import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Table, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { NAV_BAR_HEIGHT } from "@/global";
+import { cn } from "@/lib/tailwindUtils";
 
 export default function StatementHeader({
   className,
@@ -17,61 +18,83 @@ export default function StatementHeader({
     <Table className={className}>
       <TableHeader className={`sticky top-[${NAV_BAR_HEIGHT}px]`}>
         <TableRow>
-          <Head className={`${TableWidth.date}`}>{t("date")}</Head>
+          <Head>{t("date")}</Head>
           {showFrom && (
-            <Head className={`${TableWidth.account_name2}`}>
+            <Head>
               {t("account")}
             </Head>
           )}
-          <Head
-            className={`${
-              !showFrom ? TableWidth.account_name : TableWidth.account_name2
-            }`}
-          >
+          <Head>
             {t("account-transferred")}
           </Head>
-          <Head className={`${TableWidth.description}`}>{t("description")}</Head>
-          <Head className={TableWidth.account_name}>{t("currency")}</Head>
-          <Head className={`${TableWidth.debit}`}>{t("income")}</Head>
-          <Head className={`${TableWidth.credit}`}>{t("expense")}</Head>
-          <Head className={`${TableWidth.balance_after}`}>{t("balance")}</Head>
+          <Head w_auto={false}>{t("description")}</Head>
+          <Head>{t("currency")}</Head>
+          <Head align="end">{t("income")}</Head>
+          <Head align="end">{t("expense")}</Head>
+          <Head align="end">{t("balance")}</Head>
         </TableRow>
       </TableHeader>
       {children}
     </Table>
   );
 }
-export const TableWidth = {
-  date: "w-auto text-start font-semibold",
-  time: "w-auto text-center font-semibold",
-  // logo: "w-[5%] text-center",
-  account_no: "w-auto text-start font-semibold",
-  account_name: "w-auto text-start font-semibold",
-  account_name2: "w-auto text-start font-semibold",
-  // currency: "w-[8%] text-center",
-  debit: "w-auto  text-end font-semibold",
-  credit: "w-auto text-end font-semibold",
-  description: "text-start font-semibold",
-  balance_after: "w-auto text-end font-semibold",
-};
 export function Head({
   className,
-  colSpan,
-  rowSpan,
   children,
-}: {
+  w_auto = true,
+  align = "start",
+  ...props
+} : {
   className?: string;
-  colSpan?: number;
-  rowSpan?: number;
   children?: ReactNode;
+  w_auto?: boolean;
+  align?: "start" | "center" | "end";
 }) {
   return (
     <TableHead
-      className={`overflow-x-auto items-center font-normal align-bottom ${className}`}
-      colSpan={colSpan}
-      rowSpan={rowSpan}
+      className={cn(
+        "overflow-x-auto items-center font-semibold align-bottom",
+        w_auto && "w-auto",
+        align === "start" && "text-start",
+        align === "center" && "text-center",
+        align === "end" && "text-end",
+        className
+      )}
+      {...props}
     >
       {children}
     </TableHead>
   );
 }
+
+export function Cell({
+  children,
+  className,
+  w_auto = true,
+  bold = false,
+  cellAlign = "start",
+  ...props
+}: CellProps) {
+  return (
+    <TableCell
+      className={cn(
+        className,
+        w_auto && "w-auto",
+        cellAlign === "end" && "text-end",
+        cellAlign === "center" && "text-center",
+        cellAlign === "start" && "text-start",
+        bold ? "font-semibold" : "font-medium"
+      )}
+      {...props}
+    >
+      {children}
+    </TableCell>
+  );
+}
+interface CellProps
+  extends React.TdHTMLAttributes<HTMLTableCellElement> {
+  w_auto?: boolean;
+  bold?: boolean;
+  cellAlign?: "start" | "center" | "end";
+}
+
