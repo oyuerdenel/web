@@ -544,6 +544,8 @@ export type DbsAllRates = {
 export type DbsCurrListResponse = DbsCurr[];
 export type DbsCurr = {
   CCY: string;
+  COMMISSION: number;
+  COMMISSION_CURRENCY: string
 };
 export type DbsQuoteRequest = {
   sendCurCode: string;
