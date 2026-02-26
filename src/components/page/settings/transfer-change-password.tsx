@@ -3,7 +3,7 @@
 import { settingsMethod, verificationSendCode, verificationVerify } from "@/actions/settings";
 import { processResponse } from "@/lib/utils";
 import { Select, SelectItem } from "@heroui/react";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { getSession } from "next-auth/react";
@@ -13,7 +13,6 @@ import TextPasswordSection from "./textPasswordSection";
 import PasswordVerifyModal from "@/components/organism/password-verify-modal";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { set } from "lodash";
 
 export default function TransferChangePassword() {
     const [error, setError] = useState(undefined as string | undefined);
@@ -128,6 +127,26 @@ export default function TransferChangePassword() {
         });
     }, [])
 
+
+    const handlePasswordTypeChange = useCallback((keys: any) => {
+        const selected = Array.from(keys)[0] as
+            | "sixNumber"
+            | "fourNumber"
+            | "text";
+
+        setPasswordType(selected);
+        setNewCode("");
+        setRepeatCode("");
+        setSectionErrors({});
+        setResetKey(prev => prev + 1);
+    }, [
+        setNewCode,
+        setRepeatCode,
+        setSectionErrors,
+        setResetKey,
+        setPasswordType,
+    ]);
+
     const handleSixDigitSubmit = () => {
         const validationErrors = validate();
 
@@ -220,20 +239,7 @@ export default function TransferChangePassword() {
                     name="passwordType"
                     selectedKeys={[passwordType]}
                     className="max-w-md pb-2"
-                    onSelectionChange={(keys) => {
-                        const selected = Array.from(keys)[0] as
-                            | "sixNumber"
-                            | "fourNumber"
-                            | "text";
-
-                        setNewCode("");
-                        setRepeatCode("");
-
-                        setSectionErrors({});
-
-                        setResetKey(prev => prev + 1);
-                        setPasswordType(selected);
-                    }}
+                    onSelectionChange={handlePasswordTypeChange}
                 >
                     {passwordOptions.map((option) => (
                         <SelectItem key={option.key}>

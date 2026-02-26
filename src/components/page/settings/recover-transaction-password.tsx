@@ -111,7 +111,7 @@ export default function RecoverPassword() {
                     className="flex-1 p-3"
                     color="primary"
                     onPress={handleOnPress}
-                >q
+                >
                     {t("save")}
                 </Button>
                 

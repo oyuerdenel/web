@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
     Modal,
     ModalContent,
@@ -42,19 +42,26 @@ export default function PasswordVerifyModal({
                 setError(e instanceof Error ? e.message : String(e));
             });
     };
+    const handleChange = useCallback((open: boolean) => {
+        onOpenChange(open);
+        if (open) {
+            setCanResend(false);
+            setTimerKey((k) => k + 1);
+            setVCode("");
+        }
+    }, [onOpenChange]);
+
+    const handleOnPress = () => {
+        if (onSubmit) {
+            onSubmit(vCode);
+        }
+    };
+
     return (
         <>
             <Modal
                 isOpen={isOpen}
-                onOpenChange={(open) => {
-                    onOpenChange(open);
-
-                    if (open) {
-                        setCanResend(false);
-                        setTimerKey((k) => k + 1);
-                        setVCode("");
-                    }
-                }}
+                onOpenChange={handleChange}
                 backdrop="blur"
                 size="sm"
                 isDismissable={false}
@@ -113,7 +120,7 @@ export default function PasswordVerifyModal({
                             </Button>
                             <Button
                                 color="primary"
-                                onPress={() => onSubmit && onSubmit(vCode)}
+                                onPress={handleOnPress}
                                 isDisabled={vCode.length !== 6}
                             >
                                 {t("verify")}

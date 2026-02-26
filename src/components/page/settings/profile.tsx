@@ -35,16 +35,21 @@ export default function Profile() {
         setShowProfileChange(true);
     }
 
-    if (showProfileChange) return <ProfileChange />
+    // if (showProfileChange) return <ProfileChange />
     return (
-        <div className="p-6 flex flex-col items-start gap-sm border-1 border-content3 mr-xl max-w-[40rem]">
-            <SubtitledData reversed classNames={inputStyle} subtitle={t("name")}>{formData.customerName}</SubtitledData>
-            <input type="hidden" name="customerName" value={formData.customerName} />
-            <SubtitledData reversed classNames={inputStyle} subtitle={t("email-address")}>{formData.customerEmail}</SubtitledData>
-            <input type="hidden" name="sendersEmail" value={formData.customerEmail} />
-            <SubtitledData reversed classNames={inputStyle} subtitle={t("phone")}>{formData.customerPhone}</SubtitledData>
-            <input type="hidden" name="customerPhone" value={formData.customerPhone} />
-            <Button color="primary" onPress={handleOnPress}> {t("update-phone-number")} </Button>
-        </div>
+        <>
+            <div className={showProfileChange ? "hidden" : "p-6 flex flex-col items-start gap-sm border-1 border-content3 mr-xl max-w-[40rem]"}>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("name")}>{formData.customerName}</SubtitledData>
+                <input type="hidden" name="customerName" value={formData.customerName} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("email-address")}>{formData.customerEmail}</SubtitledData>
+                <input type="hidden" name="sendersEmail" value={formData.customerEmail} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("phone")}>{formData.customerPhone}</SubtitledData>
+                <input type="hidden" name="customerPhone" value={formData.customerPhone} />
+                <Button color="primary" onPress={handleOnPress}> {t("update-phone-number")} </Button>
+            </div>
+            <div className={!showProfileChange ? "hidden" : ""}>
+                <ProfileChange onClose={() => setShowProfileChange(false)} />
+            </div>
+        </>
     )
 }

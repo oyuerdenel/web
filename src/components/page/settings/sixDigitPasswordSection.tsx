@@ -36,6 +36,17 @@ export default function SixDigitPasswordSection({
     const [showRepeat, setShowRepeat] = useState(false);
     const t = useTranslations("settings");
 
+
+    const handleChange = (
+        field: "oldCode" | "newCode" | "repeatCode",
+        value: string
+    ) => {
+        if (field === "oldCode") setOldCode(value);
+        if (field === "newCode") setNewCode(value);
+        if (field === "repeatCode") setRepeatCode(value);
+
+        clearFieldError?.(field);
+    };
     return (
         <div className="flex flex-col gap-4">
             <div>
@@ -49,10 +60,7 @@ export default function SixDigitPasswordSection({
                         size="sm"
                         type={showOld ? "text" : "password"}
                         value={oldCode}
-                        onChange={(e) => {
-                            setOldCode(e.target.value);
-                            clearFieldError?.("oldCode");
-                        }}
+                        onChange={(e) => handleChange("oldCode", e.target.value)}
                         isInvalid={!!errors?.oldCode}
                         endContent={
                             <button type="button" onClick={() => setShowOld(!showOld)}>
@@ -66,10 +74,7 @@ export default function SixDigitPasswordSection({
                         <NumberInput
                             type={showOld ? "text" : "password"}
                             value={oldCode}
-                            onChange={(val) => {
-                                setOldCode(val);
-                                clearFieldError?.("oldCode");
-                            }}
+                            onChange={(val) => handleChange("oldCode", val)}
                             length={method === "4_DIGIT_CODE" ? 4 : 6}
                             isInvalid={!!errors?.oldCode}
                         />
@@ -90,10 +95,7 @@ export default function SixDigitPasswordSection({
                     <NumberInput
                         type={showNew ? "text" : "password"}
                         value={newCode}
-                        onChange={(val) => {
-                            setNewCode(val);
-                            clearFieldError?.("newCode");
-                        }}
+                        onChange={(val) => handleChange("newCode", val)}
                         isInvalid={!!errors?.newCode}
                     />
                     <button type="button" onClick={() => setShowNew(!showNew)}>
@@ -112,10 +114,7 @@ export default function SixDigitPasswordSection({
                     <NumberInput
                         type={showRepeat ? "text" : "password"}
                         value={repeatCode}
-                        onChange={(val) => {
-                            setRepeatCode(val);
-                            clearFieldError?.("repeatCode");
-                        }}
+                        onChange={(val) => handleChange("repeatCode", val)}
                         isInvalid={!!errors?.repeatCode}
                     />
                     <button type="button" onClick={() => setShowRepeat(!showRepeat)}>

@@ -12,7 +12,6 @@ import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/mod
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import { UserInfoCodeVerificationResponse } from "@/lib/data/types";
 import Profile from "./profile";
-import { useRouter } from "next/navigation";
 import { MdOutlineChevronLeft } from "react-icons/md";
 
 export default function ProfileGetCode(
@@ -29,7 +28,6 @@ export default function ProfileGetCode(
     const [confirm, setConfirm] = useState(false);
     const [message, setMessage] = useState(undefined as string | undefined);
     const [authCode, setAuthCode] = useState("");
-    const router = useRouter();
 
     const handleOnPress = () => {
         setCode(true);
@@ -121,8 +119,6 @@ export default function ProfileGetCode(
                         </>
                     )}
                 </div>
-
-
                 {getCode && (
                     <>
                         <hr className="my-4 border-t border-gray-300" />

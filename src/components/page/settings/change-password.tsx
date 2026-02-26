@@ -50,12 +50,11 @@ export default function ChangePassword() {
         setErrors(prev => prev.filter(err => err.path[1] !== name));
     };
 
-    const submit = async () => {
+    const handleSubmit = async () => {
         const parsed = SettingsFormSchema.safeParse({ formData });
 
         if (!parsed.success) {
             setErrors(parsed.error.issues);
-            return;
         }
 
         try {
@@ -118,7 +117,7 @@ export default function ChangePassword() {
                     )
                 )}
 
-                <Button color="primary" onPress={submit}>
+                <Button color="primary" onPress={handleSubmit}>
                     {t("save")}
                 </Button>
             </div>
