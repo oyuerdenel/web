@@ -23,7 +23,6 @@ export default async function TransferLayout({
   const t = await getTranslations("transfer");
   return (
     <div>
-      <PageTitle>{t("transfer")}</PageTitle>
       <TransfersTabWithTranslations
         links={transMenuLinks({ session, isCorporate: isCorporateSession(session) })}
       />

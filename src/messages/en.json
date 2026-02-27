@@ -404,7 +404,10 @@
       "recipient-nationality": "Recipient Nationality",
       "didnt-receive-otp": "Didn’t receive the code?",
       "resend_short":"Resend",
-      "resend":"Resend"
+      "resend":"Resend",
+      "transaction-list":"Transaction list",
+      "country": "Country",
+      "amount": "Amount"
     }
   },
   "statement": {

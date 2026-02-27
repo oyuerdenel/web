@@ -4,16 +4,16 @@ import { Fragment } from "react";
 import { cn } from "@heroui/react";
 import {
   TableBody,
-  TableCell,
   TableFooter,
   TableRow,
 } from "@/components/ui/table";
-import StatementHeader, { TableWidth } from "./statement-header";
+import StatementHeader from "./statement-header";
 import { useTranslations } from "next-intl";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import ShortenedSpan from "@/components/atom/shortened-span";
 import TableEmpty from "@/components/atom/table-empty";
+import Cell from "@/components/atom/table-cell";
 const lodash = require("lodash");
 
 export default function TransactionsTable({
@@ -43,23 +43,24 @@ export default function TransactionsTable({
                 return (
                   <Fragment key={`group-${date}`}>
                     <TableRow className="border-b-1 border-b-content3">
-                      <TableCell colSpan={9}>
-                        <span className="font-semibold">{date}</span>
-                      </TableCell>
+                      <Cell colSpan={9} bold>
+                        {date}
+                      </Cell>
                     </TableRow>
                     {transactions.map((transaction, index) => (
                       <TableRow
                         className={`${index % 2 === 0 && "bg-content1"} border-b-1 border-b-content2 group`}
                         key={transaction.jrno}
                       >
-                        <TableCell
-                          className={`${TableWidth.time} text-content6 group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
+                        <Cell
+                          bold
+                          className={`text-content6 group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.time}
-                        </TableCell>
+                        </Cell>
                         {showFrom && (
-                          <TableCell
-                            className={`${TableWidth.account_name2}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
+                          <Cell bold
+                            className={`group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
                           >
                             <AccountData
                               name={transaction.acc_name}
@@ -67,10 +68,10 @@ export default function TransactionsTable({
                             >
                               {transaction.acc_no}
                             </AccountData>
-                          </TableCell>
+                          </Cell>
                         )}
-                        <TableCell
-                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b font-semibold group-hover:border-b-primary w-20`}
+                        <Cell bold
+                          className={`group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
                         >
                           <AccountData
                             name={transaction.tofrom_acc_name}
@@ -79,21 +80,21 @@ export default function TransactionsTable({
                           >
                             {transaction.tofrom_acc_no}
                           </AccountData>
-                        </TableCell>
-                        <TableCell
-                          className={`${TableWidth.description} font-semibold group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                        </Cell>
+                        <Cell bold
+                          className={`group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           <ShortenedSpan maxLength={150}>
                             {transaction.description}
                           </ShortenedSpan>
-                        </TableCell>
-                        <TableCell
-                          className={`${TableWidth.account_name}  group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
+                        </Cell>
+                        <Cell
+                          className={`group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary w-20`}
                         >
                           {transaction.currency}
-                        </TableCell>
-                        <TableCell
-                          className={` ${TableWidth.debit} text-right group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                        </Cell>
+                        <Cell cellAlign="end"
+                          className={`group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.debit == 0 ? (
                             "-"
@@ -105,9 +106,9 @@ export default function TransactionsTable({
                               {transaction.debit}
                             </TransactionAmount>
                           )}
-                        </TableCell>
-                        <TableCell
-                          className={`${TableWidth.credit} text-right group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
+                        </Cell>
+                        <Cell cellAlign="end"
+                          className={`group-hover:bg-content2 group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.credit == 0 ? (
                             "-"
@@ -119,14 +120,14 @@ export default function TransactionsTable({
                               {-transaction.credit}
                             </TransactionAmount>
                           )}
-                        </TableCell>
-                        <TableCell
-                          className={`${TableWidth.credit} font-semibold text-right group-hover:bg-content2 group-hover:rounded-br group-hover:border-b group-hover:border-b-primary`}
+                        </Cell>
+                        <Cell bold cellAlign="end"
+                          className={`group-hover:bg-content2 group-hover:rounded-br group-hover:border-b group-hover:border-b-primary`}
                         >
                           <SensitivityMoneySpan decimal="display">
                             {transaction.balance_after}
                           </SensitivityMoneySpan>
-                        </TableCell>
+                        </Cell>
                       </TableRow>
                     ))}
                   </Fragment>
@@ -180,23 +181,23 @@ function FilteredFooter({
   return (
     <TableFooter>
       <TableRow>
-        <TableCell colSpan={showFrom ? 5 : 4}></TableCell>
-        <TableCell className="text-end">
+        <Cell colSpan={showFrom ? 5 : 4}></Cell>
+        <Cell cellAlign="end">
           <FooterAmount
             className={"text-success-600"}
             label={t("total-income")}
           >
             {totalIncome}
           </FooterAmount>
-        </TableCell>
-        <TableCell className="text-end">
+        </Cell>
+        <Cell cellAlign="end">
           <FooterAmount className={""} label={t("total-expense")}>
             {totalExpense}
           </FooterAmount>
-        </TableCell>
-        <TableCell className="text-end">
+        </Cell>
+        <Cell cellAlign="end">
           <FooterAmount label={t("balance")}>{balance}</FooterAmount>
-        </TableCell>
+        </Cell>
       </TableRow>
     </TableFooter>
   );
@@ -214,30 +215,30 @@ function NonFilteredFooter({
   return (
     <TableFooter>
       <TableRow>
-        <TableCell colSpan={showFrom ? 4 : 3}></TableCell>
-        <TableCell className="text-end">
+        <Cell colSpan={showFrom ? 4 : 3}></Cell>
+        <Cell cellAlign="end">
           <FooterAmount label={t("opening-balance")}>
             {transactionsResponse.total_balance_before}
           </FooterAmount>
-        </TableCell>
-        <TableCell className="text-end">
+        </Cell>
+        <Cell cellAlign="end">
           <FooterAmount
             className={"text-success-600"}
             label={t("total-income")}
           >
             {transactionsResponse.income}
           </FooterAmount>
-        </TableCell>
-        <TableCell className="text-end">
+        </Cell>
+        <Cell cellAlign="end">
           <FooterAmount className={""} label={t("total-expense")}>
             {-transactionsResponse.expenses}
           </FooterAmount>
-        </TableCell>
-        <TableCell className="text-end">
+        </Cell>
+        <Cell cellAlign="end">
           <FooterAmount label={t("closing-balance")}>
             {transactionsResponse.total_balance_after}
           </FooterAmount>
-        </TableCell>
+        </Cell>
       </TableRow>
     </TableFooter>
   );

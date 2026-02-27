@@ -2,7 +2,7 @@
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
 import React, { Key, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -10,6 +10,7 @@ import {
   CountryItem,
   DbsCountry,
   DbsCountryResponse,
+  DbsCurr,
   DbsCurrListResponse,
   DbsPurposeCodeResponse,
   DbsQuoteResponse,
@@ -58,13 +59,7 @@ import { useDebouncedCallback } from "use-debounce";
 import { DbsCountryCode } from "@/lib/data/consts";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
 import CountrySelect from "@/components/atom/country-select";
-import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 import MoneySpan from "@/components/atom/money-span";
-import HistoryHeader, { TableWidth } from "../../ticket/history/history-header";
-import { Tabs } from "@/components/ui/tabs";
-import classNames from "classnames";
-import { IoMdArrowDropright } from "react-icons/io";
-import Button from "@/components/atom/tab-button";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
@@ -94,6 +89,7 @@ type QuoteError =
   | { field: "to"; message: string }
   | null;
 export default function DbsForm() {
+  const locale = useLocale();
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
   const currencySymbol: Record<string, string> = {
@@ -120,7 +116,7 @@ export default function DbsForm() {
   const [availBalance, setAvailBalance] = useState(0);
 
   //receiver variables
-  const [toCurrCode, setToCurrCode] = useState("" as string);
+  const [toCurrCode, setToCurrCode] = useState<DbsCurr | null>(null);
   const [toAmount, setToAmount] = useState<number>(0);
 
   const [country, setCountry] = useState<DbsCountry>();
@@ -258,12 +254,12 @@ export default function DbsForm() {
   }, []);
   useEffect(() => {
     if (!toCurrCode) return;
-    if (toCurrCode === prevCode.current) return;
-    prevCode.current = toCurrCode;
+    if (toCurrCode.CCY === prevCode.current) return;
+    prevCode.current = toCurrCode.CCY;
     setIsCurrencyListLoading(true);
     setCountry(undefined);
     setRecipientBankCode("");
-    requestDbsCountry({ CCY: toCurrCode })
+    requestDbsCountry({ CCY: toCurrCode.CCY })
       .then((rsp) => {
         const response = processResponse(rsp) as DbsCountryResponse;
         setDbsCountryResponse(response);
@@ -297,7 +293,7 @@ export default function DbsForm() {
         fromAmount: fromAmount,
         fromCurrency: accts[0].currency,
         toAmount: toAmount,
-        toCurrency: toCurrCode,
+        toCurrency: toCurrCode?.CCY ?? "",
       });
       setAvailBalance(accts[0].avail_balance);
     } else {
@@ -322,7 +318,7 @@ export default function DbsForm() {
         fromAmount: safeValue,
         fromCurrency: fromCurrCode,
         toAmount: toAmount,
-        toCurrency: toCurrCode,
+        toCurrency: toCurrCode?.CCY ?? "",
       });
     },
     50
@@ -340,7 +336,7 @@ export default function DbsForm() {
         fromAmount: fromAmount,
         fromCurrency: fromCurrCode,
         toAmount: safeValue,
-        toCurrency: toCurrCode,
+        toCurrency: toCurrCode?.CCY ?? "",
       });
     },
     50
@@ -348,7 +344,10 @@ export default function DbsForm() {
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
-      setToCurrCode(temp_currency as string);
+      const selectedCurr = currencies.find(
+        (item) => item.CCY === temp_currency
+      );
+      setToCurrCode(selectedCurr ?? null);
       setErrors((prevErrors) =>
         removeError("toCurrCode", temp_currency, prevErrors)
       );
@@ -357,7 +356,7 @@ export default function DbsForm() {
         fromAmount: fromAmount,
         fromCurrency: fromCurrCode,
         toAmount: toAmount,
-        toCurrency: temp_currency as string,
+        toCurrency: selectedCurr?.CCY ?? "",
       });
     }
   };
@@ -484,7 +483,7 @@ export default function DbsForm() {
         const body = {
           fromAccount,
           fromAmount: fromAmount,
-          toCurrCode,
+          toCurrCode: toCurrCode?.CCY ?? "",
           toAmount,
           country: country?.COUNTRY_ISO2,
           swift,
@@ -561,7 +560,7 @@ export default function DbsForm() {
     setFromCurrCode("");
     setFromAmount(0);
     setAvailBalance(0);
-    setToCurrCode("");
+    setToCurrCode(null);
     setToAmount(0);
     setCountry(undefined);
     setSwift("");
@@ -585,8 +584,8 @@ export default function DbsForm() {
       ? t_dbs("sort-code")
       : t_dbs("routing-number");
   return (
-    <div className="p-md w-full max-w-[700px] rounded-lg flex flex-col gap-md">
-      <div className="grid grid-cols-6 gap-4 items-start">
+    <div className="w-full max-w-[700px] rounded-lg flex flex-col">
+      <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
         <div className="col-span-6">
           <TitleSection>{t("sender")}</TitleSection>
         </div>
@@ -663,7 +662,7 @@ export default function DbsForm() {
             <CurrencyAmountInput
               value={toAmount}
               onValueChange={handleToAmountChange}
-              currencySymbol={currencySymbol[toCurrCode] || ""}
+              currencySymbol={currencySymbol[toCurrCode?.CCY ?? ""] || ""}
               isDisabled={isQuoteLoading}
               endContent={
                 <CurrencySelect
@@ -694,7 +693,27 @@ export default function DbsForm() {
             />
           </div>
         </div>
-        <Separator className="my-xs col-span-6" />
+      </div>
+      <div className="grid grid-cols-6 mx-xs text-warning-600 my-xs">
+        {toCurrCode && (
+          <div className="flex gap-sm items-center col-span-6 justify-end">
+            <span className="text-xs">Өдрийн лимит</span>
+            <MoneySpan className="text-xs" currency={"MNT"}>{100000}</MoneySpan>
+          </div>
+        )}
+        {toCurrCode && (
+          <div className="flex gap-sm items-center col-span-6 justify-end">
+            <span className="text-xs">{t("fee")}</span>
+            <MoneySpan className="text-xs" currency={toCurrCode.COMMISSION_CURRENCY}>
+              {toCurrCode.COMMISSION}
+            </MoneySpan>
+          </div>
+        )}
+      </div>
+      <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
+        <div className="col-span-6">
+          <Separator/>
+        </div>
         <div className="col-span-6">
           <TitleSection>{t("receiver")}</TitleSection>
         </div>
@@ -716,17 +735,26 @@ export default function DbsForm() {
           errorMessage={
             getError("country", errors) ? t("country-code-required") : undefined
           }
+          inputProps={{
+            classNames: {
+              inputWrapper: "px-md"
+            },
+          }}
         >
           {Array.isArray(dbsCountryResponse)
-            ? dbsCountryResponse.map((item) => (
+            ? dbsCountryResponse.map((item) => {
+              const label = locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2;
+              return (
                 <AutocompleteItem
                   key={item.COUNTRY_ISO2}
-                  textValue={item.COUNTRY_NAME1}
+                  textValue={label}
                 >
-                  {item.COUNTRY_NAME1}
+                  {label}
                 </AutocompleteItem>
-              ))
-            : null}
+              );
+            })
+            : null
+          }
         </Autocomplete>
         <Input
           isRequired
@@ -913,7 +941,7 @@ export default function DbsForm() {
             fromCurr={fromCurrCode}
             availBalance={availBalance}
             toAmount={toAmount}
-            toCurr={toCurrCode}
+            toCurr={toCurrCode?.CCY ?? ""}
             country={country}
             swift={swift}
             toAcc={toAccountNumber}

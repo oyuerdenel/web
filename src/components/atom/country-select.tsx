@@ -46,6 +46,11 @@ export default function CountrySelect({
           onChange?.(country);
         }
       }}
+      inputProps={{
+        classNames: {
+          inputWrapper: "px-md"
+        },
+      }}
     >
       {Array.isArray(countries)
         ? countries.map((item) => (

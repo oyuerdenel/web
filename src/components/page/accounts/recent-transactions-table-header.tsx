@@ -1,6 +1,7 @@
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
+import Head from "@/components/atom/table-header";
 
 export default async function RecentTransactionsTableHeader({
   className,
@@ -56,24 +57,3 @@ export const TableWidth = {
   description: "w-[30%] text-start font-semibold",
   balance_after: "w-[10%] text-end font-semibold",
 };
-function Head({
-  className,
-  colSpan,
-  rowSpan,
-  children,
-}: {
-  className?: string;
-  colSpan?: number;
-  rowSpan?: number;
-  children?: ReactNode;
-}) {
-  return (
-    <TableHead
-      className={`overflow-x-auto items-center align-bottom p-1 ${className}`}
-      colSpan={colSpan}
-      rowSpan={rowSpan}
-    >
-      {children}
-    </TableHead>
-  );
-}

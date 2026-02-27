@@ -1,8 +1,7 @@
-import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ReactNode } from "react";
+import { Table, TableHeader, TableRow } from "@/components/ui/table";
 import { useTranslations } from "next-intl";
 import { NAV_BAR_HEIGHT } from "@/global";
-import { Skeleton } from "@heroui/react";
+import Head from "./table-header";
 
 export default function SkeletonHeader({
   className,
@@ -13,7 +12,6 @@ export default function SkeletonHeader({
   showFrom?: boolean;
   children: React.ReactNode;
 }) {
-  const t = useTranslations("statement");
   return (
     <Table className={className}>
       <TableHeader className={`sticky top-[${NAV_BAR_HEIGHT}px] h-xl`}>
@@ -41,24 +39,3 @@ export const TableWidth = {
   description: "text-start font-semibold",
   balance_after: "w-auto text-end font-semibold",
 };
-function Head({
-  className,
-  colSpan,
-  rowSpan,
-  children,
-}: {
-  className?: string;
-  colSpan?: number;
-  rowSpan?: number;
-  children?: ReactNode;
-}) {
-  return (
-    <TableHead
-      className={`overflow-x-auto items-center font-normal align-bottom ${className}`}
-      colSpan={colSpan}
-      rowSpan={rowSpan}
-    >
-      {children}
-    </TableHead>
-  );
-}
