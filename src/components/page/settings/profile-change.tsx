@@ -14,11 +14,9 @@ import { MdOutlineChevronLeft } from "react-icons/md";
 
 
 type ProfileChangeProps = {
-    onClose: () => void;
+    onClose?: () => void;
 };
 export default function ProfileChange({ onClose }: ProfileChangeProps) {
-
-    console.log("render  hiigdej байна")
     const [error, setError] = useState(undefined as string | undefined);
     const [message, setMessage] = useState(undefined as string | undefined);
     const [verifyPhone, setVerifyPhone] = useState("")
