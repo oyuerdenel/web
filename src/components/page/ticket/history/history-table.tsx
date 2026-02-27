@@ -6,10 +6,10 @@ import SubtitledData from "@/components/atom/subtitle-data";
 import MoneySpan from "@/components/atom/money-span";
 import HistoryHeader from "./history-header";
 import { useTranslations } from "next-intl";
-import { Chip, Modal, ModalBody, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
+import { Chip, useDisclosure } from "@heroui/react";
 import { useState } from "react";
 import HistoryDetailModal from "./history-detail-modal";
-import { Cell } from "../../statement/statement-header";
+import Cell from "@/components/atom/table-cell";
 export default function TicketHistoryList({
     history
 }:{

@@ -11,14 +11,12 @@ export default function DBS() {
   const t = useTranslations("transfer");
   return (
     <div
-      className={`p-md  w-full flex ${
-        showStatement ? "justify-start" : "justify-center"
-      }`}
+      className={`p-md  w-full flex justify-start`}
     >
       <div className={`flex flex-col ${showStatement && "w-full"}`}>
         <Button
           onClick={() => setShowStatement((v) => !v)}
-          className="w-[200px] bg-content2 font-semibold gap-xs mb-md"
+          className="w-[12.5rem] bg-content2 font-semibold gap-xs mb-md"
         >
           {showStatement ? (
             <>

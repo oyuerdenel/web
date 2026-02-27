@@ -342,7 +342,6 @@ export default function DbsForm() {
     50
   );
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
-    console.log("value", value);
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
       const selectedCurr = currencies.find(
@@ -743,15 +742,19 @@ export default function DbsForm() {
           }}
         >
           {Array.isArray(dbsCountryResponse)
-            ? dbsCountryResponse.map((item) => (
+            ? dbsCountryResponse.map((item) => {
+              const label = locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2;
+              return (
                 <AutocompleteItem
                   key={item.COUNTRY_ISO2}
-                  textValue={locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2}
+                  textValue={label}
                 >
-                  {locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2}
+                  {label}
                 </AutocompleteItem>
-              ))
-            : null}
+              );
+            })
+            : null
+          }
         </Autocomplete>
         <Input
           isRequired

@@ -7,12 +7,13 @@ import {
   TableFooter,
   TableRow,
 } from "@/components/ui/table";
-import StatementHeader, { Cell } from "./statement-header";
+import StatementHeader from "./statement-header";
 import { useTranslations } from "next-intl";
 import { SensitivityMoneySpan } from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import ShortenedSpan from "@/components/atom/shortened-span";
 import TableEmpty from "@/components/atom/table-empty";
+import Cell from "@/components/atom/table-cell";
 const lodash = require("lodash");
 
 export default function TransactionsTable({
@@ -52,7 +53,7 @@ export default function TransactionsTable({
                         key={transaction.jrno}
                       >
                         <Cell
-                          cellAlign= "start" bold
+                          bold
                           className={`text-content6 group-hover:bg-content2 group-hover:rounded-bl group-hover:border-b group-hover:border-b-primary`}
                         >
                           {transaction.time}

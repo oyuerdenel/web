@@ -1,8 +1,8 @@
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
-import { Head } from "./statement-header";
 import { Skeleton } from "@heroui/react";
 import StatementHeader from "./statement-header";
 import clsx from "clsx";
+import Head from "@/components/atom/table-header";
 export default function StatementSkeleton({
   className,
 }: {

@@ -9,11 +9,12 @@ import { Fragment, useEffect, useState } from "react";
 import { Chip } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import MainSkeleton from "@/components/atom/skeleton";
-import { Cell, Head } from "@/components/page/statement/statement-header";
 import { NAV_BAR_HEIGHT } from "@/global";
 import { AuthError } from "@/lib/utils";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import Cell from "@/components/atom/table-cell";
+import Head from "@/components/atom/table-header";
 export default function DbsStatementTable(){
     const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([])
     const [loading, setIsLoading] = useState(false)
@@ -23,19 +24,23 @@ export default function DbsStatementTable(){
         setIsLoading(true)
         fetchStatement().then((rsp) => {
           const response = processResponse(rsp) as DbsStatementResponse;
-          setDbsStatement(response);
+          if (Array.isArray(response)) {
+            setDbsStatement(response);
+          } else {
+            setDbsStatement([]);
+          }
         })
         .catch((e) => {
             if (e instanceof AuthError) {
-            push("/login");
+                push("/login");
             } else if (e instanceof Error) {
-            toast.error(e.message);
+                toast.error(e.message);
             } else if (!!e) {
-            toast.error(e as string);
+                toast.error(e as string);
             }
         })
         .finally(()=>setIsLoading(false));
-      }, []);
+      }, [push]);
     const groupedData = _.groupBy(dbsStatement,(item) =>item.CREATED_AT.split("T")[0] )
     return(
         <>
@@ -43,7 +48,7 @@ export default function DbsStatementTable(){
             loading ? <MainSkeleton/> :
             <HistoryHeader className="border rounded w-full">
                 <TableBody>
-                    {dbsStatement.length === 0 ? (
+                    {dbsStatement?.length === 0 ? (
                         <TableRow>
                             <TableCell className="h-48 text-center">{t("list-empty")}</TableCell>
                         </TableRow>
