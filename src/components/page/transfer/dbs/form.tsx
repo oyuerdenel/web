@@ -60,6 +60,7 @@ import ConfirmDetail from "../../ticket/request/confirm-detail";
 import CountrySelect from "@/components/atom/country-select";
 import MoneySpan from "@/components/atom/money-span";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
+import { cn } from "@/lib/tailwindUtils";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
@@ -424,7 +425,6 @@ export default function DbsForm() {
     setErrors((prev) => removeError("purpose", generalPurpose, prev));
     setPurposeCode(subPurpose || "");
     setErrors((prev) => removeError("purposeCode", subPurpose, prev));
-    console.log("generalPurpose:", generalPurpose, "subPurpose:", subPurpose);
   }
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
@@ -466,6 +466,7 @@ export default function DbsForm() {
     toType,
     recipientBankCode,
     nationality,
+    purpose,
     purposeCode,
     description,
   ]);
@@ -542,6 +543,7 @@ export default function DbsForm() {
       nationality,
       recipientBankCode,
       description,
+      purpose,
       purposeCode,
       t,
     ]
@@ -648,11 +650,13 @@ export default function DbsForm() {
                   : t("please-enter-account-no")
               }
               description={
-                quoteError?.field === "from" && (
-                  <span className="text-xs text-default-500">
-                    {quoteError.message}
-                  </span>
-                )
+                <div
+                  className={cn(
+                    "text-xs text-default-500 min-h-[16px] block",
+                  )}
+                >
+                  {quoteError?.field === "from" && quoteError.message}
+                </div>
               }
             />
           </div>
@@ -689,27 +693,29 @@ export default function DbsForm() {
                   : t_dbs("required-recipient-currency")
               }
               description={
-                quoteError?.field === "to" && (
-                  <span className="text-xs text-default-500">
-                    {quoteError.message}
-                  </span>
-                )
+                <div
+                  className={cn(
+                    "text-xs text-default-500 min-h-[16px] block",
+                  )}
+                >
+                  {quoteError?.field === "to" && quoteError.message}
+                </div>
               }
             />
           </div>
         </div>
       </div>
       <div className="grid grid-cols-6 mx-xs text-warning-600 my-xs">
-        {toCurrCode && (
+        {/* {toCurrCode && (
           <div className="flex gap-sm items-center col-span-6 justify-end">
             <span className="text-xs">Өдрийн лимит</span>
             <MoneySpan className="text-xs" currency={"MNT"}>{100000}</MoneySpan>
           </div>
-        )}
+        )} */}
         {toCurrCode && (
           <div className="flex gap-sm items-center col-span-6 justify-end">
-            <span className="text-xs">{t("fee")}</span>
-            <MoneySpan className="text-xs" currency={toCurrCode.COMMISSION_CURRENCY}>
+            <span className="text-sm">{t("fee")}</span>
+            <MoneySpan className="text-sm" currency={toCurrCode.COMMISSION_CURRENCY}>
               {toCurrCode.COMMISSION}
             </MoneySpan>
           </div>

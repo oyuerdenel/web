@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Selection, SelectItem, SelectProps, SelectProps } from "@heroui/react";
+import { Selection, SelectItem, SelectProps } from "@heroui/react";
 import Select from "@/components/atom/select";
 import { LuArrowDown } from "react-icons/lu";
 import { fetchPurposeCode } from "@/actions/transfer/swift";
@@ -18,6 +18,7 @@ type PurposeItem = {
 type PurposeItemCode = {
   id: number;
   name: string;
+  uniqueKey: string;
 };
 
 type Props = {
@@ -50,8 +51,7 @@ export default function PurposeSelectGroup({
   const t = useTranslations("transfer");
   useEffect(() => {
     loadSwiftData();
-  }, []);
-  console.log("errorGeneral:", errorGeneral, "errorSub:", errorSub);
+  }, [loadSwiftData]);
   const handlePurposeChange = useCallback(
     (keys: Selection) => {
       if (!(keys instanceof Set)) return;
@@ -72,8 +72,7 @@ export default function PurposeSelectGroup({
       if (!(keys instanceof Set)) return;
       const value = Array.from(keys)[0];
       if (!value) return;
-
-      const found = purposeCodes.find((p) => String(p.id) === value);
+      const found = purposeCodes.find((p) => String(p.uniqueKey) === value);
       if (!found) return;
 
       setPurposeCodeSelected(found);
@@ -83,11 +82,20 @@ export default function PurposeSelectGroup({
   );
 
   useEffect(() => {
-    if (!purposeSelected) return;
+    if (!purposeSelected){
+      setPurposeCodes([]);
+      return
+    }
 
     fetchPurposeCode(purposeSelected.id).then((resp: any) => {
       const data = processResponse(resp);
-      setPurposeCodes(data.purpose_list || []);
+      const list = (data.purpose_list || []).map(
+        (item: { id: number; name: string }, index: number) => ({
+          ...item,
+          uniqueKey: `${index}`,
+        })
+      );
+      setPurposeCodes(list);
     });
   }, [purposeSelected]);
 
@@ -130,7 +138,7 @@ export default function PurposeSelectGroup({
         aria-label="select sub purpose"
         selectedKeys={
           purposeCodeSelected
-            ? new Set([String(purposeCodeSelected.id)])
+            ? new Set([String(purposeCodeSelected.uniqueKey)])
             : new Set()
         }
         onSelectionChange={handlePurposeCodeChange}
@@ -141,7 +149,7 @@ export default function PurposeSelectGroup({
         classNames={classNamesSub}
       >
         {purposeCodes.map((item) => (
-          <SelectItem key={String(item.id)}>
+          <SelectItem key={item.uniqueKey}>
             {item.name}
           </SelectItem>
         ))}

@@ -771,60 +771,6 @@ export default function SwiftForm({
               trigger: cn("bg-content2 w-352 min-w-[352px]"),
             }}
           />
-          <Select
-            isRequired
-            name="generalPurpose"
-            aria-label={`select account`}
-            placeholder={t("choose")}
-            selectedKeys={purposeSelected
-              ? new Set([purposeSelected.id.toString()] as string[])
-              : []}
-            classNames={{
-              trigger: "bg-content2 w-352 min-w-[352px]",
-            }}
-            onSelectionChange={(keys) => handlePurposeChange(keys, "generalPurpose")}
-            isLoading={loadingSwiftData}
-            isInvalid={!!getError('formData', 'generalPurpose', errors)}
-            errorMessage={
-              getError('formData', 'generalPurpose', errors)
-                ? t("purpose-required")
-                : undefined
-            }
-          >
-            {Array.isArray(purposes) ? purposes.map((item) => (
-              <SelectItem key={String(item.id)}>
-                {item.name}
-              </SelectItem>
-            )) : []}
-          </Select>
-          <Select
-            isRequired
-            name="subPurpose"
-            placeholder={t("choose")}
-            aria-label={`select account`}
-            selectedKeys={purposeCodeSelected
-              ? new Set([purposeCodeSelected.id.toString()] as string[])
-              : []}
-            isLoading={!purposeCode}
-            classNames={{
-              trigger: `${"bg-content2 w-352 min-w-[352px]"}`,
-            }}
-            selectorIcon={<LuArrowDown size={"1rem"} />}
-            onSelectionChange={(keys) => handlePurposeCodeChange(keys, "subPurpose")}
-
-            isInvalid={!!getError('formData', 'subPurpose', errors)}
-            errorMessage={
-              getError('formData', 'subPurpose', errors)
-                ? t("pursose-sub-required")
-                : undefined
-            }
-          >
-            {Array.isArray(purposeCode)
-              ? purposeCode.map((code) => (
-                <SelectItem key={code.id}>{code.name}</SelectItem>
-              ))
-              : []}
-          </Select>
           <CollapsibleTriggered
             trigger={(handleOpenChange: OnOpenChanged) => (
               <Checkbox

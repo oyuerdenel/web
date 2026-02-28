@@ -102,14 +102,12 @@ export const DbsFormSchema = () =>
         });
       }
     }
-    if (data.country !== DbsCountryCode.CN) {
-      if (!data.purpose) {
-        ctx.addIssue({
-          path: ["purpose"],
-          code: z.ZodIssueCode.custom,
-          message: "invalid-purpose-code",
-        });
-      }
+    if (data.country !== DbsCountryCode.CN && !data.purpose) {
+      ctx.addIssue({
+        path: ["purpose"],
+        code: z.ZodIssueCode.custom,
+        message: "invalid-purpose-code",
+      });
     }
   });
 
