@@ -1,7 +1,7 @@
 "use client";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import { Input } from "@/components/atom";
-import { Button } from "@heroui/react"
+import { Button, cn } from "@heroui/react"
 
 import {
   Account,
@@ -43,6 +43,7 @@ import { useSwiftData } from "@/components/context/swift-data";
 import DataInput from "@/components/atom/data-input";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 import CountrySelect from "@/components/atom/country-select";
+import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 
 const initialFormData = {
   senderAccount: '',
@@ -318,7 +319,15 @@ export default function SwiftForm({
     },
     [purposeCode]
   );
-
+  const handlePurposeGroupChange = useCallback(
+    (generalPurpose?:string, subPurpose?:string) => {
+      setFormData((prev) => ({
+        ...prev,
+        generalPurpose: String(generalPurpose ?? ""),
+        subPurpose: String(subPurpose ?? ""),
+      }));
+    },[]
+  )
   const handleReset = () => {
     setFormData(initialFormData);
     setCountrySelected(undefined);
@@ -739,8 +748,29 @@ export default function SwiftForm({
               />
             </div>
           </CollapsibleTriggered>
-
           <h2 className="uppercase">{t("purpose")}</h2>
+          <PurposeSelectGroup
+            onChange={handlePurposeGroupChange}
+            placeHolderGeneral={t("choose")}
+            placeHolderSub={t("choose")}
+            errorGeneral={
+              getError('formData', 'generalPurpose', errors)
+                ? t("purpose-required")
+                : undefined
+            }
+            errorSub={
+              getError('formData', 'subPurpose', errors)
+                ? t("pursose-sub-required")
+                : undefined
+            }
+            classNameWrapper="gap-sm"
+            classNamesGeneral={{
+              trigger: cn("bg-content2 w-352 min-w-[352px]"),
+            }}
+            classNamesSub={{
+              trigger: cn("bg-content2 w-352 min-w-[352px]"),
+            }}
+          />
           <Select
             isRequired
             name="generalPurpose"
@@ -777,7 +807,7 @@ export default function SwiftForm({
               : []}
             isLoading={!purposeCode}
             classNames={{
-              trigger: "bg-content2 w-352 min-w-[352px]",
+              trigger: `${"bg-content2 w-352 min-w-[352px]"}`,
             }}
             selectorIcon={<LuArrowDown size={"1rem"} />}
             onSelectionChange={(keys) => handlePurposeCodeChange(keys, "subPurpose")}

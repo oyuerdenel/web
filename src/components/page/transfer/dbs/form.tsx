@@ -1,7 +1,7 @@
 "use client";
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
 import { AccountSelect } from "@/components/page/transfer";
-import { BogdError, ErrorCode, formatNumber } from "@/lib/utils";
+import { BogdError, Currencies, ErrorCode, formatNumber } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
 import React, { Key, useCallback, useEffect, useRef, useState } from "react";
@@ -29,7 +29,6 @@ import {
   Alert,
   Autocomplete,
   AutocompleteItem,
-  Chip,
   NumberInputProps,
   Radio,
   RadioGroup,
@@ -60,6 +59,7 @@ import { DbsCountryCode } from "@/lib/data/consts";
 import ConfirmDetail from "../../ticket/request/confirm-detail";
 import CountrySelect from "@/components/atom/country-select";
 import MoneySpan from "@/components/atom/money-span";
+import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 type RecipientType = "corporate" | "individual";
 export type DbsTransferForm = {
   fromAccount: string;
@@ -92,15 +92,6 @@ export default function DbsForm() {
   const locale = useLocale();
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
-  const currencySymbol: Record<string, string> = {
-    USD: "$",
-    GBP: "£",
-    SGD: "S$",
-    CNY: "¥",
-    EUR: "€",
-    HKD: "HK$",
-    JPY: "¥",
-  };
 
   const TRANSFER_CURRENCIES: string[] = ["USD", "MNT"] as const;
   const [currencies, setCurrencies] = useState<DbsCurrListResponse>([]);
@@ -130,6 +121,7 @@ export default function DbsForm() {
   const [nationality, setNationality] = useState(
     undefined as CountryItem | undefined
   );
+  const [purpose, setPurpose] = useState("" as string);
   const [purposeCode, setPurposeCode] = useState("" as string);
   const [description, setDescription] = useState("" as string);
 
@@ -417,7 +409,7 @@ export default function DbsForm() {
   const handleNationalityChange = (value: CountryItem) => {
     setNationality(value);
   };
-  const handlePurposeChange = (keys: SharedSelection) => {
+  const handleCnPurposeChange = (keys: SharedSelection) => {
     const selectedDetail = [...keys][0] as string;
     const found = dbsPurposeCodeResponse.find((item) =>
       item.details.includes(selectedDetail)
@@ -427,6 +419,13 @@ export default function DbsForm() {
     setPurposeDetail(selectedDetail);
     setErrors((prev) => removeError("purposeCode", found.code, prev));
   };
+  const handlePurposeChange = (generalPurpose?: string, subPurpose?: string) => {
+    setPurpose(generalPurpose || "");
+    setErrors((prev) => removeError("purpose", generalPurpose, prev));
+    setPurposeCode(subPurpose || "");
+    setErrors((prev) => removeError("purposeCode", subPurpose, prev));
+    console.log("generalPurpose:", generalPurpose, "subPurpose:", subPurpose);
+  }
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
     setErrors((prevErrors) => removeError("toType", value, prevErrors));
@@ -445,6 +444,7 @@ export default function DbsForm() {
       toType,
       recipientBankCode: recipientBankCode?.replace(/-/g, ""),
       nationality: nationality?.code2,
+      purpose,
       purposeCode,
       description,
     });
@@ -583,6 +583,10 @@ export default function DbsForm() {
     countryCode === DbsCountryCode.GB
       ? t_dbs("sort-code")
       : t_dbs("routing-number");
+  const isCn = countryCode === DbsCountryCode.CN;
+  useEffect(() => {
+    setPurposeCode("");
+  }, [isCn]);
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
@@ -631,7 +635,7 @@ export default function DbsForm() {
               isDisabled={isQuoteLoading}
               value={fromAmount}
               onValueChange={handleFromAmountChange}
-              currencySymbol={currencySymbol[fromCurrCode] || ""}
+              currencySymbol={Currencies[fromCurrCode]?.symbol || ""}
               endContent={<CurrencyDisplay currCode={fromCurrCode} />}
               isInvalid={
                 !!getError("fromAmount", errors) ||
@@ -662,7 +666,7 @@ export default function DbsForm() {
             <CurrencyAmountInput
               value={toAmount}
               onValueChange={handleToAmountChange}
-              currencySymbol={currencySymbol[toCurrCode?.CCY ?? ""] || ""}
+              currencySymbol={Currencies[toCurrCode?.CCY ?? ""]?.symbol || ""}
               isDisabled={isQuoteLoading}
               endContent={
                 <CurrencySelect
@@ -860,41 +864,61 @@ export default function DbsForm() {
         <div className="col-span-6">
           <TitleSection>{t("transfer-info")}</TitleSection>
         </div>
-        <Select
-          isRequired={countryCode === DbsCountryCode.CN}
-          className="col-span-3"
-          classNames={{ popoverContent: "" }}
-          label={t("transfer-type")}
-          selectedKeys={purposeDetail ? new Set([purposeDetail]) : new Set()}
-          onSelectionChange={handlePurposeChange}
-          isInvalid={!!getError("purposeCode", errors)}
-          errorMessage={
-            getError("purposeCode", errors)
-              ? t_dbs(getError("purposeCode", errors)?.message)
-              : undefined
-          }
-        >
-          {dbsPurposeCodeResponse.map((item) => (
-            <SelectSection
-              key={item.code}
-              title={item.name}
-              classNames={{
-                heading: "text-md font-semibold",
-                group: "ml-md",
-              }}
-            >
-              {item.details.map((detail) => (
-                <SelectItem
-                  key={detail}
-                  textValue={detail}
-                  classNames={{ title: "whitespace-normal pl-xs -indent-xs" }}
-                >
-                  {detail}
-                </SelectItem>
-              ))}
-            </SelectSection>
-          ))}
-        </Select>
+        {isCn
+          ?
+          <Select
+            isRequired
+            className="col-span-3"
+            label={t("transfer-type")}
+            selectedKeys={purposeDetail ? new Set([purposeDetail]) : new Set()}
+            onSelectionChange={handleCnPurposeChange}
+            isInvalid={!!getError("purposeCode", errors)}
+            errorMessage={
+              getError("purposeCode", errors)
+                ? t_dbs(getError("purposeCode", errors)?.message)
+                : undefined
+            }
+          >
+            {dbsPurposeCodeResponse.map((item) => (
+              <SelectSection
+                key={item.code}
+                title={item.name}
+                classNames={{
+                  heading: "text-md font-semibold",
+                  group: "ml-md",
+                }}
+              >
+                {item.details.map((detail) => (
+                  <SelectItem
+                    key={detail}
+                    textValue={detail}
+                    classNames={{ title: "whitespace-normal pl-xs -indent-xs" }}
+                  >
+                    {detail}
+                  </SelectItem>
+                ))}
+              </SelectSection>
+            ))}
+          </Select>
+          :
+          <PurposeSelectGroup
+            layout="row"
+            onChange={handlePurposeChange}
+            placeHolderGeneral={t("transfer-type")}
+            placeHolderSub={t("transfer-type")}
+            classNameWrapper="col-span-6 gap-md"
+            errorSub={
+              getError("purposeCode", errors)
+                ? t_dbs(getError("purposeCode", errors)?.message)
+                : undefined
+            }
+            errorGeneral={
+              getError("purpose", errors)
+                ? t_dbs(getError("purpose", errors)?.message)
+                : undefined
+            }
+          />
+        }
         <Input
           isRequired
           className="col-span-3"
