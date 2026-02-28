@@ -77,8 +77,8 @@ export const DbsFormBaseSchema = () =>
     address: z.string().min(1),
     toType: z.string(),
     recipientBankCode: z.string().optional(),
-    purpose: z.string().min(1, { message: "invalid-purpose" }),
-    purposeCode: z.string().min(1,{ message: "invalid-purpose-сode"}),
+    purpose: z.string().optional(),
+    purposeCode: z.string().min(1,{ message: "invalid-purpose-subcode"}),
     description: z.string().min(1),
     nationality: z.string().optional(),
   });
@@ -102,15 +102,15 @@ export const DbsFormSchema = () =>
         });
       }
     }
-    // if (data.country === DbsCountryCode.CN) {
-    //   if (!data.purposeCode) {
-    //     ctx.addIssue({
-    //       path: ["purposeCode"],
-    //       code: z.ZodIssueCode.custom,
-    //       message: "invalid-purpose-сode",
-    //     });
-    //   }
-    // }
+    if (data.country !== DbsCountryCode.CN) {
+      if (!data.purpose) {
+        ctx.addIssue({
+          path: ["purpose"],
+          code: z.ZodIssueCode.custom,
+          message: "invalid-purpose-code",
+        });
+      }
+    }
   });
 
 

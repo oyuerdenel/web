@@ -435,7 +435,7 @@ export default function DbsForm() {
       fromAccount,
       fromAmount,
       toAmount,
-      toCurrCode,
+      toCurrCode : toCurrCode?.CCY,
       country: country?.COUNTRY_ISO2,
       swift,
       toAccountNumber,
@@ -493,6 +493,7 @@ export default function DbsForm() {
           toType,
           recipientBankCode,
           nationality: nationality?.code2,
+          purpose,
           purposeCode,
           description,
         } as DbsTransferForm;

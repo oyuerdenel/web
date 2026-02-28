@@ -96,7 +96,7 @@ export default function PurposeSelectGroup({
       className={cn(
         layout === "col"
           ? "flex flex-col gap-3"
-          : "grid grid-cols-2 gap-3 row-start",
+          : "grid grid-cols-2 gap-3 items-start",
         classNameWrapper
       )}
     >

@@ -91,6 +91,7 @@ export const requestDbs = async (body: DbsTransferForm) => {
     recipientBankCode: body.recipientBankCode,
     nationality: body.nationality,
     purposeCode: body.purposeCode,
+    purpose: "",
     description: body.description,
   });
   if (!parse.success) {
