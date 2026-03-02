@@ -422,9 +422,14 @@ export default function DbsForm() {
   };
   const handlePurposeChange = (generalPurpose?: string, subPurpose?: string) => {
     setPurpose(generalPurpose || "");
-    setErrors((prev) => removeError("purpose", generalPurpose, prev));
     setPurposeCode(subPurpose || "");
-    setErrors((prev) => removeError("purposeCode", subPurpose, prev));
+
+    setErrors((prev) => {
+      let next = prev;
+      next = removeError("purpose", generalPurpose, next);
+      next = removeError("purposeCode", subPurpose, next);
+      return next;
+    });
   }
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
@@ -1031,9 +1036,16 @@ const getError = (name: string, errors: FormError[] | undefined) => {
 function removeError(
   name: keyof DbsFormData,
   value: any,
-  prevErrors: ZodError[] | undefined,
-  availableBalance?: number
-): ZodError[] | undefined {
+  prevErrors: ZodError[] | undefined
+) {
+  if (!prevErrors) return prevErrors;
+
+  const hasError = prevErrors.some(e =>
+    e.path.includes(name)
+  );
+
+  if (!hasError) return prevErrors; // error нь өөрчлөгдөөгүй бол өмнөхийг буцаана.
+
   const baseSchema = DbsFormBaseSchema();
 
   const fieldSchema = z.object({
