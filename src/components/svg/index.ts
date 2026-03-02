@@ -38,7 +38,7 @@ export function getComponentForName(name: string | undefined): IconType | null {
     case "international":
       return IoEarthOutline;
     case "dbs":
-      return LuSquareArrowOutUpRight;
+      return null; // Temporary, as DBS icon is custom and not from react-icons
     case "bulk":
       return LuClipboardList;
     case "pencil":

@@ -20,7 +20,7 @@ export default function transMenuLinks({
       : undefined,
     !isCorporate
       ? {
-          name: "international-fast",
+          name: "international-bsend",
           href: "/transfer/dbs",
           icon: "dbs",
         }

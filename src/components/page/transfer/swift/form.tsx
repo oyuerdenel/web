@@ -1,7 +1,7 @@
 "use client";
 import React, { ReactNode, useCallback, useEffect, useState } from "react";
 import { Input } from "@/components/atom";
-import { Button } from "@heroui/react"
+import { Button, cn } from "@heroui/react"
 
 import {
   Account,
@@ -43,6 +43,7 @@ import { useSwiftData } from "@/components/context/swift-data";
 import DataInput from "@/components/atom/data-input";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 import CountrySelect from "@/components/atom/country-select";
+import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 
 const initialFormData = {
   senderAccount: '',
@@ -318,7 +319,15 @@ export default function SwiftForm({
     },
     [purposeCode]
   );
-
+  const handlePurposeGroupChange = useCallback(
+    (generalPurpose?:string, subPurpose?:string) => {
+      setFormData((prev) => ({
+        ...prev,
+        generalPurpose: String(generalPurpose ?? ""),
+        subPurpose: String(subPurpose ?? ""),
+      }));
+    },[]
+  )
   const handleReset = () => {
     setFormData(initialFormData);
     setCountrySelected(undefined);
@@ -739,62 +748,29 @@ export default function SwiftForm({
               />
             </div>
           </CollapsibleTriggered>
-
           <h2 className="uppercase">{t("purpose")}</h2>
-          <Select
-            isRequired
-            name="generalPurpose"
-            aria-label={`select account`}
-            placeholder={t("choose")}
-            selectedKeys={purposeSelected
-              ? new Set([purposeSelected.id.toString()] as string[])
-              : []}
-            classNames={{
-              trigger: "bg-content2 w-352 min-w-[352px]",
-            }}
-            onSelectionChange={(keys) => handlePurposeChange(keys, "generalPurpose")}
-            isLoading={loadingSwiftData}
-            isInvalid={!!getError('formData', 'generalPurpose', errors)}
-            errorMessage={
+          <PurposeSelectGroup
+            onChange={handlePurposeGroupChange}
+            placeHolderGeneral={t("choose")}
+            placeHolderSub={t("choose")}
+            errorGeneral={
               getError('formData', 'generalPurpose', errors)
                 ? t("purpose-required")
                 : undefined
             }
-          >
-            {Array.isArray(purposes) ? purposes.map((item) => (
-              <SelectItem key={String(item.id)}>
-                {item.name}
-              </SelectItem>
-            )) : []}
-          </Select>
-          <Select
-            isRequired
-            name="subPurpose"
-            placeholder={t("choose")}
-            aria-label={`select account`}
-            selectedKeys={purposeCodeSelected
-              ? new Set([purposeCodeSelected.id.toString()] as string[])
-              : []}
-            isLoading={!purposeCode}
-            classNames={{
-              trigger: "bg-content2 w-352 min-w-[352px]",
-            }}
-            selectorIcon={<LuArrowDown size={"1rem"} />}
-            onSelectionChange={(keys) => handlePurposeCodeChange(keys, "subPurpose")}
-
-            isInvalid={!!getError('formData', 'subPurpose', errors)}
-            errorMessage={
+            errorSub={
               getError('formData', 'subPurpose', errors)
                 ? t("pursose-sub-required")
                 : undefined
             }
-          >
-            {Array.isArray(purposeCode)
-              ? purposeCode.map((code) => (
-                <SelectItem key={code.id}>{code.name}</SelectItem>
-              ))
-              : []}
-          </Select>
+            classNameWrapper="gap-sm"
+            classNamesGeneral={{
+              trigger: cn("bg-content2 w-352 min-w-[352px]"),
+            }}
+            classNamesSub={{
+              trigger: cn("bg-content2 w-352 min-w-[352px]"),
+            }}
+          />
           <CollapsibleTriggered
             trigger={(handleOpenChange: OnOpenChanged) => (
               <Checkbox
