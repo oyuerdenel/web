@@ -1,3 +1,10 @@
+/**
+  * @TODO
+  * PurposCode-ийг сонгуулахын тулд Purpose Front-д заавал сонгох шаардлагатай. Back-д Purpose шаардлагагүй учир түр validation-ийг өнгөрөөсөн.
+  *
+  * Засах:
+  * -Validation-ийг салгах шаардлагтай.
+*/
 "use server";
 import { authOptions } from "@/app/auth.config";
 import { DbsTransferForm } from "@/components/page/transfer/dbs/form";
@@ -91,7 +98,7 @@ export const requestDbs = async (body: DbsTransferForm) => {
     recipientBankCode: body.recipientBankCode,
     nationality: body.nationality,
     purposeCode: body.purposeCode,
-    purpose: "",
+    purpose: "pass",
     description: body.description,
   });
   if (!parse.success) {
