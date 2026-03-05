@@ -77,8 +77,8 @@ export const DbsFormBaseSchema = () =>
     address: z.string().min(1),
     toType: z.string(),
     recipientBankCode: z.string().optional(),
-    purpose: z.string().optional(),
-    purposeCode: z.string().min(1,{ message: "invalid-purpose-subcode"}),
+    purpose: z.string().min(1,{ message: "purpose-required"}),
+    purposeCode: z.string().min(1,{ message: "purpose-sub-required"}),
     description: z.string().min(1),
     nationality: z.string().optional(),
   });
@@ -101,13 +101,6 @@ export const DbsFormSchema = () =>
           message: "invalid-routing-number",
         });
       }
-    }
-    if (data.country !== DbsCountryCode.CN && !data.purpose) {
-      ctx.addIssue({
-        path: ["purpose"],
-        code: z.ZodIssueCode.custom,
-        message: "invalid-purpose-code",
-      });
     }
   });
 

@@ -12,10 +12,11 @@ import {
   DbsCountryResponse,
   DbsCurr,
   DbsCurrListResponse,
-  DbsPurposeCodeResponse,
   DbsQuoteResponse,
   DbsStatement,
   DbsStatementResponse,
+  PurposeItem,
+  PurposeItemCode,
 } from "@/lib/data/types";
 import { z } from "zod";
 import {
@@ -24,7 +25,6 @@ import {
   DbsFormSchema,
 } from "@/types/transfer";
 import TitleSection from "@/components/atom/title-section";
-import Select from "@/components/atom/select";
 import {
   Alert,
   Autocomplete,
@@ -32,8 +32,6 @@ import {
   NumberInputProps,
   Radio,
   RadioGroup,
-  SelectItem,
-  SelectSection,
   SharedSelection,
   Spinner,
   Tab
@@ -45,7 +43,6 @@ import {
   fetchDbsCurrList,
   fetchStatement,
   requestDbs,
-  requestDbsPurpose,
   requestDbsQuote,
   verifyConfirmation,
 } from "@/actions/transfer/dbs";
@@ -124,15 +121,14 @@ export default function DbsForm() {
   );
   const [purpose, setPurpose] = useState("" as string);
   const [purposeCode, setPurposeCode] = useState("" as string);
+  const [purposeName, setPurposeName] = useState("" as string);
+  const [purposeCodeName, setPurposeCodeName] = useState("" as string);
+
   const [description, setDescription] = useState("" as string);
 
   const [dbsCountryResponse, setDbsCountryResponse] =
     useState<DbsCountryResponse>([]);
-  const [dbsPurposeCodeResponse, setDbsPurposeCodeResponse] =
-    useState<DbsPurposeCodeResponse>([]);
   const [lastChanged, setLastChanged] = useState("" as string);
-
-  const [purposeDetail, setPurposeDetail] = useState("" as string);
   //loading states
   const [isQuoteLoading, setIsQuoteLoading] = useState(false);
   const [isCurrencyListLoading, setIsCurrencyListLoading] = useState(false);
@@ -235,10 +231,6 @@ export default function DbsForm() {
     fetchDbsCurrList().then((rsp) => {
       var response = processResponse(rsp) as DbsCurrListResponse;
       setCurrencies(response);
-    });
-    requestDbsPurpose().then((rsp) => {
-      const response = processResponse(rsp) as DbsPurposeCodeResponse;
-      setDbsPurposeCodeResponse(response);
     });
     fetchStatement().then((rsp) => {
       const response = processResponse(rsp) as DbsStatementResponse;
@@ -410,24 +402,15 @@ export default function DbsForm() {
   const handleNationalityChange = (value: CountryItem) => {
     setNationality(value);
   };
-  const handleCnPurposeChange = (keys: SharedSelection) => {
-    const selectedDetail = [...keys][0] as string;
-    const found = dbsPurposeCodeResponse.find((item) =>
-      item.details.includes(selectedDetail)
-    );
-    if (!found) return;
-    setPurposeCode(found.code);
-    setPurposeDetail(selectedDetail);
-    setErrors((prev) => removeError("purposeCode", found.code, prev));
-  };
-  const handlePurposeChange = (generalPurpose?: string, subPurpose?: string) => {
-    setPurpose(generalPurpose || "");
-    setPurposeCode(subPurpose || "");
-
+  const handlePurposeChange = (generalPurpose?: PurposeItem, subPurpose?: PurposeItemCode) => {
+    setPurpose(String(generalPurpose?.id) || "");
+    setPurposeName(generalPurpose?.name || "");
+    setPurposeCode(String(subPurpose?.id) || "");
+    setPurposeCodeName(subPurpose?.name || "");
     setErrors((prev) => {
       let next = prev;
-      next = removeError("purpose", generalPurpose, next);
-      next = removeError("purposeCode", subPurpose, next);
+      next = removeError("purpose", String(generalPurpose?.id), next);
+      next = removeError("purposeCode", subPurpose?.id, next);
       return next;
     });
   }
@@ -591,10 +574,6 @@ export default function DbsForm() {
     countryCode === DbsCountryCode.GB
       ? t_dbs("sort-code")
       : t_dbs("routing-number");
-  const isCn = countryCode === DbsCountryCode.CN;
-  useEffect(() => {
-    setPurposeCode("");
-  }, [isCn]);
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
@@ -876,64 +855,24 @@ export default function DbsForm() {
         <div className="col-span-6">
           <TitleSection>{t("transfer-info")}</TitleSection>
         </div>
-        {isCn
-          ?
-          <Select
-            isRequired
-            className="col-span-3"
-            label={t("transfer-type")}
-            selectedKeys={purposeDetail ? new Set([purposeDetail]) : new Set()}
-            onSelectionChange={handleCnPurposeChange}
-            isInvalid={!!getError("purposeCode", errors)}
-            errorMessage={
-              getError("purposeCode", errors)
-                ? t_dbs(getError("purposeCode", errors)?.message)
-                : undefined
-            }
-          >
-            {dbsPurposeCodeResponse.map((item) => (
-              <SelectSection
-                key={item.code}
-                title={item.name}
-                classNames={{
-                  heading: "text-md font-semibold",
-                  group: "ml-md",
-                }}
-              >
-                {item.details.map((detail) => (
-                  <SelectItem
-                    key={detail}
-                    textValue={detail}
-                    classNames={{ title: "whitespace-normal pl-xs -indent-xs" }}
-                  >
-                    {detail}
-                  </SelectItem>
-                ))}
-              </SelectSection>
-            ))}
-          </Select>
-          :
-          <PurposeSelectGroup
-            layout="row"
-            onChange={handlePurposeChange}
-            placeHolderGeneral={t("transfer-type")}
-            placeHolderSub={t("transfer-type")}
-            classNameWrapper="col-span-6 gap-md"
-            errorSub={
-              getError("purposeCode", errors)
-                ? t_dbs(getError("purposeCode", errors)?.message)
-                : undefined
-            }
-            errorGeneral={
-              getError("purpose", errors)
-                ? t_dbs(getError("purpose", errors)?.message)
-                : undefined
-            }
-          />
-        }
+        <PurposeSelectGroup
+          layout="row"
+          onChange={handlePurposeChange}
+          classNameWrapper="col-span-6 gap-md"
+          errorSub={
+            getError("purposeCode", errors)
+              ? t(getError("purposeCode", errors)?.message)
+              : undefined
+          }
+          errorGeneral={
+            getError("purpose", errors)
+              ? t(getError("purpose", errors)?.message)
+              : undefined
+          }
+        />
         <Input
           isRequired
-          className="col-span-3"
+          className="col-span-6"
           name="description"
           label={t("description")}
           placeholder=" "
@@ -990,7 +929,8 @@ export default function DbsForm() {
             //optional
             toBankCode={{ label: bankCodeLabel, value: recipientBankCode }}
             toNationality={nationality?.name}
-            toPurpose={purposeDetail}
+            toPurpose={purposeName}
+            toPurposeCode={purposeCodeName}
           />
           {errorFormResponse && (
             <Alert

@@ -278,53 +278,12 @@ export default function SwiftForm({
     },
     [fees]
   );
-  const handlePurposeChange = useCallback(
-    (keys: Selection, name: keyof SwiftFormData["formData"]) => {
-      if (keys instanceof Set) {
-        const values = Array.from(keys.values()) as string[];
-        if (values.length > 0) {
-          const foundPurpose = purposes?.find((a) => String(a.id) === values[0]);
-          if (!foundPurpose) return;
-          setPurposeSelected(foundPurpose);
-
-          setFormData((prev) => ({
-            ...prev,
-            generalPurpose: String(foundPurpose.id),
-          }));
-          setErrors((prevErrors) =>
-            removeError(name, foundPurpose.name, prevErrors)
-          );
-        }
-      }
-    },
-    [purposes]
-  );
-  const handlePurposeCodeChange = useCallback(
-    (keys: Selection, name: keyof SwiftFormData["formData"]) => {
-      if (keys instanceof Set) {
-        const values = Array.from(keys.values()) as string[];
-        if (values.length > 0) {
-          const foundPurposeCode = purposeCode.find((a) => String(a.id) === values[0]);
-          if (!foundPurposeCode) return;
-          setPurposeCodeSelected(foundPurposeCode);
-          setFormData((prev) => ({
-            ...prev,
-            subPurpose: String(foundPurposeCode.id),
-          }));
-          setErrors((prevErrors) =>
-            removeError(name, foundPurposeCode.name, prevErrors)
-          );
-        }
-      }
-    },
-    [purposeCode]
-  );
   const handlePurposeGroupChange = useCallback(
-    (generalPurpose?:string, subPurpose?:string) => {
+    (generalPurpose?:PurposeItem, subPurpose?:PurposeItemCode) => {
       setFormData((prev) => ({
         ...prev,
-        generalPurpose: String(generalPurpose ?? ""),
-        subPurpose: String(subPurpose ?? ""),
+        generalPurpose: String(generalPurpose?.id ?? ""),
+        subPurpose: String(subPurpose?.id ?? ""),
       }));
     },[]
   )
@@ -751,8 +710,6 @@ export default function SwiftForm({
           <h2 className="uppercase">{t("purpose")}</h2>
           <PurposeSelectGroup
             onChange={handlePurposeGroupChange}
-            placeHolderGeneral={t("choose")}
-            placeHolderSub={t("choose")}
             errorGeneral={
               getError('formData', 'generalPurpose', errors)
                 ? t("purpose-required")
@@ -760,7 +717,7 @@ export default function SwiftForm({
             }
             errorSub={
               getError('formData', 'subPurpose', errors)
-                ? t("pursose-sub-required")
+                ? t("purpose-sub-required")
                 : undefined
             }
             classNameWrapper="gap-sm"

@@ -575,12 +575,6 @@ export type DbsCountry = {
 export type DbsCcyRequest = {
   CCY: string;
 };
-export type DbsPurposeCodeResponse = DbsPurposeCode[];
-export type DbsPurposeCode = {
-  code: string;
-  name: string;
-  details: string[];
-};
 export type DbsRequest = {
   acntCode: string;
   remitAmt: string;

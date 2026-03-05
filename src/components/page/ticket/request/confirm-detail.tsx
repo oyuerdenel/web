@@ -39,6 +39,7 @@ export default function ConfirmDetail({
     toBankCode,
     toNationality,
     toPurpose,
+    toPurposeCode
 }:{
     toRate?:number;
     fromRate?:number;
@@ -62,6 +63,7 @@ export default function ConfirmDetail({
     };
     toNationality?: string;
     toPurpose?: string;
+    toPurposeCode?:string;
 }){
     const t = useTranslations("transfer");
     const t_dbs = useTranslations("transfer.dbs");
@@ -164,8 +166,13 @@ export default function ConfirmDetail({
             header: t("transfer-info"),
             items: [
             {
-                label: t("transfer-type"),
+                label: t("general-purpose"),
                 value: toPurpose,
+                col: 2,
+            },
+            {
+                label: t("sub-purpose"),
+                value: toPurposeCode,
                 col: 2,
             },
             {
@@ -192,7 +199,7 @@ export default function ConfirmDetail({
                     (item, iIdx) =>
                     item.value && (
                         <div key={iIdx} className={`col-span-${item.col} ${iIdx}`}>
-                            <Panel className="flex-1 !py-xs" contentClassName="w-full">
+                            <Panel className="flex-1 h-full !py-xs !items-start" contentClassName="w-full">
                                 <Subtitle>{item.label}</Subtitle>
                                 <Title>{item.value}</Title>
                             </Panel>

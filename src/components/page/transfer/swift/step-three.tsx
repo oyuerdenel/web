@@ -265,7 +265,7 @@ function StepThree({ prevStep, nextStep }: {
                 isInvalid={!!getError('formData', 'subPurpose', errors)}
                 errorMessage={
                     getError('formData', 'subPurpose', errors)
-                        ? t("pursose-sub-required")
+                        ? t("purpose-sub-required")
                         : undefined
                 }
             >

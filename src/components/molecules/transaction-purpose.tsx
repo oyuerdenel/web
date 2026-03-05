@@ -22,23 +22,19 @@ type PurposeItemCode = {
 };
 
 type Props = {
-  onChange?: (generalPurpose?: string, subPurpose?: string) => void;
+  onChange?: (generalPurpose?: PurposeItem, subPurpose?: PurposeItemCode) => void;
   classNamesGeneral?: SelectProps["classNames"];
   classNamesSub?: SelectProps["classNames"];
   classNameWrapper?: string;
   layout?: "row" | "col";
   errorGeneral?: string;
   errorSub?: string;
-  placeHolderGeneral?: string;
-  placeHolderSub?: string;
 };
 
 export default function PurposeSelectGroup({
   onChange,
   errorGeneral,
   errorSub,
-  placeHolderGeneral,
-  placeHolderSub,
   classNamesGeneral,
   classNamesSub,
   classNameWrapper,
@@ -63,7 +59,7 @@ export default function PurposeSelectGroup({
 
       setPurposeSelected(found);
       setPurposeCodeSelected(undefined);
-      onChange?.(String(found.id), undefined);
+      onChange?.((found), undefined);
     },
     [purposes, onChange]
   );
@@ -76,7 +72,7 @@ export default function PurposeSelectGroup({
       if (!found) return;
 
       setPurposeCodeSelected(found);
-      onChange?.(String(purposeSelected?.id), String(found.id));
+      onChange?.(purposeSelected, found);
     },
     [purposeCodes, purposeSelected, onChange]
   );
@@ -112,7 +108,7 @@ export default function PurposeSelectGroup({
         isRequired
         name="generalPurpose"
         aria-label="select general purpose"
-        placeholder={placeHolderGeneral || t("choose")}
+        label={t("general-purpose")}
         selectedKeys={
           purposeSelected
             ? new Set([String(purposeSelected.id)])
@@ -122,7 +118,10 @@ export default function PurposeSelectGroup({
         isLoading={loadingSwiftData}
         isInvalid={!!errorGeneral}
         errorMessage={errorGeneral}
-        classNames={classNamesGeneral}
+        classNames={{
+          ...classNamesGeneral,
+          trigger: cn(classNamesGeneral?.trigger, "px-md"),
+        }}
       >
         {purposes?.map((item) => (
           <SelectItem key={String(item.id)}>
@@ -134,7 +133,7 @@ export default function PurposeSelectGroup({
         size="md"
         isRequired
         name="subPurpose"
-        placeholder={placeHolderSub || t("choose")}
+        label={t("sub-purpose")}
         aria-label="select sub purpose"
         selectedKeys={
           purposeCodeSelected
@@ -146,7 +145,10 @@ export default function PurposeSelectGroup({
         selectorIcon={<LuArrowDown size="1rem" />}
         isInvalid={!!errorSub}
         errorMessage={errorSub}
-        classNames={classNamesSub}
+        classNames={{
+          ...classNamesSub,
+          trigger: cn(classNamesSub?.trigger, "px-md"),
+        }}
       >
         {purposeCodes.map((item) => (
           <SelectItem key={item.uniqueKey}>
