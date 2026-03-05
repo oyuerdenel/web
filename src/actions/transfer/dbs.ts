@@ -16,7 +16,6 @@ import {
   DbsCountryRequest,
   DbsCountryResponse,
   DbsCurrListResponse,
-  DbsPurposeCodeResponse,
   DbsQuoteRequest,
   DbsQuoteResponse,
   DbsRequest,
@@ -60,23 +59,6 @@ export const requestDbsCountry = async (body: DbsCountryRequest) => {
       APIS.DBS_COUNTRY,
       body
     )) as ApiResponse<DbsCountryResponse>;
-    return dataResponse(resp.data);
-  } catch (e) {
-    return errorResponse(e);
-  }
-};
-
-export const requestDbsPurpose = async () => {
-  let locale = cookies().get("NEXT_LOCALE")?.value;
-  if (locale == "en") {
-    locale = "ENG";
-  } else {
-    locale = "MGL";
-  }
-  try {
-    const resp = (await callApi(APIS.DBS_PURPOSE, {
-      lang: locale,
-    })) as ApiResponse<DbsPurposeCodeResponse>;
     return dataResponse(resp.data);
   } catch (e) {
     return errorResponse(e);
