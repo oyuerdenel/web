@@ -80,7 +80,7 @@ export default function RecoverPassword() {
     }, []);
     return (
         <>
-            <div className="p-6 border-1 border-content3 mr-xl flex flex-col gap-2 max-w-[40rem]">
+            <div className="p-6 border-1 border-content3 mr-xl flex flex-col items-start gap-2 max-w-[40rem]">
                 <Input
                     isRequired
                     name="loginPassword"

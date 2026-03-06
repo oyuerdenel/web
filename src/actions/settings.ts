@@ -125,7 +125,7 @@ export const userinfoVerify = async (
     })) as ApiResponse<UserInfoCodeVerificationResponse>;
     if (response.success) {
       const dataRes = dataResponse(response.data) as BogdResponse<UserInfoCodeVerificationResponse>;
-      return { ...dataRes, message: response.message }
+      return { ...dataRes, message: response.message, resp_success: response.success}
     } else {
       return errorResponse(
         new BogdError(ErrorCode.ApiSpecificError, null, response.message)
@@ -135,3 +135,89 @@ export const userinfoVerify = async (
     return errorResponse(e);
   }
 };
+
+export const verificationSendCode = async (
+  v_type: string,
+  v_method: string,
+  v_value: string,
+) => {
+  try {
+    const response = (await callApi(APIS.VERIFICATION_SENDCODE, {
+      v_type,
+      v_method,
+      v_value
+    })) as ApiResponse<any>;
+    if (response.success) {
+      const dataRes = dataResponse(response.data) as BogdResponse<any>;
+      return { ...dataRes, message: response.message, resp_success: response.success }
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+export const verificationVerify = async (
+  v_id: string,
+  v_code: string
+) => {
+  try {
+    const response = (await callApi(APIS.VERIFICATION_VERIFY, {
+      v_id,
+      v_code
+    })) as ApiResponse<any>;
+    if (response.success) {
+      const dataRes = dataResponse(response.data) as BogdResponse<any>;
+      return { ...dataRes, message: response.message }
+     
+    
+    } else {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+      );
+    }
+  } catch (e) {
+    return errorResponse(e);
+  }
+};
+
+
+export const settingsMethod = async (
+  method: string,
+  old_pwd: string,
+  new_pwd: string
+): Promise<{
+  success: boolean;
+  data?: any;
+  message?: string;
+  error?: any;
+}> => {
+  try {
+    const response = (await callApi(APIS.SETTINGS_METHOD, {
+      method,
+      old_pwd,
+      new_pwd
+    })) as ApiResponse<any>;
+    if (response.success) {
+      const dataRes = dataResponse(response.data) as BogdResponse<any>;
+      
+      return {
+        success: true,
+        data: dataRes.data,
+        message: response.message
+      };
+    } 
+    return {
+      success: false,
+      message: response.message
+    };
+  } catch (e) {
+   return {
+      success: false,
+      error: e
+    };
+  }
+};
+

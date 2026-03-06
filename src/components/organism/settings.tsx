@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Profile from "../page/settings/profile";
-import TransactionChangePassword from "../page/settings/transaction-change-password";
 import ChangePassword from "../page/settings/change-password";
 import RecoverPassword from "../page/settings/recover-transaction-password";
 import classNames from "classnames";
 import { IoMdArrowDropright } from "react-icons/io";
 import { useTranslations } from "next-intl";
 import TwoFaAuth from "@/components/page/settings/two-fa/two-fa";
-import { getServerSession } from "next-auth";
 import { getSession } from "next-auth/react";
 import { ROLES } from "@/global";
 import { isCorporateSession } from "@/lib/utils/server";
 import { QRProvider } from "../context/two-fa-qr";
+import TransferChangePassword from "../page/settings/transfer-change-password";
 
 export default function Settings() {
     const [selectedTab, setSelectedTab] = useState("profile");
@@ -28,7 +27,7 @@ export default function Settings() {
             case "password":
                 return <ChangePassword />;
             case "transactionPassword":
-                return <TransactionChangePassword />;
+                return <TransferChangePassword />;
             case "recoverPassword":
                 return <RecoverPassword />;
             case "autoOn":
@@ -59,7 +58,7 @@ export default function Settings() {
     return (
         <>
             <div className="flex">
-                <div className=" w-[13rem]  border-1 border-content3 self-start h-auto rounded-sm">
+                <div className=" w-[13rem] border-1 border-content3 self-start h-auto rounded-sm">
                     <ul>
                         {tabs.map((tab) => (
                             <div key={tab.id} className="relative">
@@ -89,7 +88,6 @@ export default function Settings() {
                     {renderComponent()}
                 </div>
             </div >
-
         </>
     );
 }

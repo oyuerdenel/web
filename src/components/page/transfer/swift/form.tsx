@@ -27,7 +27,7 @@ import { getSession } from 'next-auth/react'
 import { fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
 import { BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
-import { LuArrowDown } from "react-icons/lu";
+import { LuArrowDown, LuChevronDown } from "react-icons/lu";
 import SubtitledData from "@/components/atom/subtitle-data";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
@@ -97,7 +97,7 @@ export default function SwiftForm({
   const [selectedAccCurrCode, setselectedAccCurrCode] = useState("");
   const [currCode, setCurrCode] = useState("");
   const [moneyFormat, setMoneyFormat] = useState<number>(0);
-
+  const TRANSFER_CURRENCIES: string[] = ["USD", "MNT"] as const;
 
   const [isOpen, setIsOpen] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
@@ -108,6 +108,7 @@ export default function SwiftForm({
 
   const { countries, load: loadCountries, loading: loadingCountries } = useCountries();
   const { purposes, fees, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
+  const [isQuoteLoading, setIsQuoteLoading] = useState(false);
 
   useEffect(() => {
     loadCountries();
@@ -197,8 +198,6 @@ export default function SwiftForm({
       removeError(name as keyof SwiftFormData["formData"], Number(value), prevErrors)
     );
   };
-
-
   const handleIntermediaryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prevData => ({
@@ -247,7 +246,7 @@ export default function SwiftForm({
 
   }, []);
 
-  const handleCountryChange = (val:CountryItem) => {
+  const handleCountryChange = (val: CountryItem) => {
     setCountrySelected(val);
     setFormData((prev) => ({
       ...prev,
@@ -363,7 +362,7 @@ export default function SwiftForm({
       <div className="w-[38rem]">
         <div className="flex flex-col gap-sm">
           <h2 className="uppercase">{t("outgoing-account")}</h2>
-          <div className="flex flex-row gap-sm">
+          {/* <div className="flex flex-row gap-sm">
             <AccountSelect
               isRequired
               aria-label={t("account")}
@@ -392,6 +391,43 @@ export default function SwiftForm({
                 label: "text-end w-full pr-sm"
               }}
             />
+          </div> */}
+          <div className="grid grid-cols-6 gap-4">
+            <div className="col-span-3">
+              <AccountSelect
+                showCurr={true}
+                classNames={{ trigger: "min-h-[3rem]" }}
+                isRequired
+                aria-label="fromAccount"
+                name="fromAccount"
+                onSelectionChange={(keys) => handleAccountChange(keys, "senderAccount")}
+                selectedKeys={
+                  selectedAcct ? new Set([selectedAcct.account_no]) : []
+                }
+                useFilter={true}
+                selectedCurr={TRANSFER_CURRENCIES}
+                selectorIcon={<LuChevronDown size={"1rem"} />}
+                isInvalid={!!getError("formData", 'sendersAddress', errors)}
+                errorMessage={
+                  getError("formData", 'sendersAddress', errors)
+                    ? t("please-enter-account-no")
+                    : undefined
+                }
+              />
+            </div>
+            <div className="col-span-3">
+              <Input
+                isDisabled
+                label={t("available-balance")}
+                value={
+                  formatNumber(selectedAcct?.avail_balance ?? 0) +
+                  ` ${selectedAcct?.currency ?? ""}`
+                }
+                classNames={{
+                  base: "h-full col-span-2",
+                }}
+              />
+            </div>
           </div>
           <Separator className="my-xs" />
           <h2 className="uppercase">{t("senders-information")}</h2>
@@ -449,6 +485,25 @@ export default function SwiftForm({
                 base: "flex-none w-32",
               }}
             />
+
+            {/* <div className="flex-1">
+              <CurrencyAmountInput
+                isDisabled={isQuoteLoading}
+                value={undefined}
+                onValueChange={handleFromAmountChange}
+                currencySymbol={currencySymbol[formData.fromCurrCode] || ""}
+                endContent={<CurrencyDisplay currCode={formData.fromCurrCode} />}
+                isInvalid={
+                  !!getError("formData", 'transferAmount', errors) ||
+                  !!getError("formData",'transferAmount', errors)
+                }
+                errorMessage={
+                  getError("formData", 'transferAmount', errors)
+                    ? t("greater-than-0-amount")
+                    : t("please-enter-account-no")
+                }
+              />
+            </div> */}
           </div>
           <Input
             isRequired
