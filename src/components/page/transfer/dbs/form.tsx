@@ -892,9 +892,9 @@ export default function DbsForm() {
         {!!country?.CUT_OFF_TIME && (
           <div className="col-span-6">
             <Alert
-              color="warning"
+              color="danger"
               description={`${country?.CUT_OFF_TIME} ${t_dbs("cut-off-time")}`}
-              title={t("note").toUpperCase()}
+              title={t("warning").toUpperCase()}
             />
           </div>
         )}
