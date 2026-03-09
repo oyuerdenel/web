@@ -574,6 +574,10 @@ export default function DbsForm() {
     countryCode === DbsCountryCode.GB
       ? t_dbs("sort-code")
       : t_dbs("routing-number");
+  const bankCodeErrorLabel =
+    countryCode === DbsCountryCode.GB
+      ? "invalid-sort-code"
+      : "invalid-routing-number";
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
@@ -819,7 +823,7 @@ export default function DbsForm() {
             isInvalid={!!getError("recipientBankCode", errors)}
             errorMessage={
               getError("recipientBankCode", errors)
-                ? t_dbs(getError("recipientBankCode", errors)?.message)
+                ? t_dbs(bankCodeErrorLabel)
                 : undefined
             }
           />

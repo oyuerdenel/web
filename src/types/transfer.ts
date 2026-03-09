@@ -88,8 +88,7 @@ export const DbsFormSchema = () =>
       if (!data.recipientBankCode || !/^\d{6}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
           path: ["recipientBankCode"],
-          code: z.ZodIssueCode.custom,
-          message: "invalid-sort-code",
+          code: z.ZodIssueCode.custom
         });
       }
     }
@@ -97,8 +96,7 @@ export const DbsFormSchema = () =>
       if (!data.recipientBankCode || !/^\d{9}$/.test(data.recipientBankCode)) {
         ctx.addIssue({
           path: ["recipientBankCode"],
-          code: z.ZodIssueCode.custom,
-          message: "invalid-routing-number",
+          code: z.ZodIssueCode.custom
         });
       }
     }
