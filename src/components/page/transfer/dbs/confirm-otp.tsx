@@ -5,11 +5,13 @@ import { useTranslations } from "next-intl";
 import {
   Alert,
   Button,
+  Checkbox,
   Modal,
   ModalBody,
   ModalContent,
   ModalFooter,
   ModalHeader,
+  ScrollShadow,
   Spinner,
 } from "@heroui/react";
 import { Children, ReactNode, useCallback, useEffect, useState } from "react";
@@ -59,6 +61,8 @@ export default function ConfirmOtpModal({
   const [otpMessage, setOtpMessage] = useState("");
   const [otpHasError, setOtpHasError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isAgreed, setIsAgreed] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
 
   const OTP_DURATION = 60;
 
@@ -70,6 +74,7 @@ export default function ConfirmOtpModal({
     setLoading(true);
     setOtp("");
     setVId("");
+    console.log("sendCode");
     requestConfirmation()
       .then((rsp) => {
         return Promise.resolve(processResponse(rsp));
@@ -101,15 +106,22 @@ export default function ConfirmOtpModal({
     setVId("");
     setLoading(false);
     setErrorMessage("");
+    setIsAgreed(false);
+    setOtpSent(false);
   }, []);
-
   useEffect(() => {
-    if (isOpen) {
-      sendCode();
-    } else {
+    if (!isOpen) {
       reset();
     }
-  }, [isOpen, reset, sendCode]);
+  }, [isOpen, reset]);
+
+  useEffect(() => {
+    if (isOpen&&isAgreed&&!otpSent) {
+      sendCode();
+      setOtpSent(true)
+    }
+  }, [isOpen, sendCode, isAgreed,setOtpSent,otpSent]);
+
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60)
       .toString()
@@ -149,51 +161,66 @@ export default function ConfirmOtpModal({
     }
     onSubmit(otp, v_id);
   }, [otp, v_id, onSubmit, t_dbs]);
-
+  const agreementMessages = t_dbs.raw("agreement-message");
   return (
     <Modal
       isOpen={isOpen}
       onClose={handleModalClose}
       backdrop="blur"
-      size="2xl"
+      size="5xl"
       {...props}
     >
       <ModalContent className="bg-background">
         <ModalHeader>{header}</ModalHeader>
         <ModalBody>
           {detailContent}
-          <Separator className="my-xs col-span-6" />
           {!requestError && (
-            <Section>
-              <SectionHeader>{t("confirm")}</SectionHeader>
-              <div className="w-full flex justify-center">
-                {loading && <Spinner />}
-                {!loading && !!otpMessage && otpMessage}
-              </div>
-              <div className="flex flex-row gap-md w-full mt-md justify-center">
-                <TwoFactAuth
-                  value={otp}
-                  onChange={(val) => setOtp(val.replace(/\D/g, ""))}
-                  classNames="!gap-sm"
-                  hasError={otpHasError}
-                />
-                <input type="hidden" name="code" value={otp} />
-                <input type="hidden" name="v_id" value={v_id} />
-              </div>
-              <div className="w-full flex justify-center items-center gap-sm">
-                <span className="text-sm">{t_dbs("didnt-receive-otp")}</span>
-                <Button
-                  onPress={sendCode}
-                  isDisabled={!canResend || loading}
-                  variant="light"
-                  className="px-0 font-semibold text-primary-500"
-                >
-                  {!canResend
-                    ? `${t_dbs("resend_short")} ( ${formatTime(timeLeft)} )`
-                    : `${t_dbs("resend")}`}
-                </Button>
-              </div>
-            </Section>
+            <>
+              <Separator className="my-xs col-span-6" />
+                <div className="flex flex-col">
+                  <Checkbox isSelected={isAgreed} onValueChange={setIsAgreed} >
+                    <span>{t_dbs("agree-to-terms")}</span>
+                  </Checkbox>
+                  <ScrollShadow className="h-[100px] ml-lg mt-sm">
+                    <ul className="list-disc pl-5 text-ssm">
+                      {agreementMessages.map((msg: string, index: number) => (
+                        <li key={index}>{msg}</li>
+                      ))}
+                    </ul>
+                  </ScrollShadow>
+                </div>
+              <Separator className="my-xs col-span-6" />
+              <Section className={!isAgreed ? "opacity-50 pointer-events-none" : ""}>
+                <SectionHeader>{t("confirm")}</SectionHeader>
+                <div className={`w-full flex justify-center`}>
+                  {loading && <Spinner />}
+                  {!loading && !!otpMessage && otpMessage}
+                </div>
+                <div className="flex flex-row gap-md w-full mt-md justify-center">
+                  <TwoFactAuth
+                    value={otp}
+                    onChange={(val) => setOtp(val.replace(/\D/g, ""))}
+                    classNames="!gap-sm"
+                    hasError={otpHasError}
+                  />
+                  <input type="hidden" name="code" value={otp} />
+                  <input type="hidden" name="v_id" value={v_id} />
+                </div>
+                <div className="w-full flex justify-center items-center gap-sm">
+                  <span className="text-sm">{t_dbs("didnt-receive-otp")}</span>
+                  <Button
+                    onPress={sendCode}
+                    isDisabled={!canResend || loading}
+                    variant="light"
+                    className="px-0 font-semibold text-primary-500"
+                  >
+                    {!canResend
+                      ? `${t_dbs("resend_short")} ( ${formatTime(timeLeft)} )`
+                      : `${t_dbs("resend")}`}
+                  </Button>
+                </div>
+              </Section>
+            </>
           )}
           {errorMessage ? (
             <span className="text-warning">{errorMessage}</span>
@@ -212,7 +239,7 @@ export default function ConfirmOtpModal({
           </Button>
           {!requestError && (
             <SubmitButton
-              isDisabled={loading || sending || (!v_id && !otp)}
+              isDisabled={loading || sending || (!v_id && !otp) || !isAgreed}
               onPress={handleSubmit}
               color="primary"
               endContent={<HiOutlineArrowRight className="text-[1.5em]" />}

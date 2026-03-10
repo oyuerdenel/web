@@ -556,6 +556,8 @@ export type DbsQuoteRequest = {
 export type DbsQuoteResponse = {
   Currency: string;
   txnAmount: number;
+  limitAmount: number;
+  limitCurCode: string;
 };
 export type DbsCountryRequest = {
   CCY: string;

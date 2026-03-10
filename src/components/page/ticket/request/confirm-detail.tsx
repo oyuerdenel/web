@@ -81,10 +81,6 @@ export default function ConfirmDetail({
                     value: `${availBalance} ${fromCurr}`,
                     col:2
                 },
-            ]
-        },
-        {
-            items: [
                 {
                     label: t("ticket.transfer-amount"),
                     value: <div className="w-full flex flex-row justify-between items-center">
@@ -166,14 +162,9 @@ export default function ConfirmDetail({
             header: t("transfer-info"),
             items: [
             {
-                label: t("general-purpose"),
-                value: toPurpose,
-                col: 2,
-            },
-            {
                 label: t("sub-purpose"),
                 value: toPurposeCode,
-                col: 2,
+                col: 4,
             },
             {
                 label: t("description"),
@@ -190,11 +181,11 @@ export default function ConfirmDetail({
         ];
 
     return(
-        <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1 w-full max-w-[700px]">
+        <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1 w-full">
             {sections.map((section, sIdx) => (
             <Section key={sIdx}>
                 <SectionHeader>{section.header}</SectionHeader>
-                <div className="grid grid-cols-4 gap-sm">
+                <div className="grid grid-cols-8 gap-sm">
                 {section.items.map(
                     (item, iIdx) =>
                     item.value && (

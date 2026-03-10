@@ -34,7 +34,8 @@ import {
   RadioGroup,
   SharedSelection,
   Spinner,
-  Tab
+  Tab,
+  Tooltip
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import { LuArrowRight, LuChevronDown, LuNotebookTabs, LuRefreshCcw } from "react-icons/lu";
@@ -58,7 +59,12 @@ import CountrySelect from "@/components/atom/country-select";
 import MoneySpan from "@/components/atom/money-span";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 import { cn } from "@/lib/tailwindUtils";
+import { InfoIcon } from "lucide-react";
 type RecipientType = "corporate" | "individual";
+type Limit = {
+  amount:number,
+  curr:string
+}
 export type DbsTransferForm = {
   fromAccount: string;
   fromAmount: number;
@@ -103,6 +109,7 @@ export default function DbsForm() {
   const [fromAmount, setFromAmount] = useState<number>(0);
 
   const [availBalance, setAvailBalance] = useState(0);
+  const [limit, setLimit] = useState<Limit|null>(null)
 
   //receiver variables
   const [toCurrCode, setToCurrCode] = useState<DbsCurr | null>(null);
@@ -210,12 +217,20 @@ export default function DbsForm() {
         }
         if (direction === "send") {
           setToAmount(response.txnAmount);
+          setLimit({
+            amount:response.limitAmount,
+            curr:response.limitCurCode
+          })
           setErrors((prevErrors) =>
             removeError("toAmount", response.txnAmount, prevErrors)
           );
         }
         if (direction === "receive") {
           setFromAmount(response.txnAmount);
+          setLimit({
+            amount:response.limitAmount,
+            curr:response.limitCurCode
+          })
           setErrors((prev) =>
             removeError("fromAmount", response.txnAmount, prev)
           );
@@ -566,6 +581,7 @@ export default function DbsForm() {
     setErrors(undefined);
     setErrorFormResponse("");
     setRequestError(false);
+    setLimit(null)
   };
   const countryCode = country?.COUNTRY_ISO2;
   const requiresBankRoutingCode =
@@ -693,21 +709,30 @@ export default function DbsForm() {
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-6 mx-xs text-warning-600 my-xs">
-        {/* {toCurrCode && (
-          <div className="flex gap-sm items-center col-span-6 justify-end">
-            <span className="text-xs">Өдрийн лимит</span>
-            <MoneySpan className="text-xs" currency={"MNT"}>{100000}</MoneySpan>
-          </div>
-        )} */}
-        {toCurrCode && (
-          <div className="flex gap-sm items-center col-span-6 justify-end">
-            <span className="text-sm">{t("fee")}</span>
-            <MoneySpan className="text-sm" currency={toCurrCode.COMMISSION_CURRENCY}>
-              {toCurrCode.COMMISSION}
-            </MoneySpan>
-          </div>
-        )}
+      <div className="col-span-6 flex items-end justify-center gap-4 mb-sm">
+        <div className="flex-1 text-sm">
+          {!!fromAmount&& t_dbs("exchange-rate-warning")}
+        </div>
+        <div className="w-[1.5rem]">
+        </div>
+        <div className="flex-1 w-full flex-col text-warning-600 justify-items-end mr-sm">
+          {!!toCurrCode && (
+            <div className="flex items-center gap-sm text-sm ml-sm">
+              <span>
+                {t("fee")}
+              </span>
+              <span>
+                {toCurrCode.COMMISSION} {toCurrCode.COMMISSION_CURRENCY}
+              </span>
+            </div>
+          )}
+          {!!limit && (
+            <div className="flex items-center  gap-sm text-sm ml-sm">
+              <span>{t_dbs("limit")}</span>
+              <span>1 - <MoneySpan currency={limit?.curr}>{limit?.amount}</MoneySpan></span>
+            </div>
+          )}
+        </div>
       </div>
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
         <div className="col-span-6">
@@ -796,6 +821,11 @@ export default function DbsForm() {
             getError("toAccountName", errors)
               ? t_dbs("account-name-invalid")
               : undefined
+          }
+          endContent={
+            <Tooltip content="Only letters, numbers, spaces and / - ? : ( ) . , ' + are allowed">
+              <InfoIcon size={16} />
+            </Tooltip>
           }
         />
         <Input
