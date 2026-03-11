@@ -146,7 +146,7 @@ export default function PurposeSelectGroup({
       >
         {purposes?.map((item) => (
           <SelectItem key={String(item.id)}>
-            {item.name}
+            {sentenceCase(item.name)}
           </SelectItem>
         ))}
       </Select>
@@ -174,10 +174,14 @@ export default function PurposeSelectGroup({
       >
         {purposeCodes.map((item) => (
           <SelectItem key={item.uniqueKey} classNames={{title: "whitespace-normal pl-sm -indent-sm"}}>
-            {item.name}
+            {sentenceCase(item.name)}
           </SelectItem>
         ))}
       </Select>
     </div>
   );
 }
+const sentenceCase = (text: string) => {
+  const lower = text.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+};
