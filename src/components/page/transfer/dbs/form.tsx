@@ -39,7 +39,7 @@ import {
   Tooltip
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight, LuChevronDown, LuNotebookTabs, LuRefreshCcw } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown, LuCircleHelp, LuNotebookTabs, LuRefreshCcw } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
@@ -803,9 +803,8 @@ export default function DbsForm() {
           onValueChange={handleSwiftChange}
           value={swift}
           isInvalid={!!getError("swift", errors)}
-          errorMessage={
-            getError("swift", errors) ? t_dbs("swift-invalid") : undefined
-          }
+          errorMessage={getError("swift", errors) ? t_dbs("swift-invalid") : undefined}
+          endContent={<TooltipIcon text={t_dbs("swift-invalid")}/>}
         />
         <Input
           isRequired
@@ -821,6 +820,7 @@ export default function DbsForm() {
               ? t_dbs("account-number-invalid")
               : undefined
           }
+          endContent={<TooltipIcon text={t_dbs("account-number-invalid")}/>}
         />
         <Input
           isRequired
@@ -836,11 +836,7 @@ export default function DbsForm() {
               ? t_dbs("account-name-invalid")
               : undefined
           }
-          endContent={
-            <Tooltip content="Only letters, numbers, spaces and / - ? : ( ) . , ' + are allowed">
-              <InfoIcon size={16} />
-            </Tooltip>
-          }
+          endContent={<TooltipIcon text={t_dbs("account-name-invalid")}/>}
         />
         <Input
           isRequired
@@ -854,6 +850,7 @@ export default function DbsForm() {
           errorMessage={
             getError("address", errors) ? t_dbs("invalid-address") : undefined
           }
+          endContent={<TooltipIcon text={t_dbs("invalid-address")}/>}
         />
         {requiresBankRoutingCode && (
           <Input
@@ -938,6 +935,7 @@ export default function DbsForm() {
               ? t_dbs("description-invalid")
               : undefined
           }
+          endContent={<TooltipIcon text={t_dbs("description-invalid")}/>}
         />
         {!!country?.CUT_OFF_TIME && (
           <div className="col-span-6">
@@ -1116,3 +1114,14 @@ export const currencySelectClassNames = {
   ],
   value: "text-sm font-medium text-default-600",
 };
+export const TooltipIcon = ({
+  text
+}:{
+  text:string
+}) => {
+  return(
+    <Tooltip content={text} classNames={{content:"max-w-[220px]"}}>
+      <InfoIcon size={14} className="text-content6 outline-none"/>
+    </Tooltip>
+  )
+}
