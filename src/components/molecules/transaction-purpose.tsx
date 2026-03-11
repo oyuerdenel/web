@@ -136,7 +136,6 @@ export default function PurposeSelectGroup({
             : new Set()
         }
         onSelectionChange={handlePurposeChange}
-        // isLoading={loadingSwiftData}
         isInvalid={!!errorGeneral}
         errorMessage={errorGeneral}
         classNames={{
@@ -174,7 +173,7 @@ export default function PurposeSelectGroup({
         isDisabled={!purposeSelected}
       >
         {purposeCodes.map((item) => (
-          <SelectItem key={item.uniqueKey}>
+          <SelectItem key={item.uniqueKey} classNames={{title: "whitespace-normal pl-sm -indent-sm"}}>
             {item.name}
           </SelectItem>
         ))}

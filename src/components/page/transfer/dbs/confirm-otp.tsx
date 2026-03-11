@@ -74,7 +74,6 @@ export default function ConfirmOtpModal({
     setLoading(true);
     setOtp("");
     setVId("");
-    console.log("sendCode");
     requestConfirmation()
       .then((rsp) => {
         return Promise.resolve(processResponse(rsp));
