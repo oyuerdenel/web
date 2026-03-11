@@ -12,6 +12,7 @@ import {
   DbsCountryResponse,
   DbsCurr,
   DbsCurrListResponse,
+  DbsPurposeResponse,
   DbsQuoteResponse,
   DbsStatement,
   DbsStatementResponse,
@@ -42,6 +43,7 @@ import { LuArrowRight, LuChevronDown, LuNotebookTabs, LuRefreshCcw } from "react
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
+  fetchPurpose,
   fetchStatement,
   requestDbs,
   requestDbsQuote,
@@ -93,7 +95,6 @@ type QuoteError =
   | { field: "to"; message: string }
   | null;
 export default function DbsForm() {
-  const locale = useLocale();
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
 
@@ -126,6 +127,7 @@ export default function DbsForm() {
   const [nationality, setNationality] = useState(
     undefined as CountryItem | undefined
   );
+  const [purposes, setPurposes] = useState<DbsPurposeResponse>([]);
   const [purpose, setPurpose] = useState("" as string);
   const [purposeCode, setPurposeCode] = useState("" as string);
   const [purposeName, setPurposeName] = useState("" as string);
@@ -141,7 +143,7 @@ export default function DbsForm() {
   const [isCurrencyListLoading, setIsCurrencyListLoading] = useState(false);
 
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
-
+  const [loading, setLoading] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
   const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
@@ -150,7 +152,7 @@ export default function DbsForm() {
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
 
   const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([])
-
+  const locale = useLocale();
   const prevCode = useRef<string | null>(null);
   const calculate = ({
     direction,
@@ -243,14 +245,25 @@ export default function DbsForm() {
   };
 
   useEffect(() => {
-    fetchDbsCurrList().then((rsp) => {
-      var response = processResponse(rsp) as DbsCurrListResponse;
-      setCurrencies(response);
-    });
-    fetchStatement().then((rsp) => {
-      const response = processResponse(rsp) as DbsStatementResponse;
-      setDbsStatement(response);
-    });
+    setLoading(true);
+
+    Promise.all([
+      fetchDbsCurrList(),
+      fetchStatement(),
+      fetchPurpose()
+    ])
+      .then(([currRsp, statementRsp, purposeRsp]) => {
+        const curr = processResponse(currRsp) as DbsCurrListResponse;
+        const statement = processResponse(statementRsp) as DbsStatementResponse;
+        const purpose = processResponse(purposeRsp) as DbsPurposeResponse;
+
+        setCurrencies(curr);
+        setDbsStatement(statement);
+        setPurposes(purpose);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
   useEffect(() => {
     if (!toCurrCode) return;
@@ -680,6 +693,7 @@ export default function DbsForm() {
               endContent={
                 <CurrencySelect
                   aria-label="To currency"
+                  isLoading={loading}
                   currencies={currencies.map((c: any) => ({ code: c.CCY }))}
                   onSelectionChange={handleRecipientCurrencyChange}
                   classNames={currencySelectClassNames}
@@ -890,6 +904,12 @@ export default function DbsForm() {
           <TitleSection>{t("transfer-info")}</TitleSection>
         </div>
         <PurposeSelectGroup
+          loading={loading}
+          purposes={purposes.map((item,index)=>({
+            id:index,
+            name: locale === "en" ? item.parentName2 : item.parentName,
+            details: locale === "en" ? item.details2 : item.details
+          }))}
           layout="row"
           onChange={handlePurposeChange}
           classNameWrapper="col-span-6 gap-md"

@@ -13,6 +13,7 @@ import { cn } from "@/lib/tailwindUtils";
 type PurposeItem = {
   id: number;
   name: string;
+  details?:Record<string, string>
 };
 
 type PurposeItemCode = {
@@ -22,6 +23,11 @@ type PurposeItemCode = {
 };
 
 type Props = {
+  purposes: {
+    id: number;
+    name: string;
+    details?: Record<string, string>;
+  }[];
   onChange?: (generalPurpose?: PurposeItem, subPurpose?: PurposeItemCode) => void;
   classNamesGeneral?: SelectProps["classNames"];
   classNamesSub?: SelectProps["classNames"];
@@ -29,25 +35,24 @@ type Props = {
   layout?: "row" | "col";
   errorGeneral?: string;
   errorSub?: string;
+  loading: boolean
 };
 
 export default function PurposeSelectGroup({
+  purposes,
   onChange,
   errorGeneral,
   errorSub,
   classNamesGeneral,
   classNamesSub,
   classNameWrapper,
-  layout = "col"
+  layout = "col",
+  loading
 }: Props) {
-  const { purposes, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
   const [purposeSelected, setPurposeSelected] = useState<PurposeItem | undefined>();
   const [purposeCodes, setPurposeCodes] = useState<PurposeItemCode[]>([]);
   const [purposeCodeSelected, setPurposeCodeSelected] = useState<PurposeItemCode | undefined>();
   const t = useTranslations("transfer");
-  useEffect(() => {
-    loadSwiftData();
-  }, [loadSwiftData]);
   const handlePurposeChange = useCallback(
     (keys: Selection) => {
       if (!(keys instanceof Set)) return;
@@ -78,21 +83,37 @@ export default function PurposeSelectGroup({
   );
 
   useEffect(() => {
-    if (!purposeSelected){
+    if (!purposeSelected) {
       setPurposeCodes([]);
-      return
+      return;
+    }
+
+    if (purposeSelected.details) {
+      const list = Object.entries(purposeSelected.details).map(
+        ([code, name]) => ({
+          id: Number(code),
+          name,
+          uniqueKey: code
+        })
+      );
+
+      setPurposeCodes(list);
+      return;
     }
 
     fetchPurposeCode(purposeSelected.id).then((resp: any) => {
       const data = processResponse(resp);
+
       const list = (data.purpose_list || []).map(
-        (item: { id: number; name: string }, index: number) => ({
+        (item: { id: number; name: string }) => ({
           ...item,
-          uniqueKey: `${index}`,
+          uniqueKey: String(item.id),
         })
       );
+
       setPurposeCodes(list);
     });
+
   }, [purposeSelected]);
 
   return (
@@ -115,13 +136,14 @@ export default function PurposeSelectGroup({
             : new Set()
         }
         onSelectionChange={handlePurposeChange}
-        isLoading={loadingSwiftData}
+        // isLoading={loadingSwiftData}
         isInvalid={!!errorGeneral}
         errorMessage={errorGeneral}
         classNames={{
           ...classNamesGeneral,
           trigger: cn(classNamesGeneral?.trigger, "px-md"),
         }}
+        isLoading={loading}
       >
         {purposes?.map((item) => (
           <SelectItem key={String(item.id)}>
@@ -149,6 +171,7 @@ export default function PurposeSelectGroup({
           ...classNamesSub,
           trigger: cn(classNamesSub?.trigger, "px-md"),
         }}
+        isDisabled={!purposeSelected}
       >
         {purposeCodes.map((item) => (
           <SelectItem key={item.uniqueKey}>

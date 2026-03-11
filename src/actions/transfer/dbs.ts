@@ -16,6 +16,7 @@ import {
   DbsCountryRequest,
   DbsCountryResponse,
   DbsCurrListResponse,
+  DbsPurposeResponse,
   DbsQuoteRequest,
   DbsQuoteResponse,
   DbsRequest,
@@ -155,6 +156,15 @@ export const verifyConfirmation = async (v_code: string, v_id: string) => {
 export const fetchStatement = async () => {
   try {
     const resp = (await callApi(APIS.DBS_STATEMENT)) as ApiResponse<DbsStatementResponse>;
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e)
+  }
+}
+
+export const fetchPurpose = async () => {
+  try {
+    const resp = (await callApi(APIS.DBS_PURPOSE)) as ApiResponse<DbsPurposeResponse>;
     return dataResponse(resp.data);
   } catch (e) {
     return errorResponse(e)

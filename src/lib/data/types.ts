@@ -689,3 +689,10 @@ export type DbsStatement = {
   STATUS: string;
   DESCRIPTION: string;
 };
+export type DbsPurposeResponse = DbsPurpose[]
+export type DbsPurpose = {
+  parentName: string;
+  details: Record<string, string>;
+  parentName2: string;
+  details2: Record<string, string>;
+}
