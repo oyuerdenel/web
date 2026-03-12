@@ -545,7 +545,7 @@ export type DbsCurrListResponse = DbsCurr[];
 export type DbsCurr = {
   CCY: string;
   COMMISSION: number;
-  COMMISSION_CURRENCY: string
+  COMMISSION_CURRENCY: string;
 };
 export type DbsQuoteRequest = {
   sendCurCode: string;
@@ -678,7 +678,7 @@ export type SendCodeResponse = {
   access_token: string;
   v_id: string;
 };
-export type DbsStatementResponse = DbsStatement[]
+export type DbsStatementResponse = DbsStatement[];
 export type DbsStatement = {
   CREATED_AT: string;
   REMIT_AMT: number;
@@ -689,10 +689,10 @@ export type DbsStatement = {
   STATUS: string;
   DESCRIPTION: string;
 };
-export type DbsPurposeResponse = DbsPurpose[]
+export type DbsPurposeResponse = DbsPurpose[];
 export type DbsPurpose = {
   parentName: string;
   details: Record<string, string>;
   parentName2: string;
   details2: Record<string, string>;
-}
+};

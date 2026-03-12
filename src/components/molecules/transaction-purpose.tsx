@@ -7,13 +7,12 @@ import { LuArrowDown } from "react-icons/lu";
 import { fetchPurposeCode } from "@/actions/transfer/swift";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
-import { useSwiftData } from "../context/swift-data";
 import { cn } from "@/lib/tailwindUtils";
 
 type PurposeItem = {
   id: number;
   name: string;
-  details?:Record<string, string>
+  details?: Record<string, string>;
 };
 
 type PurposeItemCode = {
@@ -28,14 +27,17 @@ type Props = {
     name: string;
     details?: Record<string, string>;
   }[];
-  onChange?: (generalPurpose?: PurposeItem, subPurpose?: PurposeItemCode) => void;
+  onChange?: (
+    generalPurpose?: PurposeItem,
+    subPurpose?: PurposeItemCode,
+  ) => void;
   classNamesGeneral?: SelectProps["classNames"];
   classNamesSub?: SelectProps["classNames"];
   classNameWrapper?: string;
   layout?: "row" | "col";
   errorGeneral?: string;
   errorSub?: string;
-  loading: boolean
+  loading: boolean;
 };
 
 export default function PurposeSelectGroup({
@@ -47,11 +49,15 @@ export default function PurposeSelectGroup({
   classNamesSub,
   classNameWrapper,
   layout = "col",
-  loading
+  loading,
 }: Props) {
-  const [purposeSelected, setPurposeSelected] = useState<PurposeItem | undefined>();
+  const [purposeSelected, setPurposeSelected] = useState<
+    PurposeItem | undefined
+  >();
   const [purposeCodes, setPurposeCodes] = useState<PurposeItemCode[]>([]);
-  const [purposeCodeSelected, setPurposeCodeSelected] = useState<PurposeItemCode | undefined>();
+  const [purposeCodeSelected, setPurposeCodeSelected] = useState<
+    PurposeItemCode | undefined
+  >();
   const t = useTranslations("transfer");
   const handlePurposeChange = useCallback(
     (keys: Selection) => {
@@ -64,9 +70,9 @@ export default function PurposeSelectGroup({
 
       setPurposeSelected(found);
       setPurposeCodeSelected(undefined);
-      onChange?.((found), undefined);
+      onChange?.(found, undefined);
     },
-    [purposes, onChange]
+    [purposes, onChange],
   );
   const handlePurposeCodeChange = useCallback(
     (keys: Selection) => {
@@ -79,7 +85,7 @@ export default function PurposeSelectGroup({
       setPurposeCodeSelected(found);
       onChange?.(purposeSelected, found);
     },
-    [purposeCodes, purposeSelected, onChange]
+    [purposeCodes, purposeSelected, onChange],
   );
 
   useEffect(() => {
@@ -93,8 +99,8 @@ export default function PurposeSelectGroup({
         ([code, name]) => ({
           id: Number(code),
           name,
-          uniqueKey: code
-        })
+          uniqueKey: code,
+        }),
       );
 
       setPurposeCodes(list);
@@ -108,12 +114,11 @@ export default function PurposeSelectGroup({
         (item: { id: number; name: string }) => ({
           ...item,
           uniqueKey: String(item.id),
-        })
+        }),
       );
 
       setPurposeCodes(list);
     });
-
   }, [purposeSelected]);
 
   return (
@@ -122,7 +127,7 @@ export default function PurposeSelectGroup({
         layout === "col"
           ? "flex flex-col gap-3"
           : "grid grid-cols-2 gap-3 items-start",
-        classNameWrapper
+        classNameWrapper,
       )}
     >
       <Select
@@ -131,9 +136,7 @@ export default function PurposeSelectGroup({
         aria-label="select general purpose"
         label={t("general-purpose")}
         selectedKeys={
-          purposeSelected
-            ? new Set([String(purposeSelected.id)])
-            : new Set()
+          purposeSelected ? new Set([String(purposeSelected.id)]) : new Set()
         }
         onSelectionChange={handlePurposeChange}
         isInvalid={!!errorGeneral}
@@ -173,7 +176,10 @@ export default function PurposeSelectGroup({
         isDisabled={!purposeSelected}
       >
         {purposeCodes.map((item) => (
-          <SelectItem key={item.uniqueKey} classNames={{title: "whitespace-normal pl-sm -indent-sm"}}>
+          <SelectItem
+            key={item.uniqueKey}
+            classNames={{ title: "whitespace-normal pl-sm -indent-sm" }}
+          >
             {sentenceCase(item.name)}
           </SelectItem>
         ))}

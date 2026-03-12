@@ -1,10 +1,10 @@
 /**
-  * @TODO
-  * PurposCode-ийг сонгуулахын тулд Purpose Front-д заавал сонгох шаардлагатай. Back-д Purpose шаардлагагүй учир түр validation-ийг өнгөрөөсөн.
-  *
-  * Засах:
-  * -Validation-ийг салгах шаардлагтай.
-*/
+ * @TODO
+ * PurposCode-ийг сонгуулахын тулд Purpose Front-д заавал сонгох шаардлагатай. Back-д Purpose шаардлагагүй учир түр validation-ийг өнгөрөөсөн.
+ *
+ * Засах:
+ * -Validation-ийг салгах шаардлагтай.
+ */
 "use server";
 import { authOptions } from "@/app/auth.config";
 import { DbsTransferForm } from "@/components/page/transfer/dbs/form";
@@ -34,7 +34,7 @@ import { cookies } from "next/headers";
 export const fetchDbsCurrList = async () => {
   try {
     const resp = (await callApi(
-      APIS.DBS_CURRENCYS
+      APIS.DBS_CURRENCYS,
     )) as ApiResponse<DbsCurrListResponse>;
     return dataResponse(resp.data) as BogdResponse<DbsCurrListResponse>;
   } catch (e) {
@@ -46,7 +46,7 @@ export const requestDbsQuote = async (body: DbsQuoteRequest) => {
   try {
     const resp = (await callApi(
       APIS.DBS_QUOTE,
-      body
+      body,
     )) as ApiResponse<DbsQuoteResponse>;
     return dataResponse(resp.data);
   } catch (e) {
@@ -58,7 +58,7 @@ export const requestDbsCountry = async (body: DbsCountryRequest) => {
   try {
     const resp = (await callApi(
       APIS.DBS_COUNTRY,
-      body
+      body,
     )) as ApiResponse<DbsCountryResponse>;
     return dataResponse(resp.data);
   } catch (e) {
@@ -86,7 +86,7 @@ export const requestDbs = async (body: DbsTransferForm) => {
   });
   if (!parse.success) {
     return errorResponse(
-      new BogdError(ErrorCode.ValidationError, parse.error.errors)
+      new BogdError(ErrorCode.ValidationError, parse.error.errors),
     );
   }
   const req_body: DbsRequest = {
@@ -116,7 +116,7 @@ export const requestDbs = async (body: DbsTransferForm) => {
   try {
     const resp = (await callApi(
       APIS.DBS,
-      req_body
+      req_body,
     )) as ApiResponse<DbsResponse>;
     return dataResponse(resp);
   } catch (e) {
@@ -155,18 +155,22 @@ export const verifyConfirmation = async (v_code: string, v_id: string) => {
 
 export const fetchStatement = async () => {
   try {
-    const resp = (await callApi(APIS.DBS_STATEMENT)) as ApiResponse<DbsStatementResponse>;
+    const resp = (await callApi(
+      APIS.DBS_STATEMENT,
+    )) as ApiResponse<DbsStatementResponse>;
     return dataResponse(resp.data);
   } catch (e) {
-    return errorResponse(e)
+    return errorResponse(e);
   }
-}
+};
 
 export const fetchPurpose = async () => {
   try {
-    const resp = (await callApi(APIS.DBS_PURPOSE)) as ApiResponse<DbsPurposeResponse>;
+    const resp = (await callApi(
+      APIS.DBS_PURPOSE,
+    )) as ApiResponse<DbsPurposeResponse>;
     return dataResponse(resp.data);
   } catch (e) {
-    return errorResponse(e)
+    return errorResponse(e);
   }
-}
+};

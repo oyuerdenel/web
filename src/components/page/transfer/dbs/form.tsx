@@ -36,10 +36,16 @@ import {
   SharedSelection,
   Spinner,
   Tab,
-  Tooltip
+  Tooltip,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight, LuChevronDown, LuCircleHelp, LuNotebookTabs, LuRefreshCcw } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuChevronDown,
+  LuCircleHelp,
+  LuNotebookTabs,
+  LuRefreshCcw,
+} from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
@@ -64,9 +70,9 @@ import { cn } from "@/lib/tailwindUtils";
 import { InfoIcon } from "lucide-react";
 type RecipientType = "corporate" | "individual";
 type Limit = {
-  amount:number,
-  curr:string
-}
+  amount: number;
+  curr: string;
+};
 export type DbsTransferForm = {
   fromAccount: string;
   fromAmount: number;
@@ -103,14 +109,14 @@ export default function DbsForm() {
 
   //sender variables
   const [selectedAcct, setSelectedAcct] = useState(
-    undefined as Account | undefined
+    undefined as Account | undefined,
   );
   const [fromAccount, setFromAccount] = useState("" as string);
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
   const [fromAmount, setFromAmount] = useState<number>(0);
 
   const [availBalance, setAvailBalance] = useState(0);
-  const [limit, setLimit] = useState<Limit|null>(null)
+  const [limit, setLimit] = useState<Limit | null>(null);
 
   //receiver variables
   const [toCurrCode, setToCurrCode] = useState<DbsCurr | null>(null);
@@ -125,7 +131,7 @@ export default function DbsForm() {
   const [recipientBankCode, setRecipientBankCode] = useState("" as string);
   const [toType, setToType] = useState<RecipientType>("individual");
   const [nationality, setNationality] = useState(
-    undefined as CountryItem | undefined
+    undefined as CountryItem | undefined,
   );
   const [purposes, setPurposes] = useState<DbsPurposeResponse>([]);
   const [purpose, setPurpose] = useState("" as string);
@@ -151,7 +157,7 @@ export default function DbsForm() {
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
 
-  const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([])
+  const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([]);
   const locale = useLocale();
   const prevCode = useRef<string | null>(null);
   const calculate = ({
@@ -220,21 +226,21 @@ export default function DbsForm() {
         if (direction === "send") {
           setToAmount(response.txnAmount);
           setLimit({
-            amount:response.limitAmount,
-            curr:response.limitCurCode
-          })
+            amount: response.limitAmount,
+            curr: response.limitCurCode,
+          });
           setErrors((prevErrors) =>
-            removeError("toAmount", response.txnAmount, prevErrors)
+            removeError("toAmount", response.txnAmount, prevErrors),
           );
         }
         if (direction === "receive") {
           setFromAmount(response.txnAmount);
           setLimit({
-            amount:response.limitAmount,
-            curr:response.limitCurCode
-          })
+            amount: response.limitAmount,
+            curr: response.limitCurCode,
+          });
           setErrors((prev) =>
-            removeError("fromAmount", response.txnAmount, prev)
+            removeError("fromAmount", response.txnAmount, prev),
           );
         }
       })
@@ -247,11 +253,7 @@ export default function DbsForm() {
   useEffect(() => {
     setLoading(true);
 
-    Promise.all([
-      fetchDbsCurrList(),
-      fetchStatement(),
-      fetchPurpose()
-    ])
+    Promise.all([fetchDbsCurrList(), fetchStatement(), fetchPurpose()])
       .then(([currRsp, statementRsp, purposeRsp]) => {
         const curr = processResponse(currRsp) as DbsCurrListResponse;
         const statement = processResponse(statementRsp) as DbsStatementResponse;
@@ -286,13 +288,13 @@ export default function DbsForm() {
     if (dbsCountryResponse?.length === 1) {
       setCountry(dbsCountryResponse[0]);
       setErrors((prev) =>
-        removeError("country", dbsCountryResponse[0].COUNTRY_ISO2, prev)
+        removeError("country", dbsCountryResponse[0].COUNTRY_ISO2, prev),
       );
     }
   }, [dbsCountryResponse]);
   useEffect(() => {
     setErrors((prev) =>
-      (prev ?? []).filter((e) => e.path[0] !== "toBankRoutingCode")
+      (prev ?? []).filter((e) => e.path[0] !== "toBankRoutingCode"),
     );
   }, [toCurrCode, country?.COUNTRY_ISO2]);
   const handleSelectionAccount = (accts: any) => {
@@ -323,7 +325,7 @@ export default function DbsForm() {
 
       setFromAmount(safeValue ?? 0);
       setErrors((prevErrors) =>
-        removeError("fromAmount", safeValue, prevErrors)
+        removeError("fromAmount", safeValue, prevErrors),
       );
       setLastChanged("send");
       calculate({
@@ -334,7 +336,7 @@ export default function DbsForm() {
         toCurrency: toCurrCode?.CCY ?? "",
       });
     },
-    50
+    50,
   );
   const handleToAmountChange = useDebouncedCallback(
     (value: number | undefined) => {
@@ -352,17 +354,17 @@ export default function DbsForm() {
         toCurrency: toCurrCode?.CCY ?? "",
       });
     },
-    50
+    50,
   );
   const handleRecipientCurrencyChange = (value: SharedSelection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
       const selectedCurr = currencies.find(
-        (item) => item.CCY === temp_currency
+        (item) => item.CCY === temp_currency,
       );
       setToCurrCode(selectedCurr ?? null);
       setErrors((prevErrors) =>
-        removeError("toCurrCode", temp_currency, prevErrors)
+        removeError("toCurrCode", temp_currency, prevErrors),
       );
       calculate({
         direction: lastChanged,
@@ -377,11 +379,11 @@ export default function DbsForm() {
     if (!key) return;
     if (key) {
       const countryObj = dbsCountryResponse.find(
-        (item) => item.COUNTRY_ISO2 === key
+        (item) => item.COUNTRY_ISO2 === key,
       );
       setCountry(countryObj);
       setErrors((prevErrors) =>
-        removeError("country", countryObj?.COUNTRY_ISO2, prevErrors)
+        removeError("country", countryObj?.COUNTRY_ISO2, prevErrors),
       );
     }
   };
@@ -393,14 +395,14 @@ export default function DbsForm() {
   const handleToAccountNumberChange = (value: string) => {
     const sanitized = value.replace(/[^a-zA-Z0-9]/g, ""); //AN(34)
     setErrors((prevErrors) =>
-      removeError("toAccountNumber", sanitized, prevErrors)
+      removeError("toAccountNumber", sanitized, prevErrors),
     );
     setToAccountNumber(sanitized);
   };
   const handleToAccountNameChange = (value: string) => {
     const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(35)
     setErrors((prevErrors) =>
-      removeError("toAccountName", sanitized, prevErrors)
+      removeError("toAccountName", sanitized, prevErrors),
     );
     setToAccountName(sanitized);
   };
@@ -416,21 +418,24 @@ export default function DbsForm() {
       sanitized = value.replace(/\D/g, "");
     }
     setErrors((prevErrors) =>
-      removeError("recipientBankCode", sanitized, prevErrors)
+      removeError("recipientBankCode", sanitized, prevErrors),
     );
     setRecipientBankCode(sanitized);
   };
   const handleDescriptionChange = (value: string) => {
     const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(105)
     setErrors((prevErrors) =>
-      removeError("description", sanitized, prevErrors)
+      removeError("description", sanitized, prevErrors),
     );
     setDescription(sanitized);
   };
   const handleNationalityChange = (value: CountryItem) => {
     setNationality(value);
   };
-  const handlePurposeChange = (generalPurpose?: PurposeItem, subPurpose?: PurposeItemCode) => {
+  const handlePurposeChange = (
+    generalPurpose?: PurposeItem,
+    subPurpose?: PurposeItemCode,
+  ) => {
     setPurpose(String(generalPurpose?.id) || "");
     setPurposeName(generalPurpose?.name || "");
     setPurposeCode(String(subPurpose?.id) || "");
@@ -441,7 +446,7 @@ export default function DbsForm() {
       next = removeError("purposeCode", subPurpose?.id, next);
       return next;
     });
-  }
+  };
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
     setErrors((prevErrors) => removeError("toType", value, prevErrors));
@@ -451,7 +456,7 @@ export default function DbsForm() {
       fromAccount,
       fromAmount,
       toAmount,
-      toCurrCode : toCurrCode?.CCY,
+      toCurrCode: toCurrCode?.CCY,
       country: country?.COUNTRY_ISO2,
       swift,
       toAccountNumber,
@@ -562,7 +567,7 @@ export default function DbsForm() {
       purpose,
       purposeCode,
       t,
-    ]
+    ],
   );
   const handleConfirmModalClose = () => {
     setErrorFormResponse("");
@@ -594,7 +599,7 @@ export default function DbsForm() {
     setErrors(undefined);
     setErrorFormResponse("");
     setRequestError(false);
-    setLimit(null)
+    setLimit(null);
   };
   const countryCode = country?.COUNTRY_ISO2;
   const requiresBankRoutingCode =
@@ -668,9 +673,7 @@ export default function DbsForm() {
               }
               description={
                 <div
-                  className={cn(
-                    "text-xs text-default-500 min-h-[16px] block",
-                  )}
+                  className={cn("text-xs text-default-500 min-h-[16px] block")}
                 >
                   {quoteError?.field === "from" && quoteError.message}
                 </div>
@@ -712,9 +715,7 @@ export default function DbsForm() {
               }
               description={
                 <div
-                  className={cn(
-                    "text-xs text-default-500 min-h-[16px] block",
-                  )}
+                  className={cn("text-xs text-default-500 min-h-[16px] block")}
                 >
                   {quoteError?.field === "to" && quoteError.message}
                 </div>
@@ -725,16 +726,13 @@ export default function DbsForm() {
       </div>
       <div className="col-span-6 flex items-end justify-center gap-4 mb-sm">
         <div className="flex-1 text-sm">
-          {!!fromAmount&& t_dbs("exchange-rate-warning")}
+          {!!fromAmount && t_dbs("exchange-rate-warning")}
         </div>
-        <div className="w-[1.5rem]">
-        </div>
+        <div className="w-[1.5rem]"></div>
         <div className="flex-1 w-full flex-col text-warning-600 justify-items-end mr-sm">
           {!!toCurrCode && (
             <div className="flex items-center gap-sm text-sm ml-sm">
-              <span>
-                {t("fee")}
-              </span>
+              <span>{t("fee")}</span>
               <span>
                 {toCurrCode.COMMISSION} {toCurrCode.COMMISSION_CURRENCY}
               </span>
@@ -743,14 +741,17 @@ export default function DbsForm() {
           {!!limit && (
             <div className="flex items-center  gap-sm text-sm ml-sm">
               <span>{t_dbs("limit")}</span>
-              <span>1 - <MoneySpan currency={limit?.curr}>{limit?.amount}</MoneySpan></span>
+              <span>
+                1 -{" "}
+                <MoneySpan currency={limit?.curr}>{limit?.amount}</MoneySpan>
+              </span>
             </div>
           )}
         </div>
       </div>
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
         <div className="col-span-6">
-          <Separator/>
+          <Separator />
         </div>
         <div className="col-span-6">
           <TitleSection>{t("receiver")}</TitleSection>
@@ -775,24 +776,21 @@ export default function DbsForm() {
           }
           inputProps={{
             classNames: {
-              inputWrapper: "px-md"
+              inputWrapper: "px-md",
             },
           }}
         >
           {Array.isArray(dbsCountryResponse)
             ? dbsCountryResponse.map((item) => {
-              const label = locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2;
-              return (
-                <AutocompleteItem
-                  key={item.COUNTRY_ISO2}
-                  textValue={label}
-                >
-                  {label}
-                </AutocompleteItem>
-              );
-            })
-            : null
-          }
+                const label =
+                  locale === "en" ? item.COUNTRY_NAME1 : item.COUNTRY_NAME2;
+                return (
+                  <AutocompleteItem key={item.COUNTRY_ISO2} textValue={label}>
+                    {label}
+                  </AutocompleteItem>
+                );
+              })
+            : null}
         </Autocomplete>
         <Input
           isRequired
@@ -803,8 +801,10 @@ export default function DbsForm() {
           onValueChange={handleSwiftChange}
           value={swift}
           isInvalid={!!getError("swift", errors)}
-          errorMessage={getError("swift", errors) ? t_dbs("swift-invalid") : undefined}
-          endContent={<TooltipIcon text={t_dbs("swift-invalid")}/>}
+          errorMessage={
+            getError("swift", errors) ? t_dbs("swift-invalid") : undefined
+          }
+          endContent={<TooltipIcon text={t_dbs("swift-invalid")} />}
         />
         <Input
           isRequired
@@ -820,7 +820,7 @@ export default function DbsForm() {
               ? t_dbs("account-number-invalid")
               : undefined
           }
-          endContent={<TooltipIcon text={t_dbs("account-number-invalid")}/>}
+          endContent={<TooltipIcon text={t_dbs("account-number-invalid")} />}
         />
         <Input
           isRequired
@@ -836,7 +836,7 @@ export default function DbsForm() {
               ? t_dbs("account-name-invalid")
               : undefined
           }
-          endContent={<TooltipIcon text={t_dbs("account-name-invalid")}/>}
+          endContent={<TooltipIcon text={t_dbs("account-name-invalid")} />}
         />
         <Input
           isRequired
@@ -850,7 +850,7 @@ export default function DbsForm() {
           errorMessage={
             getError("address", errors) ? t_dbs("invalid-address") : undefined
           }
-          endContent={<TooltipIcon text={t_dbs("invalid-address")}/>}
+          endContent={<TooltipIcon text={t_dbs("invalid-address")} />}
         />
         {requiresBankRoutingCode && (
           <Input
@@ -902,10 +902,10 @@ export default function DbsForm() {
         </div>
         <PurposeSelectGroup
           loading={loading}
-          purposes={purposes.map((item,index)=>({
-            id:index,
+          purposes={purposes.map((item, index) => ({
+            id: index,
             name: locale === "en" ? item.parentName2 : item.parentName,
-            details: locale === "en" ? item.details2 : item.details
+            details: locale === "en" ? item.details2 : item.details,
           }))}
           layout="row"
           onChange={handlePurposeChange}
@@ -935,7 +935,7 @@ export default function DbsForm() {
               ? t_dbs("description-invalid")
               : undefined
           }
-          endContent={<TooltipIcon text={t_dbs("description-invalid")}/>}
+          endContent={<TooltipIcon text={t_dbs("description-invalid")} />}
         />
         {!!country?.CUT_OFF_TIME && (
           <div className="col-span-6">
@@ -1028,13 +1028,11 @@ const getError = (name: string, errors: FormError[] | undefined) => {
 function removeError(
   name: keyof DbsFormData,
   value: any,
-  prevErrors: ZodError[] | undefined
+  prevErrors: ZodError[] | undefined,
 ) {
   if (!prevErrors) return prevErrors;
 
-  const hasError = prevErrors.some(e =>
-    e.path.includes(name)
-  );
+  const hasError = prevErrors.some((e) => e.path.includes(name));
 
   if (!hasError) return prevErrors; // error нь өөрчлөгдөөгүй бол өмнөхийг буцаана.
 
@@ -1114,14 +1112,10 @@ export const currencySelectClassNames = {
   ],
   value: "text-sm font-medium text-default-600",
 };
-export const TooltipIcon = ({
-  text
-}:{
-  text:string
-}) => {
-  return(
-    <Tooltip content={text} classNames={{content:"max-w-[220px]"}}>
-      <InfoIcon size={14} className="text-content6 outline-none"/>
+export const TooltipIcon = ({ text }: { text: string }) => {
+  return (
+    <Tooltip content={text} classNames={{ content: "max-w-[220px]" }}>
+      <InfoIcon size={14} className="text-content6 outline-none" />
     </Tooltip>
-  )
-}
+  );
+};

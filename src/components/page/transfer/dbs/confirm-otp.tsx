@@ -115,11 +115,11 @@ export default function ConfirmOtpModal({
   }, [isOpen, reset]);
 
   useEffect(() => {
-    if (isOpen&&isAgreed&&!otpSent) {
+    if (isOpen && isAgreed && !otpSent) {
       sendCode();
-      setOtpSent(true)
+      setOtpSent(true);
     }
-  }, [isOpen, sendCode, isAgreed,setOtpSent,otpSent]);
+  }, [isOpen, sendCode, isAgreed, setOtpSent, otpSent]);
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60)
@@ -176,20 +176,22 @@ export default function ConfirmOtpModal({
           {!requestError && (
             <>
               <Separator className="my-xs col-span-6" />
-                <div className="flex flex-col">
-                  <Checkbox isSelected={isAgreed} onValueChange={setIsAgreed} >
-                    <span>{t_dbs("agree-to-terms")}</span>
-                  </Checkbox>
-                  <ScrollShadow className="h-[100px] ml-lg mt-sm">
-                    <ul className="list-disc pl-5 text-ssm">
-                      {agreementMessages.map((msg: string, index: number) => (
-                        <li key={index}>{msg}</li>
-                      ))}
-                    </ul>
-                  </ScrollShadow>
-                </div>
+              <div className="flex flex-col">
+                <Checkbox isSelected={isAgreed} onValueChange={setIsAgreed}>
+                  <span>{t_dbs("agree-to-terms")}</span>
+                </Checkbox>
+                <ScrollShadow className="h-[100px] ml-lg mt-sm">
+                  <ul className="list-disc pl-5 text-ssm">
+                    {agreementMessages.map((msg: string, index: number) => (
+                      <li key={index}>{msg}</li>
+                    ))}
+                  </ul>
+                </ScrollShadow>
+              </div>
               <Separator className="my-xs col-span-6" />
-              <Section className={!isAgreed ? "opacity-50 pointer-events-none" : ""}>
+              <Section
+                className={!isAgreed ? "opacity-50 pointer-events-none" : ""}
+              >
                 <SectionHeader>{t("confirm")}</SectionHeader>
                 <div className={`w-full flex justify-center`}>
                   {loading && <Spinner />}
