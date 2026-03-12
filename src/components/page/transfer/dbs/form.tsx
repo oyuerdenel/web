@@ -14,7 +14,6 @@ import {
   DbsCurrListResponse,
   DbsPurposeResponse,
   DbsQuoteResponse,
-  DbsStatement,
   DbsStatementResponse,
   PurposeItem,
   PurposeItemCode,
@@ -35,16 +34,12 @@ import {
   RadioGroup,
   SharedSelection,
   Spinner,
-  Tab,
   Tooltip,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import {
   LuArrowRight,
-  LuChevronDown,
-  LuCircleHelp,
-  LuNotebookTabs,
-  LuRefreshCcw,
+  LuChevronDown
 } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
@@ -836,7 +831,7 @@ export default function DbsForm() {
               ? t_dbs("account-name-invalid")
               : undefined
           }
-          endContent={<TooltipIcon text={t_dbs("account-name-invalid")} />}
+          endContent={<TooltipIcon text={t_dbs("account-name-info")} />}
         />
         <Input
           isRequired
