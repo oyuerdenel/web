@@ -14,7 +14,6 @@ import {
   DbsCurrListResponse,
   DbsPurposeResponse,
   DbsQuoteResponse,
-  DbsStatement,
   DbsStatementResponse,
   PurposeItem,
   PurposeItemCode,
@@ -35,16 +34,12 @@ import {
   RadioGroup,
   SharedSelection,
   Spinner,
-  Tab,
   Tooltip,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
 import {
   LuArrowRight,
-  LuChevronDown,
-  LuCircleHelp,
-  LuNotebookTabs,
-  LuRefreshCcw,
+  LuChevronDown
 } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
@@ -436,16 +431,13 @@ export default function DbsForm() {
     generalPurpose?: PurposeItem,
     subPurpose?: PurposeItemCode,
   ) => {
+    console.log("subPurpose?.id",subPurpose?.id)
     setPurpose(String(generalPurpose?.id) || "");
     setPurposeName(generalPurpose?.name || "");
     setPurposeCode(String(subPurpose?.id) || "");
     setPurposeCodeName(subPurpose?.name || "");
-    setErrors((prev) => {
-      let next = prev;
-      next = removeError("purpose", String(generalPurpose?.id), next);
-      next = removeError("purposeCode", subPurpose?.id, next);
-      return next;
-    });
+    setErrors((prev) => removeError("purpose", String(generalPurpose?.id), prev))
+    setErrors((prev) => removeError("purposeCode", subPurpose?.id ? String(subPurpose.id) : "", prev))
   };
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
@@ -836,7 +828,7 @@ export default function DbsForm() {
               ? t_dbs("account-name-invalid")
               : undefined
           }
-          endContent={<TooltipIcon text={t_dbs("account-name-invalid")} />}
+          endContent={<TooltipIcon text={t_dbs("account-name-info")} />}
         />
         <Input
           isRequired
