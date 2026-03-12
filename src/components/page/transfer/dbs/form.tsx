@@ -431,16 +431,13 @@ export default function DbsForm() {
     generalPurpose?: PurposeItem,
     subPurpose?: PurposeItemCode,
   ) => {
+    console.log("subPurpose?.id",subPurpose?.id)
     setPurpose(String(generalPurpose?.id) || "");
     setPurposeName(generalPurpose?.name || "");
     setPurposeCode(String(subPurpose?.id) || "");
     setPurposeCodeName(subPurpose?.name || "");
-    setErrors((prev) => {
-      let next = prev;
-      next = removeError("purpose", String(generalPurpose?.id), next);
-      next = removeError("purposeCode", subPurpose?.id, next);
-      return next;
-    });
+    setErrors((prev) => removeError("purpose", String(generalPurpose?.id), prev))
+    setErrors((prev) => removeError("purposeCode", subPurpose?.id ? String(subPurpose.id) : "", prev))
   };
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
