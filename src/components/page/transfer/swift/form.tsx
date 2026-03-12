@@ -108,7 +108,9 @@ export default function SwiftForm({
 
   const { countries, load: loadCountries, loading: loadingCountries } = useCountries();
   const { purposes, fees, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
-  const [isQuoteLoading, setIsQuoteLoading] = useState(false);
+  useEffect(() => {
+      loadSwiftData();
+    }, [loadSwiftData]);
 
   useEffect(() => {
     loadCountries();
@@ -764,7 +766,9 @@ export default function SwiftForm({
           </CollapsibleTriggered>
           <h2 className="uppercase">{t("purpose")}</h2>
           <PurposeSelectGroup
+            purposes={purposes || []}
             onChange={handlePurposeGroupChange}
+            loading={loadingSwiftData}
             errorGeneral={
               getError('formData', 'generalPurpose', errors)
                 ? t("purpose-required")

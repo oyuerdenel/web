@@ -7,12 +7,12 @@ import { LuArrowDown } from "react-icons/lu";
 import { fetchPurposeCode } from "@/actions/transfer/swift";
 import { processResponse } from "@/lib/utils/client";
 import { useTranslations } from "next-intl";
-import { useSwiftData } from "../context/swift-data";
 import { cn } from "@/lib/tailwindUtils";
 
 type PurposeItem = {
   id: number;
   name: string;
+  details?: Record<string, string>;
 };
 
 type PurposeItemCode = {
@@ -22,32 +22,43 @@ type PurposeItemCode = {
 };
 
 type Props = {
-  onChange?: (generalPurpose?: PurposeItem, subPurpose?: PurposeItemCode) => void;
+  purposes: {
+    id: number;
+    name: string;
+    details?: Record<string, string>;
+  }[];
+  onChange?: (
+    generalPurpose?: PurposeItem,
+    subPurpose?: PurposeItemCode,
+  ) => void;
   classNamesGeneral?: SelectProps["classNames"];
   classNamesSub?: SelectProps["classNames"];
   classNameWrapper?: string;
   layout?: "row" | "col";
   errorGeneral?: string;
   errorSub?: string;
+  loading: boolean;
 };
 
 export default function PurposeSelectGroup({
+  purposes,
   onChange,
   errorGeneral,
   errorSub,
   classNamesGeneral,
   classNamesSub,
   classNameWrapper,
-  layout = "col"
+  layout = "col",
+  loading,
 }: Props) {
-  const { purposes, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
-  const [purposeSelected, setPurposeSelected] = useState<PurposeItem | undefined>();
+  const [purposeSelected, setPurposeSelected] = useState<
+    PurposeItem | undefined
+  >();
   const [purposeCodes, setPurposeCodes] = useState<PurposeItemCode[]>([]);
-  const [purposeCodeSelected, setPurposeCodeSelected] = useState<PurposeItemCode | undefined>();
+  const [purposeCodeSelected, setPurposeCodeSelected] = useState<
+    PurposeItemCode | undefined
+  >();
   const t = useTranslations("transfer");
-  useEffect(() => {
-    loadSwiftData();
-  }, [loadSwiftData]);
   const handlePurposeChange = useCallback(
     (keys: Selection) => {
       if (!(keys instanceof Set)) return;
@@ -59,9 +70,9 @@ export default function PurposeSelectGroup({
 
       setPurposeSelected(found);
       setPurposeCodeSelected(undefined);
-      onChange?.((found), undefined);
+      onChange?.(found, undefined);
     },
-    [purposes, onChange]
+    [purposes, onChange],
   );
   const handlePurposeCodeChange = useCallback(
     (keys: Selection) => {
@@ -74,23 +85,38 @@ export default function PurposeSelectGroup({
       setPurposeCodeSelected(found);
       onChange?.(purposeSelected, found);
     },
-    [purposeCodes, purposeSelected, onChange]
+    [purposeCodes, purposeSelected, onChange],
   );
 
   useEffect(() => {
-    if (!purposeSelected){
+    if (!purposeSelected) {
       setPurposeCodes([]);
-      return
+      return;
+    }
+
+    if (purposeSelected.details) {
+      const list = Object.entries(purposeSelected.details).map(
+        ([code, name]) => ({
+          id: Number(code),
+          name,
+          uniqueKey: code,
+        }),
+      );
+
+      setPurposeCodes(list);
+      return;
     }
 
     fetchPurposeCode(purposeSelected.id).then((resp: any) => {
       const data = processResponse(resp);
+
       const list = (data.purpose_list || []).map(
-        (item: { id: number; name: string }, index: number) => ({
+        (item: { id: number; name: string }) => ({
           ...item,
-          uniqueKey: `${index}`,
-        })
+          uniqueKey: String(item.id),
+        }),
       );
+
       setPurposeCodes(list);
     });
   }, [purposeSelected]);
@@ -101,7 +127,7 @@ export default function PurposeSelectGroup({
         layout === "col"
           ? "flex flex-col gap-3"
           : "grid grid-cols-2 gap-3 items-start",
-        classNameWrapper
+        classNameWrapper,
       )}
     >
       <Select
@@ -110,22 +136,20 @@ export default function PurposeSelectGroup({
         aria-label="select general purpose"
         label={t("general-purpose")}
         selectedKeys={
-          purposeSelected
-            ? new Set([String(purposeSelected.id)])
-            : new Set()
+          purposeSelected ? new Set([String(purposeSelected.id)]) : new Set()
         }
         onSelectionChange={handlePurposeChange}
-        isLoading={loadingSwiftData}
         isInvalid={!!errorGeneral}
         errorMessage={errorGeneral}
         classNames={{
           ...classNamesGeneral,
           trigger: cn(classNamesGeneral?.trigger, "px-md"),
         }}
+        isLoading={loading}
       >
         {purposes?.map((item) => (
           <SelectItem key={String(item.id)}>
-            {item.name}
+            {sentenceCase(item.name)}
           </SelectItem>
         ))}
       </Select>
@@ -149,13 +173,21 @@ export default function PurposeSelectGroup({
           ...classNamesSub,
           trigger: cn(classNamesSub?.trigger, "px-md"),
         }}
+        isDisabled={!purposeSelected}
       >
         {purposeCodes.map((item) => (
-          <SelectItem key={item.uniqueKey}>
-            {item.name}
+          <SelectItem
+            key={item.uniqueKey}
+            classNames={{ title: "whitespace-normal pl-sm -indent-sm" }}
+          >
+            {sentenceCase(item.name)}
           </SelectItem>
         ))}
       </Select>
     </div>
   );
 }
+const sentenceCase = (text: string) => {
+  const lower = text.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+};

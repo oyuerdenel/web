@@ -3,37 +3,35 @@ import { Account } from "@/lib/data/types";
 import { bogdRegex, confirmIban } from "@/lib/utils";
 import { z } from "zod";
 
-export const TransactionFormSchema = z.object({
-  account: z.string().min(1),
-  bank: z.string(),
-  bankLogoUrl: z.optional(z.string().nullable()),
-  bankName: z.optional(z.string().nullable()),
-  bankId: z.string().min(5),
-  accountNo: z
-    .string()
-    .min(3, { message: "required-iban" })
-    .refine((val) => confirmIban(val), { message: "invalid-iban" }),
-  accountName: z.string().min(4),
-  acctUnmaskedName: z.string().min(4),
-  amount: z.number().gt(0),
-  currency: z.string().min(3).max(3),
-  description: z.optional(z.string().nullable()),
+export const TransactionFormSchema = z
+  .object({
+    account: z.string().min(1),
+    bank: z.string(),
+    bankLogoUrl: z.optional(z.string().nullable()),
+    bankName: z.optional(z.string().nullable()),
+    bankId: z.string().min(5),
+    accountNo: z
+      .string()
+      .min(3, { message: "required-iban" })
+      .refine((val) => confirmIban(val), { message: "invalid-iban" }),
+    accountName: z.string().min(4),
+    acctUnmaskedName: z.string().min(4),
+    amount: z.number().gt(0),
+    currency: z.string().min(3).max(3),
+    description: z.optional(z.string().nullable()),
 
-  fee: z.optional(z.string().nullable()),
+    fee: z.optional(z.string().nullable()),
 
-  savePayee: z.boolean().nullable(),
-  payeeName: z.optional(z.string().nullable()),
+    savePayee: z.boolean().nullable(),
+    payeeName: z.optional(z.string().nullable()),
 
-  saveTemplate: z.boolean().nullable(),
-  templateName: z.optional(z.string().nullable()),
-})
-.refine(
-  (data) => data.account !== data.accountNo,
-  {
+    saveTemplate: z.boolean().nullable(),
+    templateName: z.optional(z.string().nullable()),
+  })
+  .refine((data) => data.account !== data.accountNo, {
     message: "same-account",
     path: ["accountNo"],
-  }
-);
+  });
 
 export type TransactionFormData = z.infer<typeof TransactionFormSchema>;
 
@@ -77,8 +75,8 @@ export const DbsFormBaseSchema = () =>
     address: z.string().min(1),
     toType: z.string(),
     recipientBankCode: z.string().optional(),
-    purpose: z.string().min(1,{ message: "purpose-required"}),
-    purposeCode: z.string().min(1,{ message: "purpose-sub-required"}),
+    purpose: z.string().min(1, { message: "purpose-required" }),
+    purposeCode: z.string().min(1, { message: "purpose-sub-required" }),
     description: z.string().min(1),
     nationality: z.string().optional(),
   });
@@ -89,7 +87,6 @@ export const DbsFormSchema = () =>
         ctx.addIssue({
           path: ["recipientBankCode"],
           code: z.ZodIssueCode.custom,
-          message: "invalid-sort-code",
         });
       }
     }
@@ -98,15 +95,12 @@ export const DbsFormSchema = () =>
         ctx.addIssue({
           path: ["recipientBankCode"],
           code: z.ZodIssueCode.custom,
-          message: "invalid-routing-number",
         });
       }
     }
   });
 
-
 export type DbsFormData = z.infer<ReturnType<typeof DbsFormSchema>>;
-
 
 export const SwiftFormSchema = z.object({
   formData: z.object({

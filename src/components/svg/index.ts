@@ -21,6 +21,7 @@ import {
 } from "react-icons/lu";
 import EMongolia from "./e-mongolia";
 import { GrLineChart } from "react-icons/gr";
+import DbsIcon from "./dbs";
 export function getComponentForName(name: string | undefined): IconType | null {
   switch (name) {
     default:
@@ -38,7 +39,7 @@ export function getComponentForName(name: string | undefined): IconType | null {
     case "international":
       return IoEarthOutline;
     case "dbs":
-      return null; // Temporary, as DBS icon is custom and not from react-icons
+      return DbsIcon;
     case "bulk":
       return LuClipboardList;
     case "pencil":

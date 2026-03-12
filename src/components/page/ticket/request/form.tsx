@@ -1,19 +1,28 @@
-"use client"
+"use client";
 import { fetchExchangeRates } from "@/actions/public";
 import { customerName } from "@/actions/transfer";
 import { Input, SubmitButton } from "@/components/atom";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import { AccountSelect } from "@/components/page/transfer";
 import { Account, CustomerNameResponse, ExchangeRate } from "@/lib/data/types";
-import { BogdError, confirmIban, ErrorCode, formatNumber, toNumber } from "@/lib/utils";
+import {
+  BogdError,
+  confirmIban,
+  ErrorCode,
+  formatNumber,
+  toNumber,
+} from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import IbanInput from "@/components/molecules/iban-input";
-import z from 'zod';
+import z from "zod";
 import { requestTicket, TicketFormResponse } from "@/actions/ticket";
 import { toast } from "sonner";
-import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import ResponseModal, {
+  ResponseFailed,
+  ResponseSuccess,
+} from "@/components/modal/response";
 import { TicketFormData, TicketFormSchema } from "@/types/transfer";
 import { Spinner } from "@heroui/react";
 import { FiEdit2 } from "react-icons/fi";
@@ -21,22 +30,24 @@ import { LOCAL_CURR } from "@/global";
 import NumberInput from "@/components/atom/number-input";
 import ConfirmDetail from "./confirm-detail";
 export default function TicketForm() {
-  const [fromAccount, setFromAccount] = useState(("" as string));
-  const [fromCurrCode, setFromCurrCode] = useState(("" as string));
+  const [fromAccount, setFromAccount] = useState("" as string);
+  const [fromCurrCode, setFromCurrCode] = useState("" as string);
   const [fromAmount, setFromAmount] = useState(0);
   const [fromRate, setFromRate] = useState(0);
   const [availBalance, setAvailBalance] = useState(0);
-  const [toAccount, setToAccount] = useState(("" as string));
-  const [toCurrCode, setToCurrCode] = useState(("" as string));
+  const [toAccount, setToAccount] = useState("" as string);
+  const [toCurrCode, setToCurrCode] = useState("" as string);
   const [toAmount, setToAmount] = useState(0);
   const [toRate, setToRate] = useState(0);
-  const [password, setPassword] = useState(("" as string));
-  const [description, setDescription] = useState(("" as string));
-  const [custPhone, setCustPhone] = useState(("" as string));
+  const [password, setPassword] = useState("" as string);
+  const [description, setDescription] = useState("" as string);
+  const [custPhone, setCustPhone] = useState("" as string);
 
-  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-  const [iban, setIban] = useState(("" as string));
-  const [toAccountName, setToAccountName] = useState(("" as string));
+  const [selectedAcct, setSelectedAcct] = useState(
+    undefined as Account | undefined,
+  );
+  const [iban, setIban] = useState("" as string);
+  const [toAccountName, setToAccountName] = useState("" as string);
   const [rates, setRates] = useState([] as ExchangeRate[]);
   const [sending, setSending] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
@@ -61,37 +72,39 @@ export default function TicketForm() {
     handleChange("toAmount", toAmount);
   }, [fromAccount]);
   const handleSelectionAccount = (accts: any) => {
-    setErrors(prevErrors => removeError("fromAccount", accts[0], prevErrors));
+    setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
     if (accts.length > 0) {
       setSelectedAcct(accts[0]);
       setFromAccount(accts[0].account_no);
       setFromCurrCode(accts[0].currency);
-      setAvailBalance(accts[0].avail_balance)
+      setAvailBalance(accts[0].avail_balance);
       checkBalance(fromAmount, accts[0].avail_balance);
-      setErrors(prev => removeError("fromAmount", fromAmount, prev, accts[0].avail_balance));
+      setErrors((prev) =>
+        removeError("fromAmount", fromAmount, prev, accts[0].avail_balance),
+      );
       if (accts[0].currency === LOCAL_CURR) {
-        setErrors(prevErrors => removeError("fromRate", 1, prevErrors));
+        setErrors((prevErrors) => removeError("fromRate", 1, prevErrors));
         setFromRate(1);
-      }
-      else {
+      } else {
         const temp = rates.find((item) => item.curr_code === accts[0].currency);
-        setErrors(prevErrors => removeError("fromRate", temp?.trans_buy, prevErrors));
+        setErrors((prevErrors) =>
+          removeError("fromRate", temp?.trans_buy, prevErrors),
+        );
         setFromRate(temp?.trans_sell ?? 0);
       }
-    }
-    else {
+    } else {
       setSelectedAcct(undefined);
       setFromAccount("");
       setFromCurrCode("");
     }
-  }
+  };
   const checkBank = (value: string) => {
     const raw = value.replace(/\s/g, "");
     const schema = TicketFormSchema(availBalance);
     const fieldSchema = z.object({ bank: schema.shape.bank });
     const result = fieldSchema.safeParse({ bank: value });
     if (!result.success && raw.length > 7) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const filtered = removeError("bank", value, prev) ?? [];
         return [
           ...filtered,
@@ -101,19 +114,18 @@ export default function TicketForm() {
           } as ZodError,
         ];
       });
-    }
-    else {
-      setErrors(prev => {
-        return prev?.filter(error => error.path[0] !== "bank") ?? [];
+    } else {
+      setErrors((prev) => {
+        return prev?.filter((error) => error.path[0] !== "bank") ?? [];
       });
     }
-  }
+  };
   const checkBalance = (value: number, balance: number) => {
     const schema = TicketFormSchema(balance);
     const fieldSchema = z.object({ balance: schema.shape.balance });
     const result = fieldSchema.safeParse({ balance: value });
     if (!result.success) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const filtered = removeError("balance", value, prev, balance) ?? [];
         return [
           ...filtered,
@@ -123,21 +135,20 @@ export default function TicketForm() {
           } as ZodError,
         ];
       });
-    }
-    else {
-      setErrors(prev => {
-        return prev?.filter(error => error.path[0] !== "balance") ?? [];
+    } else {
+      setErrors((prev) => {
+        return prev?.filter((error) => error.path[0] !== "balance") ?? [];
       });
     }
-  }
+  };
   const handleToAccountChange = (value: string) => {
     setToAccountName("");
     checkBank(value);
-    setErrors(prevErrors => removeError("toAccount", value, prevErrors));
+    setErrors((prevErrors) => removeError("toAccount", value, prevErrors));
     const _iban = value;
     setIban(_iban.toUpperCase());
     if (confirmIban(_iban)) {
-      setIsLoading(true)
+      setIsLoading(true);
       customerName(_iban)
         .then((rsp) => {
           const resp = processResponse(rsp) as CustomerNameResponse;
@@ -146,11 +157,15 @@ export default function TicketForm() {
             setToAccount(_iban);
             setToAccountName(resp.customer_name);
             if (resp.curr_code === LOCAL_CURR) {
-              setErrors(prevErrors => removeError("toRate", 1, prevErrors));
+              setErrors((prevErrors) => removeError("toRate", 1, prevErrors));
               setToRate(1);
             } else {
-              const temp = rates.find((item) => item.curr_code === resp.curr_code);
-              setErrors(prevErrors => removeError("toRate", temp?.trans_buy, prevErrors));
+              const temp = rates.find(
+                (item) => item.curr_code === resp.curr_code,
+              );
+              setErrors((prevErrors) =>
+                removeError("toRate", temp?.trans_buy, prevErrors),
+              );
               setToRate(temp?.trans_sell ?? 0);
             }
           } else {
@@ -168,9 +183,9 @@ export default function TicketForm() {
         })
         .finally(() => {
           setIsLoading(false);
-        })
+        });
     }
-  }
+  };
   const set = (
     type: ChangeType,
     value: number,
@@ -180,10 +195,9 @@ export default function TicketForm() {
     if (isFinite(value)) {
       setFn(value);
       if (type == "toAmount") {
-        setErrors(prev => removeError(type, value, prev, availBalance));
-      }
-      else {
-        setErrors(prev => removeError(type, value, prev));
+        setErrors((prev) => removeError(type, value, prev, availBalance));
+      } else {
+        setErrors((prev) => removeError(type, value, prev));
       }
     }
   };
@@ -193,63 +207,90 @@ export default function TicketForm() {
       case "fromAmount":
         checkBalance(value, availBalance);
         setFromAmount(value);
-        setErrors(prev => removeError(type, value, prev, availBalance));
+        setErrors((prev) => removeError(type, value, prev, availBalance));
         if (isNaN(value) || value === 0) return;
         if (fromRate === 0 && toAmount > 0 && toRate > 0)
-          set("fromRate", ((toRate * toAmount) / value), setFromRate);
+          set("fromRate", (toRate * toAmount) / value, setFromRate);
         else if (toRate === 0 && fromRate > 0 && toAmount > 0)
-          set("toRate", ((value * fromRate) / toAmount), setToRate);
+          set("toRate", (value * fromRate) / toAmount, setToRate);
         else if (toAmount === 0 && fromRate > 0 && toRate > 0)
-          set("toAmount", ((value * fromRate) / toRate), setToAmount, availBalance);
+          set(
+            "toAmount",
+            (value * fromRate) / toRate,
+            setToAmount,
+            availBalance,
+          );
         else if (toAmount > 0 && fromRate > 0 && toRate > 0)
-          set("toAmount", ((value * fromRate) / toRate), setToAmount, availBalance);
+          set(
+            "toAmount",
+            (value * fromRate) / toRate,
+            setToAmount,
+            availBalance,
+          );
         break;
       case "toAmount":
         setToAmount(value);
-        setErrors(prev => removeError(type, value, prev, availBalance));
+        setErrors((prev) => removeError(type, value, prev, availBalance));
         if (isNaN(value) || value === 0) return;
         if (fromRate === 0 && fromAmount > 0 && toRate > 0)
-          set("fromRate", ((toRate * value) / fromAmount), setFromRate);
+          set("fromRate", (toRate * value) / fromAmount, setFromRate);
         else if (toRate === 0 && fromAmount > 0 && fromRate > 0) {
-          set("toRate", ((fromAmount * fromRate) / value), setToRate);
-        }
-        else if (fromAmount === 0 && fromRate > 0 && toRate > 0)
-          set("fromAmount", ((value * toRate) / fromRate), setFromAmount);
+          set("toRate", (fromAmount * fromRate) / value, setToRate);
+        } else if (fromAmount === 0 && fromRate > 0 && toRate > 0)
+          set("fromAmount", (value * toRate) / fromRate, setFromAmount);
         else if (fromAmount > 0 && fromRate > 0 && toRate > 0)
-          set("fromAmount", ((value * toRate) / fromRate), setFromAmount);
+          set("fromAmount", (value * toRate) / fromRate, setFromAmount);
         break;
       case "fromRate":
         if (fromCurrCode !== LOCAL_CURR) {
           setFromRate(value);
-          setErrors(prev => removeError(type, value, prev));
+          setErrors((prev) => removeError(type, value, prev));
           if (toAmount === 0 && fromAmount > 0 && toRate > 0)
-            set("toAmount", ((fromAmount * value) / toRate), setToAmount, availBalance);
+            set(
+              "toAmount",
+              (fromAmount * value) / toRate,
+              setToAmount,
+              availBalance,
+            );
           else if (toRate === 0 && fromAmount > 0 && toAmount > 0)
-            set("toRate", ((fromAmount * value) / toAmount), setToRate);
+            set("toRate", (fromAmount * value) / toAmount, setToRate);
           else if (fromAmount === 0 && toAmount > 0 && toRate > 0)
-            set("fromAmount", ((toAmount * toRate) / value), setFromAmount);
+            set("fromAmount", (toAmount * toRate) / value, setFromAmount);
           else if (fromAmount > 0 && toAmount > 0 && toRate > 0)
-            set("fromAmount", ((toAmount * toRate) / value), setFromAmount);
-        }
-        else {
-          toast.error(t('ticket.editable-MNT'));
+            set("fromAmount", (toAmount * toRate) / value, setFromAmount);
+        } else {
+          toast.error(t("ticket.editable-MNT"));
         }
         break;
       case "toRate":
         if (toCurrCode !== LOCAL_CURR) {
           setToRate(value);
-          setErrors(prev => removeError(type, value, prev, availBalance));
+          setErrors((prev) => removeError(type, value, prev, availBalance));
           if (fromAmount === 0 && toAmount !== 0 && fromRate !== 0)
-            set("fromAmount", ((toAmount * value) / fromRate), setFromAmount);
+            set("fromAmount", (toAmount * value) / fromRate, setFromAmount);
           else if (fromRate === 0 && fromAmount !== 0 && toAmount !== 0)
-            set("fromRate", ((value * toAmount) / fromAmount), setFromRate);
+            set("fromRate", (value * toAmount) / fromAmount, setFromRate);
           else if (toAmount === 0 && fromAmount !== 0 && fromRate !== 0)
-            set("toAmount", ((fromRate * fromAmount) / value), setToAmount, availBalance);
-          else if (toAmount !== 0 && fromAmount !== 0 && fromRate !== 0 && value !== 0)
-            set("toAmount", ((fromRate * fromAmount) / value), setToAmount, availBalance);
-        }
-        else {
-          toast.error(t('ticket.editable-MNT'));
+            set(
+              "toAmount",
+              (fromRate * fromAmount) / value,
+              setToAmount,
+              availBalance,
+            );
+          else if (
+            toAmount !== 0 &&
+            fromAmount !== 0 &&
+            fromRate !== 0 &&
+            value !== 0
+          )
+            set(
+              "toAmount",
+              (fromRate * fromAmount) / value,
+              setToAmount,
+              availBalance,
+            );
+        } else {
+          toast.error(t("ticket.editable-MNT"));
         }
         break;
     }
@@ -265,15 +306,14 @@ export default function TicketForm() {
       description,
       custPhone,
       balance: fromAmount,
-      bank: toAccount
+      bank: toAccount,
     });
     if (!parse.success) {
-      setErrors(parse.error.errors as ZodError[])
-    }
-    else {
+      setErrors(parse.error.errors as ZodError[]);
+    } else {
       setIsOpenConfirmModal(true);
     }
-  }
+  };
   const handleConfirmModal = (password: string, otp?: string) => {
     setSending(true);
     const body = {
@@ -287,7 +327,7 @@ export default function TicketForm() {
       to_amount: toAmount,
       to_rate: toRate,
       description: description,
-      cust_phone: custPhone
+      cust_phone: custPhone,
     };
     // @ts-ignore
     (requestTicket(body) as Promise<BogdResponse<TicketFormResponse>>)
@@ -300,13 +340,13 @@ export default function TicketForm() {
           setIsOpenResultModal(true);
           reset();
         }
-      }).catch((e) => {
+      })
+      .catch((e) => {
         if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
           setErrors(e.data);
           setIsOpenConfirmModal(false);
           toast.error(t("validation-error-message"));
-        }
-        else if (e instanceof Error) {
+        } else if (e instanceof Error) {
           setErrorFormResponse(e.message);
           toast.error(e.message);
         } else if (!!e) {
@@ -317,10 +357,10 @@ export default function TicketForm() {
       .finally(() => {
         setSending(false);
       });
-  }
+  };
   const handleConfirmModalClose = () => {
     setIsOpenConfirmModal(false);
-  }
+  };
   const reset = () => {
     setFromAccount("");
     setFromCurrCode("");
@@ -381,15 +421,19 @@ export default function TicketForm() {
             classNames={{
               base: "grow",
               inputWrapper: "py-sm px-md h-12",
-              innerWrapper: "pb-0"
+              innerWrapper: "pb-0",
             }}
             name="iban"
             label={t("receivers-account")}
             value={iban}
             onValueChange={handleToAccountChange}
-            isInvalid={!!getError("toAccount", errors) || !!getError("bank", errors)}
+            isInvalid={
+              !!getError("toAccount", errors) || !!getError("bank", errors)
+            }
             errorMessage={
-              getError("bank", errors) ? t("ticket.invalid-bank") : t("invalid-iban")
+              getError("bank", errors)
+                ? t("ticket.invalid-bank")
+                : t("invalid-iban")
             }
             endContent={isLoading && <Spinner />}
           />
@@ -412,30 +456,34 @@ export default function TicketForm() {
           classNames={{
             base: "grow col-span-4",
             inputWrapper: "py-sm px-md h-12",
-            innerWrapper: "pb-0"
+            innerWrapper: "pb-0",
           }}
-          isInvalid={!!getError("fromAmount", errors) || !!getError("balance", errors)}
+          isInvalid={
+            !!getError("fromAmount", errors) || !!getError("balance", errors)
+          }
           errorMessage={
-            getError("fromAmount", errors) ? t("greater-than-0-amount") : t("insufficient balance")
+            getError("fromAmount", errors)
+              ? t("greater-than-0-amount")
+              : t("insufficient balance")
           }
         />
         <NumberInput
           name="fromRate"
-          label={fromCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
+          label={
+            fromCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")
+          }
           classNames={{
             base: "col-span-2",
             label: "w-full pr-md",
             inputWrapper: "py-sm px-md h-12",
-            innerWrapper: "pb-0"
+            innerWrapper: "pb-0",
           }}
           placeholder="0.00"
           value={fromRate}
           onValueChange={(val) => handleChange("fromRate", val ?? 0)}
           isInvalid={!!getError("fromRate", errors)}
           errorMessage={
-            getError("fromRate", errors)
-              ? t("enter-amount")
-              : undefined
+            getError("fromRate", errors) ? t("enter-amount") : undefined
           }
           isDisabled={fromCurrCode === LOCAL_CURR}
         />
@@ -450,7 +498,7 @@ export default function TicketForm() {
           classNames={{
             base: "grow col-span-4",
             inputWrapper: "py-sm px-md h-12",
-            innerWrapper: "pb-0"
+            innerWrapper: "pb-0",
           }}
           isInvalid={!!getError("toAmount", errors)}
           errorMessage={
@@ -461,21 +509,21 @@ export default function TicketForm() {
         />
         <NumberInput
           name="toRate"
-          label={toCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")}
+          label={
+            toCurrCode !== LOCAL_CURR ? <EditableIcon /> : t("ticket.rate")
+          }
           classNames={{
             base: "col-span-2",
             label: "w-full pr-md",
             inputWrapper: "py-sm px-md h-12",
-            innerWrapper: "pb-0"
+            innerWrapper: "pb-0",
           }}
           placeholder="0.00"
           value={toRate}
           onValueChange={(val) => handleChange("toRate", val ?? 0)}
           isInvalid={!!getError("toRate", errors)}
           errorMessage={
-            getError("toRate", errors)
-              ? t("enter-amount")
-              : undefined
+            getError("toRate", errors) ? t("enter-amount") : undefined
           }
           isDisabled={toCurrCode === LOCAL_CURR}
         />
@@ -485,7 +533,9 @@ export default function TicketForm() {
           label={t("ticket.contact-number")}
           placeholder=" "
           onValueChange={(value) => {
-            setErrors(prevErrors => removeError("custPhone", value, prevErrors));
+            setErrors((prevErrors) =>
+              removeError("custPhone", value, prevErrors),
+            );
             setCustPhone(value);
           }}
           value={custPhone}
@@ -507,10 +557,7 @@ export default function TicketForm() {
           value={description}
         />
       </div>
-      <SubmitButton
-        color="primary"
-        onPress={handleOnPress}
-      >
+      <SubmitButton color="primary" onPress={handleOnPress}>
         {t("transfer")}
       </SubmitButton>
       <ConfirmOtpModal
@@ -533,31 +580,27 @@ export default function TicketForm() {
           toAccName={toAccountName}
           description={description}
         />
-        {
-          errorFormResponse && (
-            <span>{errorFormResponse}</span>
-          )
-        }
+        {errorFormResponse && <span>{errorFormResponse}</span>}
       </ConfirmOtpModal>
       <ResponseModal
         size="sm"
         isOpen={isOpenResultModal}
         success={success}
         onClose={() => {
-          setIsOpenResultModal(false)
-        }}>
+          setIsOpenResultModal(false);
+        }}
+      >
         {success && (
-          <ResponseSuccess
-            title={t("ticket.success")}
-          >
-          </ResponseSuccess>
+          <ResponseSuccess title={t("ticket.success")}></ResponseSuccess>
         )}
         {!success && (
-          <ResponseFailed title={t("failed")}>{errorFormResponse}</ResponseFailed>
+          <ResponseFailed title={t("failed")}>
+            {errorFormResponse}
+          </ResponseFailed>
         )}
       </ResponseModal>
     </div>
-  )
+  );
 }
 type ZodError = {
   code: string;
@@ -574,26 +617,24 @@ type FormError = {
   message?: string;
 };
 
-
 const getError = (name: string, errors: FormError[] | undefined) => {
-  return errors?.find(err => err.path.includes(name));
+  return errors?.find((err) => err.path.includes(name));
 };
 
 function removeError(
   name: keyof TicketFormData,
   value: any,
   prevErrors: ZodError[] | undefined,
-  availableBalance?: number
+  availableBalance?: number,
 ): ZodError[] | undefined {
   const fieldSchema = z.object({
     [name]: TicketFormSchema(availableBalance).shape[name],
   });
 
-
   const result = fieldSchema.safeParse({ [name]: value });
   if (!result.success) return prevErrors;
 
-  return prevErrors?.filter(error => !error.path.includes(name));
+  return prevErrors?.filter((error) => !error.path.includes(name));
 }
 
 function EditableIcon() {
@@ -601,7 +642,9 @@ function EditableIcon() {
   return (
     <div className="flex flex-row justify-between">
       <div>{t("ticket.rate")}</div>
-      <div><FiEdit2 className="h-4 w-4" /></div>
+      <div>
+        <FiEdit2 className="h-4 w-4" />
+      </div>
     </div>
-  )
+  );
 }
