@@ -19,21 +19,23 @@ import Section from "../../transfer-section";
 import SectionHeader from "../transfer-section-header";
 import TwoFactAuth from "@/components/molecules/two-fact-auth";
 import Separator from "@/components/atom/separator";
-import { requestConfirmation } from "@/actions/transfer/dbs";
+import {
+  requestConfirmation,
+  verifyConfirmation,
+} from "@/actions/transfer/dbs";
 import { processResponse } from "@/lib/utils";
 import { toast } from "sonner";
 
 export default function ConfirmOtpModal({
+  isOpen = false,
   onClose = () => {},
-  onSubmit = (otp: string, v_id: string) => {},
-  onSuccess = (message, transId) => {},
-  onResend = () => {},
+  onSendRequest = async () => {},
   children = null,
   sending = false,
-  isOpen = false,
   header,
   amount = 0,
   requestError = false,
+  errorFormResponse,
   ...props
 }: {
   children?: ReactNode;
@@ -41,11 +43,10 @@ export default function ConfirmOtpModal({
   onClose?: Function;
   amount?: number;
   header?: ReactNode;
-  onSuccess?: (message: string, transId?: number) => void;
   sending?: boolean;
-  onSubmit?: (otp: string, v_id: string) => void;
-  onResend?: () => void;
+  onSendRequest: () => Promise<void>;
   requestError: boolean;
+  errorFormResponse?: string;
 }) {
   const childrenArray = Children.toArray(children);
   const detailContent = childrenArray[0] ?? null;
@@ -55,21 +56,22 @@ export default function ConfirmOtpModal({
   const t_global = useTranslations("global");
   const t_dbs = useTranslations("transfer.dbs");
 
-  const [errorMessage, setErrorMessage] = useState("" as string);
   const [otp, setOtp] = useState("");
   const [v_id, setVId] = useState("");
+
+  const [errorMessage, setErrorMessage] = useState("" as string);
   const [otpMessage, setOtpMessage] = useState("");
   const [otpHasError, setOtpHasError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isAgreed, setIsAgreed] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
-
+  const [failed, setFailed] = useState(false);
   const OTP_DURATION = 60;
-
   const [timeLeft, setTimeLeft] = useState(0);
   const [canResend, setCanResend] = useState(true);
+
   const sendCode = useCallback(() => {
-    onResend();
+    setFailed(false);
     setErrorMessage("");
     setLoading(true);
     setOtp("");
@@ -98,7 +100,7 @@ export default function ConfirmOtpModal({
       .finally(() => {
         setLoading(false);
       });
-  }, [onResend, OTP_DURATION]);
+  }, [OTP_DURATION]);
   const reset = useCallback(() => {
     setOtpMessage("");
     setOtp("");
@@ -158,8 +160,38 @@ export default function ConfirmOtpModal({
       setOtpHasError(true);
       return;
     }
-    onSubmit(otp, v_id);
-  }, [otp, v_id, onSubmit, t_dbs]);
+    verifyConfirmation(otp, v_id)
+      .then((rsp) => {
+        const verifyRsp = processResponse(rsp);
+        if (!verifyRsp.success) {
+          setErrorMessage(verifyRsp.message);
+          setOtp("");
+          setOtpMessage("");
+          setFailed(true);
+          setCanResend(true);
+        }
+        if (verifyRsp.data.verified) {
+          onSendRequest();
+        } else {
+          setErrorMessage(verifyRsp.message);
+          return;
+        }
+      })
+      .catch((e) => {
+        setOtpMessage("");
+        setVId("");
+        if (e instanceof Error) {
+          setErrorMessage(e.message);
+          toast.error(e.message);
+        } else if (!!e) {
+          setErrorMessage(e as string);
+          toast.error(e as string);
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, [otp, v_id, onSendRequest, t_dbs, setErrorMessage]);
   const agreementMessages = t_dbs.raw("agreement-message");
   return (
     <Modal
@@ -208,12 +240,16 @@ export default function ConfirmOtpModal({
                   <input type="hidden" name="v_id" value={v_id} />
                 </div>
                 <div className="w-full flex justify-center items-center gap-sm">
-                  <span className="text-sm">{t_dbs("didnt-receive-otp")}</span>
+                  <span className="text-sm">
+                    {!failed && t_dbs("didnt-receive-otp")}
+                  </span>
                   <Button
                     onPress={sendCode}
                     isDisabled={!canResend || loading}
                     variant="light"
-                    className="px-0 font-semibold text-primary-500"
+                    className={`px-0 font-semibold text-primary-500 ${
+                      failed ? "animate-pulse" : ""
+                    }`}
                   >
                     {!canResend
                       ? `${t_dbs("resend_short")} ( ${formatTime(timeLeft)} )`
@@ -224,7 +260,12 @@ export default function ConfirmOtpModal({
             </>
           )}
           {errorMessage ? (
-            <span className="text-warning">{errorMessage}</span>
+            <Alert
+              hideIconWrapper
+              color={failed ? "danger" : "warning"}
+              description={errorMessage}
+              className="p-xs mt-md"
+            />
           ) : (
             errorContent
           )}
@@ -240,7 +281,9 @@ export default function ConfirmOtpModal({
           </Button>
           {!requestError && (
             <SubmitButton
-              isDisabled={loading || sending || (!v_id && !otp) || !isAgreed}
+              isDisabled={
+                loading || sending || (!v_id && !otp) || !isAgreed || failed
+              }
               onPress={handleSubmit}
               color="primary"
               endContent={<HiOutlineArrowRight className="text-[1.5em]" />}

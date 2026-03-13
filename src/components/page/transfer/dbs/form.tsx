@@ -14,7 +14,6 @@ import {
   DbsCurrListResponse,
   DbsPurposeResponse,
   DbsQuoteResponse,
-  DbsStatementResponse,
   PurposeItem,
   PurposeItemCode,
 } from "@/lib/data/types";
@@ -37,15 +36,11 @@ import {
   Tooltip,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import {
-  LuArrowRight,
-  LuChevronDown
-} from "react-icons/lu";
+import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
   fetchPurpose,
-  fetchStatement,
   requestDbs,
   requestDbsQuote,
   verifyConfirmation,
@@ -152,7 +147,6 @@ export default function DbsForm() {
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
 
-  const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([]);
   const locale = useLocale();
   const prevCode = useRef<string | null>(null);
   const calculate = ({
@@ -244,18 +238,13 @@ export default function DbsForm() {
       })
       .finally(() => setIsQuoteLoading(false));
   };
-
   useEffect(() => {
     setLoading(true);
-
-    Promise.all([fetchDbsCurrList(), fetchStatement(), fetchPurpose()])
-      .then(([currRsp, statementRsp, purposeRsp]) => {
+    Promise.all([fetchDbsCurrList(), fetchPurpose()])
+      .then(([currRsp, purposeRsp]) => {
         const curr = processResponse(currRsp) as DbsCurrListResponse;
-        const statement = processResponse(statementRsp) as DbsStatementResponse;
         const purpose = processResponse(purposeRsp) as DbsPurposeResponse;
-
         setCurrencies(curr);
-        setDbsStatement(statement);
         setPurposes(purpose);
       })
       .finally(() => {
@@ -431,13 +420,20 @@ export default function DbsForm() {
     generalPurpose?: PurposeItem,
     subPurpose?: PurposeItemCode,
   ) => {
-    console.log("subPurpose?.id",subPurpose?.id)
     setPurpose(String(generalPurpose?.id) || "");
     setPurposeName(generalPurpose?.name || "");
     setPurposeCode(String(subPurpose?.id) || "");
     setPurposeCodeName(subPurpose?.name || "");
-    setErrors((prev) => removeError("purpose", String(generalPurpose?.id), prev))
-    setErrors((prev) => removeError("purposeCode", subPurpose?.id ? String(subPurpose.id) : "", prev))
+    setErrors((prev) =>
+      removeError("purpose", String(generalPurpose?.id), prev),
+    );
+    setErrors((prev) =>
+      removeError(
+        "purposeCode",
+        subPurpose?.id ? String(subPurpose.id) : "",
+        prev,
+      ),
+    );
   };
   const handleToTypeChange = (value: string) => {
     setToType(value as RecipientType);
@@ -483,93 +479,81 @@ export default function DbsForm() {
     purposeCode,
     description,
   ]);
-  const handleConfirmModal = useCallback(
-    async (v_code: string, v_id: string) => {
-      setErrorFormResponse("");
-      setSending(true);
-      try {
-        const verifyRsp = await verifyConfirmation(v_code, v_id);
-        const verifyResp = processResponse(verifyRsp);
-        if (!verifyResp.verify) {
-          setErrorFormResponse(verifyResp.message);
-          return;
-        }
-        const body = {
-          fromAccount,
-          fromAmount: fromAmount,
-          toCurrCode: toCurrCode?.CCY ?? "",
-          toAmount,
-          country: country?.COUNTRY_ISO2,
-          swift,
-          toAccountNumber,
-          toAccountName,
-          address,
-          toType,
-          recipientBankCode,
-          nationality: nationality?.code2,
-          purpose,
-          purposeCode,
-          description,
-        } as DbsTransferForm;
-        const dbsRsp = await requestDbs(body);
-        const dbsResp = processResponse(dbsRsp);
-        if (!dbsResp.success && dbsResp.code === ErrorCode.ValidationError) {
-          setErrors(dbsResp.errors);
-          return;
-        }
-        if (dbsResp.status === "true") {
-          setIsOpenConfirmModal(false);
-          setRequestError(false);
-          setIsOpenResultModal(true);
-          reset();
-        } else {
-          setErrorFormResponse(dbsResp.message);
-          setRequestError(true);
-        }
-      } catch (e) {
-        if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
-          setErrors(e.data);
-          setIsOpenConfirmModal(false);
-          toast.error(t("validation-error-message"));
-        } else if (e instanceof Error) {
-          setErrorFormResponse(e.message);
-          toast.error(e.message);
-        } else if (!!e) {
-          setErrorFormResponse(e as string);
-          toast.error(e as string);
-        }
-      } finally {
-        setSending(false);
+  const handleSendRequest = useCallback(async () => {
+    setErrorFormResponse("");
+    setSending(true);
+    try {
+      const body = {
+        fromAccount,
+        fromAmount: fromAmount,
+        toCurrCode: toCurrCode?.CCY ?? "",
+        toAmount,
+        country: country?.COUNTRY_ISO2,
+        swift,
+        toAccountNumber,
+        toAccountName,
+        address,
+        toType,
+        recipientBankCode,
+        nationality: nationality?.code2,
+        purpose,
+        purposeCode,
+        description,
+      } as DbsTransferForm;
+      const dbsRsp = await requestDbs(body);
+      const dbsResp = processResponse(dbsRsp);
+      if (!dbsResp.success && dbsResp.code === ErrorCode.ValidationError) {
+        setErrors(dbsResp.errors);
+        return;
       }
-    },
-    [
-      fromAccount,
-      fromAmount,
-      toAmount,
-      toCurrCode,
-      swift,
-      country,
-      toAccountNumber,
-      toAccountName,
-      address,
-      toType,
-      nationality,
-      recipientBankCode,
-      description,
-      purpose,
-      purposeCode,
-      t,
-    ],
-  );
+      if (dbsResp.status === "true") {
+        setIsOpenConfirmModal(false);
+        setRequestError(false);
+        setIsOpenResultModal(true);
+        reset();
+      } else {
+        setErrorFormResponse(dbsResp.message);
+        setRequestError(true);
+      }
+    } catch (e) {
+      if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+        setErrors(e.data);
+        setIsOpenConfirmModal(false);
+        toast.error(t("validation-error-message"));
+      } else if (e instanceof Error) {
+        setErrorFormResponse(e.message);
+        toast.error(e.message);
+      } else if (!!e) {
+        setErrorFormResponse(e as string);
+        toast.error(e as string);
+      }
+    } finally {
+      setSending(false);
+    }
+  }, [
+    fromAccount,
+    fromAmount,
+    toAmount,
+    toCurrCode,
+    swift,
+    country,
+    toAccountNumber,
+    toAccountName,
+    address,
+    toType,
+    nationality,
+    recipientBankCode,
+    description,
+    purpose,
+    purposeCode,
+    t,
+  ]);
   const handleConfirmModalClose = () => {
     setErrorFormResponse("");
     setRequestError(false);
     setIsOpenConfirmModal(false);
     setSending(false);
   };
-  const handleResend = useCallback(() => {
-    setErrorFormResponse("");
-  }, []);
   const reset = () => {
     setSelectedAcct(undefined);
     setFromAccount("");
@@ -948,11 +932,10 @@ export default function DbsForm() {
         </SubmitButton>
         <ConfirmOtpModal
           onClose={handleConfirmModalClose}
-          onSubmit={handleConfirmModal}
+          onSendRequest={handleSendRequest}
           isOpen={isOpenConfirmModal}
           sending={sending}
           requestError={requestError}
-          onResend={handleResend}
         >
           <ConfirmDetail
             fromAcc={fromAccount}
