@@ -152,7 +152,6 @@ export default function DbsForm() {
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
 
-  const [dbsStatement, setDbsStatement] = useState<DbsStatementResponse>([]);
   const locale = useLocale();
   const prevCode = useRef<string | null>(null);
   const calculate = ({
@@ -247,15 +246,11 @@ export default function DbsForm() {
 
   useEffect(() => {
     setLoading(true);
-
-    Promise.all([fetchDbsCurrList(), fetchStatement(), fetchPurpose()])
-      .then(([currRsp, statementRsp, purposeRsp]) => {
+    Promise.all([fetchDbsCurrList(), fetchPurpose()])
+      .then(([currRsp, purposeRsp]) => {
         const curr = processResponse(currRsp) as DbsCurrListResponse;
-        const statement = processResponse(statementRsp) as DbsStatementResponse;
         const purpose = processResponse(purposeRsp) as DbsPurposeResponse;
-
         setCurrencies(curr);
-        setDbsStatement(statement);
         setPurposes(purpose);
       })
       .finally(() => {
