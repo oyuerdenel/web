@@ -144,10 +144,7 @@ export const verifyConfirmation = async (v_code: string, v_id: string) => {
       v_id: v_id,
       v_code: v_code,
     });
-    return dataResponse({
-      message: resp.message,
-      verify: resp.data.verified as boolean,
-    });
+    return dataResponse(resp);
   } catch (e) {
     return errorResponse(e);
   }
