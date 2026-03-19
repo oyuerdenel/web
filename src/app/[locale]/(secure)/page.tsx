@@ -1,7 +1,6 @@
-import { useRouter } from "@/i18n/routing";
+import { redirect } from "next/navigation";
 
-export default function Page({ }) {
-  const router = useRouter();
-  router.replace("/accounts");
+export default function Page({ params }: { params: { locale: string } }) {
+  redirect(`/${params.locale}/accounts`);
   return null;
 }
