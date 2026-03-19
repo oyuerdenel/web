@@ -42,7 +42,7 @@ const BranchLocations = () => {
 
   return (
     <div className="flex h-100vh overflow-hidden" ref={branchLocationRef} >
-      <div className="flex flex-col px-4 overflow-y-auto custom-scroll" style={{ height: `${listHeight}px`}}>
+      <div className="flex flex-col overflow-y-auto custom-scroll" style={{ height: `${listHeight}px`}}>
         <BranchLocationMenu onSelectLocation={setSelectedLocation} selectedLocation={selectedLocation} setBranches={setBranches} setAtms={setAtms} onTabChange={setActiveTab}/>
       </div>
 

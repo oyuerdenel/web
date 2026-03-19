@@ -15,7 +15,7 @@ const LocationSkeleton = () => {
   const [tab, setTab] = useState("branch");
   return (
     <div className="flex flex-row">
-      <div className="lg:min-w-[550px] h-screen lg:w-1/3 w-full">
+      <div className="lg:min-w-[400px] h-screen lg:w-1/3 w-full">
         <Tabs
           fullWidth
           onSelectionChange={(key: Key) => setTab(key as string)}
