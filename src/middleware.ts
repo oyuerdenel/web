@@ -32,9 +32,19 @@ export default async function middleware(req: NextRequest) {
       secret: process.env.NEXTAUTH_SECRET,
     });
 
+    const pathname = req.nextUrl.pathname;
+    const segments = pathname.split('/').filter(Boolean);
+    let pathToCheck = pathname;
+    if (segments.length > 0) {
+      const first = segments[0];
+      if (/^[a-zA-Z]{2}(-[a-zA-Z]{2})?$/.test(first)) {
+        pathToCheck = pathname.replace(`/${first}`, '') || '/';
+      }
+    }
+
     if (
       !token &&
-      !PUBLIC_ROUTES.some((p) => req.nextUrl.pathname.startsWith(p))
+      !PUBLIC_ROUTES.some((p) => pathToCheck.startsWith(p))
     ) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("callbackUrl", req.nextUrl.pathname);
