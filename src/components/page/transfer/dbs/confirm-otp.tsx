@@ -209,8 +209,12 @@ export default function ConfirmOtpModal({
             <>
               <Separator className="my-xs col-span-6" />
               <div className="flex flex-col">
-                <Checkbox isSelected={isAgreed} onValueChange={setIsAgreed}>
-                  <span>{t_dbs("agree-to-terms")}</span>
+                <Checkbox isSelected={isAgreed} onValueChange={setIsAgreed} isRequired>
+                  <p>
+                    {t_dbs.rich("agree-to-terms", {
+                      b: (chunks) => <strong className="text-danger-500">{chunks}</strong>,
+                    })}
+                  </p>
                 </Checkbox>
                 <ScrollShadow className="h-[100px] ml-lg mt-sm">
                   <ul className="list-disc pl-5 text-ssm">

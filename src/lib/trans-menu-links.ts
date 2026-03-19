@@ -18,7 +18,7 @@ export default function transMenuLinks({
           icon: "transaction",
         }
       : undefined,
-    !isCorporate
+    !isCorporate || roles?.indexOf(ROLES.TRANSFER) > -1
       ? {
           name: "international-bsend",
           href: "/transfer/dbs",

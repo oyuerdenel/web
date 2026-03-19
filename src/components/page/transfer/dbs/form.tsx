@@ -700,7 +700,7 @@ export default function DbsForm() {
           </div>
         </div>
       </div>
-      <div className="col-span-6 flex items-end justify-center gap-4 mb-sm">
+      <div className="col-span-6 flex items-end justify-center gap-4 mb-sm text-danger-500">
         <div className="flex-1 text-sm">
           {!!fromAmount && t_dbs("exchange-rate-warning")}
         </div>
@@ -715,7 +715,7 @@ export default function DbsForm() {
             </div>
           )}
           {!!limit && (
-            <div className="flex items-center  gap-sm text-sm ml-sm">
+            <div className="flex items-center gap-sm text-sm ml-sm">
               <span>{t_dbs("limit")}</span>
               <span>
                 1 -{" "}
