@@ -3,8 +3,6 @@
  * https://reacthustle.com/blog/how-to-chain-multiple-middleware-functions-in-nextjs
  */
 
-import { withAuth } from "next-auth/middleware";
-import type { NextRequestWithAuth } from "next-auth/middleware";
 import { NextRequest, NextResponse } from "next/server";
 
 import { prepareUuid, processLocaleRouting } from "./lib/middleware";
