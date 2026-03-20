@@ -4,10 +4,13 @@ import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, Currencies, ErrorCode, formatNumber } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
-import React, { Key, useCallback, useEffect, useRef, useState } from "react";
+import React, { Key, ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import {
   Account,
   CountryItem,
+  DbsCheckReceiverJobId,
+  DbsCheckReceiverRequest,
+  DbsCheckReceiverStatusRequestResponse,
   DbsCountry,
   DbsCountryResponse,
   DbsCurr,
@@ -29,6 +32,7 @@ import {
   Autocomplete,
   AutocompleteItem,
   NumberInputProps,
+  Progress,
   Radio,
   RadioGroup,
   SharedSelection,
@@ -41,9 +45,10 @@ import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
   fetchPurpose,
+  requestChecker,
+  requestCheckerStatus,
   requestDbs,
-  requestDbsQuote,
-  verifyConfirmation,
+  requestDbsQuote
 } from "@/actions/transfer/dbs";
 import { requestDbsCountry } from "@/actions/transfer/dbs";
 import { processResponse } from "@/lib/utils/client";
@@ -58,6 +63,7 @@ import MoneySpan from "@/components/atom/money-span";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 import { cn } from "@/lib/tailwindUtils";
 import { InfoIcon } from "lucide-react";
+import { AiOutlineCheckCircle } from "react-icons/ai";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -146,6 +152,19 @@ export default function DbsForm() {
   const [sending, setSending] = useState(false);
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
+
+  /**
+   * @TODO compliance-тэй хамааралтай бүх state болон event handling юмнууд
+   * болон api дуудалд тусдаа RecepientName гэсэн шинэ component дотор хэрэгжүүлж
+   * нүүлгэх
+   *
+   * onDisabledChanged
+   * onErrorMessageChanged
+   */
+  const [jobId, setJobId] = useState<number | null>(null);
+  const [startedStatusCheck, setStartedStatusCheck] = useState(false);
+  const [receiverCheckMessage, setReceiverCheckMessage] = useState("");
+  const [complianceCheckState, setComplianceCheckState] = useState("UNINIT"  as "UNINIT" | "INIT" | "PENDING" | "SUCCESS" | "FAIL" | "ERROR" | string);
 
   const locale = useLocale();
   const prevCode = useRef<string | null>(null);
@@ -389,6 +408,10 @@ export default function DbsForm() {
       removeError("toAccountName", sanitized, prevErrors),
     );
     setToAccountName(sanitized);
+    if(sanitized.length == 0)
+      setComplianceCheckState("UNINIT");
+    else
+      setComplianceCheckState("INIT");
   };
   const handleAddressChange = (value: string) => {
     setErrors((prevErrors) => removeError("address", value, prevErrors));
@@ -479,6 +502,100 @@ export default function DbsForm() {
     purposeCode,
     description,
   ]);
+
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const handleVerifyReceiverName = async () => {
+    const body = {
+      name: toAccountName,
+      birthday: "",
+    } as DbsCheckReceiverRequest;
+    try {
+      stopCheckerLoop();
+      setComplianceCheckState("PENDING");
+      const rsp = await requestChecker(body);
+      const resp = processResponse(rsp) as { name_id: number | null };
+      if (resp.name_id != null) {
+        setJobId(resp.name_id);
+        setStartedStatusCheck(true);
+        startCheckerLoop(resp.name_id);
+      } else {
+        setComplianceCheckState("ERROR");
+        setReceiverCheckMessage("Verification job not created");
+      }
+    } catch (e) {
+      setComplianceCheckState("ERROR");
+      setReceiverCheckMessage("Receiver verification failed");
+      setStartedStatusCheck(false);
+      stopCheckerLoop();
+    }
+  };
+  const checkReceiver = async (job: number) => {
+    try {
+      const response = await requestCheckerStatus({
+        name_id: job,
+      } as DbsCheckReceiverJobId);
+      const rsp = processResponse(
+        response,
+      ) as DbsCheckReceiverStatusRequestResponse;
+      if (rsp.STATUS === "PENDING") {
+        return;
+      }
+      stopCheckerLoop();
+      if (rsp.STATUS === "TRUE") {
+        setReceiverCheckMessage("");
+        setComplianceCheckState("SUCCESS");
+        return;
+      }
+      if (rsp.STATUS === "FAILED") {
+        setReceiverCheckMessage(rsp.REASON || "Receiver verification failed");
+        setComplianceCheckState("FAIL");
+        return;
+      }
+    } catch (error) {
+      /**
+       * @todo error threshold implement хийж,
+       * тодорхой тооны дараалласан алдаа гарвал
+       * дараахыг ажлуулах хэрэгтэй, дундуур нь амжилттай
+       * болвол reset counter
+       */
+      setComplianceCheckState("ERROR");
+      stopCheckerLoop();
+      setStartedStatusCheck(false);
+    }
+  };
+
+  const startCheckerLoop = (jobId: number) => {
+    stopCheckerLoop();
+
+    intervalRef.current = setInterval(() => {
+      checkReceiver(jobId);
+    }, 5000);
+
+    setStartedStatusCheck(true);
+  };
+
+  const stopCheckerLoop = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    setStartedStatusCheck(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopCheckerLoop();
+    };
+  }, []);
+  useEffect(() => {
+    if (jobId == null || !startedStatusCheck) return;
+    const interval = setInterval(() => {
+      checkReceiver(jobId);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [jobId, startedStatusCheck,checkReceiver]);
+
   const handleSendRequest = useCallback(async () => {
     setErrorFormResponse("");
     setSending(true);
@@ -588,6 +705,33 @@ export default function DbsForm() {
     countryCode === DbsCountryCode.GB
       ? "invalid-sort-code"
       : "invalid-routing-number";
+
+
+  let complianceInputEndContent: ReactNode = null;
+  switch(complianceCheckState) {
+    case "UNINIT":
+    case "INIT":
+        complianceInputEndContent = <SubmitButton
+            className="h-full"
+            color="primary"
+            onPress={handleVerifyReceiverName}
+            isDisabled={complianceCheckState != "INIT"}
+          >
+            {t_dbs("verify")}
+          </SubmitButton>
+        break;
+
+    case "PENDING":
+        complianceInputEndContent = <Spinner size="sm"/>
+        break;
+
+    case "SUCCESS":
+        complianceInputEndContent = <AiOutlineCheckCircle color="primary"/>;
+      break;
+
+  }
+
+  const disabledForCompliance = complianceCheckState=="UNINIT" || complianceCheckState=="INIT" || complianceCheckState=="FAIL" || complianceCheckState=="ERROR";
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
@@ -782,7 +926,36 @@ export default function DbsForm() {
           }
           endContent={<TooltipIcon text={t_dbs("swift-invalid")} />}
         />
+        <div className="col-span-3 flex flex-col gap-sm">
+          <Input
+            isRequired
+            name="toAccountName"
+            label={t("receivers-name")}
+            placeholder=" "
+            onValueChange={handleToAccountNameChange}
+            value={toAccountName}
+            isInvalid={!!getError("toAccountName", errors)}
+            errorMessage={
+              getError("toAccountName", errors)
+                ? t_dbs("account-name-invalid")
+                : undefined
+            }
+            endContent={complianceInputEndContent}
+          />
+          <div>{receiverCheckMessage}</div>
+          {/* {passed === true && (
+            <div className="text-sm text-success-600">
+              Receiver verified successfully
+            </div>
+          )}
+           {passed === false && receiverCheckMessage && (
+              <div className="text-sm text-danger-600">
+                {receiverCheckMessage}
+              </div>
+            )} */}
+        </div>
         <Input
+          isDisabled={disabledForCompliance}
           isRequired
           className="col-span-3"
           name="toAccountNumber"
@@ -799,22 +972,7 @@ export default function DbsForm() {
           endContent={<TooltipIcon text={t_dbs("account-number-invalid")} />}
         />
         <Input
-          isRequired
-          className="col-span-3"
-          name="toAccountName"
-          label={t("receivers-name")}
-          placeholder=" "
-          onValueChange={handleToAccountNameChange}
-          value={toAccountName}
-          isInvalid={!!getError("toAccountName", errors)}
-          errorMessage={
-            getError("toAccountName", errors)
-              ? t_dbs("account-name-invalid")
-              : undefined
-          }
-          endContent={<TooltipIcon text={t_dbs("account-name-info")} />}
-        />
-        <Input
+          isDisabled={disabledForCompliance}
           isRequired
           className="col-span-6"
           name="address"
@@ -830,6 +988,7 @@ export default function DbsForm() {
         />
         {requiresBankRoutingCode && (
           <Input
+            isDisabled={disabledForCompliance}
             isRequired
             className="col-span-6"
             name="recipientBankCode"
@@ -846,6 +1005,7 @@ export default function DbsForm() {
           />
         )}
         <RadioGroup
+          isDisabled={disabledForCompliance}
           isRequired
           size="sm"
           label={t_dbs("recipient-type")}
@@ -867,6 +1027,7 @@ export default function DbsForm() {
           </Radio>
         </RadioGroup>
         <CountrySelect
+          isDisabled={disabledForCompliance}
           className="w-full col-span-3"
           label={t_dbs("recipient-nationality")}
           value={nationality?.id}
@@ -877,6 +1038,7 @@ export default function DbsForm() {
           <TitleSection>{t("transfer-info")}</TitleSection>
         </div>
         <PurposeSelectGroup
+          isDisabled={disabledForCompliance}
           loading={loading}
           purposes={purposes.map((item, index) => ({
             id: index,
@@ -899,6 +1061,7 @@ export default function DbsForm() {
         />
         <Input
           isRequired
+          isDisabled={disabledForCompliance}
           className="col-span-6"
           name="description"
           label={t("description")}
@@ -926,7 +1089,7 @@ export default function DbsForm() {
           className="col-span-6"
           color="primary"
           onPress={handlePress}
-          isDisabled={isQuoteLoading}
+          isDisabled={isQuoteLoading || disabledForCompliance}
         >
           {t("transfer")}
         </SubmitButton>

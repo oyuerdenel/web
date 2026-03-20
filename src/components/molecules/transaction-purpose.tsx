@@ -38,6 +38,7 @@ type Props = {
   errorGeneral?: string;
   errorSub?: string;
   loading: boolean;
+  isDisabled?: boolean;
 };
 
 export default function PurposeSelectGroup({
@@ -50,6 +51,7 @@ export default function PurposeSelectGroup({
   classNameWrapper,
   layout = "col",
   loading,
+  ...props
 }: Props) {
   const [purposeSelected, setPurposeSelected] = useState<
     PurposeItem | undefined
@@ -146,6 +148,7 @@ export default function PurposeSelectGroup({
           trigger: cn(classNamesGeneral?.trigger, "px-md"),
         }}
         isLoading={loading}
+        {...props}
       >
         {purposes?.map((item) => (
           <SelectItem key={String(item.id)}>

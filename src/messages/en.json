@@ -409,6 +409,7 @@
       "country": "Country",
       "amount": "Amount",
       "limit": "Limit",
+      "verify": "Verify",
       "exchange-rate-warning": "The exchange rate may change until the transaction is confirmed.",
       "agree-to-terms": "I have read and <b>agree</b> to the below terms.   <b>*</b>",
       "agreement-message": [
