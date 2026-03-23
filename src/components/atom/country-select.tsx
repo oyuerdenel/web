@@ -4,7 +4,7 @@ import {
   AutocompleteProps,
 } from "@heroui/react";
 import { useCountries } from "../context/countries";
-import { useEffect, useMemo, useState } from "react";
+import { Key, useCallback, useEffect, useMemo } from "react";
 import { CountryItem } from "@/lib/data/types";
 
 export default function CountrySelect({
@@ -20,14 +20,28 @@ export default function CountrySelect({
     load: loadCountries,
     loading: loadingCountries,
   } = useCountries();
+
   useEffect(() => {
     loadCountries();
   }, [loadCountries]);
+
   const countryMap = useMemo(
     () =>
       new Map<number, CountryItem>(countries?.map((item) => [item.id, item])),
     [countries]
   );
+
+  /**
+   * @TODO key байхгүй үед яах вэ?
+   */
+  const handleSelectionChange = useCallback((key: Key | null) => {
+    if (key) {
+      const country = countryMap.get(Number(key));
+      if (!country) return;
+      onChange?.(country);
+    }
+  }, [countryMap, onChange]);
+
   return (
     <Autocomplete
       {...props}
@@ -39,13 +53,7 @@ export default function CountrySelect({
       defaultFilter={(textValue, inputValue) =>
         textValue.toLowerCase().includes(inputValue.toLowerCase())
       }
-      onSelectionChange={(key) => {
-        if (key) {
-          const country = countryMap.get(Number(key));
-          if (!country) return;
-          onChange?.(country);
-        }
-      }}
+      onSelectionChange={handleSelectionChange}
       inputProps={{
         classNames: {
           inputWrapper: "px-md"
@@ -60,7 +68,7 @@ export default function CountrySelect({
               <span className="text-xs">{item.code2}</span>
             </div>
           </AutocompleteItem>
-       ))
+        ))
         : null}
     </Autocomplete>
   );
