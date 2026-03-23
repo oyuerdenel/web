@@ -51,16 +51,16 @@ export default function ExchangesRates({
     <div>
       {sidebar ? (
         <>
-        <div className="flex">
-          <Tabs
-            onSelectionChange={(key: Key) => {
-              setTab(key as string);
-            }}
-          >
-            <Tab key="cash" title={t("cash")} />
-            <Tab key="non-cash" title={t("non-cash")} />
-          </Tabs>
-          <div className="flex-1 border border-content2 text-center ml-24 pt-2 bg-content2">{todayDate}</div>
+          <div className="flex">
+            <Tabs
+              onSelectionChange={(key: Key) => {
+                setTab(key as string);
+              }}
+            >
+              <Tab key="cash" title={t("cash")} />
+              <Tab key="non-cash" title={t("non-cash")} />
+            </Tabs>
+            <div className="flex-1 border border-content2 text-center ml-24 pt-2 bg-content2">{todayDate}</div>
           </div>
           <SidebarRateTable
             loading={loading}
@@ -89,12 +89,12 @@ export default function ExchangesRates({
           </Tabs>
         </>
       )}
-      <Calc tab={tab} rate={selectedCurrency} />
+      <Calc tab={tab} rate={selectedCurrency} sidebar={sidebar} />
     </div>
   );
 }
 
-function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
+function Calc({ tab, rate, sidebar = false }: { tab: string; rate: ExchangeRate | undefined, sidebar?: boolean }) {
   const t = useTranslations("global.exrates");
   const format = useFormatter();
   const formatter = new Intl.NumberFormat("en-US", {
@@ -164,7 +164,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
         <div className="flex flex-col gap-sm">
           <div>
             <NumberInput
-              startContent={<CurrencyFlag currCode={"MNT"} />}
+              startContent={sidebar ? undefined : <CurrencyFlag currCode={"MNT"} />}
               classNames={{ input: "text-end" }}
               value={sellMNT}
               onValueChange={handleChangeMNT}
@@ -179,7 +179,7 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
           </div>
           <div>
             <NumberInput
-              startContent={<CurrencyFlag currCode={"MNT"} />}
+              startContent={sidebar ? undefined : <CurrencyFlag currCode={"MNT"} />}
               classNames={{ input: "text-end" }}
               value={buyMNT}
               onValueChange={handleChangeMNT}
@@ -227,9 +227,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
           <div>
             <NumberInput
               startContent={
-                rate?.curr_code ? (
+                rate?.curr_code && !sidebar ? (
                   <CurrencyFlag currCode={rate?.curr_code} />
-                ) : null
+                ) : undefined
               }
               classNames={{ input: "text-end" }}
               value={sellCur}
@@ -248,9 +248,9 @@ function Calc({ tab, rate }: { tab: string; rate: ExchangeRate | undefined }) {
           <div>
             <NumberInput
               startContent={
-                rate?.curr_code ? (
+                rate?.curr_code && !sidebar ? (
                   <CurrencyFlag currCode={rate?.curr_code} />
-                ) : null
+                ) : undefined
               }
               classNames={{ input: "text-end" }}
               value={buyCur}
