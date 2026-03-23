@@ -13,7 +13,7 @@ import { PipelineMutationFunc } from "./pipeline-func";
  */
 export default async function prepareUuid(
   req: NextRequest,
-  executionChain: Array<PipelineMutationFunc>
+  executionChain: Array<PipelineMutationFunc>,
 ) {
   if (!req.cookies.has(UUID_COOKIE_NAME)) {
     const uuid = await crypto.randomUUID();
@@ -21,7 +21,7 @@ export default async function prepareUuid(
       response.cookies.set(UUID_COOKIE_NAME, uuid, {
         expires: Date.now() + 10 * 365 * 24 * 60 * 60 * 1000,
         sameSite: "strict",
-        // secure: process.env.NODE_ENV === "production",
+        secure: process.env.NEXTAUTH_URL?.startsWith("https://") ?? false,
       });
     });
   }
