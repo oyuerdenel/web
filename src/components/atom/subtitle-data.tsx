@@ -20,10 +20,7 @@ export default function SubtitledData({
   if (!children) children = "\u00A0"
 
   const _subtitle = <span
-    className={`text-sm w-full text-content6 ${classNames?.subtitle ? classNames.subtitle : ""
-      }
-  ${nowrap ? "whitespace-nowrap" : ""}
-  `}
+    className={`text-sm w-full text-content6 ${classNames?.subtitle ? classNames.subtitle : ""} ${nowrap ? "whitespace-nowrap" : ""}`}
   >
     {subtitle}
   </span>
