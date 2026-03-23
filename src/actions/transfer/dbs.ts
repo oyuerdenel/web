@@ -13,6 +13,9 @@ import { DbsOtpMethod } from "@/lib/data/consts";
 import {
   ApiResponse,
   DbsAllRatesResponse,
+  DbsCheckReceiverJobId,
+  DbsCheckReceiverRequest,
+  DbsCheckReceiverStatusRequestResponse,
   DbsCountryRequest,
   DbsCountryResponse,
   DbsCurrListResponse,
@@ -57,7 +60,7 @@ export const requestDbsQuote = async (body: DbsQuoteRequest) => {
 export const requestDbsCountry = async (body: DbsCountryRequest) => {
   try {
     const resp = (await callApi(
-      APIS.DBS_COUNTRY,
+      APIS.DBS_RECEIVER_CHECK,
       body,
     )) as ApiResponse<DbsCountryResponse>;
     return dataResponse(resp.data);
@@ -66,6 +69,28 @@ export const requestDbsCountry = async (body: DbsCountryRequest) => {
   }
 };
 
+export const requestChecker = async(body: DbsCheckReceiverRequest) => {
+  try {
+    const resp = (await callApi(
+      APIS.DBS_RECEIVER_CHECK,
+      body
+    )) as ApiResponse<DbsCheckReceiverJobId>
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
+export const requestCheckerStatus = async(body: DbsCheckReceiverJobId) => {
+  try {
+    const resp = (await callApi(
+      APIS.DBS_RECEIVER_CHECK_STATUS,
+      body
+    )) as ApiResponse<DbsCheckReceiverStatusRequestResponse>
+    return dataResponse(resp.data);
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
 export const requestDbs = async (body: DbsTransferForm) => {
   const parse = DbsFormSchema().safeParse({
     fromAccount: body.fromAccount,

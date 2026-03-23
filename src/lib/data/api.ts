@@ -128,6 +128,8 @@ export const APIS = {
   },
   DBS_QUOTE: { path: "/globesend/firstrate" },
   DBS_COUNTRY: { path: "/globesend/countries" },
+  DBS_RECEIVER_CHECK: { path: "/globesend/checkReceiver"},
+  DBS_RECEIVER_CHECK_STATUS: { path:"/globesend/checkReceiverStatus"},
   DBS_PURPOSE: { path: "/globesend/purposecode" },
   DBS: { path: "/globesend/dbs" },
   DBS_STATEMENT: { path: "/globesend/statement"},

@@ -574,6 +574,23 @@ export type DbsCountry = {
   COMMISSION: number;
   FEE: any;
 };
+export type DbsCheckReceiverRequest = {
+  name: string;
+  birthday: string;
+};
+export type DbsCheckReceiverJobId = {
+  name_id: number;
+};
+export type DbsCheckReceiverStatusRequestResponse = {
+  NAME_ID: number;
+  NAME: string;
+  BIRTHDAY: null;
+  STATUS: string;
+  REASON: string;
+  CREATED_DATE: string;
+  UPDATED_DATE: string;
+  MESSAGE: null;
+};
 export type DbsCcyRequest = {
   CCY: string;
 };

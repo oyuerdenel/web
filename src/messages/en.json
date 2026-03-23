@@ -409,8 +409,9 @@
       "country": "Country",
       "amount": "Amount",
       "limit": "Limit",
+      "verify": "Verify",
       "exchange-rate-warning": "The exchange rate may change until the transaction is confirmed.",
-      "agree-to-terms": "I have read and agree to the below terms",
+      "agree-to-terms": "I have read and <b>agree</b> to the below terms.   <b>*</b>",
       "agreement-message": [
         "You are obliged to provide any additional documents related to this transaction to the bank upon the bank’s first request.",
         "You hereby confirm that the transaction you are making is not intended for money laundering, terrorist financing, tax evasion, any illegal activity, or the concealment of criminal acts, and that it is not related to such activities.",
