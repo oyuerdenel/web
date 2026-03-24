@@ -60,7 +60,7 @@ export const requestDbsQuote = async (body: DbsQuoteRequest) => {
 export const requestDbsCountry = async (body: DbsCountryRequest) => {
   try {
     const resp = (await callApi(
-      APIS.DBS_RECEIVER_CHECK,
+      APIS.DBS_COUNTRY,
       body,
     )) as ApiResponse<DbsCountryResponse>;
     return dataResponse(resp.data);
