@@ -149,13 +149,8 @@ export default function LoginForm({
         setLoading(false);
         return false;
       }
-    } catch (error: any) {
-      setErrorMessage(error.message);
-      setLoading(false);
-      return false;
-    }
 
-    const clientSession = await getClientSession();
+      const clientSession = await getClientSession();
     const { user, roles, exp } = clientSession;
 
     if (!roles) {
@@ -186,8 +181,16 @@ export default function LoginForm({
       // } else {
       router.replace("/accounts");
       // }
+      setLoading(false);
     }
     return false;
+  } catch (error: any) {
+    // eslint-disable-next-line no-console
+    console.error("Login process error: ", error);
+    setErrorMessage(error.message || "An error occurred during login");
+    setLoading(false);
+    return false;
+  }
   };
 
   // Нууц үг оруулах input хэсгийн нууц үг харуулах нүдэн дээр дарах action утга
