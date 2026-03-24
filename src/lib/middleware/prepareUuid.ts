@@ -20,7 +20,7 @@ export default async function prepareUuid(
     executionChain.push((response: NextResponse) => {
       response.cookies.set(UUID_COOKIE_NAME, uuid, {
         expires: Date.now() + 10 * 365 * 24 * 60 * 60 * 1000,
-        sameSite: "strict",
+        sameSite: "lax",
         secure: process.env.NEXTAUTH_URL?.startsWith("https://") ?? false,
       });
     });
