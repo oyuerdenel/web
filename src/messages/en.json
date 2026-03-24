@@ -380,6 +380,10 @@
     "dbs": {
       "sort-code": "Sort Code",
       "routing-number": "ABA Routing Number",
+      "amount-account-currency":"Amount in Account Currency",
+      "fee":"Fee",
+      "fee-exchange-rate":"Fee Exchange Rate",
+      "transaction-exchange-rate":"Transaction Exchange Rate",
       "recipient-type": "Recipient Type",
       "swift-invalid": "The SWIFT code should contain 8–11 letters and numbers.",
       "account-number-invalid": "Only Latin letters and numbers are allowed. Maximum 34 characters.",

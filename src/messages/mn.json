@@ -381,6 +381,10 @@
     "dbs": {
       "sort-code": "SortCode",
       "routing-number": "ABA",
+      "amount-account-currency":"Дүн дансны валютаар",
+      "fee":"Хураамж",
+      "fee-exchange-rate":"Хураамжийн ханш",
+      "transaction-exchange-rate":"Гүйлгээний ханш",
       "recipient-type": "Хүлээн авагчийн төрөл",
       "swift-invalid": "SWIFT код нь 8–11 үсэг, тооноос бүрдсэн байна.",
       "account-number-invalid": "Зөвхөн латин үсэг болон тоо оруулна. Хамгийн ихдээ 34 тэмдэгт",
