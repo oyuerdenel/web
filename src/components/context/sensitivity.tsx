@@ -25,7 +25,7 @@ export const SensitivityProvider = ({
 
   const handleSetIsBlurred = (val: boolean) => {
     setIsBlurred(val);
-    setCookie("blurred", val, { path: "/", sameSite: "strict" });
+    setCookie("blurred", val, { path: "/", sameSite: "lax" });
   };
 
   return (

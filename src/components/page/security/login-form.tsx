@@ -39,8 +39,8 @@ export default function LoginForm({
 
   const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
   useEffect(() => {
-    setCookie("isCorporate", false, { path: "/", sameSite: "strict" });
-    setCookie("roles", [], { path: "/", sameSite: "strict" });
+    setCookie("isCorporate", false, { path: "/", sameSite: "lax" });
+    setCookie("roles", [], { path: "/", sameSite: "lax" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [show2FA, setShow2FA] = useState(null as object | null);
@@ -83,7 +83,7 @@ export default function LoginForm({
     // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
     //   router.replace(searchParams.callbackUrl);
     // } else {
-      router.replace("/accounts");
+    router.replace("/accounts");
     // }
     // console.log("2fa_credentials rsp: ", rsp);
   };
@@ -145,9 +145,9 @@ export default function LoginForm({
       return false;
     }
 
-    setCookie("roles", roles, { path: "/", sameSite: "strict" });
+    setCookie("roles", roles, { path: "/", sameSite: "lax" });
     if (roles.indexOf("CORPORATE") > -1) {
-      setCookie("isCorporate", true, { path: "/", sameSite: "strict" });
+      setCookie("isCorporate", true, { path: "/", sameSite: "lax" });
       setTheme("corp-" + themeColor);
     } else {
       setTheme("citizen-" + themeColor);
@@ -166,7 +166,7 @@ export default function LoginForm({
       // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
       //   router.replace(searchParams.callbackUrl);
       // } else {
-        router.replace("/accounts");
+      router.replace("/accounts");
       // }
     }
     return false;
