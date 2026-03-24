@@ -17,14 +17,17 @@ export const SensitivityProvider = ({
 }) => {
   const [cookies, setCookie] = useCookies(["blurred"]);
   const [isBlurred, setIsBlurred] = useState(false);
+
   useEffect(() => {
     setIsBlurred(cookies.blurred);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
   const handleSetIsBlurred = (val: boolean) => {
     setIsBlurred(val);
     setCookie("blurred", val, { path: "/", sameSite: "strict" });
   };
+
   return (
     <CookiesProvider>
       <SensitivityContext.Provider

@@ -11,7 +11,7 @@ export default async function processLocaleRouting(
     localeCookie: {
       name: "NEXT_LOCALE",
       maxAge: 31536000,
-      sameSite: "none",
+      sameSite: "lax",
       secure: process.env.NEXTAUTH_URL?.startsWith("https://") ?? false,
       path: "/",
     },

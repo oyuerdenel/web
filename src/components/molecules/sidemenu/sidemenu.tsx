@@ -27,9 +27,8 @@ export default function SidebarMenu({
   const [showCompany, setShowCompany] = useState(false);
 
   useEffect(() => {
-    setShowCompany(cookies.isCorporate);
-    //eslint-disable-next-line
-  }, []);
+    setShowCompany(!!cookies?.isCorporate);
+  }, [cookies]);
 
   return (
     <div>

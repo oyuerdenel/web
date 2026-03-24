@@ -125,6 +125,36 @@ export default function TransactionForm({
   var router = useRouter();
   var formErrors: ZodError[] = [];
 
+  const fetchIbanInfo = (_iban: string) => {
+    if (confirmIban(_iban)) {
+      setIsIbanLoading(true);
+      setIsLoading(true);
+      camIban(_iban)
+        .then(rsp => {
+          if (rsp) {
+            setIban(rsp.iban_code);
+            setAccountNo(rsp.acnt_code);
+            setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
+            setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
+            setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
+          } else {
+            setAccountNo("");
+            setAccountName({ unmasked: "", masked: "" });
+            setSelectedBank(undefined);
+          }
+        })
+        .catch(e => {
+          setAccountNo("");
+          setAccountName({ unmasked: "", masked: "" });
+          setSelectedBank(undefined);
+        })
+        .finally(() => {
+          setIsLoading(false);
+          setIsIbanLoading(false);
+        });
+    }
+  }
+
   useEffect(() => {
     if (defaultToAccountNo) {
       var _iban: string | undefined;
@@ -139,7 +169,7 @@ export default function TransactionForm({
         fetchIbanInfo(defaultToAccountNo)
     }
     // @ts-ignore react-hooks/exhaustive-deps
-  }, [banks])
+  }, [banks, fetchIbanInfo])
 
   useEffect(() => {
     onDataChange({
@@ -189,7 +219,7 @@ export default function TransactionForm({
       setFinishSuccess(true);
       setFinishMessage(message);
     },
-    [router]
+    []
   );
 
   // calculate fees
@@ -286,7 +316,7 @@ export default function TransactionForm({
       unmasked: payee.to_cust_name,
       masked: payee.to_cust_name,
     });
-  }, [banks]);
+  }, [banks, fetchIbanInfo]);
 
   const handleAmountChange = useCallback((value: number) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
@@ -306,7 +336,7 @@ export default function TransactionForm({
   const handleAccountBetweenChange = useCallback((accts: Account[]) => {
     if (accts.length > 0) {
       setOwnReceipentAccount(accts[0]);
-      isOwnAccountTransactionForm ? handleIbanChange(accts[0].account_iban) :undefined
+      isOwnAccountTransactionForm ? handleIbanChange(accts[0].account_iban) : undefined
       accts[0].account_no === selectedAcct?.account_no ? setSameAccount(true) : setSameAccount(false);
     }
 
@@ -346,36 +376,6 @@ export default function TransactionForm({
     }
   }
 
-  const fetchIbanInfo = (_iban: string) => {
-    if (confirmIban(_iban)) {
-      setIsIbanLoading(true);
-      setIsLoading(true);
-      camIban(_iban)
-        .then(rsp => {
-          if (rsp) {
-            setIban(rsp.iban_code);
-            setAccountNo(rsp.acnt_code);
-            setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
-            setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
-            setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
-          } else {
-            setAccountNo("");
-            setAccountName({ unmasked: "", masked: "" });
-            setSelectedBank(undefined);
-          }
-        })
-        .catch(e => {
-          setAccountNo("");
-          setAccountName({ unmasked: "", masked: "" });
-          setSelectedBank(undefined);
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsIbanLoading(false);
-        });
-    }
-  }
-
   const toggleTransaction = () => {
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
@@ -393,7 +393,7 @@ export default function TransactionForm({
       : selectedAcct?.account_name,
     senderCurrency: selectedAcct?.currency,
     description: description ? description : t("transaction"),
-    amount : amount || 0,
+    amount: amount || 0,
   };
   return (
     <div className="flex flex-row gap-md justify-center">
@@ -548,7 +548,7 @@ export default function TransactionForm({
               <input type="hidden" name="accountName" value={accountName.masked ?? ""} />
               <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked ?? ""} />
             </div>
-            <div className={isOwnAccountTransactionForm  ? 'flex flex-col gap-sm' : 'hidden' }>
+            <div className={isOwnAccountTransactionForm ? 'flex flex-col gap-sm' : 'hidden'}>
               <AccountSelect
                 isRequired={isOwnAccountTransactionForm}
                 name="acnt_between"
@@ -708,7 +708,7 @@ export default function TransactionForm({
           <ModalFooter className="justify-center items-center">
             <Button
               color={finishSuccess ? "primary" : "secondary"}
-              onPress={async() => {
+              onPress={async () => {
                 setFinishedModalVisible(false);
                 handleReset();
                 if (finishSuccess) {

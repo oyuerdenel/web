@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import {
   Dropdown,
   DropdownTrigger,
@@ -18,13 +18,9 @@ export default function Company({
   isCollapsed: boolean;
 }) {
   const [selectedKeys, setSelectedKeys] = React.useState(new Set([""]));
-  const handleSelectionChange = (keys: Selection) => {
+  const handleSelectionChange = useCallback((keys: Selection) => {
     setSelectedKeys(keys as Set<string>);
-  };
-  const selectedValue = React.useMemo(
-    () => Array.from(selectedKeys).join(", ").replaceAll("_", " "),
-    [selectedKeys]
-  );
+  }, []);
 
   return (
     <Dropdown>

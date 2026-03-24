@@ -1,4 +1,5 @@
 import { Tooltip } from "@heroui/react";
+
 const withCutString = (Component: any) =>
   (({
     showArrow = false,

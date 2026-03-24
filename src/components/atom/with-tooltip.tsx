@@ -1,6 +1,7 @@
 "use client";
 import { Tooltip } from "@heroui/react";
 import { ReactNode } from "react";
+
 const withTooltip = (Component: any) => {
   const WithSensitivityHOC: (props: any) => JSX.Element = ({
     showArrow = false,

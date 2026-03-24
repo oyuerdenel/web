@@ -6,47 +6,47 @@ import { Account, AccountListResponse, AccountTypeResponse } from "@/lib/data/ty
 import { fetchAccounts } from "@/actions/account";
 
 type AccountsContextType = {
-    accounts: Account[] | undefined;
-    load: (force?: boolean) => Promise<void>;
-    loading: boolean;
+  accounts: Account[] | undefined;
+  load: (force?: boolean) => Promise<void>;
+  loading: boolean;
 };
 
 const AccountsContext = createContext<AccountsContextType>({
-    accounts: undefined,
-    load: async (force: boolean = false) => { },
-    loading: false
+  accounts: undefined,
+  load: async (force: boolean = false) => { },
+  loading: false
 });
 
 export const useAccounts = () => useContext(AccountsContext);
 
 export const AccountProvider = ({ children }: { children: React.ReactNode }) => {
-    const [accounts, setAccounts] = useState<Account[] | undefined>(undefined);
-    const [loading, setLoading] = useState(false);
-    const [loaded, setLoaded] = useState(false);
+  const [accounts, setAccounts] = useState<Account[] | undefined>(undefined);
+  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-    const load = async (force: boolean = false) => {
-        if (loading || loaded && !force){
-            return
-        };
-
-        setLoading(true);
-        try {
-            const rsp = await fetchAccounts();
-            const response = processResponse(rsp) as AccountListResponse;
-            var accounts = response.types
-                .map((type: AccountTypeResponse) => type.accounts)
-                .flat()
-            setAccounts(accounts);
-            setLoaded(true);
-        } catch (err) {
-        } finally {
-            setLoading(false);
-        }
+  const load = async (force: boolean = false) => {
+    if (loading || loaded && !force) {
+      return
     };
 
-    return (
-        <AccountsContext.Provider value={{ accounts, load, loading }}>
-            {children}
-        </AccountsContext.Provider>
-    );
+    setLoading(true);
+    try {
+      const rsp = await fetchAccounts();
+      const response = processResponse(rsp) as AccountListResponse;
+      var accounts = response.types
+        .map((type: AccountTypeResponse) => type.accounts)
+        .flat()
+      setAccounts(accounts);
+      setLoaded(true);
+    } catch (err) {
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <AccountsContext.Provider value={{ accounts, load, loading }}>
+      {children}
+    </AccountsContext.Provider>
+  );
 };
