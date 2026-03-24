@@ -57,7 +57,7 @@ export default function DbsStatementTable() {
       {loading ? (
         <MainSkeleton />
       ) : (
-        <HistoryHeader className="border rounded w-full">
+        <DbsStatementHeader className="border rounded w-full">
           <TableBody>
             {dbsStatement?.length === 0 ? (
               <TableRow>
@@ -92,6 +92,38 @@ export default function DbsStatementTable() {
                                 {item.REMIT_AMT}
                               </MoneySpan>
                             </Cell>
+                            {/* <Cell>
+                              <MoneySpan
+                                decimalSameStyle
+                                currency={item.REMIT_CCY}
+                              >
+                                {item.REMIT_AMT}
+                              </MoneySpan>
+                            </Cell>
+                            <Cell>
+                              <MoneySpan
+                                decimalSameStyle
+                                currency={item.REMIT_CCY}
+                              >
+                                {item.REMIT_AMT}
+                              </MoneySpan>
+                            </Cell>
+                            <Cell>
+                              <MoneySpan
+                                decimalSameStyle
+                                currency={item.REMIT_CCY}
+                              >
+                                {item.REMIT_AMT}
+                              </MoneySpan>
+                            </Cell>
+                            <Cell>
+                              <MoneySpan
+                                decimalSameStyle
+                                currency={item.REMIT_CCY}
+                              >
+                                {item.REMIT_AMT}
+                              </MoneySpan>
+                            </Cell> */}
                             <Cell>{item.ACNT_CODE}</Cell>
                             <Cell>{item.BENE_BANK_CTRY}</Cell>
                             <Cell>{item.BENE_ACCT_NO}</Cell>
@@ -113,13 +145,12 @@ export default function DbsStatementTable() {
               )
             )}
           </TableBody>
-        </HistoryHeader>
+        </DbsStatementHeader>
       )}
     </>
   );
 }
-
-function HistoryHeader({
+function DbsStatementHeader({
   className,
   children,
 }: {
@@ -133,6 +164,10 @@ function HistoryHeader({
         <TableRow>
           <Head>{t("date")}</Head>
           <Head>{t("dbs.amount")}</Head>
+          {/* <Head>{t("dbs.amount-account-currency")}</Head>
+          <Head>{t("dbs.fee")}</Head>
+          <Head>{t("dbs.fee-exchange-rate")}</Head>
+          <Head>{t("dbs.transaction-exchange-rate")}</Head> */}
           <Head>{t("sender")}</Head>
           <Head>{t("receiver")}</Head>
           <Head>{t("dbs.country")}</Head>

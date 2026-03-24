@@ -408,6 +408,7 @@ export default function DbsForm() {
       removeError("toAccountName", sanitized, prevErrors),
     );
     setToAccountName(sanitized);
+    setReceiverCheckMessage("");
     if(sanitized.length == 0)
       setComplianceCheckState("UNINIT");
     else
@@ -942,17 +943,7 @@ export default function DbsForm() {
             }
             endContent={complianceInputEndContent}
           />
-          <div>{receiverCheckMessage}</div>
-          {/* {passed === true && (
-            <div className="text-sm text-success-600">
-              Receiver verified successfully
-            </div>
-          )}
-           {passed === false && receiverCheckMessage && (
-              <div className="text-sm text-danger-600">
-                {receiverCheckMessage}
-              </div>
-            )} */}
+          <div className="text-danger">{receiverCheckMessage}</div>
         </div>
         <Input
           isDisabled={disabledForCompliance}
@@ -1089,7 +1080,7 @@ export default function DbsForm() {
           className="col-span-6"
           color="primary"
           onPress={handlePress}
-          isDisabled={isQuoteLoading || disabledForCompliance}
+          isDisabled={(isQuoteLoading || disabledForCompliance) || complianceCheckState !== "SUCCESS"}
         >
           {t("transfer")}
         </SubmitButton>
