@@ -358,10 +358,11 @@ const doFetch = async (
     // console.debug("url:", HOST + api.path);
     const error_rsp_txt = await response.text();
     // console.debug("response.text: ", error_rsp_txt);
+
+    let json = null;
     if (decryptData) {
       try {
-        const json = await decryptData(JSON.parse(error_rsp_txt));
-        // console.log("response.json: ", json);
+        json = await decryptData(JSON.parse(error_rsp_txt));
       } catch (e) {}
     }
 
@@ -375,7 +376,7 @@ const doFetch = async (
     throw new BogdError(
       ErrorCode.FetchError,
       response.status,
-      "fetch response NOT ok"
+      json?.message ?? "fetch response NOT ok"
     );
   }
 
