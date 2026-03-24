@@ -257,10 +257,24 @@ export enum ErrorCode {
 export function getJwtPayload(jwt: string) {
   if (!jwt || typeof jwt !== "string") return null;
   const parts = jwt.split(".");
+  if (parts.length < 2) return null;
 
-  var payload = JSON.parse(atob(parts[1]));
+  const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
 
-  return payload;
+  try {
+    let decoded = "";
+    if (typeof atob === "function") {
+      decoded = atob(b64);
+    } else if (typeof Buffer !== "undefined") {
+      decoded = Buffer.from(b64, "base64").toString("utf8");
+    } else {
+      return null;
+    }
+
+    return JSON.parse(decoded);
+  } catch (e) {
+    return null;
+  }
 }
 
 export function getUnixTimestamp() {

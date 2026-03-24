@@ -173,6 +173,19 @@ export async function getSessionExpiresAt() {
   return null;
 }
 
+export async function remoteTokenExpired(session: any) {
+  var token = null;
+
+  if (
+    session?.remoteAccessToken &&
+    (token = getJwtPayload(session?.remoteAccessToken))
+  ) {
+    const currentTime = getUnixTimestamp();
+    return token.exp < currentTime;
+  }
+  return true;
+}
+
 export async function getClientSession() {
   const session = await getServerSession(authOptions);
   var token = null;
