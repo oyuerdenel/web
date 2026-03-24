@@ -1089,7 +1089,7 @@ export default function DbsForm() {
           className="col-span-6"
           color="primary"
           onPress={handlePress}
-          isDisabled={isQuoteLoading || disabledForCompliance}
+          isDisabled={(isQuoteLoading || disabledForCompliance) || complianceCheckState !== "SUCCESS"}
         >
           {t("transfer")}
         </SubmitButton>
