@@ -111,7 +111,7 @@ export default function LoginForm({
           }
         );
       } catch (e) {
-        // @eslint-disable-next-line no-console
+        // eslint-disable-next-line no-console
         console.error("signIn error: ", e);
         if (e instanceof Error) {
           setErrorMessage(e.message);
@@ -124,12 +124,12 @@ export default function LoginForm({
 
       if (!rsp?.ok) {
         if (rsp === undefined) {
-          // @eslint-disable-next-line no-console
+          // eslint-disable-next-line no-console
           console.log("undefined response");
         }
         const { error } = rsp as SignInResponse;
         if (!error) {
-          // @eslint-disable-next-line no-console
+          // eslint-disable-next-line no-console
           console.log("no error message");
         }
 
@@ -139,10 +139,10 @@ export default function LoginForm({
           // @TODO in any other case
         } catch (e) {
           if (e instanceof SyntaxError) {
-          // @eslint-disable-next-line no-console
+          // eslint-disable-next-line no-console
             console.log("json parse error: ", error);
           } else {
-          // @eslint-disable-next-line no-console
+          // eslint-disable-next-line no-console
             console.log("unknown error: ", e);
           }
         }
