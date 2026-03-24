@@ -101,21 +101,36 @@ export default function LoginForm({
         object[key] = value;
       });
 
-      const rsp = await signIn(
-        isCorpLogin ? "corp_credentials" : "credentials",
-        {
-          ...object,
-          redirect: false,
+      let rsp: SignInResponse | undefined;
+      try {
+        rsp = await signIn(
+          isCorpLogin ? "corp_credentials" : "credentials",
+          {
+            ...object,
+            redirect: false,
+          }
+        );
+      } catch (e) {
+        // @eslint-disable-next-line no-console
+        console.error("signIn error: ", e);
+        if (e instanceof Error) {
+          setErrorMessage(e.message);
+        } else {
+          setErrorMessage("Unknown error: " + e);
         }
-      );
+        setLoading(false);
+        return false;
+      }
 
       if (!rsp?.ok) {
         if (rsp === undefined) {
-          // console.log("undefined response");
+          // @eslint-disable-next-line no-console
+          console.log("undefined response");
         }
         const { error } = rsp as SignInResponse;
         if (!error) {
-          // console.log("no error message");
+          // @eslint-disable-next-line no-console
+          console.log("no error message");
         }
 
         try {
@@ -124,8 +139,11 @@ export default function LoginForm({
           // @TODO in any other case
         } catch (e) {
           if (e instanceof SyntaxError) {
-            // @TODO in case not json error
+          // @eslint-disable-next-line no-console
+            console.log("json parse error: ", error);
           } else {
+          // @eslint-disable-next-line no-console
+            console.log("unknown error: ", e);
           }
         }
         setLoading(false);
