@@ -151,46 +151,49 @@ export default function LoginForm({
       }
 
       const clientSession = await getClientSession();
-    const { user, roles, exp } = clientSession;
+      const { user, roles, exp } = clientSession;
 
-    if (!roles) {
+      if (!roles) {
+        console.error("No roles found in session");
+        setLoading(false);
+        return false;
+      }
+
+      setCookie("roles", roles, { path: "/", sameSite: "lax" });
+      if (roles.indexOf("CORPORATE") > -1) {
+        setCookie("isCorporate", true, { path: "/", sameSite: "lax" });
+        setTheme("corp-" + themeColor);
+      } else {
+        setTheme("citizen-" + themeColor);
+      }
+
+      if (roles.indexOf("ROLE_RESET_PWD") > -1) {
+        console.log("Password reset required, redirecting to reset password page");
+        router.push("/reset-password");
+        setLoading(false);
+      }
+      else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
+        setCountdownDate(exp * 1000);
+        setShow2FA(user as object);
+        setLoading(false);
+      } else {
+        console.log("Login successful, user: ", user);
+        setCountdownDate(exp * 1000);
+        // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
+        //   router.replace(searchParams.callbackUrl);
+        // } else {
+        router.replace("/accounts");
+        // }
+        setLoading(false);
+      }
+      return false;
+    } catch (error: any) {
+      // eslint-disable-next-line no-console
+      console.error("Login process error: ", error);
+      setErrorMessage(error.message || "An error occurred during login");
       setLoading(false);
       return false;
     }
-
-    setCookie("roles", roles, { path: "/", sameSite: "lax" });
-    if (roles.indexOf("CORPORATE") > -1) {
-      setCookie("isCorporate", true, { path: "/", sameSite: "lax" });
-      setTheme("corp-" + themeColor);
-    } else {
-      setTheme("citizen-" + themeColor);
-    }
-
-    if (roles.indexOf("ROLE_RESET_PWD") > -1) {
-      router.push("/reset-password");
-      setLoading(false);
-    }
-    else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
-      setCountdownDate(exp * 1000);
-      setShow2FA(user as object);
-      setLoading(false);
-    } else {
-      setCountdownDate(exp * 1000);
-      // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
-      //   router.replace(searchParams.callbackUrl);
-      // } else {
-      router.replace("/accounts");
-      // }
-      setLoading(false);
-    }
-    return false;
-  } catch (error: any) {
-    // eslint-disable-next-line no-console
-    console.error("Login process error: ", error);
-    setErrorMessage(error.message || "An error occurred during login");
-    setLoading(false);
-    return false;
-  }
   };
 
   // Нууц үг оруулах input хэсгийн нууц үг харуулах нүдэн дээр дарах action утга
