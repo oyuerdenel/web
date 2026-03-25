@@ -83,12 +83,7 @@ export default function LoginForm({
 
     const exp = await getSessionExpiresAt();
     setCountdownDate(exp * 1000);
-    // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
-    //   router.replace(searchParams.callbackUrl);
-    // } else {
     router.replace(defaultCallbackUrl);
-    // }
-    // console.log("2fa_credentials rsp: ", rsp);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -188,11 +183,8 @@ export default function LoginForm({
         // eslint-disable-next-line no-console
         console.log("Login successful, user: ", user);
         setCountdownDate(exp * 1000);
-        // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
-        //   router.replace(searchParams.callbackUrl);
-        // } else {
+
         router.replace(defaultCallbackUrl);
-        // }
         setLoading(false);
       }
       return false;
