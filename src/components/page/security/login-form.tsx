@@ -20,6 +20,7 @@ import { TokenTimer } from "@/components/molecules";
 import { Button } from "@heroui/react";
 
 const isProd = process.env.NODE_ENV === "production";
+const defaultCallbackUrl = "/accounts";
 
 export default function LoginForm({
   searchParams,
@@ -85,7 +86,7 @@ export default function LoginForm({
     // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
     //   router.replace(searchParams.callbackUrl);
     // } else {
-    router.replace("/accounts");
+    router.replace(defaultCallbackUrl);
     // }
     // console.log("2fa_credentials rsp: ", rsp);
   };
@@ -109,6 +110,7 @@ export default function LoginForm({
           isCorpLogin ? "corp_credentials" : "credentials",
           {
             ...object,
+            callbackUrl: defaultCallbackUrl,
             redirect: false,
           }
         );
@@ -189,7 +191,7 @@ export default function LoginForm({
         // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
         //   router.replace(searchParams.callbackUrl);
         // } else {
-        router.replace("/accounts");
+        router.replace(defaultCallbackUrl);
         // }
         setLoading(false);
       }
