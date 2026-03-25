@@ -31,7 +31,6 @@ export default async function middleware(req: NextRequest) {
 
   try {
     if (!!token && remoteTokenExpired(token)) {
-      console.log("Remote token expired, clearing session");
       token = null;
     }
   } catch (e) {
