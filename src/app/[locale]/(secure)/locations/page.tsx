@@ -7,10 +7,8 @@ import { Suspense } from "react";
 export default function Page() {
   const t = useTranslations("global");
   return( 
-    <div>  
-      <div className="pt-md px-lg justify-center">
-        <PageTitle>{t("branches")}</PageTitle>
-      </div>
+    <div> 
+      <PageTitle>{t("branches")}</PageTitle>
       <Suspense fallback={<LocationSkeleton />}>
         <BranchLocations/>
       </Suspense>
