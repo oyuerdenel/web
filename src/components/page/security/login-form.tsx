@@ -184,7 +184,7 @@ export default function LoginForm({
         console.log("Login successful, user: ", user);
         setCountdownDate(exp * 1000);
 
-        router.replace(defaultCallbackUrl);
+        router.push(defaultCallbackUrl);
         setLoading(false);
       }
       return false;
