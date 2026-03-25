@@ -171,7 +171,7 @@ export default function LoginForm({
       if (roles.indexOf("ROLE_RESET_PWD") > -1) {
         // eslint-disable-next-line no-console
         console.log("Password reset required, redirecting to reset password page");
-        router.push("/reset-password");
+        setTimeout(() => router.push("/reset-password"), 20);
         setLoading(false);
       }
       else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
@@ -187,7 +187,7 @@ export default function LoginForm({
         // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
         //   router.replace(searchParams.callbackUrl);
         // } else {
-        router.replace("/accounts");
+        setTimeout(() => router.replace("/accounts"), 20);
         // }
         setLoading(false);
       }
