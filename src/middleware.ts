@@ -29,15 +29,6 @@ export default async function middleware(req: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
-  try {
-    if (!!token && remoteTokenExpired(token)) {
-      token = null;
-    }
-  } catch (e) {
-    // console.error("Error checking token expiration:", e);
-    token = null;
-  }
-
   const pathname = req.nextUrl.pathname;
   const segments = pathname.split("/").filter(Boolean);
   let pathToCheck = pathname;
