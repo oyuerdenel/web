@@ -154,6 +154,7 @@ export default function LoginForm({
       const { user, roles, exp } = clientSession;
 
       if (!roles) {
+        // eslint-disable-next-line no-console
         console.error("No roles found in session");
         setLoading(false);
         return false;
@@ -168,15 +169,19 @@ export default function LoginForm({
       }
 
       if (roles.indexOf("ROLE_RESET_PWD") > -1) {
+        // eslint-disable-next-line no-console
         console.log("Password reset required, redirecting to reset password page");
         router.push("/reset-password");
         setLoading(false);
       }
       else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
+        // eslint-disable-next-line no-console
+        console.log("New device detected, showing 2FA form");
         setCountdownDate(exp * 1000);
         setShow2FA(user as object);
         setLoading(false);
       } else {
+        // eslint-disable-next-line no-console
         console.log("Login successful, user: ", user);
         setCountdownDate(exp * 1000);
         // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
