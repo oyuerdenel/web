@@ -68,7 +68,7 @@ export const LocationList = () => {
         }}
       >
         {Array.from({ length: 7 }, (v:number, i:number) => (
-            <ListboxItem className="rounded-md p-0 gap-0" key={i}>
+            <ListboxItem className="rounded-md p-0 gap-0" key={i} textValue="">
                 <LocItem/>
             </ListboxItem >
         ))}

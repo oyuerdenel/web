@@ -124,6 +124,7 @@ export default function Drawer({
               key="exrates"
               aria-label={t("exrates.exchange-rates")}
               title={t("exrates.exchange-rates")}
+              textValue={t("exrates.exchange-rates")}
             >
               <ExchangesRates sidebar={true} />
             </AccordionItem>
@@ -131,6 +132,7 @@ export default function Drawer({
               key="iban"
               aria-label={t("iban.calculator")}
               title={t("iban.calculator")}
+              textValue={t("iban.calculator")}
             >
               <div className="flex flex-col gap-sm">
                 <IbanCalculator
@@ -147,6 +149,7 @@ export default function Drawer({
               key="locations"
               aria-label={t("branches")}
               title={t("branches")}
+              textValue={t("branches")}
             >
               <BranchLocationMenu />
             </AccordionItem>
@@ -154,6 +157,7 @@ export default function Drawer({
               key="calc"
               aria-label={t("calculator")}
               title={t("calculator")}
+              textValue={t("calculator")}
             >
               <Calc sidebar />
             </AccordionItem>
