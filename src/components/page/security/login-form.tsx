@@ -19,6 +19,8 @@ import { useTheme } from "next-themes";
 import { TokenTimer } from "@/components/molecules";
 import { Button } from "@heroui/react";
 
+const isProd = process.env.NODE_ENV === "production";
+
 export default function LoginForm({
   searchParams,
   isCorpLogin,
@@ -39,8 +41,8 @@ export default function LoginForm({
 
   const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
   useEffect(() => {
-    setCookie("isCorporate", false, { path: "/", sameSite: "lax" });
-    setCookie("roles", [], { path: "/", sameSite: "lax" });
+    setCookie("isCorporate", false, { path: "/", sameSite: "lax", secure: isProd });
+    setCookie("roles", [], { path: "/", sameSite: "lax", secure: isProd });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [show2FA, setShow2FA] = useState(null as object | null);
@@ -160,9 +162,9 @@ export default function LoginForm({
         return false;
       }
 
-      setCookie("roles", roles, { path: "/", sameSite: "lax" });
+      setCookie("roles", roles, { path: "/", sameSite: "lax", secure: isProd });
       if (roles.indexOf("CORPORATE") > -1) {
-        setCookie("isCorporate", true, { path: "/", sameSite: "lax" });
+        setCookie("isCorporate", true, { path: "/", sameSite: "lax", secure: isProd });
         setTheme("corp-" + themeColor);
       } else {
         setTheme("citizen-" + themeColor);
@@ -171,7 +173,7 @@ export default function LoginForm({
       if (roles.indexOf("ROLE_RESET_PWD") > -1) {
         // eslint-disable-next-line no-console
         console.log("Password reset required, redirecting to reset password page");
-        setTimeout(() => router.push("/reset-password"), 20);
+        router.push("/reset-password");
         setLoading(false);
       }
       else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
@@ -187,7 +189,7 @@ export default function LoginForm({
         // if (Object.prototype.hasOwnProperty.call(searchParams, "callbackUrl")) {
         //   router.replace(searchParams.callbackUrl);
         // } else {
-        setTimeout(() => router.replace("/accounts"), 20);
+        router.replace("/accounts");
         // }
         setLoading(false);
       }
