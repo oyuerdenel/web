@@ -148,18 +148,9 @@ export default function DbsForm() {
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
 
-  /**
-   * @TODO compliance-тэй хамааралтай бүх state болон event handling юмнууд
-   * болон api дуудалд тусдаа RecepientName гэсэн шинэ component дотор хэрэгжүүлж
-   * нүүлгэх
-   *
-   * onDisabledChanged
-   * onErrorMessageChanged
-   */
-
   const [complianceState, setComplianceState] =
     useState<ComplianceState>("UNINIT");
-  const handleDisabledChange = useCallback(
+  const handleComplianceStateChange = useCallback(
     (value: ComplianceState) => {
       setComplianceState(value);
     },
@@ -801,7 +792,9 @@ export default function DbsForm() {
           endContent={<TooltipIcon text={t_dbs("swift-invalid")} />}
         />
         <div className="col-span-3">
-          <RecipientNameInput onComplianceStateChange={handleDisabledChange} />
+          <RecipientNameInput
+            onComplianceStateChange={handleComplianceStateChange}
+          />
         </div>
         <Input
           isDisabled={inputsDisabled}

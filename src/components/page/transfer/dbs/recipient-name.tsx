@@ -31,9 +31,10 @@ export default function RecipientNameInput({
 
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const errorCounterRef = useRef(0);
+  const jobIdRef = useRef<number | null>(null);
 
-  const [jobId, setJobId] = useState<number | null>(null);
-  const [complianceCheckState, setComplianceCheckState] = useState<ComplianceState>("UNINIT");
+  const [complianceCheckState, setComplianceCheckState] =
+    useState<ComplianceState>("UNINIT");
   const [toAccountName, setToAccountName] = useState("" as string);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -48,8 +49,8 @@ export default function RecipientNameInput({
       const rsp = await requestChecker(body);
       const resp = processResponse(rsp) as { name_id: number | null };
       if (resp.name_id != null) {
-        setJobId(resp.name_id);
-        startCheckerLoop(resp.name_id);
+        jobIdRef.current = resp.name_id;
+        startCheckerLoop(jobIdRef.current);
       } else {
         setComplianceCheckState("ERROR");
         setErrorMessage("Verification job not created");
@@ -60,18 +61,18 @@ export default function RecipientNameInput({
       stopCheckerLoop();
     }
   };
-  const checkReceiver = useCallback(async (job: number) => {
+  const checkReceiver = useCallback(async (jobId: number) => {
+    // console.log("checkReceiver jobId",jobId)
     try {
       const response = await requestCheckerStatus({
-        name_id: job,
+        name_id: jobId,
       } as DbsCheckReceiverJobId);
       const rsp = processResponse(
         response,
       ) as DbsCheckReceiverStatusRequestResponse;
 
       errorCounterRef.current = 0;
-      if (rsp.STATUS === "PENDING")
-        return;
+      if (rsp.STATUS === "PENDING") return;
       stopCheckerLoop();
 
       if (rsp.STATUS === "TRUE") {
@@ -87,13 +88,7 @@ export default function RecipientNameInput({
       }
     } catch (error) {
       errorCounterRef.current = errorCounterRef.current + 1;
-      /**
-       * @todo error threshold implement хийж,
-       * тодорхой тооны дараалласан алдаа гарвал
-       * дараахыг ажлуулах хэрэгтэй, дундуур нь амжилттай
-       * болвол reset counter
-       */
-      if (errorCounterRef.current > MAX_ERROR_COUNT){
+      if (errorCounterRef.current > MAX_ERROR_COUNT) {
         setComplianceCheckState("ERROR");
         setErrorMessage("Receiver verification failed");
         stopCheckerLoop();
@@ -112,6 +107,7 @@ export default function RecipientNameInput({
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
+      jobIdRef.current = null;
     }
   };
 
@@ -120,17 +116,6 @@ export default function RecipientNameInput({
       stopCheckerLoop();
     };
   }, []);
-
-  useEffect(() => {
-    if (jobId == null || complianceCheckState !== "PENDING")
-      return;
-
-    const interval = setInterval(() => {
-      checkReceiver(jobId);
-    }, CHECK_INTERVAL);
-
-    return () => clearInterval(interval);
-  }, [jobId, complianceCheckState, checkReceiver]);
 
   useEffect(() => {
     onComplianceStateChange(complianceCheckState);
