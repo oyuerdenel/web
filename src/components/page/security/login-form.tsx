@@ -42,8 +42,8 @@ export default function LoginForm({
 
   const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
   useEffect(() => {
-    setCookie("isCorporate", false, { path: "/" });
-    setCookie("roles", [], { path: "/" });
+    setCookie("isCorporate", false, { path: "/", secure: isProd, sameSite: "lax" });
+    setCookie("roles", [], { path: "/", secure: isProd, sameSite: "lax" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [show2FA, setShow2FA] = useState(null as object | null);
@@ -149,6 +149,8 @@ export default function LoginForm({
         return false;
       }
 
+      console.log("Login successful, fetching session...");
+
       const clientSession = await getClientSession();
       const { user, roles, exp } = clientSession;
 
@@ -159,9 +161,9 @@ export default function LoginForm({
         return false;
       }
 
-      setCookie("roles", roles, { path: "/" });
+      setCookie("roles", roles, { path: "/", secure: isProd, sameSite: "lax" });
       if (roles.indexOf("CORPORATE") > -1) {
-        setCookie("isCorporate", true, { path: "/" });
+        setCookie("isCorporate", true, { path: "/", secure: isProd, sameSite: "lax" });
         setTheme("corp-" + themeColor);
       } else {
         setTheme("citizen-" + themeColor);
