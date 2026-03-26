@@ -19,6 +19,8 @@ export type ComplianceState =
   | "FAIL"
   | "ERROR"
   | string;
+const MAX_ERROR_COUNT = 3;
+const CHECK_INTERVAL = 5000;
 export default function RecipientNameInput({
   onComplianceStateChange,
 }: {
@@ -26,14 +28,15 @@ export default function RecipientNameInput({
 }) {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
+
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const errorCounterRef = useRef(0);
+
   const [jobId, setJobId] = useState<number | null>(null);
   const [complianceCheckState, setComplianceCheckState] = useState<ComplianceState>("UNINIT");
-  const [startedStatusCheck, setStartedStatusCheck] = useState(false);
   const [toAccountName, setToAccountName] = useState("" as string);
   const [errorMessage, setErrorMessage] = useState("");
-  const maxError = 2
+
   const handleVerifyReceiverName = async () => {
     const body = {
       name: toAccountName,
@@ -46,7 +49,6 @@ export default function RecipientNameInput({
       const resp = processResponse(rsp) as { name_id: number | null };
       if (resp.name_id != null) {
         setJobId(resp.name_id);
-        setStartedStatusCheck(true);
         startCheckerLoop(resp.name_id);
       } else {
         setComplianceCheckState("ERROR");
@@ -55,7 +57,6 @@ export default function RecipientNameInput({
     } catch (e) {
       setComplianceCheckState("ERROR");
       setErrorMessage("Receiver verification failed");
-      setStartedStatusCheck(false);
       stopCheckerLoop();
     }
   };
@@ -67,34 +68,36 @@ export default function RecipientNameInput({
       const rsp = processResponse(
         response,
       ) as DbsCheckReceiverStatusRequestResponse;
+
       errorCounterRef.current = 0;
-      if (rsp.STATUS === "PENDING") {
+      if (rsp.STATUS === "PENDING")
         return;
-      }
       stopCheckerLoop();
+
       if (rsp.STATUS === "TRUE") {
         setErrorMessage("");
         setComplianceCheckState("SUCCESS");
         return;
       }
+
       if (rsp.STATUS === "FAILED") {
         setErrorMessage(rsp.REASON || "Receiver verification failed");
         setComplianceCheckState("FAIL");
         return;
       }
     } catch (error) {
-      errorCounterRef.current = errorCounterRef.current + 1
+      errorCounterRef.current = errorCounterRef.current + 1;
       /**
        * @todo error threshold implement хийж,
        * тодорхой тооны дараалласан алдаа гарвал
        * дараахыг ажлуулах хэрэгтэй, дундуур нь амжилттай
        * болвол reset counter
        */
-      if(errorCounterRef.current > maxError)
+      if (errorCounterRef.current > MAX_ERROR_COUNT){
         setComplianceCheckState("ERROR");
         setErrorMessage("Receiver verification failed");
         stopCheckerLoop();
-        setStartedStatusCheck(false);
+      }
     }
   }, []);
 
@@ -102,8 +105,7 @@ export default function RecipientNameInput({
     stopCheckerLoop();
     intervalRef.current = setInterval(() => {
       checkReceiver(jobId);
-    }, 5000);
-    setStartedStatusCheck(true);
+    }, CHECK_INTERVAL);
   };
 
   const stopCheckerLoop = () => {
@@ -111,7 +113,6 @@ export default function RecipientNameInput({
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
-    setStartedStatusCheck(false);
   };
 
   useEffect(() => {
@@ -119,25 +120,32 @@ export default function RecipientNameInput({
       stopCheckerLoop();
     };
   }, []);
+
   useEffect(() => {
-    if (jobId == null || !startedStatusCheck) return;
+    if (jobId == null || complianceCheckState !== "PENDING")
+      return;
+
     const interval = setInterval(() => {
       checkReceiver(jobId);
-    }, 5000);
+    }, CHECK_INTERVAL);
+
     return () => clearInterval(interval);
-  }, [jobId, startedStatusCheck, checkReceiver]);
-    useEffect(() => {
-        onComplianceStateChange(complianceCheckState);
-    }, [complianceCheckState, onComplianceStateChange]);
+  }, [jobId, complianceCheckState, checkReceiver]);
+
+  useEffect(() => {
+    onComplianceStateChange(complianceCheckState);
+  }, [complianceCheckState, onComplianceStateChange]);
 
   const handleToAccountNameChange = (value: string) => {
     const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(35)
     setToAccountName(sanitized);
-    setErrorMessage("")
+    setErrorMessage("");
     if (sanitized.length == 0) setComplianceCheckState("UNINIT");
     else setComplianceCheckState("INIT");
   };
+
   let complianceInputEndContent: ReactNode = null;
+
   switch (complianceCheckState) {
     case "UNINIT":
     case "INIT":
@@ -164,6 +172,7 @@ export default function RecipientNameInput({
     case "FAIL":
       complianceInputEndContent = <MdOutlineDangerous color="danger" />;
   }
+
   return (
     <Input
       isRequired
@@ -173,11 +182,7 @@ export default function RecipientNameInput({
       onValueChange={handleToAccountNameChange}
       value={toAccountName}
       endContent={complianceInputEndContent}
-      description={
-        <div className="text-danger">
-            {errorMessage}
-        </div>
-      }
+      description={<div className="text-danger">{errorMessage}</div>}
     />
   );
 }

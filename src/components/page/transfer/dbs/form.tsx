@@ -170,7 +170,7 @@ export default function DbsForm() {
     complianceState === "INIT" ||
     complianceState === "FAIL" ||
     complianceState === "ERROR";
-  const submitDisabled = complianceState !== "SUCCESS";
+  const submitDisabled = isQuoteLoading || complianceState !== "SUCCESS";
   const locale = useLocale();
   const prevCode = useRef<string | null>(null);
   const calculate = ({
@@ -938,7 +938,7 @@ export default function DbsForm() {
           className="col-span-6"
           color="primary"
           onPress={handlePress}
-          isDisabled={isQuoteLoading || submitDisabled}
+          isDisabled={submitDisabled}
         >
           {t("transfer")}
         </SubmitButton>
