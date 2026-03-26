@@ -149,6 +149,7 @@ export default function LoginForm({
         return false;
       }
 
+      // eslint-disable-next-line no-console
       console.log("Login successful, fetching session...");
 
       const clientSession = await getClientSession();
