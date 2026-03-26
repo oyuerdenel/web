@@ -7,7 +7,10 @@ export default async function processLocaleRouting(
   req: NextRequest,
   executionChain: Array<Function>
 ) {
-  const handleI18nRouting = createIntlMiddleware(routing, {
+  const handleI18nRouting = createIntlMiddleware({
+    ...routing,
+    localeDetection: req.cookies.has('NEXT_LOCALE')
+  }, {
     localeCookie: {
       name: "NEXT_LOCALE",
       maxAge: 31536000,
