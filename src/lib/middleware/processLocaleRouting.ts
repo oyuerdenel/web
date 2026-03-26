@@ -7,10 +7,7 @@ export default async function processLocaleRouting(
   req: NextRequest,
   executionChain: Array<Function>
 ) {
-  const handleI18nRouting = createIntlMiddleware({
-    ...routing,
-    localeDetection: req.cookies.has('NEXT_LOCALE')
-  }, {
+  const handleI18nRouting = createIntlMiddleware(routing, {
     localeCookie: {
       name: "NEXT_LOCALE",
       maxAge: 31536000,
@@ -18,6 +15,7 @@ export default async function processLocaleRouting(
       secure: process.env.NEXTAUTH_URL?.startsWith("https://") ?? false,
       path: "/",
     },
+    localeDetection: req.cookies.has('NEXT_LOCALE')
   });
 
   var rsp = handleI18nRouting(req);
