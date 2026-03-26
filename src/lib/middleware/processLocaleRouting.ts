@@ -14,8 +14,7 @@ export default async function processLocaleRouting(
       sameSite: "lax",
       secure: process.env.NEXTAUTH_URL?.startsWith("https://") ?? false,
       path: "/",
-    },
-    localeDetection: req.cookies.has('NEXT_LOCALE')
+    }
   });
 
   var rsp = handleI18nRouting(req);
