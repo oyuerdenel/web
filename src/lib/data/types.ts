@@ -703,6 +703,11 @@ export type DbsStatement = {
   ACNT_CODE: string;
   BENE_BANK_CTRY: string;
   BENE_ACCT_NO: string;
+  SHOW_RATE: number;
+  TOTAL_AMOUNT: number;
+  USD_SELL_RATE: number;
+  COMMISSION: number;
+  CUR_CODE: string;
   STATUS: string;
   DESCRIPTION: string;
 };

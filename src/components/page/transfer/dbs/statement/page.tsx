@@ -92,38 +92,36 @@ export default function DbsStatementTable() {
                                 {item.REMIT_AMT}
                               </MoneySpan>
                             </Cell>
-                            {/* <Cell>
+                            <Cell>
                               <MoneySpan
                                 decimalSameStyle
-                                currency={item.REMIT_CCY}
+                                currency={item.CUR_CODE}
                               >
-                                {item.REMIT_AMT}
+                                {item.TOTAL_AMOUNT}
                               </MoneySpan>
                             </Cell>
                             <Cell>
                               <MoneySpan
                                 decimalSameStyle
-                                currency={item.REMIT_CCY}
                               >
-                                {item.REMIT_AMT}
+                                {item.SHOW_RATE}
                               </MoneySpan>
                             </Cell>
                             <Cell>
                               <MoneySpan
                                 decimalSameStyle
-                                currency={item.REMIT_CCY}
+                                currency="USD"
                               >
-                                {item.REMIT_AMT}
+                                {item.COMMISSION}
                               </MoneySpan>
                             </Cell>
                             <Cell>
                               <MoneySpan
                                 decimalSameStyle
-                                currency={item.REMIT_CCY}
                               >
-                                {item.REMIT_AMT}
+                                {item.USD_SELL_RATE}
                               </MoneySpan>
-                            </Cell> */}
+                            </Cell>
                             <Cell>{item.ACNT_CODE}</Cell>
                             <Cell>{item.BENE_BANK_CTRY}</Cell>
                             <Cell>{item.BENE_ACCT_NO}</Cell>
@@ -164,10 +162,10 @@ function DbsStatementHeader({
         <TableRow>
           <Head>{t("date")}</Head>
           <Head>{t("dbs.amount")}</Head>
-          {/* <Head>{t("dbs.amount-account-currency")}</Head>
+          <Head>{t("dbs.amount-account-currency")}</Head>
+          <Head>{t("dbs.transaction-exchange-rate")}</Head>
           <Head>{t("dbs.fee")}</Head>
           <Head>{t("dbs.fee-exchange-rate")}</Head>
-          <Head>{t("dbs.transaction-exchange-rate")}</Head> */}
           <Head>{t("sender")}</Head>
           <Head>{t("receiver")}</Head>
           <Head>{t("dbs.country")}</Head>
