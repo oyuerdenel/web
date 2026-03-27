@@ -1,7 +1,7 @@
 
 
 'use client';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import LoginForm from './login-form';
 import ForgotPasswordForm from './forgot-password-form';
 
@@ -14,6 +14,14 @@ export default function FlipLoginCard({
 }) {
   const [flipped, setFlipped] = useState(false);
 
+  const handleFlip = useCallback(() => {
+    setFlipped(prev => !prev);
+  }, [])
+
+  const handleFlipBack = useCallback(() => {
+    setFlipped(false);
+  }, []);
+
   return (
     <div className="w-full md:w-[25rem] relative perspective mx-auto overflow-hidden">
       <div
@@ -24,11 +32,11 @@ export default function FlipLoginCard({
           <LoginForm
             searchParams={searchParams}
             isCorpLogin={isCorpLogin}
-            onFlip={() => setFlipped(true)}
+            onFlip={handleFlip}
           />
         </div>
         <div className="absolute top-0 left-0 w-full backface-hidden rotate-y-180">
-          <ForgotPasswordForm onFlipBack={() => setFlipped(false)} />
+          <ForgotPasswordForm onFlipBack={handleFlipBack} />
         </div>
       </div>
     </div>

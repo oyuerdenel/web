@@ -42,10 +42,11 @@ export default function LoginForm({
 
   const [cookies, setCookie] = useCookies(["isCorporate", "roles"]);
   useEffect(() => {
-    setCookie("isCorporate", false, { path: "/", secure: isProd, sameSite: "lax" });
-    setCookie("roles", [], { path: "/", secure: isProd, sameSite: "lax" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if(setCookie) {
+      setCookie("isCorporate", false, { path: "/", secure: isProd, sameSite: "lax" });
+      setCookie("roles", [], { path: "/", secure: isProd, sameSite: "lax" });
+    }
+  }, [setCookie]);
   const [show2FA, setShow2FA] = useState(null as object | null);
   const [vId, setVId] = useState("");
   const handleConfirmCodeSuccess = async (rememberThisDevice?: boolean) => {
@@ -187,6 +188,7 @@ export default function LoginForm({
         console.log("Login successful, user: ", user);
         setCountdownDate(exp * 1000);
 
+        router.refresh();
         router.push(defaultCallbackUrl);
         setLoading(false);
       }
