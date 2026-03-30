@@ -38,20 +38,16 @@ export default function ConfirmCodeForm({
       }
       onError(e);
     }
-    return false
+    return false;
   };
 
   return (
     <div>
-      
+      <h3 className={vId === "" ? "invisible" : undefined}>{t("confirm-code-sent-title")}</h3>
       <form onSubmit={handleSubmit}>
-        <div className="my-4">
-          {/* <h3 className={vId === "" ? "invisible" : undefined}>{t("confirm-code-sent-title")}</h3> */}
-          <TwoFactAuth classNames="mt-2" value={code} onChange={(val) => { setCode(val); setErrorMessage(""); }} />
-          <input type="hidden" name="code" value={code} />
-          <input type="hidden" name="v_id" value={vId} />
-        </div>
-
+        <TwoFactAuth value={code} onChange={(val) => { setCode(val); setErrorMessage(""); }} />
+        <input type="hidden" name="code" value={code} />
+        <input type="hidden" name="v_id" value={vId} />
 
         <div>
           <Checkbox name="remember_this_device" value="1">
@@ -59,7 +55,7 @@ export default function ConfirmCodeForm({
           </Checkbox>
         </div>
         {errorMessage && <span className="text-danger">{errorMessage}</span>}
-        <div className="flex gap-1 mt-2">
+        <div className="flex gap-1">
           <Button type="submit" color="primary" isDisabled={vId === ""}>
             {t("verify")}
           </Button>
