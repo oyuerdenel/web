@@ -20,6 +20,8 @@ const Input = extendVariants(NextUIInput, {
         input: "text-md group-data-[readonly=true]:!text-primary-500 ",
         innerWrapper: "h-[3rem] min-h-[3rem]",
         inputWrapper: `
+          !outline-none
+          ring-0
           px-md transition-colors !bg-default-100
           hover:!bg-default-200
 
@@ -27,6 +29,8 @@ const Input = extendVariants(NextUIInput, {
           group-data-[focus=true]:border-1
           group-data-[focus=true]:border-primary-500
           group-data-[focus=true]:hover:!bg-default-50
+
+          group-data-[focus-visible=true]:ring-0
 
           group-data-[invalid=true]:hover:!bg-default-200
           group-data-[invalid=true]:group-data-[focus=true]:!bg-default-50

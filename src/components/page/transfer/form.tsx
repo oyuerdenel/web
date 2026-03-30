@@ -25,7 +25,7 @@ import {
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
-import { SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
   Checkbox,
@@ -61,9 +61,9 @@ import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
 import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
-import Input from "@/components/atom/input";
 import { useAccounts } from "@/components/context/account";
 import { BsSearch } from "react-icons/bs";
+import AvailableBalance from "./available-balance";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -410,7 +410,6 @@ export default function TransactionForm({
             <TitleSection>{t("outgoing-account")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <AccountSelect
-                aria-label={t("account")}
                 name="account"
                 defaultAccount={defaultAccount}
                 errorMessage={
@@ -425,21 +424,12 @@ export default function TransactionForm({
                 }
                 classNames={{
                   base: "grow",
-                  trigger: "min-h-[2.875rem]"
+                  trigger: "min-h-[3rem]"
                 }}
               />
-              <DataInput
-                label={t("available-balance")}
-                value={
-                  formatNumber(selectedAcct?.avail_balance ?? 0) +
-                  ` ${selectedAcct?.currency ?? ""}`
-                }
-                classNames={{
-                  inputWrapper: "text-content6",
-                  base: "flex-none w-40",
-                  input: "text-end !text-content6",
-                  label: "text-end w-full pr-sm"
-                }}
+              <AvailableBalance
+                currency = {selectedAcct?.currency ?? ""}
+                avail_balance = {selectedAcct?.avail_balance ?? 0}
               />
             </div>
             <Separator className="my-xs" />
