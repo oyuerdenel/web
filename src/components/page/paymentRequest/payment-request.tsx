@@ -1,12 +1,13 @@
 "use client";
 
-import Invoice from "./invoice";
+import { InvoiceTab } from "@/components/molecules/invoice-tab";
+import AcceptInvoice from "./accept-invoice";
 
  export default function PaymentRequest() {
   return (
     <div>
-
-      <Invoice />
+        {/* <AcceptInvoice /> */}
+      <InvoiceTab />
     </div>
   );
 }
