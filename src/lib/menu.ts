@@ -65,6 +65,11 @@ export default function Links(
         icon: "purchased-loan",
       },
       {
+        name: t("invoice"),
+        link: "/paymentRequest",
+        icon: "payment",
+      },
+      {
         name: t("settings"),
         link: "/settings",
         icon: "settings",
