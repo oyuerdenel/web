@@ -1,6 +1,5 @@
 "use client";
-import { Input } from "@heroui/react";
-import { CancelButton, SendButton } from "@/components/atom";
+import { CancelButton, Input, SendButton } from "@/components/atom";
 import { useRouter } from "next/navigation";
 
 import { useTranslations } from "next-intl";

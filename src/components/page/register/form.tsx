@@ -1,11 +1,12 @@
 "use client";
 
 import { register } from "@/actions/public";
+import { Input } from "@/components/atom";
 import BackButton from "@/components/atom/back-button";
 import Logo from "@/components/atom/logo";
 import { emailRegex, regNoRegex } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { Alert, Button, Card, CardBody, CardHeader, Input, Link } from "@heroui/react";
+import { Alert, Button, Card, CardBody, CardHeader, Link } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { useDebounce } from "use-debounce";

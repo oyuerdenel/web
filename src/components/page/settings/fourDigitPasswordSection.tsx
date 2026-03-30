@@ -1,7 +1,8 @@
 "use client"
 
+import { Input } from "@/components/atom";
 import NumberInput from "@/components/molecules/number-input";
-import { Button, Input } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";

@@ -1,9 +1,10 @@
 "use client";
 import React, { useState } from "react";
-import { Button, Input } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 import { useTranslations } from "next-intl";
 import NumberInput from "@/components/molecules/number-input";
+import { Input } from "@/components/atom";
 
 type Props = {
     oldCode: string;

@@ -1,11 +1,10 @@
 "use client";
 import { createBillGroup } from "@/actions/bpay";
-import { SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import { processResponse } from "@/lib/utils/client";
 import { BogdResponse } from "@/types";
 import {
   Button,
-  Input,
   Modal,
   ModalBody,
   ModalContent,
