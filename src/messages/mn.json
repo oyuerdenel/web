@@ -568,6 +568,7 @@
   },
   "paymentRequest":{
     "invoice": "Нэхэмжлэх",
+    "new-invoice": "Шинэ нэхэмжлэх",
     "payment-request": "Төлбөрийн хүсэлт",
     "create-payment-request": "Төлбөрийн хүсэлт үүсгэх",
     "payment-requests": "Төлбөрийн хүсэлтүүд",
