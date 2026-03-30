@@ -18,6 +18,7 @@ import { SubmitButton } from "@/components/atom";
 import { useTheme } from "next-themes";
 import { TokenTimer } from "@/components/molecules";
 import { Button } from "@heroui/react";
+import ConfirmCodeForms from "./confirm-code";
 
 const isProd = process.env.NEXTAUTH_URL?.startsWith("https://") ?? false;
 const defaultCallbackUrl = "/accounts";
@@ -139,10 +140,10 @@ export default function LoginForm({
           // @TODO in any other case
         } catch (e) {
           if (e instanceof SyntaxError) {
-          // eslint-disable-next-line no-console
+            // eslint-disable-next-line no-console
             console.log("json parse error: ", error);
           } else {
-          // eslint-disable-next-line no-console
+            // eslint-disable-next-line no-console
             console.log("unknown error: ", e);
           }
         }
@@ -209,7 +210,10 @@ export default function LoginForm({
 
   return (
     <div>
-      <h2 className="ml-3">{t("login")}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="ml-3">{t("login")}</h2>
+      </div>
+
       {!show2FA && (
         <form onSubmit={handleSubmit} style={{ width: "100%" }}>
           <div className="flex w-full flex-wrap md:flex-row p-3 ">
@@ -265,13 +269,13 @@ export default function LoginForm({
 
       {show2FA && (
         <div className="p-3">
-          <TokenTimer
+           {/* <TokenTimer
             disableRefresh
             onComplete={() => {
               setShow2FA(null);
             }}
-          />
-          <ConfirmationChannelChoiceForm
+          /> */}
+          {/*<ConfirmationChannelChoiceForm
             hideCancel
             onSuccess={(resp: any) => {
               setVId(resp.v_id);
@@ -287,6 +291,14 @@ export default function LoginForm({
             onCancel={() => {
               setShow2FA(null);
             }}
+          /> */}
+
+          <ConfirmCodeForms
+            vId={vId}
+            userData={show2FA}
+            onSendSuccess={(resp: any) => setVId(resp.v_id)}
+            onConfirmSuccess={handleConfirmCodeSuccess} 
+            onCancel={() => setShow2FA(null)}
           />
         </div>
       )}
