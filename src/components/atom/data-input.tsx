@@ -1,4 +1,4 @@
-import Input from "./input-transaction";
+import Input from "./input";
 
 
 type DataInputProps = React.ComponentProps<typeof Input>;

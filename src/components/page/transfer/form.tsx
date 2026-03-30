@@ -61,7 +61,7 @@ import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
 import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
-import Input from "@/components/atom/input-transaction";
+import Input from "@/components/atom/input";
 import { useAccounts } from "@/components/context/account";
 import { BsSearch } from "react-icons/bs";
 
