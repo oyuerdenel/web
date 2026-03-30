@@ -16,27 +16,43 @@ const Input = extendVariants(NextUIInput, {
         label: "text-sm text-content6",
       },
       flat: {
-        inputWrapper: [
-          "bg-content2 !h-[46px]",
-          "hover:bg-content3",
-          "focus-within:bg-content6",
-        ],
-        input:[
-          "disabled:cursor-not-allowed placeholder:font-normal",
-          "text-foreground font-semibold text-sm hover:bg-content1"
-        ],
-        label: "text-sm text-content6",
+        label: "text-sm",
+        input: "text-md group-data-[readonly=true]:!text-primary-500 ",
+        innerWrapper: "h-[3rem] min-h-[3rem]",
+        inputWrapper: `
+          px-md transition-colors !bg-default-100
+          hover:!bg-default-200
+
+          group-data-[focus=true]:border-primary-500
+          group-data-[focus=true]:border-1
+          group-data-[focus=true]:border-primary-500
+          group-data-[focus=true]:hover:!bg-default-50
+
+          group-data-[invalid=true]:hover:!bg-default-200
+          group-data-[invalid=true]:group-data-[focus=true]:!bg-default-50
+          group-data-[invalid=true]:group-data-[focus=true]:hover:!bg-default-50
+          group-data-[invalid=true]:group-data-[focus=true]:border-1
+          group-data-[invalid=true]:group-data-[focus=true]:border-danger
+
+          group-data-[disabled=true]:opacity-80
+          group-data-[disabled=true]:cursor-not-allowed
+
+          group-data-[readonly=true]:!bg-default/5
+          group-data-[readonly=true]:!border-1
+          group-data-[readonly=true]:!border-default-100
+          group-data-[readonly=true]:cursor-default
+        `,
       }
     },
     size: {
       md: {
-        inputWrapper: "px-md min-h-[2.5rem] h-[50px]",
+        inputWrapper: "px-md min-h-[3rem] h-[3rem]",
       },
     },
   },
   defaultVariants: {
     size: "md",
-    variant: "bordered",
+    variant: "flat",
   },
   compoundVariants: [],
 });
