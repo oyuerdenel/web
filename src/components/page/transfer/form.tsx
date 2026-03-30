@@ -59,7 +59,6 @@ import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
-import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
 import { useAccounts } from "@/components/context/account";
 import { BsSearch } from "react-icons/bs";
@@ -470,7 +469,8 @@ export default function TransactionForm({
                 type="hidden"
                 value={iban ?? ""}
               />
-              <DataInput
+              <Input
+                isReadOnly
                 classNames={{
                   input: "hidden",
                   inputWrapper: "flex items-center",
@@ -513,11 +513,13 @@ export default function TransactionForm({
               />
               <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
               <div className="flex flex-col sm:flex-row items-start gap-sm">
-                <DataInput
+                <Input
+                  isReadOnly
                   value={accountNo}
                   label={t("receivers-account")}
                 />
-                <DataInput
+                <Input
+                  isReadOnly
                   classNames={{
                     inputWrapper: "text-content6",
                     base: "flex-none w-40",
@@ -530,7 +532,8 @@ export default function TransactionForm({
                 <input type="hidden" name="accountNo" value={accountNo ?? ""} />
                 <input type="hidden" name="currency" value={currency ?? ""} />
               </div>
-              <DataInput
+              <Input
+                isReadOnly
                 name="accountName"
                 value={accountName.masked ?? ""}
                 label={t("receivers-account-name")}
@@ -591,7 +594,8 @@ export default function TransactionForm({
                   ]
                 }}
               />
-              <DataInput
+              <Input
+                isReadOnly
                 classNames={{
                   base: "flex-none w-60",
                   input: "text-end !text-content6",
