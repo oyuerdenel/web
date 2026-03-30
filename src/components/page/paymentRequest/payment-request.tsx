@@ -1,8 +1,12 @@
 "use client";
+
+import Invoice from "./invoice";
+
  export default function PaymentRequest() {
   return (
     <div>
-      Payment Request
+
+      <Invoice />
     </div>
   );
 }
