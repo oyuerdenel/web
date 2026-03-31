@@ -35,7 +35,6 @@ import {
   ModalFooter,
   Spinner,
   Image,
-  NumberInput,
 } from "@heroui/react";
 import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
@@ -63,6 +62,7 @@ import Button from "@/components/atom/tab-button";
 import { useAccounts } from "@/components/context/account";
 import { BsSearch } from "react-icons/bs";
 import AvailableBalance from "./available-balance";
+import NumberInput from "@/components/atom/number-input";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -99,7 +99,7 @@ export default function TransactionForm({
   const [ownReceipentAccount, setOwnReceipentAccount] = useState(undefined as Account | undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
-  const [amount, setAmount] = useState<number | "">("");
+  const [amount, setAmount] = useState<number | undefined>(undefined);
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
   const [fee, setFee] = useState(blankFee);
@@ -317,7 +317,7 @@ export default function TransactionForm({
     });
   }, [banks, fetchIbanInfo]);
 
-  const handleAmountChange = useCallback((value: number) => {
+  const handleAmountChange = useCallback((value: number | undefined) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
     setAmount(value);
   }, [banks]);
@@ -568,31 +568,18 @@ export default function TransactionForm({
                 endContent={
                   <span className="text-sm text-content6">{selectedAcct?.currency}</span>
                 }
-                variant="bordered"
                 isRequired
-                hideStepper
                 name="amount"
                 label={t("amount")}
                 placeholder="0.00"
-                value={amount === "" ? undefined : amount}
+                value={amount === 0 ? undefined : amount}
                 onValueChange={handleAmountChange}
-                formatOptions={{
-                  maximumFractionDigits: 2,
-                  minimumFractionDigits: 2,
-                }}
                 errorMessage={
                   getError("amount", errors)
                     ? t("greater-than-0-amount")
                     : undefined
                 }
                 isInvalid={!!getError("amount", errors)}
-                classNames={{
-                  inputWrapper: [
-                    "py-sm px-md border-1 border-content3 !h-[46px]",
-                    "hover:border-1 hover:border-content6",
-                    "group-data-[focus=true]:border-content3 border-1"
-                  ]
-                }}
               />
               <Input
                 isReadOnly
