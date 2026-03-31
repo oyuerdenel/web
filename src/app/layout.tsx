@@ -31,6 +31,7 @@ export default async function RootLayout({
   const ProvidersWithTranslations = WithTranslationsProvider(Providers, [
     "global",
     "security",
+    "transfer",
   ]);
 
   return (

@@ -4,23 +4,20 @@ import { InvoiceTab } from "@/components/molecules/invoice-tab";
 import { HiPlusSmall } from "react-icons/hi2";
 import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
  export default function PaymentRequest() {
-const t = useTranslations("paymentRequest");
-
+const t = useTranslations("transfer");
+const t_invoice = useTranslations("paymentRequest");
+const router = useRouter();
 const handleOpenNewInvoice = () =>{
-    console.log("new invoice")
+    router.push('/paymentRequest/newInvoice');
 }
   return (
     <div>
-        {/* <AcceptInvoice /> */}
-        
-      <InvoiceTab />
-
-      {/* <Button onPress={handleOpenNewInvoice}  className="w-full bg-content2  font-semibold">
-        <HiPlusSmall  className="text-base" />
-        "{t("new-invoice")}"
-      </Button> */}
+      <div>
+        <InvoiceTab />
+      </div>
     </div>
   );
 }

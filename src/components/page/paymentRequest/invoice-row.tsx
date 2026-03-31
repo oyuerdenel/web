@@ -8,7 +8,7 @@ type Props = {
     purpose: string;
     date: string;
     timeLeft: string;
-    status: string;
+    status: string | React.ReactNode;
     bank:string;
     account: string;
     onClick?: () => void;  
@@ -25,12 +25,15 @@ export default function InvoiceRow({
     account,
     onClick
 }: Props) {
+
     return (
         <TableRow
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
             <TableCell>{demandant}</TableCell>
+            <TableCell>{bank}</TableCell>
+            <TableCell>{account}</TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
             <TableCell>{purpose}</TableCell>
             <TableCell>{date}</TableCell>

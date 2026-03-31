@@ -6,7 +6,7 @@ import TitleSection from "@/components/atom/title-section";
 import { AccountSelect } from "../transfer";
 import { LuChevronDown } from "react-icons/lu";
 import { Input, SubmitButton } from "@/components/atom";
-import ReceiverSection from "./reciever-component"; // Файлын нэрээ шалгаарай
+import ReceiverSection from "./reciever-component"; 
 import { confirmIban, formatNumber } from "@/lib/utils";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
@@ -14,8 +14,11 @@ import { LOCAL_CURR } from "@/global";
 import { Account, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import DataInput from "@/components/atom/data-input";
-import { Alert, NumberInput, Select, SelectItem } from "@heroui/react";
+import { Alert, Button, NumberInput, Select, SelectItem } from "@heroui/react";
 import { ZodError } from "zod";
+import BackButton from "@/components/atom/back-button";
+import { useRouter } from "next/navigation";
+import Separator from "@/components/atom/separator";
 
 
 const blankFee: BankFee = {
@@ -32,6 +35,7 @@ export default function NewInvoice({
   defaultToAccountNo?: string;
 }) {
   const { banks } = useBanks();
+  const router = useRouter();
 
   const [iban, setIban] = useState(
     defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ""
@@ -49,6 +53,7 @@ export default function NewInvoice({
   const [fee, setFee] = useState(blankFee);
   const [errors, setErrors] = useState<any[] | undefined>(undefined);
   const [error, setError] = useState<ZodError[] | undefined>(undefined);
+  const [invoiceStatus, setInvoiceStatus] = useState("PENDING"); 
 
   const getError = (name: string, errors: any[] | undefined) => {
     if (!errors) return undefined;
@@ -112,18 +117,8 @@ export default function NewInvoice({
             isRequired
             aria-label="fromAccount"
             name="fromAccount"
-            // onSelectionChange={(keys) => handleAccountChange(keys, "senderAccount")}
-            // selectedKeys={
-            //   selectedAcct ? new Set([selectedAcct.account_no]) : []
-            // }
             useFilter={true}
             selectorIcon={<LuChevronDown size={"1rem"} />}
-          // isInvalid={!!getError("formData", 'sendersAddress', errors)}
-          // errorMessage={
-          //   getError("formData", 'sendersAddress', errors)
-          //     ? t("please-enter-account-no")
-          //     : undefined
-          // }
           />
         </div>
         <div className="col-span-3">
@@ -158,6 +153,7 @@ export default function NewInvoice({
         getError={getError}
       />
 
+      <Separator className="my-xs" />
       <TitleSection>Нэхэмжлэхийн дэлгэрэнгүй</TitleSection>
 
       <div className="flex flex-row gap-sm">
@@ -251,31 +247,36 @@ export default function NewInvoice({
           label={t("description")}
           placeholder=" "
           variant="bordered"
-          isRequired
           classNames={{
             inputWrapper: "h-[46px] border-content3 hover:border-content6 focus-within:!border-content3",
             input: "text-sm",
           }}
-          // value={description}
-          // onValueChange={setDescription}
+        // value={description}
+        // onValueChange={setDescription}
         />
       </div>
-       <div>
-                  <Alert
-                    color="danger"
-                    description="Нэхэмжлэх илгээсний дараа хүлээн авагч тал 5 хоногийн дотор зөвшөөрөх эсвэл татгалзах эрхтэй. Хугацаа дуусвал автоматаар хүчингүй болно"
-                    title={t("warning").toUpperCase()}
-                  />
-                </div>
+      <div>
+        <Alert
+          color="danger"
+          description="Нэхэмжлэх илгээсний дараа хүлээн авагч тал 5 хоногийн дотор зөвшөөрөх эсвэл татгалзах эрхтэй. Хугацаа дуусвал автоматаар хүчингүй болно"
+          title={t("warning").toUpperCase()}
+        />
+      </div>
+      <div className="flex flex-row gap-4 mt-6">
+        <Button color="default" className="" onPress={() => router.push('/paymentRequest')}>
+          {t("back")}
+        </Button>
 
-                <SubmitButton
-                          className="col-span-6"
-                          color="primary"
-                          // onPress={handlePress}
-                          // isDisabled={(isQuoteLoading || disabledForCompliance) || complianceCheckState !== "SUCCESS"}
-                        >
-                          {t("transfer")}
-                        </SubmitButton>
+        <SubmitButton
+          className=""
+          color="primary"
+        // onPress={handlePress}
+        // isDisabled={(isQuoteLoading || disabledForCompliance) || complianceCheckState !== "SUCCESS"}
+        >
+          {t("transfer")}
+        </SubmitButton>
+      </div>
+
     </div>
   );
 }

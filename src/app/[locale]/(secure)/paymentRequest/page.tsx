@@ -8,6 +8,7 @@ export default function Page() {
   const t = useTranslations("global");
   const TranslatedPaymentRequest = WithTranslationsProvider(PaymentRequest, [
     "global",
+    "transfer",
     "paymentRequest",
   ]);
   return (

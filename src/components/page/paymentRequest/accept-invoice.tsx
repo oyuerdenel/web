@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import InvoiceRow from "./invoice-row";
 import InvoiceTable from "./invoice-table";
 import AcceptInvoiceDetails from "./accept-invoice-details";
+import { Chip } from "@heroui/react";
 
 
 type Invoice = {
@@ -22,10 +23,7 @@ type Invoice = {
 
 
 export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }) {
-    const t = useTranslations("dinza");
-
-    const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null);
-
+    const t = useTranslations("paymentRequest");
     const [openRow, setOpenRow] = React.useState<number | null>(null);
 
     const handleToggle = (index: number) => {
@@ -39,7 +37,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                 purpose: "Нийлүүлэлтийн төлбөр",
                 date: "2023-10-01",
                 timeLeft: "2 өдөр",
-                status: "Хүлээгдэж байна",
+                status: "PENDING",
                 bank: "Татварын банк",
                 account: "MN1234567890",
                 recieverAccount: "MN0987654321",
@@ -51,7 +49,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                 purpose: "Үйлчилгээний хөлс",
                 date: "2023-10-02",
                 timeLeft: "1 өдөр",
-                status: "Хүлээгдэж байна",
+                status: "PENDING",
                 bank: "Голомт банк",
                 account: "MN0987654321",
                 recieverAccount: "MN1234567890",
@@ -65,7 +63,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                 purpose: "Худалдааны төлбөр",
                 date: "2026.03.30",
                 timeLeft: "-",
-                status: "Зөвшөөрсөн",
+                status: "APPROVED",
                 bank: "Хаан банк",
                 account: "MN1122334455",
                 recieverAccount: "MN5544332211",
@@ -74,6 +72,29 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
         ],
         []
     );
+
+    const renderStatus = (status: string) => {
+        if (status === "PENDING") {
+            return (
+                <Chip
+                    variant="flat"
+                    color="warning"
+                    className="font-bold border-1 border-warning-200 text-[10px]"
+                >
+                    Хүлээгдэж байна
+                </Chip>
+            );
+        }
+        return (
+            <Chip
+                variant="flat"
+                color="success"
+                className="font-bold border-1 border-success-200 text-[10px]"
+            >
+                Зөвшөөрсөн
+            </Chip>
+        );
+    };
 
     return (
         <>
@@ -84,20 +105,20 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                         <React.Fragment key={index}>
                             <InvoiceRow
                                 demandant={invoice.demandant}
+                                bank={invoice.bank}
+                                account={invoice.account}
                                 amount={invoice.amount}
                                 purpose={invoice.purpose}
                                 date={invoice.date}
                                 timeLeft={invoice.timeLeft}
-                                status={invoice.status}
-                                account={invoice.account}
-                                bank={invoice.bank}
+                                status={renderStatus(invoice.status)} 
                                 onClick={() => handleToggle(index)}
                             />
 
                             {openRow === index && (
-                                <TableRow>
-                                    <TableCell colSpan={7}>
-                                        <div className="p-4 bg-gray-100 rounded-md">
+                                <TableRow className="w-full">
+                                    <TableCell colSpan={9} >
+                                        <div className="w-full p-4 bg-gray-100 rounded-md">
                                             
                                             <AcceptInvoiceDetails
                                                 demandant={invoice.demandant}
@@ -121,3 +142,5 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
         </>
     );
 }
+
+

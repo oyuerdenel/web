@@ -16,6 +16,8 @@ export default function InvoiceTable({
         <TableHeader>
           <TableRow>
             <TableHead>Нэхэмжлэгч</TableHead>
+            <TableHead>Банк</TableHead>
+            <TableHead>Дансны дугаар</TableHead>
             <TableHead>Дүн</TableHead>
             <TableHead>Зориулалт</TableHead>
             <TableHead>Илгээсэн огноо</TableHead>

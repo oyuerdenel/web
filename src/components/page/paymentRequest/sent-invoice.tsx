@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import InvoiceRow from "./invoice-row";
 import InvoiceTable from "./invoice-table";
 import AcceptInvoiceDetails from "./accept-invoice-details";
+import { Chip } from "@heroui/react";
 
 
 type Invoice = {
@@ -48,6 +49,29 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
         ],
         []
     );
+    const renderStatus = (status: string) => {
+        if (status === "PENDING") {
+            return (
+                <Chip
+                    variant="flat"
+                    color="warning"
+                    className="font-bold border-1 border-warning-200 text-[10px]"
+                >
+                    Хүлээгдэж байна
+                </Chip>
+            );
+        }
+        return (
+            <Chip
+                variant="flat"
+                color="success"
+                className="font-bold border-1 border-success-200 text-[10px]"
+            >
+                Зөвшөөрсөн
+            </Chip>
+        );
+    };
+
 
     return (
         <>
@@ -62,7 +86,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
                                 purpose={invoice.purpose}
                                 date={invoice.date}
                                 timeLeft={invoice.timeLeft}
-                                status={invoice.status}
+                                status={renderStatus(invoice.status)} 
                                 account={invoice.account}
                                 bank={invoice.bank}
                                 onClick={() => handleToggle(index)}
@@ -70,7 +94,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
 
                             {openRow === index && (
                                 <TableRow>
-                                    <TableCell colSpan={7}>
+                                    <TableCell colSpan={9}>
                                         <div className="p-4 bg-gray-100 rounded-md">
                                             <AcceptInvoiceDetails
                                                 demandant={invoice.recipient}
