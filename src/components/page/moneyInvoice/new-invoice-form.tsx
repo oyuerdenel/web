@@ -357,7 +357,7 @@ export default function NewInvoice({
       </div>
 
       <div className="flex flex-row gap-4 mt-6">
-        <Button color="default" className="" onPress={() => router.push('/paymentRequest')}>
+        <Button color="default" className="" onPress={() => router.push('/moneyInvoice')}>
           Буцах
         </Button>
 

@@ -1,8 +1,8 @@
 import { Button, Tab, Tabs } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { Key, useState } from "react";
-import AcceptInvoice from "../page/paymentRequest/accept-invoice-table";
-import SentInvoice from "../page/paymentRequest/sent-invoice-table";
+import AcceptInvoice from "../page/moneyInvoice/accept-invoice-table";
+import SentInvoice from "../page/moneyInvoice/sent-invoice-table";
 import { useRouter } from "next/navigation";
 import { HiPlusSmall } from "react-icons/hi2";
 export function InvoiceTab({ sidebar = false }: { sidebar?: boolean }) {
@@ -11,7 +11,7 @@ export function InvoiceTab({ sidebar = false }: { sidebar?: boolean }) {
     const [tab, setTab] = useState("acceptInvoice");
 
     const handleOpenNewInvoice = () => {
-        router.push('/paymentRequest/newInvoice');
+        router.push('/moneyInvoice/newInvoice');
     };
 
 

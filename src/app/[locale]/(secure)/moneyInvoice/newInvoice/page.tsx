@@ -1,6 +1,6 @@
 import PageTitle from "@/components/atom/page-title";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import NewInvoice from "@/components/page/paymentRequest/new-invoice-form";
+import NewInvoice from "@/components/page/moneyInvoice/new-invoice-form";
 import { useTranslations } from "next-intl";
 
 export default function Page() {

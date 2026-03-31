@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo } from "react";
+"use client";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 import { useTranslations } from "next-intl";
@@ -23,17 +24,16 @@ type Invoice = {
 
 
 export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) {
-    const t = useTranslations("dinza");
-
+    const t = useTranslations("paymentRequest");
     const [currentTime, setCurrentTime] = React.useState(new Date());
-
     const [openRow, setOpenRow] = React.useState<number | null>(null);
-
+    const [isMounted, setIsMounted] = useState(false);
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
 
-    React.useEffect(() => {
+    useEffect(() => {
+        setIsMounted(true);
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
@@ -47,7 +47,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
                 purpose: "Нийлүүлэлтийн төлбөр",
                 date: "2026-03-30 13:00:00",
                 timeLeft: "",
-                status: "Хүлээгдэж байна",
+                status: "PENDING",
                 bank: "Татварын банк",
                 account: "MN1234567890",
                 recieverAccount: "MN0987654321",
@@ -100,7 +100,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
         );
     };
 
-
+    if (!isMounted) return null;
     return (
         <>
 
@@ -125,15 +125,8 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
                                         <TableCell colSpan={9}>
                                             <div className="p-4 bg-gray-100 rounded-md">
                                                 <AcceptInvoiceDetails
-                                                    name={invoice.name}
-                                                    amount={invoice.amount}
-                                                    purpose={invoice.purpose}
-                                                    date={invoice.date}
-                                                    timeLeft={invoice.timeLeft}
-                                                    status={invoice.status}
-                                                    account={invoice.account}
-                                                    recieverAccount={invoice.recieverAccount}
-                                                    bank={invoice.bank}
+                                                    {...invoice}
+                                                    timeLeft={dynamicTimeLeft}
                                                 />
                                             </div>
                                         </TableCell>
