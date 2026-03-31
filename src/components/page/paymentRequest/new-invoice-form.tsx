@@ -10,7 +10,7 @@ import ReceiverSection from "./reciever-component";
 import { confirmIban, formatNumber } from "@/lib/utils";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
-import { LOCAL_CURR } from "@/global";
+import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
 import { Account, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import DataInput from "@/components/atom/data-input";
@@ -123,6 +123,25 @@ export default function NewInvoice({
       resetReceiver();
     }
   };
+  
+  useEffect(() => {
+      if (!selectedBank || !selectedAcct) return;
+  
+      var key: string = "bank_fees";
+      if (selectedBank?.bic_code == BOGD_BANK_BIC) {
+        key = "bogd_fees";
+      }
+      var fee = (selectedAcct[key] as BankFee[]).find(
+        (bankFee) =>
+          bankFee.max_amount >= (amount || 0) &&
+          bankFee.min_amount <= (amount || 0)
+      );
+      if (fee) setFee(fee);
+      else {
+        setFee(blankFee);
+      }
+    }, [amount, selectedAcct, selectedBank]);
+  
 
   useEffect(() => {
     if (defaultToAccountNo && confirmIban(defaultToAccountNo)) {
@@ -180,7 +199,7 @@ export default function NewInvoice({
   }
 
   return (
-    <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-4 ">
+    <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-4 mx-4">
       <TitleSection>Илгээгчийн мэдээлэл</TitleSection>
       <div className="grid grid-cols-6 gap-4">
         <div className="col-span-3">

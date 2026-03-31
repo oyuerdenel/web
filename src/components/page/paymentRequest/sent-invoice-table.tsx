@@ -9,7 +9,7 @@ import { Chip } from "@heroui/react";
 
 
 type Invoice = {
-    recipient: string;
+    name: string;
     amount: number;
     purpose: string;
     date: string;
@@ -25,21 +25,28 @@ type Invoice = {
 export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) {
     const t = useTranslations("dinza");
 
-    const [selectedInvoice, setSelectedInvoice] = React.useState<Invoice | null>(null);
+    const [currentTime, setCurrentTime] = React.useState(new Date());
 
     const [openRow, setOpenRow] = React.useState<number | null>(null);
 
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
+
+    React.useEffect(() => {
+        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+
+
     const activeInvoices = useMemo<Invoice[]>(
         () => [
             {
-                recipient: "Б.Бат-Эрдэнэ",
+                name: "Б.Бат-Эрдэнэ",
                 amount: 800000,
                 purpose: "Нийлүүлэлтийн төлбөр",
-                date: "2023-10-01",
-                timeLeft: "2 өдөр",
+                date: "2026-03-30 13:00:00",
+                timeLeft: "",
                 status: "Хүлээгдэж байна",
                 bank: "Татварын банк",
                 account: "MN1234567890",
@@ -49,6 +56,27 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
         ],
         []
     );
+
+    const getTimeLeftDisplay = (dateStr: string) => {
+        const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
+        const expiry = new Date(dateStr).getTime() + TOTAL_MS;
+        const diff = expiry - currentTime.getTime();
+
+        if (diff <= 0) return "Дууссан";
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / 1000 / 60) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+
+        const hh = String(h).padStart(2, '0');
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+
+        return `${d}өдөр ${hh}:${mm}:${ss}`;
+    };
+
     const renderStatus = (status: string) => {
         if (status === "PENDING") {
             return (
@@ -78,41 +106,42 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
 
             <InvoiceTable>
                 <TableBody>
-                    {activeInvoices.map((invoice, index) => (
-                        <React.Fragment key={index}>
-                            <InvoiceRow
-                                demandant={invoice.recipient}
-                                amount={invoice.amount}
-                                purpose={invoice.purpose}
-                                date={invoice.date}
-                                timeLeft={invoice.timeLeft}
-                                status={renderStatus(invoice.status)} 
-                                account={invoice.account}
-                                bank={invoice.bank}
-                                onClick={() => handleToggle(index)}
-                            />
+                    {activeInvoices.map((invoice, index) => {
+                        const dynamicTimeLeft = invoice.status === "PENDING"
+                            ? getTimeLeftDisplay(invoice.date)
+                            : "-";
+                        return (
+                            <React.Fragment key={index}>
+                                <InvoiceRow
+                                    {...invoice}
+                                    timeLeft={dynamicTimeLeft}
+                                    status={renderStatus(invoice.status)}
+                                    onClick={() => handleToggle(index)}
+                                    isOpen={openRow === index}
+                                />
 
-                            {openRow === index && (
-                                <TableRow>
-                                    <TableCell colSpan={9}>
-                                        <div className="p-4 bg-gray-100 rounded-md">
-                                            <AcceptInvoiceDetails
-                                                demandant={invoice.recipient}
-                                                amount={invoice.amount}
-                                                purpose={invoice.purpose}
-                                                date={invoice.date}
-                                                timeLeft={invoice.timeLeft}
-                                                status={invoice.status}
-                                                account={invoice.account}
-                                                recieverAccount={invoice.recieverAccount}
-                                                bank={invoice.bank}
-                                            />
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </React.Fragment>
-                    ))}
+                                {openRow === index && (
+                                    <TableRow>
+                                        <TableCell colSpan={9}>
+                                            <div className="p-4 bg-gray-100 rounded-md">
+                                                <AcceptInvoiceDetails
+                                                    name={invoice.name}
+                                                    amount={invoice.amount}
+                                                    purpose={invoice.purpose}
+                                                    date={invoice.date}
+                                                    timeLeft={invoice.timeLeft}
+                                                    status={invoice.status}
+                                                    account={invoice.account}
+                                                    recieverAccount={invoice.recieverAccount}
+                                                    bank={invoice.bank}
+                                                />
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                )}
+                            </React.Fragment>
+                        );
+                    })}
                 </TableBody>
             </InvoiceTable>
         </>

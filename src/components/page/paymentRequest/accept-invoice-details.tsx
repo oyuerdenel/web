@@ -7,7 +7,7 @@ import { useState } from "react";
 
 
 type Props = {
-    demandant: string;
+    name: string;
     amount: number;
     purpose: string;
     date: string;
@@ -19,7 +19,7 @@ type Props = {
     onClick?: () => void;
 };
 export default function AcceptInvoiceDetails({
-    demandant,
+    name,
     amount,
     purpose,
     date,
@@ -92,7 +92,7 @@ export default function AcceptInvoiceDetails({
                       fromAccount={account}
                       selectedBank={bank}
                       accountNo={recieverAccount}
-                      accountName={demandant}
+                      accountName={name}
                       amount={amount}
                       purpose={purpose}
                       timeLimit={timeLeft}

@@ -1,21 +1,23 @@
 import MoneySpan from "@/components/atom/money-span";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import Image from "next/image";
 
 type Props = {
-    demandant: string;
+    name: string;
     amount: number;
     purpose: string;
     date: string;
     timeLeft: string;
     status: string | React.ReactNode;
-    bank:string;
+    bank: string;
     account: string;
-    onClick?: () => void;  
+    isOpen?: boolean;
+    onClick?: () => void;
 };
 
 export default function InvoiceRow({
-    demandant,
+    name,
     amount,
     purpose,
     date,
@@ -23,6 +25,7 @@ export default function InvoiceRow({
     status,
     bank,
     account,
+    isOpen,
     onClick
 }: Props) {
 
@@ -31,7 +34,7 @@ export default function InvoiceRow({
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
-            <TableCell>{demandant}</TableCell>
+            <TableCell>{name}</TableCell>
             <TableCell>{bank}</TableCell>
             <TableCell>{account}</TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
@@ -39,7 +42,13 @@ export default function InvoiceRow({
             <TableCell>{date}</TableCell>
             <TableCell>{timeLeft}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
-            <TableCell></TableCell>
+            <TableCell className="text-right">
+                {isOpen ? (
+                    <ChevronUp className="w-4 h-4" />
+                ) : (
+                    <ChevronDown className="w-4 h-4" />
+                )}
+            </TableCell>
         </TableRow>
     );
 }

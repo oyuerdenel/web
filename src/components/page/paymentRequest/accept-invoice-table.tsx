@@ -9,7 +9,7 @@ import { Chip } from "@heroui/react";
 
 
 type Invoice = {
-    demandant: string;
+    name: string;
     amount: number;
     purpose: string;
     date: string;
@@ -26,17 +26,25 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
     const t = useTranslations("paymentRequest");
     const [openRow, setOpenRow] = React.useState<number | null>(null);
 
+    const [currentTime, setCurrentTime] = React.useState(new Date());
+
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
+
+    React.useEffect(() => {
+        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+        return () => clearInterval(timer);
+    }, []);
+
     const activeInvoices = useMemo<Invoice[]>(
         () => [
             {
-                demandant: "Б.Сүхбаатар",
+                name: "Б.Сүхбаатар",
                 amount: 800000,
                 purpose: "Нийлүүлэлтийн төлбөр",
-                date: "2023-10-01",
-                timeLeft: "2 өдөр",
+                date: "2026-03-30 13:00:00",
+                timeLeft: "",
                 status: "PENDING",
                 bank: "Татварын банк",
                 account: "MN1234567890",
@@ -44,10 +52,10 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
 
             },
             {
-                demandant: "Б.Нарантуяа",
+                name: "Б.Нарантуяа",
                 amount: 100000,
                 purpose: "Үйлчилгээний хөлс",
-                date: "2023-10-02",
+                date: "2026-03-29 14:00:00",
                 timeLeft: "1 өдөр",
                 status: "PENDING",
                 bank: "Голомт банк",
@@ -58,7 +66,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
 
             },
             {
-                demandant: "Б.Энхбаяр",
+                name: "Б.Энхбаяр",
                 amount: 390000,
                 purpose: "Худалдааны төлбөр",
                 date: "2026.03.30",
@@ -72,6 +80,26 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
         ],
         []
     );
+
+    const getTimeLeftDisplay = (dateStr: string) => {
+        const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
+        const expiry = new Date(dateStr).getTime() + TOTAL_MS;
+        const diff = expiry - currentTime.getTime();
+
+        if (diff <= 0) return "Дууссан";
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / 1000 / 60) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+        
+        const hh = String(h).padStart(2, '0');
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+
+        return `${d}өдөр ${hh}:${mm}:${ss}`;
+    };
 
     const renderStatus = (status: string) => {
         if (status === "PENDING") {
@@ -98,30 +126,29 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
 
     return (
         <>
-
             <InvoiceTable>
                 <TableBody>
-                    {activeInvoices.map((invoice, index) => (
-                        <React.Fragment key={index}>
-                            <InvoiceRow
-                                demandant={invoice.demandant}
-                                bank={invoice.bank}
-                                account={invoice.account}
-                                amount={invoice.amount}
-                                purpose={invoice.purpose}
-                                date={invoice.date}
-                                timeLeft={invoice.timeLeft}
-                                status={renderStatus(invoice.status)} 
-                                onClick={() => handleToggle(index)}
-                            />
+                    {activeInvoices.map((invoice, index) => {
+                        const dynamicTimeLeft = invoice.status === "PENDING"
+                            ? getTimeLeftDisplay(invoice.date)
+                            : "-";
 
-                            {openRow === index && (
+                        return (
+                            <React.Fragment key={index}>
+                                <InvoiceRow
+                                    {...invoice}
+                                    timeLeft={dynamicTimeLeft} 
+                                    status={renderStatus(invoice.status)}
+                                    onClick={() => handleToggle(index)}
+                                    isOpen={openRow === index}
+                                />
+                               {openRow === index && (
                                 <TableRow className="w-full">
                                     <TableCell colSpan={9} >
                                         <div className="w-full p-4 bg-gray-100 rounded-md">
                                             
                                             <AcceptInvoiceDetails
-                                                demandant={invoice.demandant}
+                                                name={invoice.name}
                                                 amount={invoice.amount}
                                                 purpose={invoice.purpose}
                                                 date={invoice.date}
@@ -135,8 +162,9 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                                     </TableCell>
                                 </TableRow>
                             )}
-                        </React.Fragment>
-                    ))}
+                            </React.Fragment>
+                        );
+                    })}
                 </TableBody>
             </InvoiceTable>
         </>

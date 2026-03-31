@@ -43,13 +43,13 @@ export default function RejectModal({ isOpen, onOpenChange }: RejectModalProps) 
                                 </div>
 
                                 <Textarea
-                                    label="ТАТГАЛЗАХ ШАЛТГААН"
+                                    label="Татгалзах шалтгаан"
                                     placeholder="Шалтгаанаа энд бичнэ үү..."
                                     variant="bordered"
                                     labelPlacement="outside"
-                                    className="w-full bg-white  focus:content1 focus:ring-0"
+                                    className="w-full  focus:content1 focus:ring-0"
                                     classNames={{
-                                        label: "text-gray-400 uppercase text-sm mb-1 ml-0 text-left",
+                                        label: "text-content6 text-left",
                                     }}
                                 />
                             </ModalBody>

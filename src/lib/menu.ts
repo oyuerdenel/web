@@ -66,7 +66,7 @@ export default function Links(
       },
       {
         name: t("invoice"),
-        link: "/paymentRequest",
+        link: "/moneyInvoice",
         icon: "invoice",
       },
       {
