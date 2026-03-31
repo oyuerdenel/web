@@ -1,10 +1,10 @@
 import React, { forwardRef } from "react";
 
 import { useInput } from "@heroui/react";
-import useDigitInput, { InputAttributes } from "react-digit-input";
+import useDigitInput from "react-digit-input";
 
 
-export default function NumberInput({
+export default function DigitInput({
   value,
   onChange,
   type = "text",
@@ -29,9 +29,9 @@ export default function NumberInput({
   const className = "w-12 !text-xl text-center";
 
   return (
-    <div 
+    <div
     className="flex justify-start items-center is-filled gap-1"
-    > 
+    >
 
       {digits.map((digitProps, index) => (
         <Input2fa
@@ -65,10 +65,10 @@ const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => 
         border-1 rounded-md transition-colors
        ${
           isInvalid
-            ? "border-danger"          
+            ? "border-danger"
             : hasValue
-            ? "border-success"         
-            : "border-default-300"     
+            ? "border-success"
+            : "border-default-300"
         }
       `,
     },
@@ -86,7 +86,7 @@ const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => 
         {...props}
         ref={ref}
         className={`${inputClassName} ${className}`}
-        
+
       />
     </div>
   );
