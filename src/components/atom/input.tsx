@@ -1,7 +1,7 @@
 "use client";
 
 import { extendVariants, Input as NextUIInput } from "@heroui/react";
-import { useTheme } from "next-themes";
+import { ComponentProps } from "react";
 
 const Input = extendVariants(NextUIInput, {
   variants: {
@@ -60,5 +60,5 @@ const Input = extendVariants(NextUIInput, {
   },
   compoundVariants: [],
 });
-
+export type InputProps = ComponentProps<typeof Input>;
 export default Input;

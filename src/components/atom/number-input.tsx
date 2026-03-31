@@ -1,8 +1,8 @@
-import { Input, InputProps } from "@heroui/react";
 import { useCallback, useEffect, useState } from "react";
 
 import { toNumber } from "@/lib/utils";
 import { useFormatter } from "next-intl";
+import Input, { InputProps } from "./input";
 
 export default function NumberInput({ onValueChange, value, format, ...props }: Omit<InputProps, "value" | "onValueChange"> & { onValueChange: (value: number | undefined) => void, format?: (value: number | undefined) => string, value: number | undefined }) {
   const f = useFormatter();

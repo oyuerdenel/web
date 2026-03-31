@@ -93,7 +93,7 @@ export default function SixDigitPasswordSection({
             <div>
                 <p className="pb-2">{t("transaction-new-password")}</p>
                 <div className="flex items-center gap-2">
-                    <NumberInput
+                    <DigitInput
                         type={showNew ? "text" : "password"}
                         value={newCode}
                         onChange={(val) => handleChange("newCode", val)}
@@ -112,7 +112,7 @@ export default function SixDigitPasswordSection({
             <div>
                 <p className="pb-2">{t("transaction-repeat-password")}</p>
                 <div className="flex items-center gap-2">
-                    <NumberInput
+                    <DigitInput
                         type={showRepeat ? "text" : "password"}
                         value={repeatCode}
                         onChange={(val) => handleChange("repeatCode", val)}

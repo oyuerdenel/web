@@ -40,7 +40,6 @@ import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/mod
 import { useExchangeRates } from "@/components/context/ex-rates";
 import { useCountries } from "@/components/context/countries";
 import { useSwiftData } from "@/components/context/swift-data";
-import DataInput from "@/components/atom/data-input";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 import CountrySelect from "@/components/atom/country-select";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
