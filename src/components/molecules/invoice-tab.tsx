@@ -1,8 +1,8 @@
 import { Button, Tab, Tabs } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { Key, useState } from "react";
-import AcceptInvoice from "../page/paymentRequest/accept-invoice";
-import SentInvoice from "../page/paymentRequest/sent-invoice";
+import AcceptInvoice from "../page/paymentRequest/accept-invoice-table";
+import SentInvoice from "../page/paymentRequest/sent-invoice-table";
 import { useRouter } from "next/navigation";
 import { HiPlusSmall } from "react-icons/hi2";
 export function InvoiceTab({ sidebar = false }: { sidebar?: boolean }) {

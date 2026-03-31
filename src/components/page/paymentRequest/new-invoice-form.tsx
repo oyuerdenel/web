@@ -6,7 +6,7 @@ import TitleSection from "@/components/atom/title-section";
 import { AccountSelect } from "../transfer";
 import { LuChevronDown } from "react-icons/lu";
 import { Input, SubmitButton } from "@/components/atom";
-import ReceiverSection from "./reciever-component"; 
+import ReceiverSection from "./reciever-component";
 import { confirmIban, formatNumber } from "@/lib/utils";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
@@ -14,10 +14,12 @@ import { LOCAL_CURR } from "@/global";
 import { Account, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import DataInput from "@/components/atom/data-input";
-import { Alert, Button, NumberInput, Select, SelectItem } from "@heroui/react";
+import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
 import { ZodError } from "zod";
 import BackButton from "@/components/atom/back-button";
 import { useRouter } from "next/navigation";
+import InvoiceConfirmOtpIModal from "./confirm-form";
+import InvoiceConfirmContent from "./invoice-confirm-content";
 import Separator from "@/components/atom/separator";
 
 
@@ -44,6 +46,8 @@ export default function NewInvoice({
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
+  const [fromAccount, setFromAccount] = useState("" as string);
+  const [amount, setAmount] = useState<number | "">("");
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || "");
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [currency, setCurrency] = useState(LOCAL_CURR);
@@ -51,13 +55,33 @@ export default function NewInvoice({
   const [isIbanLoading, setIsIbanLoading] = useState(false);
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
   const [fee, setFee] = useState(blankFee);
+  const [textValue, setTextValue] = useState("");
   const [errors, setErrors] = useState<any[] | undefined>(undefined);
   const [error, setError] = useState<ZodError[] | undefined>(undefined);
-  const [invoiceStatus, setInvoiceStatus] = useState("PENDING"); 
+  const [invoiceStatus, setInvoiceStatus] = useState("PENDING");
+  const [isOpen, setIsOpen] = useState(false);
+
+  const [purpose, setPurpose] = useState("");
+  const [timeLimit, setTimeLimit] = useState("");
+  const [bankName, setBankName] = useState("");
 
   const getError = (name: string, errors: any[] | undefined) => {
     if (!errors) return undefined;
     return errors.find((error) => error.path.includes(name));
+  };
+
+  const handleSelectionAccount = (accts: any) => {
+    // setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
+    console.log("selected account", accts[0]);
+    console.log("selected account", accts[0].account_iban);
+    if (accts.length > 0) {
+      setSelectedAcct(accts[0]);
+      setFromAccount(accts[0].account_iban);
+
+    } else {
+      setSelectedAcct(undefined);
+      setFromAccount("");
+    }
   };
 
   const fetchIbanInfo = useCallback(
@@ -106,8 +130,57 @@ export default function NewInvoice({
     }
   }, [defaultToAccountNo, fetchIbanInfo]);
 
+  const handleConfirmModalClose = () => {
+    setIsOpen(false);
+  }
+  const handleAmountChange = useCallback((value: number) => {
+    // setErrors(prevErrors => removeError("amount", prevErrors));
+    setAmount(value);
+  }, [banks]);
+
+  const handleSend = useCallback(() => {
+    // setError(undefined);
+    // setErrors(undefined);  
+
+    // createInvoice({  
+
+    //   fromAccount: fromAccount,
+    //   toAccount: accountNo,
+
+    //   amount: amount,
+    //   text: textValue,
+    // }).then((rsp) => { 
+    //   setInvoiceStatus(rsp.status);
+    //   setIsOpen(false);
+    // }).catch((e) => {
+    //   if (e instanceof ZodError) {
+    //     setErrors(e.errors);
+    //   } else if (e instanceof Error) {
+    //     setError(e.message);
+    //   } else {   
+    //     setError(String(e));
+    //   }
+    // });
+  }, [fromAccount, accountNo, amount, textValue]);
+
+  const handlePress = () => {
+    setPurpose("Нийлүүлэлтийн төлбөр");
+    setTimeLimit("5 хоног");
+    setBankName(selectedBank?.bank_name || "");
+    setIsOpen(true);
+    console.log("fromAccount", fromAccount);
+    console.log("iban", iban);
+    console.log("accountNo", accountNo);
+    console.log("accountName", accountName);
+    console.log("currency", currency);
+    console.log("selectedBank", selectedBank?.bank_name);
+    console.log("amount", amount);
+    console.log("textValue", textValue);
+
+  }
+
   return (
-    <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-4 p-4">
+    <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-4 ">
       <TitleSection>Илгээгчийн мэдээлэл</TitleSection>
       <div className="grid grid-cols-6 gap-4">
         <div className="col-span-3">
@@ -117,8 +190,18 @@ export default function NewInvoice({
             isRequired
             aria-label="fromAccount"
             name="fromAccount"
+            onSelectionChange={handleSelectionAccount}
+            selectedKeys={
+              selectedAcct ? new Set([selectedAcct.account_no]) : []
+            }
             useFilter={true}
             selectorIcon={<LuChevronDown size={"1rem"} />}
+            isInvalid={!!getError("fromAccount", errors)}
+            errorMessage={
+              getError("fromAccount", errors)
+                ? t("please-enter-account-no")
+                : undefined
+            }
           />
         </div>
         <div className="col-span-3">
@@ -136,8 +219,7 @@ export default function NewInvoice({
         </div>
       </div>
 
-      <div className="border-t border-dashed my-2" />
-
+      <Separator className="my-xs" />
       <ReceiverSection
         iban={iban}
         accountNo={accountNo}
@@ -155,53 +237,52 @@ export default function NewInvoice({
 
       <Separator className="my-xs" />
       <TitleSection>Нэхэмжлэхийн дэлгэрэнгүй</TitleSection>
-
-      <div className="flex flex-row gap-sm">
-        <NumberInput
-          endContent={
-            <span className="text-sm text-content6">{selectedAcct?.currency}</span>
-          }
-          variant="bordered"
-          isRequired
-          hideStepper
-          name="amount"
-          label={t("amount")}
-          placeholder="0.00"
-          // value={amount === "" ? undefined : amount}
-          // onValueChange={handleAmountChange}
-          formatOptions={{
-            maximumFractionDigits: 2,
-            minimumFractionDigits: 2,
-          }}
-          errorMessage={
-            getError("amount", errors)
-              ? t("greater-than-0-amount")
-              : undefined
-          }
-          isInvalid={!!getError("amount", errors)}
-          classNames={{
-            inputWrapper: [
-              "py-sm px-md border-1 border-content3 !h-[46px]",
-              "hover:border-1 hover:border-content6",
-              "group-data-[focus=true]:border-content3 border-1"
-            ]
-          }}
-        />
-        <DataInput
-          classNames={{
-            base: "flex-none w-60",
-            input: "text-end !text-content6",
-            label: "text-end w-full origin-top-right translate-x-[-24px]",
-            inputWrapper: "text-content6"
-          }}
-          value={
-            formatNumber(fee?.fee_value ?? 0) +
-            ` ${fee?.fee_curr_code}`
-          }
-          label={fee.fee_name || t("fee")}
-        />
-      </div>
-      <div>
+      <div className="flex flex-col gap-y-2">
+        <div className="flex flex-row gap-sm">
+          <NumberInput
+            endContent={
+              <span className="text-sm text-content6">{selectedAcct?.currency}</span>
+            }
+            variant="bordered"
+            isRequired
+            hideStepper
+            name="amount"
+            label={t("amount")}
+            placeholder="0.00"
+            value={amount === "" ? undefined : amount}
+            onValueChange={handleAmountChange}
+            formatOptions={{
+              maximumFractionDigits: 2,
+              minimumFractionDigits: 2,
+            }}
+            errorMessage={
+              getError("amount", errors)
+                ? t("greater-than-0-amount")
+                : undefined
+            }
+            isInvalid={!!getError("amount", errors)}
+            classNames={{
+              inputWrapper: [
+                "py-sm px-md border-1 border-content3 !h-[46px]",
+                "hover:border-1 hover:border-content6",
+                "group-data-[focus=true]:border-content3 border-1"
+              ]
+            }}
+          />
+          <DataInput
+            classNames={{
+              base: "flex-none w-60",
+              input: "text-end !text-content6",
+              label: "text-end w-full origin-top-right translate-x-[-24px]",
+              inputWrapper: "text-content6"
+            }}
+            value={
+              formatNumber(fee?.fee_value ?? 0) +
+              ` ${fee?.fee_curr_code}`
+            }
+            label={fee.fee_name || t("fee")}
+          />
+        </div>
         <Input
           isDisabled
           label="Хугацаа"
@@ -210,9 +291,6 @@ export default function NewInvoice({
             base: "h-full col-span-2",
           }}
         />
-      </div>
-
-      <div>
         <Select
           isRequired
           name="feeMethod"
@@ -240,43 +318,57 @@ export default function NewInvoice({
           <SelectItem key="rent">Бусад зориулалт</SelectItem>
 
         </Select>
-      </div>
-      <div>
-        <Input
-          name="description"
-          label={t("description")}
-          placeholder=" "
+        <Textarea
+          placeholder="Заавал биш - нэмэлт мэдээлэл оруулах боломжтой"
           variant="bordered"
+          value={textValue}
+          onChange={(e) => setTextValue(e.target.value)}
+          labelPlacement="outside"
+          className="w-full bg-white"
           classNames={{
-            inputWrapper: "h-[46px] border-content3 hover:border-content6 focus-within:!border-content3",
-            input: "text-sm",
+            inputWrapper: "focus-within:border-gray-300"
           }}
-        // value={description}
-        // onValueChange={setDescription}
         />
-      </div>
-      <div>
+
         <Alert
           color="danger"
           description="Нэхэмжлэх илгээсний дараа хүлээн авагч тал 5 хоногийн дотор зөвшөөрөх эсвэл татгалзах эрхтэй. Хугацаа дуусвал автоматаар хүчингүй болно"
           title={t("warning").toUpperCase()}
         />
       </div>
+
       <div className="flex flex-row gap-4 mt-6">
         <Button color="default" className="" onPress={() => router.push('/paymentRequest')}>
-          {t("back")}
+          Буцах
         </Button>
 
         <SubmitButton
           className=""
           color="primary"
-        // onPress={handlePress}
+          onPress={handlePress}
         // isDisabled={(isQuoteLoading || disabledForCompliance) || complianceCheckState !== "SUCCESS"}
         >
           {t("transfer")}
         </SubmitButton>
       </div>
 
+      <InvoiceConfirmOtpIModal
+        isOpen={isOpen}
+        onClose={handleConfirmModalClose}
+        onSubmit={handleSend}>
+        <InvoiceConfirmContent
+          fromAccount={fromAccount}
+          selectedBank={bankName}
+          accountNo={accountNo}
+          accountName={accountName.unmasked}
+          amount={amount}
+          purpose={purpose}
+          timeLimit={timeLimit}
+        />
+      </InvoiceConfirmOtpIModal>
+
     </div>
   );
 }
+
+
