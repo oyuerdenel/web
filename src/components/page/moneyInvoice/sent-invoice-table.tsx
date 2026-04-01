@@ -11,6 +11,7 @@ import { fetchInvoiceSent } from "@/actions/transfer/invoice";
 import { processResponse } from "@/lib/utils/client";
 import { InvoiceReceivedResponse, InvoiceSent, InvoiceSentResponse } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
+import InvoiceSentItem from "./invoice-sent-props";
 
 export default function SentInvoice() {
     const t = useTranslations("paymentRequest");
@@ -128,7 +129,7 @@ export default function SentInvoice() {
                         );
                     })} */}
                     {invoices.map((invoice, index) => (
-                        <InvoiceItem
+                        <InvoiceSentItem
                             key={index}
                             invoice={invoice}
                             isOpen={openRow === index}

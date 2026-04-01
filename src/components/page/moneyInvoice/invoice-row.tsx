@@ -12,6 +12,7 @@ type Props = {
     bank: string;
     account: string;
     invoiceAcc: string;
+    desc:string;
     isOpen?: boolean;
     onClick?: () => void;
     type?: 'received' | 'sent';
@@ -27,12 +28,13 @@ export default function InvoiceRow({
     bank,
     account,
     invoiceAcc,
+    desc,
     isOpen,
     onClick,
     type = 'received'
 }: Props) {
-
     return (
+      
         <TableRow
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
@@ -63,7 +65,7 @@ export default function InvoiceRow({
             {/* <TableCell>{purpose}</TableCell> */}
             <TableCell>{date}</TableCell>
             <TableCell>{timeLeft}</TableCell>
-            <TableCell>{type === "sent" && "Гүйлгээний утга"}</TableCell>
+            <TableCell>{desc}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
             <TableCell className="text-right">
                 {isOpen ? (
@@ -73,5 +75,6 @@ export default function InvoiceRow({
                 )}
             </TableCell>
         </TableRow>
+       
     );
 }

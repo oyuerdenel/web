@@ -219,9 +219,15 @@ export default function NewInvoice({
     setIsOpen(true);
   }, [amount]);
 
-    const resultModal = () => {
-    setIsOpenResultModal(false);
-    setIsOpen(false);
+  const resultModal = () => {
+
+    if (success) {
+      router.push("/moneyInvoice")
+    } else {
+      setIsOpenResultModal(false);
+      setIsOpen(false);
+    }
+
   }
 
   return (
@@ -315,7 +321,7 @@ export default function NewInvoice({
             }}
           />
           <Input
-          isReadOnly
+            isReadOnly
             classNames={{
               base: "flex-none w-60",
               input: "text-end !text-content6",
