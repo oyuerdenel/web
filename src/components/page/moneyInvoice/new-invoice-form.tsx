@@ -7,11 +7,11 @@ import { AccountSelect } from "../transfer";
 import { LuChevronDown } from "react-icons/lu";
 import { Input, SubmitButton } from "@/components/atom";
 import ReceiverSection from "./reciever-component";
-import { confirmIban, formatNumber } from "@/lib/utils";
+import { BogdError, confirmIban, ErrorCode, formatNumber, processResponse } from "@/lib/utils";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
-import { Account, Bank, BankFee } from "@/lib/data/types";
+import { Account, ApiResponse, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import DataInput from "@/components/atom/data-input";
 import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
@@ -20,6 +20,10 @@ import InvoiceConfirmOtpIModal from "./confirm-form";
 import InvoiceConfirmContent from "./invoice-confirm-content";
 import Separator from "@/components/atom/separator";
 import { InvoiceSchema } from "@/types/transfer";
+import { requestRTP, RTPResponse } from "@/actions/transfer/invoice";
+import { BogdResponse } from "@/types";
+import { toast } from "sonner";
+import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 
 
 const blankFee: BankFee = {
@@ -59,6 +63,10 @@ export default function NewInvoice({
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [invoiceStatus, setInvoiceStatus] = useState("PENDING");
   const [isOpen, setIsOpen] = useState(false);
+  const [successResponse, setSuccessResponse] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [isOpenResultModal, setIsOpenResultModal] = useState(false);
+  const [errorFormResponse, setErrorFormResponse] = useState("");
 
   const [purpose, setPurpose] = useState("");
   const [timeLimit, setTimeLimit] = useState("");
@@ -76,8 +84,6 @@ export default function NewInvoice({
 
   const handleSelectionAccount = (accts: any) => {
     setErrors((prevErrors) => removeError("fromAccount", prevErrors));
-    console.log("selected account", accts[0]);
-    console.log("selected account", accts[0].account_iban);
     if (accts.length > 0) {
       setSelectedAcct(accts[0]);
       setFromAccount(accts[0].account_iban);
@@ -97,6 +103,7 @@ export default function NewInvoice({
             if (rsp) {
               setIban(rsp.iban_code);
               setAccountNo(rsp.acnt_code);
+
               setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
               setSelectedBank(
                 banks?.find((bank) => bank.bic_code === rsp.bic_code) || undefined
@@ -128,25 +135,25 @@ export default function NewInvoice({
       resetReceiver();
     }
   };
-  
+
   useEffect(() => {
-      if (!selectedBank || !selectedAcct) return;
-  
-      var key: string = "bank_fees";
-      if (selectedBank?.bic_code == BOGD_BANK_BIC) {
-        key = "bogd_fees";
-      }
-      var fee = (selectedAcct[key] as BankFee[]).find(
-        (bankFee) =>
-          bankFee.max_amount >= (amount || 0) &&
-          bankFee.min_amount <= (amount || 0)
-      );
-      if (fee) setFee(fee);
-      else {
-        setFee(blankFee);
-      }
-    }, [amount, selectedAcct, selectedBank]);
-  
+    if (!selectedBank || !selectedAcct) return;
+
+    var key: string = "bank_fees";
+    if (selectedBank?.bic_code == BOGD_BANK_BIC) {
+      key = "bogd_fees";
+    }
+    var fee = (selectedAcct[key] as BankFee[]).find(
+      (bankFee) =>
+        bankFee.max_amount >= (amount || 0) &&
+        bankFee.min_amount <= (amount || 0)
+    );
+    if (fee) setFee(fee);
+    else {
+      setFee(blankFee);
+    }
+  }, [amount, selectedAcct, selectedBank]);
+
 
   useEffect(() => {
     if (defaultToAccountNo && confirmIban(defaultToAccountNo)) {
@@ -162,57 +169,61 @@ export default function NewInvoice({
     setAmount(value);
   }, [banks]);
 
-  const handleSend = useCallback(() => {
-    // setError(undefined);
-    // setErrors(undefined);  
+  const handleSend = (password: string, otp?: string) => {
+    const body = {
+      password: password || otp,
+      from_acc: fromAccount,
+      curr_code: currency,
+      amount: String(amount),
+      to_bank: selectedBank?.bic_code,
+      to_acc: iban,
+      to_cust_name: accountName.unmasked,
+      description: textValue,
+      purpose: "OTHR"
 
-    // createInvoice({  
+    };
+    (requestRTP(body) as Promise<BogdResponse<RTPResponse>>)
+      .then((rsp) => {
+        const data = processResponse(rsp) as ApiResponse<RTPResponse>
+        setSuccessResponse(String(data.message));
+        setSuccess(data.success);
+        setIsOpenResultModal(true);
+        // handleReset();
 
-    //   fromAccount: fromAccount,
-    //   toAccount: accountNo,
-
-    //   amount: amount,
-    //   text: textValue,
-    // }).then((rsp) => { 
-    //   setInvoiceStatus(rsp.status);
-    //   setIsOpen(false);
-    // }).catch((e) => {
-    //   if (e instanceof ZodError) {
-    //     setErrors(e.errors);
-    //   } else if (e instanceof Error) {
-    //     setError(e.message);
-    //   } else {   
-    //     setError(String(e));
-    //   }
-    // });
-  }, [fromAccount, accountNo, amount, textValue]);
+      }).catch((e) => {
+        if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+          setErrors(e.data);
+        }
+        else if (e instanceof Error) {
+          setErrorFormResponse(e.message);
+          toast.error(e.message);
+        } else if (!!e) {
+          setErrorFormResponse(e as string);
+          toast.error(e as string);
+        }
+      })
+  }
 
   const handlePress = useCallback(() => {
-    const result = InvoiceSchema.safeParse({
-      // toAccount: accountNo,
-      amount
-    });
+    // const result = InvoiceSchema.safeParse({
+    //   // toAccount: accountNo,
+    //   amount
+    // });
 
-    if (!result.success) {
-      setErrors(result.error.errors as ZodError[])
-      return;
-    }
+    // if (!result.success) {
+    //   setErrors(result.error.errors as ZodError[])
+    //   return;
+    // }
 
-    setPurpose("Нийлүүлэлтийн төлбөр");
     setTimeLimit("5 хоног");
     setBankName(selectedBank?.bank_name || "");
     setIsOpen(true);
-    console.log("fromAccount", fromAccount);
-    console.log("iban", iban);
-    console.log("accountNo", accountNo);
-    console.log("accountName", accountName);
-    console.log("currency", currency);
-    console.log("selectedBank", selectedBank?.bank_name);
-    console.log("amount", amount);
-    console.log("textValue", textValue);
-
-    // createInvoice дуудах
   }, [amount]);
+
+    const resultModal = () => {
+    setIsOpenResultModal(false);
+    setIsOpen(false);
+  }
 
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-4 mx-4">
@@ -326,7 +337,7 @@ export default function NewInvoice({
             base: "h-full col-span-2",
           }}
         />
-        <Select
+        {/* <Select
           isRequired
           name="feeMethod"
           // value={formData.feeMethod}
@@ -352,7 +363,7 @@ export default function NewInvoice({
           <SelectItem key="salary">Түрээсийн төлбөр</SelectItem>
           <SelectItem key="rent">Бусад зориулалт</SelectItem>
 
-        </Select>
+        </Select> */}
         <Textarea
           placeholder="Заавал биш - нэмэлт мэдээлэл оруулах боломжтой"
           variant="bordered"
@@ -374,14 +385,13 @@ export default function NewInvoice({
 
       <div className="flex flex-row gap-4 mt-6">
         <Button color="default" className="" onPress={() => router.push('/moneyInvoice')}>
-          {t("back")}
+          Буцах
         </Button>
 
         <SubmitButton
           className=""
           color="primary"
           onPress={handlePress}
-        // isDisabled={(isQuoteLoading || disabledForCompliance) || complianceCheckState !== "SUCCESS"}
         >
           {t("transfer")}
         </SubmitButton>
@@ -397,10 +407,30 @@ export default function NewInvoice({
           accountNo={accountNo}
           accountName={accountName.unmasked}
           amount={amount}
-          purpose={purpose}
+          // purpose={purpose}
           timeLimit={timeLimit}
         />
       </InvoiceConfirmOtpIModal>
+
+      <ResponseModal
+        size="sm"
+        isOpen={isOpenResultModal}
+        success={success}
+        onClose={resultModal}
+      >
+        {success && (
+          <ResponseSuccess
+            title={t("success")}
+          >
+            <div>
+              {successResponse}
+            </div>
+          </ResponseSuccess>
+        )}
+        {!success && (
+          <ResponseFailed title={t("failed")}>{successResponse}</ResponseFailed>
+        )}
+      </ResponseModal>
 
     </div>
   );

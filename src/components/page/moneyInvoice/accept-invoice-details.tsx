@@ -1,21 +1,27 @@
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Button, useDisclosure } from "@heroui/react";
 import RejectModal from "./rejectModal";
-import InvoiceConfirmOtpIModal from "./confirm-form";
-import InvoiceConfirmContent from "./invoice-confirm-content";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import InvoiceConfirmOtpIModal from "./confirm-form";
+import InvoiceConfirmContent from "./invoice-confirm-content";
+import { requestRTP, RTPResponse } from "@/actions/transfer/invoice";
+import { BogdResponse } from "@/types";
+import { ApiResponse } from "@/lib/data/types";
+import { BogdError, ErrorCode, processResponse } from "@/lib/utils";
+import { toast } from "sonner";
 
 
 type Props = {
     name: string;
     amount: number;
-    purpose: string;
+    // purpose: string;
     date: string;
     timeLeft: string;
-    status: string;
+    status: string | React.ReactNode;
     bank: string;
     account: string;
+    invoiceAcc: string;
     recieverAccount: string;
     onClick?: () => void;
     mode?: "accept" | "sent";
@@ -23,12 +29,13 @@ type Props = {
 export default function AcceptInvoiceDetails({
     name,
     amount,
-    purpose,
+    // purpose,
     date,
     timeLeft,
     status,
     bank,
     account,
+    invoiceAcc,
     recieverAccount,
     mode = "accept",
     onClick
@@ -38,16 +45,21 @@ export default function AcceptInvoiceDetails({
     const { isOpen, onOpen, onOpenChange } = useDisclosure();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full bg-white" };
+    //  const [successResponse, setSuccessResponse] = useState("");
+    //   const [success, setSuccess] = useState(false);
+    //   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
+    //   const [errorFormResponse, setErrorFormResponse] = useState("");
+    //   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
 
     const handleAccept = () => {
         setIsModalOpen(true);
     };
 
     const handleCancel = () => {
-        console.log("Invoice cancelled");
+        
     };
     const handleCancelInvoice = () => {
-        console.log("Нэхэмжлэх цуцлагдлаа");
+        
 
     };
 
@@ -55,27 +67,68 @@ export default function AcceptInvoiceDetails({
         setIsModalOpen(false);
     }
     const handleSend = () => {
-        setIsModalOpen(false);
-        console.log("Invoice approved and OTP confirmed");
+        // setIsModalOpen(false);
+        // console.log("Invoice approved and OTP confirmed");
+
+        // const body = {
+        //     password: password || otp,
+        //     from_acc: account,
+        //     curr_code: currency,
+        //     amount: String(amount),
+        //     to_bank: ,
+        //     to_acc: recieverAccount,
+        //     to_cust_name: name,
+        //     description: textValue,
+        //     purpose: "OTHR"
+
+        // };
+        // console.log("body", body);
+        // (requestRTP(body) as Promise<BogdResponse<RTPResponse>>)
+        //     .then((rsp) => {
+        //         const data = processResponse(rsp) as ApiResponse<RTPResponse>
+        //         console.log("data", data)
+        //         setSuccessResponse(String(data.message));
+        //         setSuccess(data.success);
+        //         setIsOpenResultModal(true);
+        //         // handleReset();
+
+        //     }).catch((e) => {
+        //         if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
+        //             setErrors(e.data);
+        //         }
+        //         else if (e instanceof Error) {
+        //             setErrorFormResponse(e.message);
+        //             toast.error(e.message);
+        //         } else if (!!e) {
+        //             setErrorFormResponse(e as string);
+        //             toast.error(e as string);
+        //         }
+        //     })
     }
 
     return (
         <div className="">
             <div className="grid grid-cols-3 gap-md">
-                <SubtitledData reversed classNames={inputStyle} subtitle={t("sender-bank")}>{bank}</SubtitledData>
-                <input type="hidden" name={t("sender-bank")} value={bank} />
-                <SubtitledData reversed classNames={inputStyle} subtitle={t("sender-account")}>{account}</SubtitledData>
-                <input type="hidden" name={t("sender-account")} value={account} />
-                <SubtitledData reversed classNames={inputStyle} subtitle={t("receiver-account")}>{recieverAccount}</SubtitledData>
-                <input type="hidden" name={t("receiver-account")} value={recieverAccount} />
+                <SubtitledData reversed classNames={inputStyle} subtitle="Шилжүүлэх данс">{account}</SubtitledData>
+                <input type="hidden" name={t("receiver-account")} value={account} />
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("amount")}>{amount.toLocaleString()}</SubtitledData>
                 <input type="hidden" name={t("amount")} value={amount} />
-                <SubtitledData reversed classNames={inputStyle} subtitle={t("purpose")}>{purpose}</SubtitledData>
-                <input type="hidden" name={t("purpose")} value={purpose} />
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("time-limit")}>{timeLeft}</SubtitledData>
                 <input type="hidden" name={t("time-limit")} value={timeLeft} />
+
+                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн банк">{bank}</SubtitledData>
+                <input type="hidden" name={t("sender-bank")} value={bank} />
+                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн данс">{recieverAccount}</SubtitledData>
+                <input type="hidden" name={t("sender-account")} value={recieverAccount} />
+                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн нэр">{name}</SubtitledData>
+                <input type="hidden" name={t("sender-name")} value={name} />
+
+
+                {/* <SubtitledData reversed classNames={inputStyle} subtitle={t("purpose")}>{purpose}</SubtitledData>
+                <input type="hidden" name={t("purpose")} value={purpose} /> */}
+
                 <div className="flex gap-3">
-                    {mode === "accept" ? (
+                    {/* {mode === "accept" ? (
                         <>
                             <Button color="primary" onPress={handleAccept}> {t("accept")} </Button>
                             <Button
@@ -96,12 +149,25 @@ export default function AcceptInvoiceDetails({
                         >
                             {t("cancel")}
                         </Button>
-                    )}
+                    )} */}
+                    <Button
+                        color="primary"
+                    // onPress={handleAccept}
+                    >
+                        {t("accept")} </Button>
+                    <Button
+                        color="danger"
+                        variant="flat"
+                        className="font-bold px-8"
+                    // onPress={onOpen}
+                    >
+                        {t("reject")}
+                    </Button>
                 </div>
             </div>
-            <RejectModal isOpen={isOpen} onOpenChange={onOpenChange} />
+            {/* <RejectModal isOpen={isOpen} onOpenChange={onOpenChange} /> */}
 
-            <InvoiceConfirmOtpIModal
+            {/* <InvoiceConfirmOtpIModal
                 isOpen={isModalOpen}
                 onClose={handleConfirmModalClose}
                 onSubmit={handleSend}>
@@ -111,10 +177,10 @@ export default function AcceptInvoiceDetails({
                     accountNo={recieverAccount}
                     accountName={name}
                     amount={amount}
-                    purpose={purpose}
+                    // purpose={purpose}
                     timeLimit={timeLeft}
                 />
-            </InvoiceConfirmOtpIModal>
+            </InvoiceConfirmOtpIModal> */}
         </div>
     )
 }

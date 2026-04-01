@@ -5,27 +5,31 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 type Props = {
     name: string;
     amount: number;
-    purpose: string;
+    // purpose: string;
     date: string;
     timeLeft: string;
     status: string | React.ReactNode;
     bank: string;
     account: string;
+    invoiceAcc: string;
     isOpen?: boolean;
     onClick?: () => void;
+    type?: 'received' | 'sent';
 };
 
 export default function InvoiceRow({
     name,
     amount,
-    purpose,
+    // purpose,
     date,
     timeLeft,
     status,
     bank,
     account,
+    invoiceAcc,
     isOpen,
-    onClick
+    onClick,
+    type = 'received'
 }: Props) {
 
     return (
@@ -33,13 +37,29 @@ export default function InvoiceRow({
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
-            <TableCell>{name}</TableCell>
-            <TableCell>{bank}</TableCell>
-            <TableCell>{account}</TableCell>
+            {type ? (
+                <>
+                    <TableCell>{account}</TableCell>
+                    <TableCell>{name}</TableCell>
+                    <TableCell>{bank}</TableCell>
+                    <TableCell>{invoiceAcc}</TableCell>
+
+                </>
+            ) : (
+                <>
+                   <TableCell>{invoiceAcc}</TableCell>
+                    <TableCell>{name}</TableCell>
+                    <TableCell>{bank}</TableCell>
+                    <TableCell>{account}</TableCell>
+                </>
+
+            )}
+
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
-            <TableCell>{purpose}</TableCell>
+            {/* <TableCell>{purpose}</TableCell> */}
             <TableCell>{date}</TableCell>
             <TableCell>{timeLeft}</TableCell>
+            <TableCell>{type === "sent" && "Гүйлгээний утга"}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
             <TableCell className="text-right">
                 {isOpen ? (

@@ -66,10 +66,10 @@ timeLimit,
           <Subtitle>{t_invoice("time")}</Subtitle>
           <Title>{timeLimit}</Title>
         </Panel>
-        <Panel>
+        {/* <Panel>
           <Subtitle>{t("purpose")}</Subtitle>
           <Title>{purpose}</Title>
-        </Panel>
+        </Panel> */}
       </Section>
     </div>
   );

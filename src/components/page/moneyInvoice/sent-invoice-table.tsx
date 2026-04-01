@@ -7,27 +7,17 @@ import InvoiceRow from "./invoice-row";
 import InvoiceTable from "./invoice-table";
 import AcceptInvoiceDetails from "./accept-invoice-details";
 import { Chip } from "@heroui/react";
-
-
-type Invoice = {
-    name: string;
-    amount: number;
-    purpose: string;
-    date: string;
-    timeLeft: string;
-    status: string;
-    bank: string;
-    account: string;
-    recieverAccount: string;
-    onClick?: () => void;
-}
-
+import { fetchInvoiceSent } from "@/actions/transfer/invoice";
+import { processResponse } from "@/lib/utils/client";
+import { InvoiceReceivedResponse, InvoiceSent, InvoiceSentResponse } from "@/lib/data/types";
+import InvoiceItem from "./invoice-item-props";
 
 export default function SentInvoice() {
     const t = useTranslations("paymentRequest");
     const [currentTime, setCurrentTime] = React.useState(new Date());
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
+    const [invoices, setInvoices] = useState([] as InvoiceSent[]);
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
@@ -37,23 +27,21 @@ export default function SentInvoice() {
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
-    const activeInvoices = useMemo<Invoice[]>(
-        () => [
-            {
-                name: "Б.Бат-Эрдэнэ",
-                amount: 800000,
-                purpose: "Нийлүүлэлтийн төлбөр",
-                date: "2026-03-30 13:00:00",
-                timeLeft: "",
-                status: "PENDING",
-                bank: "Татварын банк",
-                account: "MN1234567890",
-                recieverAccount: "MN0987654321",
 
-            },
-        ],
-        []
-    );
+    useEffect(() => {
+        fetchInvoiceSent().then((resp) => {
+            try {
+                var sent = processResponse(resp) as InvoiceSentResponse;
+                const invoiceList = sent?.invoices || [];
+                setInvoices(invoiceList);
+            } catch (error) {
+                setInvoices([]);
+            }
+        }).catch((error) => {
+            setInvoices([]);
+        });
+
+    }, []);
 
     const getTimeLeftDisplay = (dateStr: string) => {
         const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
@@ -101,16 +89,18 @@ export default function SentInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable>
+            <InvoiceTable type="sent">
                 <TableBody>
-                    {activeInvoices.map((invoice, index) => {
+                    {/* {invoices.map((invoice, index) => {
                         const dynamicTimeLeft = invoice.status === "PENDING"
-                            ? getTimeLeftDisplay(invoice.date)
+                            ? getTimeLeftDisplay(invoice.post_date)
                             : "-";
                         return (
                             <React.Fragment key={index}>
                                 <InvoiceRow
-                                    {...invoice}
+                                    account={invoice.to_acc}
+                                    amount={invoice.amount}
+                                    date={invoice.post_date}
                                     timeLeft={dynamicTimeLeft}
                                     status={renderStatus(invoice.status)}
                                     onClick={() => handleToggle(index)}
@@ -122,8 +112,12 @@ export default function SentInvoice() {
                                         <TableCell colSpan={9}>
                                             <div className="p-4 bg-gray-100 rounded-md">
                                                 <AcceptInvoiceDetails
-                                                    {...invoice}
+                                                   account={invoice.to_acc}
+                                                    amount={invoice.amount}
+                                                    date={invoice.post_date}
                                                     timeLeft={dynamicTimeLeft}
+                                                    recieverAccount={invoice.to_acc}
+                                                    status={renderStatus(invoice.status)}
                                                     mode="sent"
                                                 />
                                             </div>
@@ -132,7 +126,21 @@ export default function SentInvoice() {
                                 )}
                             </React.Fragment>
                         );
-                    })}
+                    })} */}
+                    {invoices.map((invoice, index) => (
+                        <InvoiceItem
+                            key={index}
+                            invoice={invoice}
+                            isOpen={openRow === index}
+                            onClick={() => handleToggle(index)}
+                            dynamicTimeLeft={
+                                invoice.status === "PENDING"
+                                    ? getTimeLeftDisplay(invoice.post_date)
+                                    : "-"
+                            }
+                            renderStatus={renderStatus}
+                        />
+                    ))}
                 </TableBody>
             </InvoiceTable>
         </>

@@ -35,6 +35,7 @@ import {
   EtaxAssetResponse,
   IsEnabled,
   QRCodeResponse,
+  RTPRequestBody,
   SendMoneySwiftRequestBody,
   StatementRequestBody,
   StatementResponse,
@@ -47,6 +48,7 @@ import { EmongoliaRequest, InvoicePaymentBody } from "./etax.types";
 import { TicketFormResponse } from "@/actions/ticket";
 import { SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { TwoFaVerification } from "./consts";
+import { RTPResponse } from "@/actions/transfer/invoice";
 
 export type { CustomRequestInit };
 export { APIS, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, url, error };
@@ -120,6 +122,11 @@ const Api = {
   requestSwift: (body: SendMoneySwiftRequestBody) => {
     return callApi(APIS.TRANSACTION_iNTERNATIONAL, body) as Promise<
       ApiResponse<SendMoneySwiftResponse>
+    >;
+  },
+   requestRTP: (body: RTPRequestBody) => {
+    return callApi(APIS.RTP_REQUEST, body) as Promise<
+      ApiResponse<RTPResponse>
     >;
   },
 

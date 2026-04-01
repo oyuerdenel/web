@@ -189,7 +189,6 @@ async function processAuthResponse(
   // }
   const { firstname, lastname, email, mobile, regno } = data.user;
   var payload = getJwtPayload(data.access_token);
-  // console.log("payload: ", payload);
   const user: User = {
     id: payload.sub,
     name: `${firstname} ${lastname}`,

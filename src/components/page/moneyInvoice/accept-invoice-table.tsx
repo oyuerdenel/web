@@ -3,24 +3,15 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { TableBody, TableCell, TableRow } from "@/components/ui/table";
 
 import { useTranslations } from "next-intl";
-import InvoiceRow from "./invoice-row";
 import InvoiceTable from "./invoice-table";
-import AcceptInvoiceDetails from "./accept-invoice-details";
 import { Chip } from "@heroui/react";
-
-
-type Invoice = {
-    name: string;
-    amount: number;
-    purpose: string;
-    date: string;
-    timeLeft: string;
-    status: string;
-    bank: string;
-    account: string;
-    recieverAccount: string;
-    onClick?: () => void;
-}
+import { fetchInvoiceReceived } from "@/actions/transfer/invoice";
+import { Bank, InvoiceReceivedResponse, Invoices } from "@/lib/data/types";
+import { processResponse } from "@/lib/utils/client";
+import { camIban } from "@/actions/transfer";
+import { useBanks } from "@/components/context/banks";
+import { confirmIban } from "@/lib/utils";
+import InvoiceItem from "./invoice-item-props";
 
 
 export default function AcceptInvoice() {
@@ -29,59 +20,36 @@ export default function AcceptInvoice() {
 
     const [currentTime, setCurrentTime] = React.useState(new Date());
     const [isMounted, setIsMounted] = useState(false);
+    const [invoices, setInvoices] = useState([] as Invoices[]);
+    
+
 
     useEffect(() => {
         setIsMounted(true);
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
+
+    useEffect(() => {
+        fetchInvoiceReceived().then((resp) => {
+            try {
+                var received = processResponse(resp) as InvoiceReceivedResponse;
+                const invoiceList = received?.invoices || [];
+                setInvoices(invoiceList);
+            } catch (error) {
+                setInvoices([]);
+            }
+        }).catch((error) => {
+            setInvoices([]);
+        });
+    }, []);
+
+   
+
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
-
-    const activeInvoices = useMemo<Invoice[]>(
-        () => [
-            {
-                name: "Б.Сүхбаатар",
-                amount: 800000,
-                purpose: "Нийлүүлэлтийн төлбөр",
-                date: "2026-03-30 13:00:00",
-                timeLeft: "",
-                status: "PENDING",
-                bank: "Татварын банк",
-                account: "MN1234567890",
-                recieverAccount: "MN0987654321",
-
-            },
-            {
-                name: "Б.Нарантуяа",
-                amount: 100000,
-                purpose: "Үйлчилгээний хөлс",
-                date: "2026-03-29 14:00:00",
-                timeLeft: "1 өдөр",
-                status: "PENDING",
-                bank: "Голомт банк",
-                account: "MN0987654321",
-                recieverAccount: "MN1234567890",
-
-
-
-            },
-            {
-                name: "Б.Энхбаяр",
-                amount: 390000,
-                purpose: "Худалдааны төлбөр",
-                date: "2026.03.30",
-                timeLeft: "-",
-                status: "APPROVED",
-                bank: "Хаан банк",
-                account: "MN1122334455",
-                recieverAccount: "MN5544332211",
-
-            },
-        ],
-        []
-    );
+    
 
     const getTimeLeftDisplay = (dateStr: string) => {
         const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
@@ -129,39 +97,24 @@ export default function AcceptInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable>
+            <InvoiceTable type="received">
                 <TableBody>
-                    {activeInvoices.map((invoice, index) => {
-                        const dynamicTimeLeft = invoice.status === "PENDING"
-                            ? getTimeLeftDisplay(invoice.date)
-                            : "-";
-
-                        return (
-                            <React.Fragment key={index}>
-                                <InvoiceRow
-                                    {...invoice}
-                                    timeLeft={dynamicTimeLeft}
-                                    status={renderStatus(invoice.status)}
-                                    onClick={() => handleToggle(index)}
-                                    isOpen={openRow === index}
-                                />
-                                {openRow === index && (
-                                    <TableRow className="w-full">
-                                        <TableCell colSpan={9} >
-                                            <div className="w-full p-4 bg-gray-100 rounded-md">
-
-                                                <AcceptInvoiceDetails
-                                                    {...invoice}
-                                                    timeLeft={dynamicTimeLeft}
-                                                    mode="accept"
-                                                />
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </React.Fragment>
-                        );
-                    })}
+                    {invoices.map((invoice, index) => (
+                    <InvoiceItem
+                        key={index}
+                        invoice={invoice}
+                        isOpen={openRow === index}
+                        onClick={() => handleToggle(index)}
+                        dynamicTimeLeft={
+                            invoice.status === "PENDING"
+                                ? getTimeLeftDisplay(invoice.post_date)
+                                : "-"
+                        }
+                        renderStatus={renderStatus}
+                        type="received"
+                        
+                    />
+                ))}
                 </TableBody>
             </InvoiceTable>
         </>

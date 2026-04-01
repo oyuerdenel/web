@@ -95,6 +95,8 @@ export default function InvoiceConfirmOtpIModal({
     onSubmit(password, otp);
   }, [otp, password]);
 
+  
+
   return (
     <Modal
       isOpen={isOpen}

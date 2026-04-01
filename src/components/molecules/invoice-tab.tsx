@@ -1,3 +1,4 @@
+"use client";
 import { Button, Tab, Tabs } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { Key, useState } from "react";
@@ -13,6 +14,8 @@ export function InvoiceTab() {
     const handleOpenNewInvoice = () => {
         router.push('/moneyInvoice/newInvoice');
     };
+
+
     return (
         <div className="flex flex-col w-full">
             <div className="flex items-center justify-between mb-4">
@@ -39,6 +42,9 @@ export function InvoiceTab() {
                 )}
             </div>
         </div>
+
+
+
     );
 }
 

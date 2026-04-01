@@ -1,11 +1,11 @@
 import PageTitle from "@/components/atom/page-title";
 import WithTranslationsProvider from "@/components/atom/with-translations-provider";
-import PaymentRequest from "@/components/page/moneyInvoice/payment-request";
+import { InvoiceTab } from "@/components/molecules/invoice-tab";
 import { useTranslations } from "next-intl";
 
 export default function Page() {
   const t = useTranslations("global");
-  const TranslatedInvoice = WithTranslationsProvider(PaymentRequest, [
+  const TranslatedInvoice = WithTranslationsProvider(InvoiceTab, [
     "global",
     "transfer",
     "paymentRequest",
