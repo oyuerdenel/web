@@ -175,6 +175,9 @@ export default function Result({ details, children, invoiceId, onNeedsRefresh = 
           <TableCell colSpan={8} className="text-end">
             <div className="flex gap-sm justify-end items-center">
               <label htmlFor="fromAccount">{t("outgoing-account")}:</label>
+              {/*
+                * @todo дансны сонголт хэсгийг сайжруулах, дансны үлдэгдэл харуулах, мөн зөвхөн татвар төлөхөд ашиглаж болох данснуудыг шүүх
+              */}
               <AccountSelect
                 id="fromAccount"
                 className="w-[22rem]"

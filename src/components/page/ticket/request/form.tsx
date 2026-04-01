@@ -14,7 +14,7 @@ import {
 } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import IbanInput from "@/components/molecules/iban-input";
 import z from "zod";
 import { requestTicket, TicketFormResponse } from "@/actions/ticket";
@@ -29,6 +29,7 @@ import { FiEdit2 } from "react-icons/fi";
 import { LOCAL_CURR } from "@/global";
 import NumberInput from "@/components/atom/number-input";
 import ConfirmDetail from "./confirm-detail";
+import TitleSection from "@/components/atom/title-section";
 export default function TicketForm() {
   const [fromAccount, setFromAccount] = useState("" as string);
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
@@ -71,7 +72,7 @@ export default function TicketForm() {
   useEffect(() => {
     handleChange("toAmount", toAmount);
   }, [fromAccount]);
-  const handleSelectionAccount = (accts: any) => {
+  const handleSelectionAccount = useCallback((accts: Account[]) => {
     setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
     if (accts.length > 0) {
       setSelectedAcct(accts[0]);
@@ -97,7 +98,7 @@ export default function TicketForm() {
       setFromAccount("");
       setFromCurrCode("");
     }
-  };
+  },[fromAmount, rates]);
   const checkBank = (value: string) => {
     const raw = value.replace(/\s/g, "");
     const schema = TicketFormSchema(availBalance);
@@ -380,42 +381,31 @@ export default function TicketForm() {
   };
   return (
     <div className="p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
-      <div className="pb-sm font-bold text-lg">
-        {t("ticket.foreign-exchange")}
-      </div>
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-6">{t("sender")}</div>
-        <div className="col-span-6">{t("receiver")}</div>
-        <div className="col-span-4">
+        <div className="col-span-6">
+          <TitleSection>{t("outgoing-account")}</TitleSection>
+        </div>
+        <div className="col-span-6">
+          <TitleSection>{t("receiver")}</TitleSection>
+        </div>
+        <div className="col-span-6">
           <AccountSelect
-            classNames={{ trigger: "min-h-[3rem]" }}
+            showCurr={true}
             isRequired
-            aria-label={t("outgoing-account")}
-            name="send_account_no"
             onSelectionChange={handleSelectionAccount}
             selectedKeys={
               selectedAcct ? new Set([selectedAcct.account_no]) : []
             }
-            useFilter={false}
+            useFilter={true}
             isInvalid={!!getError("fromAccount", errors)}
             errorMessage={
               getError("fromAccount", errors)
                 ? t("please-enter-account-no")
                 : undefined
             }
+            showBalance={true}
           />
         </div>
-        <Input
-          isDisabled
-          label={t("available-balance")}
-          value={
-            formatNumber(selectedAcct?.avail_balance ?? 0) +
-            ` ${selectedAcct?.currency ?? ""}`
-          }
-          classNames={{
-            base: "h-full col-span-2",
-          }}
-        />
         <div className="col-span-3">
           <IbanInput
             classNames={{

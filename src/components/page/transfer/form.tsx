@@ -405,32 +405,23 @@ export default function TransactionForm({
         </div>
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
-          <div className="flex flex-col gap-sm">
+          <div className="flex flex-col gap-md">
             <TitleSection>{t("outgoing-account")}</TitleSection>
-            <div className="flex flex-row gap-sm">
-              <AccountSelect
-                name="account"
-                defaultAccount={defaultAccount}
-                errorMessage={
-                  getError("account", errors) ? t("choose-account") : undefined
-                }
-                onSelectionChange={handleAccountChange}
-                isInvalid={!!getError("account", errors)}
-                selectedKeys={
-                  selectedAcct
-                    ? new Set([selectedAcct.account_no] as string[])
-                    : []
-                }
-                classNames={{
-                  base: "grow",
-                  trigger: "min-h-[3rem]"
-                }}
-              />
-              <AvailableBalance
-                currency = {selectedAcct?.currency ?? ""}
-                avail_balance = {selectedAcct?.avail_balance ?? 0}
-              />
-            </div>
+            <AccountSelect
+              name="account"
+              defaultAccount={defaultAccount}
+              selectedKeys={
+                selectedAcct
+                  ? new Set([selectedAcct.account_no] as string[])
+                  : []
+              }
+              onSelectionChange={handleAccountChange}
+              isInvalid={!!getError("account", errors)}
+              errorMessage={
+                getError("account", errors) ? t("choose-account") : undefined
+              }
+              showBalance={true}
+            />
             <Separator className="my-xs" />
             <TitleSection>{t("receiver")}</TitleSection>
             <div className="flex flex-row gap-2">

@@ -140,6 +140,9 @@ export default function PageClient({}: {}) {
       <label htmlFor="fromAccount" className="mb-md">
         {t("outgoing-account")}
       </label>
+      {/*
+        * @todo дансны сонголт хэсгийг сайжруулах, дансны үлдэгдэл харуулах, мөн зөвхөн татвар төлөхөд ашиглаж болох данснуудыг шүүх
+      */}
       <AccountSelect
         id="fromAccount"
         className="w-96 mb-md"
