@@ -37,7 +37,8 @@ export default function InvoiceRow({
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
-            {type ? (
+
+            {/* {type ? (
                 <>
                     <TableCell>{account}</TableCell>
                     <TableCell>{name}</TableCell>
@@ -47,14 +48,17 @@ export default function InvoiceRow({
                 </>
             ) : (
                 <>
-                   <TableCell>{invoiceAcc}</TableCell>
+                    <TableCell>{invoiceAcc}</TableCell>
                     <TableCell>{name}</TableCell>
                     <TableCell>{bank}</TableCell>
                     <TableCell>{account}</TableCell>
                 </>
 
-            )}
-
+            )} */}
+            <TableCell>{account}</TableCell>
+            <TableCell>{name}</TableCell>
+            <TableCell>{bank}</TableCell>
+            <TableCell>{invoiceAcc}</TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
             {/* <TableCell>{purpose}</TableCell> */}
             <TableCell>{date}</TableCell>
