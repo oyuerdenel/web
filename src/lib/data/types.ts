@@ -718,3 +718,48 @@ export type DbsPurpose = {
   parentName2: string;
   details2: Record<string, string>;
 };
+
+export type InvoiceReceivedResponse = {
+  invoices: Invoices[];
+};
+
+export type Invoices = {
+  from_curr: string;
+  to_curr: string;
+  amount: number;
+  txn_no: string;
+  to_acc: string;
+  post_date: string;
+  from_acc:string;
+  currency:string
+  status :string;
+};
+
+
+export type InvoiceSentResponse = {
+  invoices: InvoiceSent[];
+};
+
+export type InvoiceSent = {
+  from_curr: string;
+  to_curr: string;
+  amount: number;
+  txn_no: string;
+  to_acc: string;
+  post_date: string;
+  from_acc:string;
+  currency:string
+  status :string;
+};
+
+export type RTPRequestBody = {
+  password?:string;
+  from_acc?: string;
+  curr_code?: string;
+  amount?: string;
+  to_bank?: string;
+  to_acc?: string;
+  to_cust_name?: string;
+  description?: string;
+  purpose?: string;
+};

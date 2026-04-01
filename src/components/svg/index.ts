@@ -21,6 +21,7 @@ import {
 } from "react-icons/lu";
 import EMongolia from "./e-mongolia";
 import { GrLineChart } from "react-icons/gr";
+import { PiInvoiceThin } from "react-icons/pi";
 import DbsIcon from "./dbs";
 export function getComponentForName(name: string | undefined): IconType | null {
   switch (name) {
@@ -68,5 +69,7 @@ export function getComponentForName(name: string | undefined): IconType | null {
       return LuCircleHelp;
     case "emongolia-invoice":
       return EMongolia;
+    case "invoice":
+      return PiInvoiceThin;
   }
 }
