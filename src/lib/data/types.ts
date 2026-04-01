@@ -728,6 +728,7 @@ export type Invoices = {
   to_curr: string;
   amount: number;
   txn_no: string;
+  txn_desc:string;
   to_acc: string;
   post_date: string;
   from_acc:string;
@@ -745,6 +746,7 @@ export type InvoiceSent = {
   to_curr: string;
   amount: number;
   txn_no: string;
+  txn_desc:string;
   to_acc: string;
   post_date: string;
   from_acc:string;

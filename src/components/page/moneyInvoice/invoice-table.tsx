@@ -39,7 +39,7 @@ export default function InvoiceTable({
             <TableHead>{t_invoice("amount")}</TableHead>
             <TableHead>{t_invoice("sent-date")}</TableHead>
             <TableHead>{t_invoice("time-remaining")}</TableHead>
-            <TableHead>{type === "sent" && "Гүйлгээний утга"}</TableHead>
+            <TableHead>Гүйлгээний утга</TableHead>
             <TableHead>{t_invoice("status")}</TableHead>
             
             <TableHead></TableHead>

@@ -26,10 +26,10 @@ interface InvoiceItemProps {
  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
 
   useEffect(() => {
-    if (!confirmIban(acc)) return;
+    if (!confirmIban(invoice.to_acc)) return;
 
-    if (confirmIban(acc)) {
-      camIban(acc).then((rsp) => {
+    if (confirmIban(invoice.to_acc)) {
+      camIban(invoice.to_acc).then((rsp) => {
         
         if (rsp) {
           const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
@@ -44,16 +44,16 @@ interface InvoiceItemProps {
         setReceiverInfo({ name: "Алдаа гарлаа", bankName: "-" });
       });
     }
-  }, [acc, banks]);
+  }, [invoice.to_acc, banks]);
 
   return (
  
      <React.Fragment>
       <InvoiceRow
-        account={type === "received" ? (invoice.from_acc) : (invoice.to_acc)}
+        account={invoice.from_acc}
         name={receiverInfo.name}           
         bank={receiverInfo.bankName}       
-        invoiceAcc={type === "received" ? (invoice.to_acc) : (invoice.from_acc)}
+        invoiceAcc={invoice.to_acc}
         amount={invoice.amount}
         date={invoice.post_date}
         timeLeft={dynamicTimeLeft}
@@ -61,6 +61,7 @@ interface InvoiceItemProps {
         onClick={onClick}
         isOpen={isOpen}
         type={type}
+        desc={invoice.txn_desc}
       />
       {isOpen && type === "received" && (
         <TableRow className="w-full">
