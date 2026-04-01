@@ -12,7 +12,8 @@ const Input = extendVariants(NextUIInput, {
           "hover:border-1 hover:border-content6",
           "group-data-[focus=true]:border-content3 border-1",
         ],
-        input: "disabled:cursor-not-allowed font-semibold text-sm placeholder:font-normal",
+        input:
+          "disabled:cursor-not-allowed font-semibold text-sm placeholder:font-normal",
         label: "text-sm text-content6",
       },
       flat: {
@@ -46,7 +47,7 @@ const Input = extendVariants(NextUIInput, {
           group-data-[readonly=true]:!border-default-100
           group-data-[readonly=true]:cursor-default
         `,
-      }
+      },
     },
     size: {
       md: {
