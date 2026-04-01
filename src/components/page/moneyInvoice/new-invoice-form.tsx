@@ -15,12 +15,11 @@ import { Account, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import DataInput from "@/components/atom/data-input";
 import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
-import { ZodError } from "zod";
-import BackButton from "@/components/atom/back-button";
 import { useRouter } from "next/navigation";
 import InvoiceConfirmOtpIModal from "./confirm-form";
 import InvoiceConfirmContent from "./invoice-confirm-content";
 import Separator from "@/components/atom/separator";
+import { InvoiceSchema } from "@/types/transfer";
 
 
 const blankFee: BankFee = {
@@ -43,6 +42,7 @@ export default function NewInvoice({
     defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ""
   );
   const t = useTranslations("transfer");
+  const t_invoice = useTranslations("paymentRequest");
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
@@ -56,8 +56,7 @@ export default function NewInvoice({
   const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
   const [fee, setFee] = useState(blankFee);
   const [textValue, setTextValue] = useState("");
-  const [errors, setErrors] = useState<any[] | undefined>(undefined);
-  const [error, setError] = useState<ZodError[] | undefined>(undefined);
+  const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [invoiceStatus, setInvoiceStatus] = useState("PENDING");
   const [isOpen, setIsOpen] = useState(false);
 
@@ -70,8 +69,13 @@ export default function NewInvoice({
     return errors.find((error) => error.path.includes(name));
   };
 
+  const removeError = (name: string, errors: any[] | undefined) => {
+    if (!errors) return undefined;
+    return errors.filter((error) => !error.path.includes(name));
+  };
+
   const handleSelectionAccount = (accts: any) => {
-    // setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
+    setErrors((prevErrors) => removeError("fromAccount", prevErrors));
     console.log("selected account", accts[0]);
     console.log("selected account", accts[0].account_iban);
     if (accts.length > 0) {
@@ -115,6 +119,7 @@ export default function NewInvoice({
   };
 
   const handleIbanChange = (value: string) => {
+    setErrors(prevErrors => removeError("toAccount", prevErrors));
     const val = value.toUpperCase();
     setIban(val);
     if (confirmIban(val)) {
@@ -153,7 +158,7 @@ export default function NewInvoice({
     setIsOpen(false);
   }
   const handleAmountChange = useCallback((value: number) => {
-    // setErrors(prevErrors => removeError("amount", prevErrors));
+    setErrors(prevErrors => removeError("amount", prevErrors));
     setAmount(value);
   }, [banks]);
 
@@ -182,7 +187,17 @@ export default function NewInvoice({
     // });
   }, [fromAccount, accountNo, amount, textValue]);
 
-  const handlePress = () => {
+  const handlePress = useCallback(() => {
+    const result = InvoiceSchema.safeParse({
+      // toAccount: accountNo,
+      amount
+    });
+
+    if (!result.success) {
+      setErrors(result.error.errors as ZodError[])
+      return;
+    }
+
     setPurpose("Нийлүүлэлтийн төлбөр");
     setTimeLimit("5 хоног");
     setBankName(selectedBank?.bank_name || "");
@@ -196,11 +211,12 @@ export default function NewInvoice({
     console.log("amount", amount);
     console.log("textValue", textValue);
 
-  }
+    // createInvoice дуудах
+  }, [amount]);
 
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col gap-4 mx-4">
-      <TitleSection>Илгээгчийн мэдээлэл</TitleSection>
+      <TitleSection>{t_invoice("sender-information")}</TitleSection>
       <div className="grid grid-cols-6 gap-4">
         <div className="col-span-3">
           <AccountSelect
@@ -255,7 +271,7 @@ export default function NewInvoice({
       />
 
       <Separator className="my-xs" />
-      <TitleSection>Нэхэмжлэхийн дэлгэрэнгүй</TitleSection>
+      <TitleSection>{t_invoice("invoice-details")}</TitleSection>
       <div className="flex flex-col gap-y-2">
         <div className="flex flex-row gap-sm">
           <NumberInput
@@ -358,7 +374,7 @@ export default function NewInvoice({
 
       <div className="flex flex-row gap-4 mt-6">
         <Button color="default" className="" onPress={() => router.push('/moneyInvoice')}>
-          Буцах
+          {t("back")}
         </Button>
 
         <SubmitButton
@@ -389,5 +405,16 @@ export default function NewInvoice({
     </div>
   );
 }
+
+type ZodError = {
+  code: string;
+  minimum: number;
+  type: string;
+  inclusive: boolean;
+  exact: boolean;
+  message: string;
+  path: string[];
+};
+
 
 

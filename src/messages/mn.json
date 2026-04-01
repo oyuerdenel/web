@@ -277,6 +277,7 @@
     "account-number-required": "Дансны дугаар  оруулна уу!",
     "receiver-name-required": "Хүлээн авагчийн нэр оруулна уу!",
     "receiver-address-required": "Хүлээн авагчийн хаяг оруулна уу!",
+    "receiver-information": "Хүлээн авагчийн мэдээлэл",
     "country-code-required": "Шилжүүлэх улсаа сонгоно уу!",
     "fee-method-required": "Төлбөр төлөх хэлбэрээ сонгон уу",
     "transfer-amount-required": "Шилжүүлгийн дүн 0-ээс их байх ёстой!",
@@ -286,6 +287,7 @@
     "transaction-note-required": "Шилжүүлгийн утга оруулна уу!",
     "purpose-required": "Ерөнхий зориулалт сонгоно уу!",
     "purpose-sub-required": "Дэд зориулалт сонгоно уу!",
+    
     "next": "Дараах",
     "errors": {
       "transfer-type": "1 (Банк дотроо) эсвэл 2 (банк хооронд) гэсэн утгууд хангана уу",
@@ -569,6 +571,7 @@
   "paymentRequest":{
     "invoice": "Нэхэмжлэх",
     "new-invoice": "Шинэ нэхэмжлэх",
+    "biller": "Нэхэмжлэгч",
     "payment-request": "Төлбөрийн хүсэлт",
     "create-payment-request": "Төлбөрийн хүсэлт үүсгэх",
     "payment-requests": "Төлбөрийн хүсэлтүүд",
@@ -585,7 +588,24 @@
     "cancelled": "Цуцалсан",
     "accept": "Зөвшөөрөх",
     "reject": "Татгалзах",
-    "cancel": "Цуцлах"
+    "cancel": "Цуцлах",
+    "sender-bank": "Илгээгч банк",
+    "sender-account": "Илгээгч данс",
+    "receiver-account": "Хүлээн авагч данс",
+    "purpose":"Зориулалт",
+    "time-limit":"Хугацаа дуусах",
+    "sender-information":"Илгээгчийн мэдээлэл",
+    "invoice-details":"Нэхэмжлэхийн дэлгэрэнгүй",
+    "reject-invoice":"Нэхэмжлэл татгалзах",
+    "reject-reason":"Татгалзах шалтгаанаа оруулна уу.",
+    "reject-notification":"Илгээгч тал мэдэгдэл хүлээн авна",
+    "reason":"Татгалзах шалтгаан",
+    "reject-placeholder":"Шалтгаанаа энд бичнэ үү",
+    "reject-submit":"Татгалзах илгээх",
+    "cancel-submit":"Болих",
+    "sent-date":"Илгээсэн огноо",
+    "time-remaining":"Хугацаа үлдсэн",
+    "time":"Хугацаа"
   },
   "settings": {
     "personal-information": "Хувийн мэдээлэл",

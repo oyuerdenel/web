@@ -4,27 +4,25 @@ import { ReactNode } from "react";
 
 export default function InvoiceTable({
   children,
-//   hasActions = false,
 }: {
   children?: ReactNode;
-//   hasActions?: boolean;
 }) {
-//   const t = useTranslations("transfer");
+  const t = useTranslations("transfer");
+  const t_invoice = useTranslations("paymentRequest");
   return (
     <div className="min-h-32 w-full overflow-x-auto flex-0 shrink-1 whitespace-nowrap border rounded border-content3 self-start">
       <Table className="w-full">
         <TableHeader>
           <TableRow>
-            <TableHead>Нэхэмжлэгч</TableHead>
-            <TableHead>Банк</TableHead>
-            <TableHead>Дансны дугаар</TableHead>
-            <TableHead>Дүн</TableHead>
-            <TableHead>Зориулалт</TableHead>
-            <TableHead>Илгээсэн огноо</TableHead>
-            <TableHead>Хугацаа үлдсэн</TableHead>
-            <TableHead>Төлөв</TableHead>
+            <TableHead>{t_invoice("biller")}</TableHead>
+            <TableHead>{t("bank")}</TableHead>
+            <TableHead>{t("account-no")}</TableHead>
+            <TableHead>{t_invoice("amount")}</TableHead>
+            <TableHead>{t("purpose")}</TableHead>
+            <TableHead>{t_invoice("sent-date")}</TableHead>
+            <TableHead>{t_invoice("time-remaining")}</TableHead>
+            <TableHead>{t_invoice("status")}</TableHead>
             <TableHead></TableHead>
-            {/* {hasActions && <TableHead></TableHead>} */}
           </TableRow>
         </TableHeader>
         {children}

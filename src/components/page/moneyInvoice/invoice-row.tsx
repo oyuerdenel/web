@@ -1,7 +1,6 @@
 import MoneySpan from "@/components/atom/money-span";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import Image from "next/image";
 
 type Props = {
     name: string;

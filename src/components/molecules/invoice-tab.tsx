@@ -5,7 +5,7 @@ import AcceptInvoice from "../page/moneyInvoice/accept-invoice-table";
 import SentInvoice from "../page/moneyInvoice/sent-invoice-table";
 import { useRouter } from "next/navigation";
 import { HiPlusSmall } from "react-icons/hi2";
-export function InvoiceTab({ sidebar = false }: { sidebar?: boolean }) {
+export function InvoiceTab() {
     const t_invoice = useTranslations("paymentRequest");
     const router = useRouter();
     const [tab, setTab] = useState("acceptInvoice");
@@ -13,8 +13,6 @@ export function InvoiceTab({ sidebar = false }: { sidebar?: boolean }) {
     const handleOpenNewInvoice = () => {
         router.push('/moneyInvoice/newInvoice');
     };
-
-
     return (
         <div className="flex flex-col w-full">
             <div className="flex items-center justify-between mb-4">
@@ -35,15 +33,12 @@ export function InvoiceTab({ sidebar = false }: { sidebar?: boolean }) {
             </div>
             <div className="w-full">
                 {tab === "acceptInvoice" ? (
-                    <AcceptInvoice sidebar={sidebar} />
+                    <AcceptInvoice />
                 ) : (
-                    <SentInvoice sidebar={sidebar} />
+                    <SentInvoice />
                 )}
             </div>
         </div>
-
-
-
     );
 }
 

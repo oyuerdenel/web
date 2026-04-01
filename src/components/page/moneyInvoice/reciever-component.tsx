@@ -46,7 +46,7 @@ export default function ReceiverSection({
 
   return (
     <div className="flex flex-col gap-sm">
-      <TitleSection>Хүлээн авагчийн мэдээлэл</TitleSection>
+      <TitleSection>{t("receiver-information")}</TitleSection>
       
       <div className="flex flex-row gap-2">
         <div className="w-full">

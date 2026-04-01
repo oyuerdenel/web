@@ -163,3 +163,10 @@ export const SwiftFormStepThreeSchema = z.object({
 });
 
 export type SwiftFormStepThreeData = z.infer<typeof SwiftFormStepThreeSchema>;
+
+
+ export const InvoiceSchema = z.object({
+  // toAccount: z.string().min(1, "To account required"),
+  amount: z.number().positive("Amount must be greater than 0"),
+});
+export type InvoiceData = z.infer<typeof InvoiceSchema>;

@@ -4,6 +4,7 @@ import RejectModal from "./rejectModal";
 import InvoiceConfirmOtpIModal from "./confirm-form";
 import InvoiceConfirmContent from "./invoice-confirm-content";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
     account: string;
     recieverAccount: string;
     onClick?: () => void;
+    mode?: "accept" | "sent";
 };
 export default function AcceptInvoiceDetails({
     name,
@@ -28,10 +30,12 @@ export default function AcceptInvoiceDetails({
     bank,
     account,
     recieverAccount,
+    mode = "accept",
     onClick
 }: Props
 ) {
-    const {isOpen, onOpen, onOpenChange } = useDisclosure();
+    const t = useTranslations("paymentRequest");
+    const { isOpen, onOpen, onOpenChange } = useDisclosure();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full bg-white" };
 
@@ -42,62 +46,75 @@ export default function AcceptInvoiceDetails({
     const handleCancel = () => {
         console.log("Invoice cancelled");
     };
+    const handleCancelInvoice = () => {
+        console.log("Нэхэмжлэх цуцлагдлаа");
 
-    const handlePDFDownload = () => {
-        console.log("Downloading PDF");
-    }
+    };
 
     const handleConfirmModalClose = () => {
-    setIsModalOpen(false);
-  }
-  const handleSend = () => {
-    setIsModalOpen(false);
-    console.log("Invoice approved and OTP confirmed");
-  }
+        setIsModalOpen(false);
+    }
+    const handleSend = () => {
+        setIsModalOpen(false);
+        console.log("Invoice approved and OTP confirmed");
+    }
 
     return (
-        <div className="">  
+        <div className="">
             <div className="grid grid-cols-3 gap-md">
-                <SubtitledData reversed classNames={inputStyle} subtitle="Илгээгч банк">{bank}</SubtitledData>
-                <input type="hidden" name="Илгээгч банк" value={bank} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Илгээгчийн данс (IBAN)">{account}</SubtitledData>
-                <input type="hidden" name="sendersEmail" value={account} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагч данс">{recieverAccount}</SubtitledData>
-                <input type="hidden" name="Хүлээн авагч данс" value={recieverAccount} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Дүн">{amount.toLocaleString()}</SubtitledData>
-                <input type="hidden" name="Дүн" value={amount} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Зориулалт">{purpose}</SubtitledData>
-                <input type="hidden" name="Зориулалт" value={purpose} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хугацаа">{timeLeft}</SubtitledData>
-                <input type="hidden" name="Хугацаа" value={timeLeft} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("sender-bank")}>{bank}</SubtitledData>
+                <input type="hidden" name={t("sender-bank")} value={bank} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("sender-account")}>{account}</SubtitledData>
+                <input type="hidden" name={t("sender-account")} value={account} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("receiver-account")}>{recieverAccount}</SubtitledData>
+                <input type="hidden" name={t("receiver-account")} value={recieverAccount} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("amount")}>{amount.toLocaleString()}</SubtitledData>
+                <input type="hidden" name={t("amount")} value={amount} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("purpose")}>{purpose}</SubtitledData>
+                <input type="hidden" name={t("purpose")} value={purpose} />
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("time-limit")}>{timeLeft}</SubtitledData>
+                <input type="hidden" name={t("time-limit")} value={timeLeft} />
                 <div className="flex gap-3">
-                    <Button color="primary" onPress={handleAccept}> Зөвшөөрөх </Button>
-                    <Button 
-                        color="danger" 
-                        variant="flat" 
-                        className="font-bold px-8"
-                        onPress={onOpen}
-                    > 
-                        Татгалзах 
-                    </Button>
+                    {mode === "accept" ? (
+                        <>
+                            <Button color="primary" onPress={handleAccept}> {t("accept")} </Button>
+                            <Button
+                                color="danger"
+                                variant="flat"
+                                className="font-bold px-8"
+                                onPress={onOpen}
+                            >
+                                {t("reject")}
+                            </Button>
+                        </>
+                    ) : (
+                        <Button
+                            color="danger"
+                            variant="flat"
+                            className="font-bold px-8"
+                            onPress={handleCancelInvoice}
+                        >
+                            {t("cancel")}
+                        </Button>
+                    )}
                 </div>
             </div>
             <RejectModal isOpen={isOpen} onOpenChange={onOpenChange} />
 
             <InvoiceConfirmOtpIModal
-                    isOpen={isModalOpen}
-                    onClose={handleConfirmModalClose}
-                    onSubmit={handleSend}>
-                    <InvoiceConfirmContent
-                      fromAccount={account}
-                      selectedBank={bank}
-                      accountNo={recieverAccount}
-                      accountName={name}
-                      amount={amount}
-                      purpose={purpose}
-                      timeLimit={timeLeft}
-                    />
-                  </InvoiceConfirmOtpIModal>
+                isOpen={isModalOpen}
+                onClose={handleConfirmModalClose}
+                onSubmit={handleSend}>
+                <InvoiceConfirmContent
+                    fromAccount={account}
+                    selectedBank={bank}
+                    accountNo={recieverAccount}
+                    accountName={name}
+                    amount={amount}
+                    purpose={purpose}
+                    timeLimit={timeLeft}
+                />
+            </InvoiceConfirmOtpIModal>
         </div>
     )
 }

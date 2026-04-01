@@ -23,7 +23,7 @@ type Invoice = {
 }
 
 
-export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }) {
+export default function AcceptInvoice() {
     const t = useTranslations("paymentRequest");
     const [openRow, setOpenRow] = React.useState<number | null>(null);
 
@@ -111,7 +111,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                     color="warning"
                     className="font-bold border-1 border-warning-200 text-[10px]"
                 >
-                    Хүлээгдэж байна
+                    {t("pending")}
                 </Chip>
             );
         }
@@ -121,7 +121,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                 color="success"
                 className="font-bold border-1 border-success-200 text-[10px]"
             >
-                Зөвшөөрсөн
+                {t("accepted")}
             </Chip>
         );
     };
@@ -153,6 +153,7 @@ export default function AcceptInvoice({ sidebar = false }: { sidebar?: boolean }
                                                 <AcceptInvoiceDetails
                                                     {...invoice}
                                                     timeLeft={dynamicTimeLeft}
+                                                    mode="accept"
                                                 />
                                             </div>
                                         </TableCell>

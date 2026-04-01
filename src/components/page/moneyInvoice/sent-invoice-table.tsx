@@ -23,7 +23,7 @@ type Invoice = {
 }
 
 
-export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) {
+export default function SentInvoice() {
     const t = useTranslations("paymentRequest");
     const [currentTime, setCurrentTime] = React.useState(new Date());
     const [openRow, setOpenRow] = React.useState<number | null>(null);
@@ -37,8 +37,6 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
         const timer = setInterval(() => setCurrentTime(new Date()), 1000);
         return () => clearInterval(timer);
     }, []);
-
-
     const activeInvoices = useMemo<Invoice[]>(
         () => [
             {
@@ -85,7 +83,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
                     color="warning"
                     className="font-bold border-1 border-warning-200 text-[10px]"
                 >
-                    Хүлээгдэж байна
+                    {t("pending")}
                 </Chip>
             );
         }
@@ -95,7 +93,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
                 color="success"
                 className="font-bold border-1 border-success-200 text-[10px]"
             >
-                Зөвшөөрсөн
+                {t("accepted")}
             </Chip>
         );
     };
@@ -103,7 +101,6 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
     if (!isMounted) return null;
     return (
         <>
-
             <InvoiceTable>
                 <TableBody>
                     {activeInvoices.map((invoice, index) => {
@@ -127,6 +124,7 @@ export default function SentInvoice({ sidebar = false }: { sidebar?: boolean }) 
                                                 <AcceptInvoiceDetails
                                                     {...invoice}
                                                     timeLeft={dynamicTimeLeft}
+                                                    mode="sent"
                                                 />
                                             </div>
                                         </TableCell>

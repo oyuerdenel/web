@@ -29,7 +29,7 @@ export default function InvoiceConfirmContent({
 timeLimit,
 }: InvoiceConfirmContentProps) {
   const t = useTranslations("transfer");
-
+  const t_invoice = useTranslations("paymentRequest");
   return (
     <div className="flex flex-col gap-md rounded border-1 p-lg border-content4 bg-content1">
       <Section>
@@ -51,23 +51,23 @@ timeLimit,
           <Title>{accountNo}</Title>
         </Panel>
         <Panel>
-          <Subtitle>Нэр</Subtitle>
+          <Subtitle>{t("account-name")}</Subtitle>
           <Title>{accountName}</Title>
         </Panel>
       </Section>
       <Separator />
       <Section>
-        <SectionHeader>Нэхэмжлэхийн дэлгэрэнгүй</SectionHeader>
+        <SectionHeader>{t_invoice("invoice-details")}</SectionHeader>
         <Panel>
-          <Subtitle>Дүн</Subtitle>
+          <Subtitle>{t_invoice("amount")}</Subtitle>
           <Title>{amount}</Title>
         </Panel>
         <Panel>
-          <Subtitle>Хугацаа</Subtitle>
+          <Subtitle>{t_invoice("time")}</Subtitle>
           <Title>{timeLimit}</Title>
         </Panel>
         <Panel>
-          <Subtitle>Зориулалт</Subtitle>
+          <Subtitle>{t("purpose")}</Subtitle>
           <Title>{purpose}</Title>
         </Panel>
       </Section>
