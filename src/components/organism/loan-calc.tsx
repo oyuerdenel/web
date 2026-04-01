@@ -3,7 +3,6 @@
 import {
   Button,
   cn,
-  Input,
   Modal,
   ModalBody,
   ModalContent,
@@ -31,6 +30,7 @@ import { Calendar } from "../ui/calendar";
 import { mn, enUS } from "date-fns/locale";
 import { DayPickerSingleProps } from "react-day-picker";
 import NumberInput from "../atom/number-input";
+import { Input } from "../atom";
 
 type Row = {
   idx: number;

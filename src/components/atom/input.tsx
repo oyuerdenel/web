@@ -1,26 +1,65 @@
 "use client";
 
 import { extendVariants, Input as NextUIInput } from "@heroui/react";
-import { useTheme } from "next-themes";
+import { ComponentProps } from "react";
 
 const Input = extendVariants(NextUIInput, {
   variants: {
     variant: {
       bordered: {
-        inputWrapper: "border-1",
+        inputWrapper: [
+          "!h-[46px] border-1 border-content3",
+          "hover:border-1 hover:border-content6",
+          "group-data-[focus=true]:border-content3 border-1",
+        ],
+        input:
+          "disabled:cursor-not-allowed font-semibold text-sm placeholder:font-normal",
+        label: "text-sm text-content6",
+      },
+      flat: {
+        label: "text-sm",
+        input: "text-md group-data-[readonly=true]:!text-primary-500 ",
+        innerWrapper: "h-[3rem] min-h-[3rem]",
+        inputWrapper: `
+          !outline-none
+          ring-0
+          px-md transition-colors !bg-default-100
+          hover:!bg-default-200
+
+          group-data-[focus=true]:border-primary-500
+          group-data-[focus=true]:border-1
+          group-data-[focus=true]:border-primary-500
+          group-data-[focus=true]:hover:!bg-default-50
+
+          group-data-[focus-visible=true]:ring-0
+
+          group-data-[invalid=true]:hover:!bg-default-200
+          group-data-[invalid=true]:group-data-[focus=true]:!bg-default-50
+          group-data-[invalid=true]:group-data-[focus=true]:hover:!bg-default-50
+          group-data-[invalid=true]:group-data-[focus=true]:border-1
+          group-data-[invalid=true]:group-data-[focus=true]:border-danger
+
+          group-data-[disabled=true]:opacity-80
+          group-data-[disabled=true]:cursor-not-allowed
+
+          group-data-[readonly=true]:!bg-default/5
+          group-data-[readonly=true]:!border-1
+          group-data-[readonly=true]:!border-default-100
+          group-data-[readonly=true]:cursor-default
+        `,
       },
     },
     size: {
       md: {
-        inputWrapper: "py-sm px-md h-12",
-        innerWrapper: "pb-0"
+        inputWrapper: "px-md min-h-[3rem] h-[3rem]",
       },
     },
   },
   defaultVariants: {
-    size: "md"
+    size: "md",
+    variant: "flat",
   },
   compoundVariants: [],
 });
-
+export type InputProps = ComponentProps<typeof Input>;
 export default Input;

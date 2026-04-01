@@ -439,7 +439,7 @@ export default function TicketForm() {
           />
         </div>
         <Input
-          isDisabled
+          readOnly
           label={t("receivers-name")}
           value={toAccountName.toString()}
           classNames={{

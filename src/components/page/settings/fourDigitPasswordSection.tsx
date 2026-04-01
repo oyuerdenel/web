@@ -1,7 +1,8 @@
 "use client"
 
-import NumberInput from "@/components/molecules/number-input";
-import { Button, Input } from "@heroui/react";
+import { Input } from "@/components/atom";
+import DigitInput from "@/components/atom/digit-input";
+import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
@@ -62,7 +63,7 @@ export default function FourDigitPasswordSection({
                         />
                     ) : (
                         <div className="flex items-center gap-2">
-                            <NumberInput
+                            <DigitInput
                                 type={showOld ? "text" : "password"}
                                 value={oldCode}
                                 onChange={(val) => {
@@ -86,7 +87,7 @@ export default function FourDigitPasswordSection({
                 <div>
                     <p className="pb-2">{t("transaction-new-password")}</p>
                     <div className="flex items-center gap-2">
-                        <NumberInput
+                        <DigitInput
                             type={showNew ? "text" : "password"}
                             value={newCode}
                             onChange={(val) => {
@@ -108,7 +109,7 @@ export default function FourDigitPasswordSection({
                 <div>
                     <p className="pb-2">{t("transaction-repeat-password")}</p>
                     <div className="flex items-center gap-2">
-                        <NumberInput
+                        <DigitInput
                             type={showRepeat ? "text" : "password"}
                             value={repeatCode}
                             onChange={(val) => {

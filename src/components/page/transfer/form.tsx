@@ -25,7 +25,7 @@ import {
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
 import { useCallback, useEffect, useState } from "react";
-import { SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
   Checkbox,
@@ -35,7 +35,6 @@ import {
   ModalFooter,
   Spinner,
   Image,
-  NumberInput,
 } from "@heroui/react";
 import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
@@ -59,11 +58,11 @@ import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import IbanCalculator from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
-import DataInput from "@/components/atom/data-input";
 import Button from "@/components/atom/tab-button";
-import Input from "@/components/atom/input-transaction";
 import { useAccounts } from "@/components/context/account";
 import { BsSearch } from "react-icons/bs";
+import AvailableBalance from "./available-balance";
+import NumberInput from "@/components/atom/number-input";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -100,7 +99,7 @@ export default function TransactionForm({
   const [ownReceipentAccount, setOwnReceipentAccount] = useState(undefined as Account | undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
-  const [amount, setAmount] = useState<number | "">("");
+  const [amount, setAmount] = useState<number | undefined>(undefined);
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
   const [fee, setFee] = useState(blankFee);
@@ -318,7 +317,7 @@ export default function TransactionForm({
     });
   }, [banks, fetchIbanInfo]);
 
-  const handleAmountChange = useCallback((value: number) => {
+  const handleAmountChange = useCallback((value: number | undefined) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
     setAmount(value);
   }, [banks]);
@@ -410,7 +409,6 @@ export default function TransactionForm({
             <TitleSection>{t("outgoing-account")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <AccountSelect
-                aria-label={t("account")}
                 name="account"
                 defaultAccount={defaultAccount}
                 errorMessage={
@@ -425,21 +423,12 @@ export default function TransactionForm({
                 }
                 classNames={{
                   base: "grow",
-                  trigger: "min-h-[2.875rem]"
+                  trigger: "min-h-[3rem]"
                 }}
               />
-              <DataInput
-                label={t("available-balance")}
-                value={
-                  formatNumber(selectedAcct?.avail_balance ?? 0) +
-                  ` ${selectedAcct?.currency ?? ""}`
-                }
-                classNames={{
-                  inputWrapper: "text-content6",
-                  base: "flex-none w-40",
-                  input: "text-end !text-content6",
-                  label: "text-end w-full pr-sm"
-                }}
+              <AvailableBalance
+                currency = {selectedAcct?.currency ?? ""}
+                avail_balance = {selectedAcct?.avail_balance ?? 0}
               />
             </div>
             <Separator className="my-xs" />
@@ -480,7 +469,8 @@ export default function TransactionForm({
                 type="hidden"
                 value={iban ?? ""}
               />
-              <DataInput
+              <Input
+                isReadOnly
                 classNames={{
                   input: "hidden",
                   inputWrapper: "flex items-center",
@@ -523,11 +513,13 @@ export default function TransactionForm({
               />
               <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
               <div className="flex flex-col sm:flex-row items-start gap-sm">
-                <DataInput
+                <Input
+                  isReadOnly
                   value={accountNo}
                   label={t("receivers-account")}
                 />
-                <DataInput
+                <Input
+                  isReadOnly
                   classNames={{
                     inputWrapper: "text-content6",
                     base: "flex-none w-40",
@@ -540,7 +532,8 @@ export default function TransactionForm({
                 <input type="hidden" name="accountNo" value={accountNo ?? ""} />
                 <input type="hidden" name="currency" value={currency ?? ""} />
               </div>
-              <DataInput
+              <Input
+                isReadOnly
                 name="accountName"
                 value={accountName.masked ?? ""}
                 label={t("receivers-account-name")}
@@ -575,33 +568,21 @@ export default function TransactionForm({
                 endContent={
                   <span className="text-sm text-content6">{selectedAcct?.currency}</span>
                 }
-                variant="bordered"
                 isRequired
-                hideStepper
                 name="amount"
                 label={t("amount")}
                 placeholder="0.00"
-                value={amount === "" ? undefined : amount}
+                value={amount === 0 ? undefined : amount}
                 onValueChange={handleAmountChange}
-                formatOptions={{
-                  maximumFractionDigits: 2,
-                  minimumFractionDigits: 2,
-                }}
                 errorMessage={
                   getError("amount", errors)
                     ? t("greater-than-0-amount")
                     : undefined
                 }
                 isInvalid={!!getError("amount", errors)}
-                classNames={{
-                  inputWrapper: [
-                    "py-sm px-md border-1 border-content3 !h-[46px]",
-                    "hover:border-1 hover:border-content6",
-                    "group-data-[focus=true]:border-content3 border-1"
-                  ]
-                }}
               />
-              <DataInput
+              <Input
+                isReadOnly
                 classNames={{
                   base: "flex-none w-60",
                   input: "text-end !text-content6",

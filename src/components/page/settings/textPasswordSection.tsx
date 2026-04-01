@@ -1,9 +1,10 @@
 "use client";
 import React, { useState } from "react";
-import { Button, Input } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 import { useTranslations } from "next-intl";
-import NumberInput from "@/components/molecules/number-input";
+import { Input } from "@/components/atom";
+import DigitInput from "@/components/atom/digit-input";
 
 type Props = {
     oldCode: string;
@@ -62,7 +63,7 @@ export default function TextPasswordSection({
                     />
                 ) : (
                     <div className="flex items-center gap-2">
-                        <NumberInput
+                        <DigitInput
                             type={showOld ? "text" : "password"}
                             value={oldCode}
                             onChange={(val) => {

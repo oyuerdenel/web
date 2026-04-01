@@ -6,12 +6,10 @@ import {
   fetchSoums,
   searchByAddress,
 } from "@/actions/bpay";
-import { SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import { Aimag } from "@/lib/bpay";
 import { SearchResult } from "@/lib/bpay/types";
 import {
-  Button,
-  Input,
   Modal,
   ModalBody,
   ModalContent,

@@ -1,9 +1,10 @@
 "use client";
 import React, { useState } from "react";
-import { Button, Input } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { TbEyeCheck, TbEyeOff } from "react-icons/tb";
 import { useTranslations } from "next-intl";
-import NumberInput from "@/components/molecules/number-input";
+import { Input } from "@/components/atom";
+import DigitInput from "@/components/atom/digit-input";
 
 type Props = {
     oldCode: string;
@@ -71,7 +72,7 @@ export default function SixDigitPasswordSection({
 
                 ) : (
                     <div className="flex items-center gap-2">
-                        <NumberInput
+                        <DigitInput
                             type={showOld ? "text" : "password"}
                             value={oldCode}
                             onChange={(val) => handleChange("oldCode", val)}
@@ -92,7 +93,7 @@ export default function SixDigitPasswordSection({
             <div>
                 <p className="pb-2">{t("transaction-new-password")}</p>
                 <div className="flex items-center gap-2">
-                    <NumberInput
+                    <DigitInput
                         type={showNew ? "text" : "password"}
                         value={newCode}
                         onChange={(val) => handleChange("newCode", val)}
@@ -111,7 +112,7 @@ export default function SixDigitPasswordSection({
             <div>
                 <p className="pb-2">{t("transaction-repeat-password")}</p>
                 <div className="flex items-center gap-2">
-                    <NumberInput
+                    <DigitInput
                         type={showRepeat ? "text" : "password"}
                         value={repeatCode}
                         onChange={(val) => handleChange("repeatCode", val)}

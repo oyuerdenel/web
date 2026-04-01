@@ -5,12 +5,13 @@ import { useFormatter, useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { fetchExchangeRates } from "@/actions/public";
 import { Key, useEffect, useState } from "react";
-import { Input, Tab, Tabs } from "@heroui/react";
+import { Tab, Tabs } from "@heroui/react";
 import NumberInput from "../atom/number-input";
 import { LOCAL_CURR } from "@/global";
 import CurrencyFlag from "../atom/curr-flag";
 import SidebarRateTable from "../atom/sidebar-rate-table";
 import ExchangeRateTable from "../atom/exchange-rate-table";
+import { Input } from "../atom";
 
 export default function ExchangesRates({
   exrates,

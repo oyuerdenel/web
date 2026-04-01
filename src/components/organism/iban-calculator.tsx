@@ -5,9 +5,10 @@ import BankSelect from "../page/transfer/bank-select";
 import { useEffect, useState } from "react";
 import { Bank } from "@/lib/data/types";
 import SubtitledData from "../atom/subtitle-data";
-import { Button, Input } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { CiImport } from "react-icons/ci";
 import { bankCodeToIbanCode, calculateIbanChecksum } from "@/lib/utils";
+import { Input } from "../atom";
 
 export default function IbanCalculator({ onUse = (iban: string) => { } }: { onUse?: (iban: string) => void }) {
 

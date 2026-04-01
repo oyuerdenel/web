@@ -4,12 +4,11 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-  Input,
   useDisclosure,
   ModalProps,
 } from "@heroui/react";
 import { Account } from "@/lib/data/types";
-import { SubmitButton } from "@/components/atom";
+import { Input, SubmitButton } from "@/components/atom";
 import { FiEdit } from "react-icons/fi";
 import { useFormState } from "react-dom";
 import { useEffect } from "react";

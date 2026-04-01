@@ -1059,7 +1059,7 @@ export const CurrencyAmountInput = ({
           "group-focus-within:border-primary-300",
           "!pr-0 h-[42px] min-h-[42px] w-full rounded-md",
         ],
-        input: "text-end text-base",
+        input: "text-end text-base font-medium",
       }}
       startContent={
         <span className="text-lg font-medium text-default-500">
@@ -1074,7 +1074,7 @@ export const CurrencyAmountInput = ({
 };
 export const CurrencyDisplay = ({ currCode }: { currCode?: string }) => {
   return (
-    <div className="w-[12rem] h-[40px] min-h-[40px] px-md flex items-center justify-between rounded-r-md rounded-l-none bg-content3 text-sm font-medium text-default-600">
+    <div className="w-[12rem] h-[44px] min-h-[40px] px-md flex items-center justify-between rounded-r-md rounded-l-none bg-content3 text-sm font-medium text-default-600">
       <div className="flex items-center gap-2">
         <CurrencyFlag currCode={currCode} />
         <span>{currCode}</span>
@@ -1088,7 +1088,7 @@ export const currencySelectClassNames = {
     "!bg-content3",
     "group-hover:!bg-content3",
     "group-focus:!bg-content3",
-    "h-[40px] min-h-[40px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-md rounded-l-none",
+    "h-[44px] min-h-[44px] bg-content2 data-[hover=true]:bg-transparent flex items-center rounded-r-md rounded-l-none",
   ],
   value: "text-sm font-medium text-default-600",
 };

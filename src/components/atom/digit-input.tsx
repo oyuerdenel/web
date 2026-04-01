@@ -1,10 +1,8 @@
 import React, { forwardRef } from "react";
-
 import { useInput } from "@heroui/react";
-import useDigitInput, { InputAttributes } from "react-digit-input";
+import useDigitInput from "react-digit-input";
 
-
-export default function NumberInput({
+export default function DigitInput({
   value,
   onChange,
   type = "text",
@@ -29,10 +27,7 @@ export default function NumberInput({
   const className = "w-12 !text-xl text-center";
 
   return (
-    <div 
-    className="flex justify-start items-center is-filled gap-1"
-    > 
-
+    <div className="flex justify-start items-center is-filled gap-1">
       {digits.map((digitProps, index) => (
         <Input2fa
           key={index}
@@ -50,48 +45,45 @@ export default function NumberInput({
   );
 }
 
-const Input2fa = forwardRef(({ className, ...props }: any, ref): JSX.Element => {
-  const { isInvalid, value, ...rest } = props;
+const Input2fa = forwardRef(
+  ({ className, ...props }: any, ref): JSX.Element => {
+    const { isInvalid, value, ...rest } = props;
+    const hasValue = value && String(value).length > 0;
 
-  const hasValue = value && String(value).length > 0;
-
-  const { getInputWrapperProps, getInputProps, domRef } = useInput({
-    ...rest,
-    isInvalid,
-    classNames: {
-      input: "w-8 text-center bg-transparent",
-      inputWrapper: `
+    const { getInputWrapperProps, getInputProps, domRef } = useInput({
+      ...rest,
+      isInvalid,
+      classNames: {
+        input: "w-8 text-center bg-transparent",
+        inputWrapper: `
         items-center justify-center px-1 w-10
         border-1 rounded-md transition-colors
        ${
-          isInvalid
-            ? "border-danger"          
-            : hasValue
-            ? "border-success"         
-            : "border-default-300"     
-        }
+         isInvalid
+           ? "border-danger"
+           : hasValue
+             ? "border-success"
+             : "border-default-300"
+       }
       `,
-    },
-  });
-
-  const { className: inputClassName } = getInputProps();
-
-  return (
-    <div
-      {...getInputWrapperProps()}
-      role="button"
-      onClick={() => domRef.current?.focus()}
-    >
-      <input
-        {...props}
-        ref={ref}
-        className={`${inputClassName} ${className}`}
-        
-      />
-    </div>
-  );
-});
-
+      },
+    });
+    const { className: inputClassName } = getInputProps();
+    return (
+      <div
+        {...getInputWrapperProps()}
+        role="button"
+        onClick={() => domRef.current?.focus()}
+      >
+        <input
+          {...props}
+          ref={ref}
+          className={`${inputClassName} ${className}`}
+        />
+      </div>
+    );
+  },
+);
 
 Input2fa.displayName = "Input2fa";
 

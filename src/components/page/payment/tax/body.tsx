@@ -4,7 +4,7 @@ import { byAsset, byInvoice } from "@/actions/etax";
 import { EtaxAssetResponse, EtaxDetail, EtaxInvoice } from "@/lib/data/types";
 import { AuthError } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
-import { Button, Input, Select, SelectItem, SharedSelection } from "@heroui/react";
+import { Button, Select, SelectItem, SharedSelection } from "@heroui/react";
 import Alert from "@/components/molecules/alert";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Result from "./result";
 import { BogdResponse } from "@/types";
+import { Input } from "@/components/atom";
 
 export default function TaxBody() {
   const t = useTranslations("payment.tax");

@@ -1,12 +1,12 @@
 "use client";
 
+import { Input } from "@/components/atom";
 import CollapsibleTriggered, {
   OnOpenChanged,
 } from "@/components/molecules/collapsible-triggered";
 import {
   Button,
   Checkbox,
-  Input,
   Modal,
   ModalBody,
   ModalContent,

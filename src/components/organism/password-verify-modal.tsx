@@ -12,7 +12,7 @@ import {
 import { verificationSendCode } from "@/actions/settings";
 import PasswordTimer from "./password-timer";
 import { useTranslations } from "next-intl";
-import NumberInput from "../molecules/number-input";
+import DigitInput from "../atom/digit-input";
 
 export default function PasswordVerifyModal({
     isOpen,
@@ -83,7 +83,7 @@ export default function PasswordVerifyModal({
                                         : ""}
                                 </p>
 
-                                <NumberInput
+                                <DigitInput
                                     value={vCode}
                                     onChange={v => setVCode(v)}
                                 />
