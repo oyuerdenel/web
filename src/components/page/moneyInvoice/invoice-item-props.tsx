@@ -64,7 +64,7 @@ interface InvoiceItemProps {
       />
       {isOpen && type === "received" && (
         <TableRow className="w-full">
-          <TableCell colSpan={8}>
+          <TableCell colSpan={10}>
             <div className="w-full p-4 bg-gray-100 rounded-md">
               <AcceptInvoiceDetails
                 account={invoice.from_acc}
