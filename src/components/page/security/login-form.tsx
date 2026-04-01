@@ -19,7 +19,7 @@ import { useTheme } from "next-themes";
 import { TokenTimer } from "@/components/molecules";
 import { Button } from "@heroui/react";
 
-const isProd = process.env.NODE_ENV === "production";
+const isProd = process.env.NEXTAUTH_URL?.startsWith("https://") ?? false;
 const defaultCallbackUrl = "/accounts";
 
 export default function LoginForm({
