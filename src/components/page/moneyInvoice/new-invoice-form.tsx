@@ -13,7 +13,6 @@ import { useBanks } from "@/components/context/banks";
 import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
 import { Account, ApiResponse, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
-import DataInput from "@/components/atom/data-input";
 import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import InvoiceConfirmOtpIModal from "./confirm-form";
@@ -315,7 +314,8 @@ export default function NewInvoice({
               ]
             }}
           />
-          <DataInput
+          <Input
+          isReadOnly
             classNames={{
               base: "flex-none w-60",
               input: "text-end !text-content6",

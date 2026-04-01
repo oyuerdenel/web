@@ -9,9 +9,9 @@ import { Bank, BankFee } from "@/lib/data/types";
 import { getBankLogo } from "@/lib/utils";
 import TitleSection from "@/components/atom/title-section";
 import Button from "@/components/atom/tab-button";
-import DataInput from "@/components/atom/data-input";
 import IbanInput from "@/components/molecules/iban-input";
 import IbanCalculator from "@/components/organism/iban-calculator";
+import { Input } from "@/components/atom";
 
 interface ReceiverSectionProps {
   iban: string;
@@ -79,7 +79,8 @@ export default function ReceiverSection({
         />
         <input name="iban" type="hidden" value={iban ?? ""} />
 
-        <DataInput
+        <Input
+        readOnly
           classNames={{
             input: "hidden",
             inputWrapper: "flex items-center",
@@ -113,11 +114,13 @@ export default function ReceiverSection({
         <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
 
         <div className="flex flex-col sm:flex-row items-start gap-sm">
-          <DataInput 
+          <Input
+          readOnly 
             value={accountNo} 
             label={t("receivers-account")} 
           />
-          <DataInput
+          <Input
+          readOnly
             classNames={{
               inputWrapper: "text-content6",
               base: "flex-none w-40",
@@ -131,7 +134,8 @@ export default function ReceiverSection({
           <input type="hidden" name="currency" value={currency ?? ""} />
         </div>
 
-        <DataInput
+        <Input 
+        readOnly
           name="accountName"
           value={accountName.masked ?? ""}
           label={t("receivers-account-name")}
