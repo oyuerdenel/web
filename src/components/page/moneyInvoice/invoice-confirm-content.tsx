@@ -11,7 +11,7 @@ import Separator from "@/components/atom/separator";
 
 interface InvoiceConfirmContentProps {
   fromAccount: string;
-  selectedBank: string;
+  selectedBank: string | undefined;
   accountNo: string ;
   accountName: string;
   amount: number | string;

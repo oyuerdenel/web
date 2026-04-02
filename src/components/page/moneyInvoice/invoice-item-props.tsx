@@ -19,10 +19,9 @@ interface InvoiceItemProps {
 
  export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; bicCode:string }>({
+  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string}>({
     name: "Ачаалж байна...",
-    bankName: "...",
-    bicCode:""
+    bankName: "..."
   });
  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
 
@@ -31,19 +30,19 @@ interface InvoiceItemProps {
 
     if (confirmIban(acc)) {
       camIban(acc).then((rsp) => {
-        console.log("rsp", rsp);
+        console.log("rsp:::", rsp);
         if (rsp) {
           const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
+          console.log("bank:::", bank);
           setReceiverInfo({
             name: rsp.acnt_name,
-            bankName: bank?.bank_name || "Тодорхойгүй банк",
-            bicCode:bank?.bic_code || "",
+            bankName: bank?.bank_name || "Тодорхойгүй банк"
           });
         } else {
-          setReceiverInfo({ name: "", bankName: "" , bicCode:""});
+          setReceiverInfo({ name: "", bankName: ""});
         }
       }).catch(() => {
-        setReceiverInfo({ name: "", bankName: "", bicCode:""});
+        setReceiverInfo({ name: "", bankName: ""});
       });
     }
   }, [acc, banks]);
@@ -73,8 +72,8 @@ interface InvoiceItemProps {
                 account={invoice.from_acc}
                 name={receiverInfo.name}
                 bank={receiverInfo.bankName}
-                bicCode={receiverInfo.bicCode}
                 invoiceAcc={invoice.to_acc}
+                txnNo={invoice.txn_no}
                 amount={invoice.amount}
                 date={invoice.post_date}
                 timeLeft={dynamicTimeLeft}

@@ -65,11 +65,10 @@ export default function NewInvoice({
   const [successResponse, setSuccessResponse] = useState("");
   const [success, setSuccess] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
-  const [errorFormResponse, setErrorFormResponse] = useState("");
+  const [errorFormResponse, setErrorFormResponse] = useState("")
 
   const [purpose, setPurpose] = useState("");
   const [timeLimit, setTimeLimit] = useState("");
-  const [bankName, setBankName] = useState("");
 
   const getError = (name: string, errors: any[] | undefined) => {
     if (!errors) return undefined;
@@ -215,7 +214,7 @@ export default function NewInvoice({
     // }
 
     setTimeLimit("5 хоног");
-    setBankName(selectedBank?.bank_name || "");
+    // setBankName(selectedBank?.bank_name || "");
     setIsOpen(true);
   }, [amount]);
 
@@ -419,7 +418,7 @@ export default function NewInvoice({
         onSubmit={handleSend}>
         <InvoiceConfirmContent
           fromAccount={fromAccount}
-          selectedBank={bankName}
+          selectedBank={selectedBank?.bank_name}
           accountNo={accountNo}
           accountName={accountName.unmasked}
           amount={amount}

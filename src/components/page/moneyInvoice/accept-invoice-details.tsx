@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import InvoiceConfirmOtpIModal from "./confirm-form";
 import InvoiceConfirmContent from "./invoice-confirm-content";
-import { requestRTP, RTPResponse } from "@/actions/transfer/invoice";
+import { requestRTP, rtpApprove, rtpReject, RTPResponse } from "@/actions/transfer/invoice";
 import { BogdResponse } from "@/types";
 import { ApiResponse } from "@/lib/data/types";
 import { BogdError, ErrorCode, processResponse } from "@/lib/utils";
@@ -22,7 +22,7 @@ type Props = {
     timeLeft: string;
     status: string | React.ReactNode;
     bank: string;
-    bicCode: string;
+    txnNo: string;
     account: string;
     invoiceAcc: string;
     recieverAccount: string;
@@ -39,7 +39,7 @@ export default function AcceptInvoiceDetails({
     timeLeft,
     status,
     bank,
-    bicCode,
+    txnNo,
     account,
     invoiceAcc,
     recieverAccount,
@@ -58,6 +58,7 @@ export default function AcceptInvoiceDetails({
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [errorFormResponse, setErrorFormResponse] = useState("");
     const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
+    const [error, setError] = useState(undefined as string | undefined);
 
     const handleAccept = () => {
         setIsModalOpen(true);
@@ -74,50 +75,64 @@ export default function AcceptInvoiceDetails({
     const handleConfirmModalClose = () => {
         setIsModalOpen(false);
     }
-    const handleSend = (password: string, otp?: string) => {
-        setIsModalOpen(false);
 
-        const body = {
-            password: password || otp,
-            from_acc: account,
-            curr_code: currCode,
-            amount: String(amount),
-            to_bank: bicCode,
-            to_acc: recieverAccount,
-            to_cust_name: name,
-            description: desc,
-            purpose: "OTHR"
+    const handleSend = async (password: string, otp?: string) => {
+        try {
+            const authValue = password || otp;
+            if (!authValue) {
+                toast.error("Нууц үг эсвэл ОТП код оруулна уу");
+                return;
+            }
+            console.log("utguud", authValue, txnNo)
+            const rsp = await rtpApprove(authValue, txnNo);
+            console.log("resp:::", rsp)
+            const response = processResponse(rsp) as ApiResponse<any>;
+            console.log("response", response)
+            console.log("response", response.message)
+            setSuccessResponse(String(rsp.message));
+            setSuccess(response.success);
+            setIsOpenResultModal(true);
 
-        };
-        console.log("body", body);
-        (requestRTP(body) as Promise<BogdResponse<RTPResponse>>)
-            .then((rsp) => {
-                const data = processResponse(rsp) as ApiResponse<RTPResponse>
-                console.log("data", data)
-                setSuccessResponse(String(data.message));
-                setSuccess(data.success);
-                setIsOpenResultModal(true);
-                // handleReset();
+        } catch (e) {
 
-            }).catch((e) => {
-                if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
-                    setErrors(e.data);
-                }
-                else if (e instanceof Error) {
-                    setErrorFormResponse(e.message);
-                    toast.error(e.message);
-                } else if (!!e) {
-                    setErrorFormResponse(e as string);
-                    toast.error(e as string);
-                }
-            })
-    }
+            console.log("error uu")
+            setIsOpenResultModal(true);
+            setError(e instanceof Error ? e.message : String(e));
+        }
+    };
+
+    const handleReject = async (password: string, otp?: string) => {
+        try {
+            const authValue = password || otp;
+
+            if (!authValue) {
+                toast.error("Нууц үг эсвэл ОТП код оруулна уу");
+                return;
+            }
+            const rsp = await rtpReject(authValue, txnNo);
+            const response = processResponse(rsp) as ApiResponse<any>;
+
+
+            setSuccessResponse(String(response.message));
+            setSuccess(response.success);
+
+
+            onOpenChange();
+            setIsOpenResultModal(true);
+        } catch (e) {
+            setSuccess(false);
+            setError(e instanceof Error ? e.message : String(e));
+            setIsOpenResultModal(true);
+        }
+    };
+
 
     const resultModal = () => {
         setIsOpenResultModal(false);
-        setIsModalOpen(false);
-
-    }
+        if (success) {
+            setIsModalOpen(false);
+        }
+    };
 
     return (
         <div className="">
@@ -141,28 +156,6 @@ export default function AcceptInvoiceDetails({
                 <input type="hidden" name={t("purpose")} value={purpose} /> */}
 
                 <div className="flex gap-3">
-                    {/* {mode === "accept" ? (
-                        <>
-                            <Button color="primary" onPress={handleAccept}> {t("accept")} </Button>
-                            <Button
-                                color="danger"
-                                variant="flat"
-                                className="font-bold px-8"
-                                onPress={onOpen}
-                            >
-                                {t("reject")}
-                            </Button>
-                        </>
-                    ) : (
-                        <Button
-                            color="danger"
-                            variant="flat"
-                            className="font-bold px-8"
-                            onPress={handleCancelInvoice}
-                        >
-                            {t("cancel")}
-                        </Button>
-                    )} */}
                     <Button
                         color="primary"
                         onPress={handleAccept}
@@ -170,16 +163,20 @@ export default function AcceptInvoiceDetails({
                         Зөвшөөрөх
                     </Button>
                     <Button
-                        color="danger"
+                        color="secondary"
                         variant="flat"
                         className="font-bold px-8"
-                    // onPress={onOpen}
+                        onPress={onOpen}
                     >
                         Татгалзах
                     </Button>
                 </div>
             </div>
-            {/* <RejectModal isOpen={isOpen} onOpenChange={onOpenChange} /> */}
+            <RejectModal
+                isOpen={isOpen}
+                onOpenChange={onOpenChange}
+                onSubmit={handleReject}
+            />
 
             <InvoiceConfirmOtpIModal
                 isOpen={isModalOpen}
@@ -212,7 +209,7 @@ export default function AcceptInvoiceDetails({
                     </ResponseSuccess>
                 )}
                 {!success && (
-                    <ResponseFailed title={t("failed")}>{successResponse}</ResponseFailed>
+                    <ResponseFailed title={t("failed")}>{error}</ResponseFailed>
                 )}
             </ResponseModal>
         </div>

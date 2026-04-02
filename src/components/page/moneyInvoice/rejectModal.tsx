@@ -1,72 +1,139 @@
-"use client";
 
-import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Textarea } from "@heroui/react";
+import {
+    Modal,
+    ModalContent,
+    ModalHeader,
+    ModalBody,
+    ModalFooter,
+    Button,
+    Spinner,
+    Alert
+} from "@heroui/react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { HiOutlineXMark } from "react-icons/hi2";
+import Section from "../transfer-section";
+import SectionHeader from "../transfer/transfer-section-header";
+import { Input } from "@/components/atom";
+import { useCookies } from "react-cookie";
+import { requestOtp } from "@/actions/security";
+import { processResponse } from "@/lib/utils";
+import { toast } from "sonner";
 
-interface RejectModalProps {
+type RejectModalProps = {
     isOpen: boolean;
-    onOpenChange: (isOpen: boolean) => void;
-}
-export default function RejectModal({ isOpen, onOpenChange }: RejectModalProps) {
-    const t = useTranslations("paymentRequest");
+    onOpenChange: () => void;
+    onSubmit: (password: string, otp?: string) => Promise<void>;
+};
+
+export default function RejectModal({ isOpen, onOpenChange, onSubmit }: RejectModalProps) {
+    const t_invoice = useTranslations("paymentRequest");
+    const [isLoading, setIsLoading] = useState(false);
+    const t = useTranslations("transfer");
+    const [cookies] = useCookies(["isCorporate", "roles"]);
+
+    const [errorMessage, setErrorMessage] = useState("" as string | undefined);
+    const [otp, setOtp] = useState("");
+    const [password, setPassword] = useState("");
+    const [otpMessage, setOtpMessage] = useState("");
+    const [loading, setLoading] = useState(false);
+
+     const clearInputs = () => {
+        setPassword("");
+        setOtp("");
+        setErrorMessage("");
+    };
+
+    const handleAction = async () => {
+        setIsLoading(true);
+        try {
+            await onSubmit(password, otp);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     return (
-        <>
-            <Modal
-                isOpen={isOpen}
-                isDismissable={false}
-                onOpenChange={onOpenChange}
-                scrollBehavior="inside"
-                backdrop="blur"
-                size="xl"
-                placement="center"
-                hideCloseButton
-            >
-                <ModalContent>
-                    {(onClose) => (
-                        <>
-                            <ModalHeader>{t("reject")}</ModalHeader>
-                            <ModalBody className="flex flex-col items-center text-center gap-4">
-                                <div className="border-2 border-red-300 rounded-full p-2">
-                                    <HiOutlineXMark className="text-red-300 text-5xl" />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <p className="text-2xl font-bold">
-                                        {t("reject-invoice")}
-                                    </p>
-                                    <div className="space-y-0.5 text-content6">
-                                        <p>{t("reject-reason")}</p>
-                                        <p>{t("reject-notification")}</p>
-                                    </div>
-
-                                </div>
-
-                                <Textarea
-                                    label={t("reason")}
-                                    placeholder={t("reject-placeholder")}
+        <Modal
+            isOpen={isOpen}
+            onOpenChange={onOpenChange}
+            size="md"
+            isDismissable={false}
+            hideCloseButton={true}
+        >
+            <ModalContent>
+                {(onClose) => (
+                    <>
+                        <ModalHeader>{t_invoice("reject-invoice")}</ModalHeader>
+                        <ModalBody className="flex flex-col">
+                            <div > Та энэ нэхэмжлэхээс татгалзахдаа итгэлтэй байна уу?</div>
+                            <Section>
+                               
+                                {loading && <Spinner />}
+                                {!loading && !!otpMessage && (
+                                    <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
+                                )}
+                                {!loading && !!otpMessage && !cookies?.isCorporate && (
+                                    <Input
+                                        isRequired
+                                        name="otp"
+                                        label={t("otp")}
+                                        labelPlacement="outside"
+                                        placeholder="000000"
+                                        value={otp}
+                                        onValueChange={(value) => {
+                                            setOtp(value);
+                                        }}
+                                    />
+                                )}
+                                <Input
+                                    isDisabled={loading}
+                                    isRequired
+                                    aria-label="password"
                                     variant="bordered"
-                                    labelPlacement="outside"
-                                    className="w-full  focus:content1 focus:ring-0"
-                                    classNames={{
-                                        label: "text-content6 text-left",
+                                    color="primary"
+                                    type="password"
+                                    name="password"
+                                    label={
+                                        otpMessage && cookies?.isCorporate ? t("otp") : t("transfer-password")
+                                    }
+                                    value={otpMessage && cookies?.isCorporate ? otp : password}
+                                    onValueChange={(value) => {
+                                        if (otpMessage && cookies?.isCorporate) {
+                                            setOtp(value);
+                                        } else {
+                                            setPassword(value);
+                                        }
                                     }}
                                 />
-                            </ModalBody>
-                            <ModalFooter>
-                                <Button color="default" onPress={onClose}>
-                                    {t("cancel-submit")}
-                                </Button>
-                                <Button color="primary" onPress={() => {
-                                    onClose();
-                                }}>
-                                    {t("reject-submit")}
-                                </Button>
-                            </ModalFooter>
-                        </>
-                    )}
-                </ModalContent>
-            </Modal>
-        </>
-    )
+                            </Section>
+                            {!!errorMessage && (
+                                <span className="text-warning">{errorMessage}</span>
+                            )}
+                        </ModalBody>
+                        <ModalFooter className="flex justify-center gap-2">
+                            <Button
+                                variant="flat"
+                                onPress={() => {
+                                    clearInputs(); 
+                                    onClose();     
+                                }}
+                                
+                                isDisabled={isLoading}
+                            >
+                                Болих
+                            </Button>
+                            <Button
+                                color="secondary"
+                                onPress={handleAction}
+                                isLoading={isLoading}
+                            >
+                                Татгалзах
+                            </Button>
+                        </ModalFooter>
+                    </>
+                )}
+            </ModalContent>
+        </Modal>
+    );
 }

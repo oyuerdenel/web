@@ -60,4 +60,56 @@ export async function requestRTP(body: RTPRequestBody) {
     }
 }
 
+export const rtpApprove = async (
+    password: string,
+    txn_no: string,
+) => {
+    try {
+        const response = (await callApi(APIS.RTP_APPROVE, {
+            password,
+            txn_no
+        })) as ApiResponse<any>;
+        console.log("response::::::::::", response)
+        if (response.success) {
+            console.log("successs::::::::", response)
+            // const dataRes = dataResponse(response.data) as BogdResponse<any>;
+            // return { ...dataRes, message: response.message, resp_success: response.success }
+            return dataResponse(response) as BogdResponse<any>;
+        } else {
+             console.log("error::::::::")
+            return errorResponse(
+                new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+            );
+        }
+    } catch (e) {
+        return errorResponse(e);
+    }
+};
+
+export const rtpReject = async (
+    password: string,
+    txn_no: string,
+) => {
+    try {
+        const response = (await callApi(APIS.RTP_REJECT, {
+            password,
+            txn_no
+        })) as ApiResponse<any>;
+        console.log("responseReject::::::::::", response)
+        if (response.success) {
+            console.log("successs::::::::", response)
+            // const dataRes = dataResponse(response.data) as BogdResponse<any>;
+            // return { ...dataRes, message: response.message, resp_success: response.success }
+            return dataResponse(response) as BogdResponse<any>;
+        } else {
+             console.log("error::::::::")
+            return errorResponse(
+                new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+            );
+        }
+    } catch (e) {
+        return errorResponse(e);
+    }
+};
+
 
