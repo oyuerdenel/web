@@ -206,6 +206,10 @@ export default function LoginForm({
   const [isVisible, setIsVisible] = React.useState(false);
   const toggleVisibility = () => setIsVisible(!isVisible);
 
+  /**
+   * @todo browser autofill хийхээр утга оруулсан гэж танихгүй байна. Input дээр label, value 2 нь ойрхон гараад байгаа.
+  */
+
   return (
     <div>
       <h2 className="ml-3">{t("login")}</h2>
@@ -219,6 +223,7 @@ export default function LoginForm({
               label={t("username")}
               fullWidth
               className="mb-3"
+              autoComplete="username"
             />
             <Input
               isRequired
