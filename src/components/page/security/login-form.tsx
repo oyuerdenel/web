@@ -85,7 +85,9 @@ export default function LoginForm({
 
     const exp = await getSessionExpiresAt();
     setCountdownDate(exp * 1000);
-    router.replace(defaultCallbackUrl);
+    // router.replace(defaultCallbackUrl);
+
+    window.location.href = defaultCallbackUrl;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -113,7 +115,7 @@ export default function LoginForm({
         );
       } catch (e) {
         // eslint-disable-next-line no-console
-        console.error("signIn error: ", e);
+        // console.error("signIn error: ", e);
         if (e instanceof Error) {
           setErrorMessage(e.message);
         } else {
@@ -126,12 +128,12 @@ export default function LoginForm({
       if (!rsp?.ok) {
         if (rsp === undefined) {
           // eslint-disable-next-line no-console
-          console.log("undefined response");
+          // console.log("undefined response");
         }
         const { error } = rsp as SignInResponse;
         if (!error) {
           // eslint-disable-next-line no-console
-          console.log("no error message");
+          // console.log("no error message");
         }
 
         try {
@@ -140,11 +142,11 @@ export default function LoginForm({
           // @TODO in any other case
         } catch (e) {
           if (e instanceof SyntaxError) {
-            // eslint-disable-next-line no-console
-            console.log("json parse error: ", error);
+          // eslint-disable-next-line no-console
+          // console.log("json parse error: ", error);
           } else {
-            // eslint-disable-next-line no-console
-            console.log("unknown error: ", e);
+          // eslint-disable-next-line no-console
+          // console.log("unknown error: ", e);
           }
         }
         setLoading(false);
@@ -152,14 +154,14 @@ export default function LoginForm({
       }
 
       // eslint-disable-next-line no-console
-      console.log("Login successful, fetching session...");
+      // console.log("Login successful, fetching session...");
 
       const clientSession = await getClientSession();
       const { user, roles, exp } = clientSession;
 
       if (!roles) {
         // eslint-disable-next-line no-console
-        console.error("No roles found in session");
+        // console.error("No roles found in session");
         setLoading(false);
         return false;
       }
@@ -174,19 +176,21 @@ export default function LoginForm({
 
       if (roles.indexOf("ROLE_RESET_PWD") > -1) {
         // eslint-disable-next-line no-console
-        console.log("Password reset required, redirecting to reset password page");
-        router.push("/reset-password");
+        // console.log("Password reset required, redirecting to reset password page");
+
+        window.location.href = "/reset-password";
+        // router.push("/reset-password");
         setLoading(false);
       }
       else if (roles.indexOf("ROLE_NEW_DEVICE") > -1) {
         // eslint-disable-next-line no-console
-        console.log("New device detected, showing 2FA form");
+        // console.log("New device detected, showing 2FA form");
         setCountdownDate(exp * 1000);
         setShow2FA(user as object);
         setLoading(false);
       } else {
         // eslint-disable-next-line no-console
-        console.log("Login successful, user: ", user);
+        // console.log("Login successful, user: ", user);
         setCountdownDate(exp * 1000);
 
         // router.refresh();
@@ -197,7 +201,7 @@ export default function LoginForm({
       return false;
     } catch (error: any) {
       // eslint-disable-next-line no-console
-      console.error("Login process error: ", error);
+      // console.error("Login process error: ", error);
       setErrorMessage(error.message || "An error occurred during login");
       setLoading(false);
       return false;
@@ -297,7 +301,7 @@ export default function LoginForm({
             vId={vId}
             userData={show2FA}
             onSendSuccess={(resp: any) => setVId(resp.v_id)}
-            onConfirmSuccess={handleConfirmCodeSuccess} 
+            onConfirmSuccess={handleConfirmCodeSuccess}
             onCancel={() => setShow2FA(null)}
           />
         </div>
