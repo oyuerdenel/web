@@ -19,41 +19,43 @@ interface InvoiceItemProps {
 
  export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string }>({
+  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; bicCode:string }>({
     name: "Ачаалж байна...",
-    bankName: "..."
+    bankName: "...",
+    bicCode:""
   });
  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
 
   useEffect(() => {
-    if (!confirmIban(invoice.to_acc)) return;
+    if (!confirmIban(acc)) return;
 
-    if (confirmIban(invoice.to_acc)) {
-      camIban(invoice.to_acc).then((rsp) => {
-        
+    if (confirmIban(acc)) {
+      camIban(acc).then((rsp) => {
+        console.log("rsp", rsp);
         if (rsp) {
           const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
           setReceiverInfo({
             name: rsp.acnt_name,
-            bankName: bank?.bank_name || "Тодорхойгүй банк"
+            bankName: bank?.bank_name || "Тодорхойгүй банк",
+            bicCode:bank?.bic_code || "",
           });
         } else {
-          setReceiverInfo({ name: "Мэдээлэл олдсонгүй", bankName: "-" });
+          setReceiverInfo({ name: "", bankName: "" , bicCode:""});
         }
       }).catch(() => {
-        setReceiverInfo({ name: "Алдаа гарлаа", bankName: "-" });
+        setReceiverInfo({ name: "", bankName: "", bicCode:""});
       });
     }
-  }, [invoice.to_acc, banks]);
+  }, [acc, banks]);
 
   return (
  
      <React.Fragment>
       <InvoiceRow
-        account={invoice.from_acc}
+        account={type === "received" ? (invoice.from_acc) : (invoice.to_acc)}
         name={receiverInfo.name}           
         bank={receiverInfo.bankName}       
-        invoiceAcc={invoice.to_acc}
+        invoiceAcc={type === "received" ? (invoice.to_acc) : (invoice.from_acc)}
         amount={invoice.amount}
         date={invoice.post_date}
         timeLeft={dynamicTimeLeft}
@@ -71,12 +73,15 @@ interface InvoiceItemProps {
                 account={invoice.from_acc}
                 name={receiverInfo.name}
                 bank={receiverInfo.bankName}
+                bicCode={receiverInfo.bicCode}
                 invoiceAcc={invoice.to_acc}
                 amount={invoice.amount}
                 date={invoice.post_date}
                 timeLeft={dynamicTimeLeft}
                 recieverAccount={invoice.to_acc}
                 status={renderStatus(invoice.status)}
+                desc={invoice.txn_desc}
+                currCode={invoice.currency}
                 mode="accept"
               />
             </div>

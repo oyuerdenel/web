@@ -1,24 +1,21 @@
 "use client";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { TableBody, TableCell, TableRow } from "@/components/ui/table";
+import React, { useEffect, useMemo, useState } from "react";
+import { TableBody } from "@/components/ui/table";
 
 import { useTranslations } from "next-intl";
-import InvoiceRow from "./invoice-row";
 import InvoiceTable from "./invoice-table";
-import AcceptInvoiceDetails from "./accept-invoice-details";
 import { Chip } from "@heroui/react";
 import { fetchInvoiceSent } from "@/actions/transfer/invoice";
 import { processResponse } from "@/lib/utils/client";
-import { InvoiceReceivedResponse, InvoiceSent, InvoiceSentResponse } from "@/lib/data/types";
+import { Invoices, InvoiceSentResponse } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
-import InvoiceSentItem from "./invoice-sent-props";
 
 export default function SentInvoice() {
     const t = useTranslations("paymentRequest");
     const [currentTime, setCurrentTime] = React.useState(new Date());
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
-    const [invoices, setInvoices] = useState([] as InvoiceSent[]);
+    const [invoices, setInvoices] = useState([] as Invoices[]);
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
@@ -43,6 +40,12 @@ export default function SentInvoice() {
         });
 
     }, []);
+
+    const sortedInvoices = useMemo(() => {
+        return [...invoices].sort((a, b) =>
+            new Date(b.post_date).getTime() - new Date(a.post_date).getTime()
+        );
+    }, [invoices]);
 
     const getTimeLeftDisplay = (dateStr: string) => {
         const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
@@ -92,44 +95,8 @@ export default function SentInvoice() {
         <>
             <InvoiceTable type="sent">
                 <TableBody>
-                    {/* {invoices.map((invoice, index) => {
-                        const dynamicTimeLeft = invoice.status === "PENDING"
-                            ? getTimeLeftDisplay(invoice.post_date)
-                            : "-";
-                        return (
-                            <React.Fragment key={index}>
-                                <InvoiceRow
-                                    account={invoice.to_acc}
-                                    amount={invoice.amount}
-                                    date={invoice.post_date}
-                                    timeLeft={dynamicTimeLeft}
-                                    status={renderStatus(invoice.status)}
-                                    onClick={() => handleToggle(index)}
-                                    isOpen={openRow === index}
-                                />
-
-                                {openRow === index && (
-                                    <TableRow>
-                                        <TableCell colSpan={9}>
-                                            <div className="p-4 bg-gray-100 rounded-md">
-                                                <AcceptInvoiceDetails
-                                                   account={invoice.to_acc}
-                                                    amount={invoice.amount}
-                                                    date={invoice.post_date}
-                                                    timeLeft={dynamicTimeLeft}
-                                                    recieverAccount={invoice.to_acc}
-                                                    status={renderStatus(invoice.status)}
-                                                    mode="sent"
-                                                />
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                )}
-                            </React.Fragment>
-                        );
-                    })} */}
-                    {invoices.map((invoice, index) => (
-                        <InvoiceSentItem
+                    {sortedInvoices.map((invoice, index) => (
+                        <InvoiceItem
                             key={index}
                             invoice={invoice}
                             isOpen={openRow === index}
@@ -140,6 +107,7 @@ export default function SentInvoice() {
                                     : "-"
                             }
                             renderStatus={renderStatus}
+                            type="sent"
                         />
                     ))}
                 </TableBody>

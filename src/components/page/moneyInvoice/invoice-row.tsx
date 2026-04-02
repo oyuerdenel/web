@@ -12,7 +12,7 @@ type Props = {
     bank: string;
     account: string;
     invoiceAcc: string;
-    desc:string;
+    desc: string;
     isOpen?: boolean;
     onClick?: () => void;
     type?: 'received' | 'sent';
@@ -34,29 +34,11 @@ export default function InvoiceRow({
     type = 'received'
 }: Props) {
     return (
-      
+
         <TableRow
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
-
-            {/* {type ? (
-                <>
-                    <TableCell>{account}</TableCell>
-                    <TableCell>{name}</TableCell>
-                    <TableCell>{bank}</TableCell>
-                    <TableCell>{invoiceAcc}</TableCell>
-
-                </>
-            ) : (
-                <>
-                    <TableCell>{invoiceAcc}</TableCell>
-                    <TableCell>{name}</TableCell>
-                    <TableCell>{bank}</TableCell>
-                    <TableCell>{account}</TableCell>
-                </>
-
-            )} */}
             <TableCell>{account}</TableCell>
             <TableCell>{name}</TableCell>
             <TableCell>{bank}</TableCell>
@@ -68,13 +50,16 @@ export default function InvoiceRow({
             <TableCell>{desc}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
             <TableCell className="text-right">
-                {isOpen ? (
-                    <ChevronUp className="w-4 h-4" />
-                ) : (
-                    <ChevronDown className="w-4 h-4" />
+                {type === "received" && (
+                    isOpen ? (
+                        <ChevronUp className="w-4 h-4" />
+                    ) : (
+                        <ChevronDown className="w-4 h-4" />
+                    )
                 )}
             </TableCell>
+
         </TableRow>
-       
+
     );
 }

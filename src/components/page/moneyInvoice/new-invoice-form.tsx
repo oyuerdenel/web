@@ -181,6 +181,7 @@ export default function NewInvoice({
       purpose: "OTHR"
 
     };
+    console.log("body", body);
     (requestRTP(body) as Promise<BogdResponse<RTPResponse>>)
       .then((rsp) => {
         const data = processResponse(rsp) as ApiResponse<RTPResponse>
@@ -188,7 +189,6 @@ export default function NewInvoice({
         setSuccess(data.success);
         setIsOpenResultModal(true);
         // handleReset();
-
       }).catch((e) => {
         if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
           setErrors(e.data);
@@ -370,7 +370,8 @@ export default function NewInvoice({
           <SelectItem key="rent">Бусад зориулалт</SelectItem>
 
         </Select> */}
-        <Textarea
+
+        {/* <Textarea
           placeholder="Заавал биш - нэмэлт мэдээлэл оруулах боломжтой"
           variant="bordered"
           value={textValue}
@@ -380,7 +381,16 @@ export default function NewInvoice({
           classNames={{
             inputWrapper: "focus-within:border-gray-300"
           }}
-        />
+        /> */}
+
+        <Input
+              name="description"
+              label={t("transaction-description")}
+              placeholder=""
+              onValueChange={setTextValue}
+              value={textValue ?? ""}
+              autoComplete="off"
+            />
 
         <Alert
           color="danger"
