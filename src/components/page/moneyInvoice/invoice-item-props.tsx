@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from "react";
+"use client";
+import React, { useEffect, useMemo, useState } from "react";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { confirmIban } from "@/lib/utils";
-import { Bank, Invoices } from "@/lib/data/types";
+import { Account, Bank, Invoices } from "@/lib/data/types";
 import InvoiceRow from "./invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
 import { TableRow } from "@/components/ui/table";
+import { useAccounts } from "@/components/context/account";
 
 interface InvoiceItemProps {
   invoice: Invoices;
@@ -19,11 +21,18 @@ interface InvoiceItemProps {
 
  export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
   const { banks } = useBanks();
+  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
   const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string}>({
     name: "Ачаалж байна...",
     bankName: "..."
   });
+  const { accounts, load: loadAccounts } = useAccounts();
+  console.log("accountsssss", accounts)
  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
+
+  const myAccountData = useMemo(() => {
+     return accounts?.find(a => a.account_no === invoice.from_acc);
+   }, [accounts, invoice.from_acc]);
 
   useEffect(() => {
     if (!confirmIban(acc)) return;
@@ -81,6 +90,7 @@ interface InvoiceItemProps {
                 status={renderStatus(invoice.status)}
                 desc={invoice.txn_desc}
                 currCode={invoice.currency}
+                availableBalance={myAccountData?.avail_balance}
                 mode="accept"
               />
             </div>

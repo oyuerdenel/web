@@ -62,7 +62,7 @@ export async function requestRTP(body: RTPRequestBody) {
 
 export const rtpApprove = async (
     password: string,
-    txn_no: string,
+    txn_no: number,
 ) => {
     try {
         const response = (await callApi(APIS.RTP_APPROVE, {
@@ -88,7 +88,7 @@ export const rtpApprove = async (
 
 export const rtpReject = async (
     password: string,
-    txn_no: string,
+    txn_no: number,
 ) => {
     try {
         const response = (await callApi(APIS.RTP_REJECT, {

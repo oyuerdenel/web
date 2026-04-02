@@ -66,6 +66,7 @@ export default function NewInvoice({
   const [success, setSuccess] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("")
+  const [amountError, setAmountError] = useState<string | undefined>(undefined)
 
   const [purpose, setPurpose] = useState("");
   const [timeLimit, setTimeLimit] = useState("");
@@ -202,19 +203,19 @@ export default function NewInvoice({
       })
   }
 
-  const handlePress = useCallback(() => {
-    // const result = InvoiceSchema.safeParse({
-    //   // toAccount: accountNo,
-    //   amount
-    // });
+  const validateAmount = (value: number | ""): string | undefined => {
+  if (value === "" || value <= 0) {
+    return t("greater-than-0-amount"); // "Дүн 0-ээс их байх ёстой"
+  }
+  if (selectedAcct && value > selectedAcct.avail_balance) {
+    return t("insufficient-balance"); // "Үлдэгдэл хүрэлцэхгүй байна"
+  }
+  return undefined;
+};
 
-    // if (!result.success) {
-    //   setErrors(result.error.errors as ZodError[])
-    //   return;
-    // }
+  const handlePress = useCallback(() => {
 
     setTimeLimit("5 хоног");
-    // setBankName(selectedBank?.bank_name || "");
     setIsOpen(true);
   }, [amount]);
 

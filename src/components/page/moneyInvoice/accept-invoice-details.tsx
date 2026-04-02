@@ -1,3 +1,4 @@
+"use client";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Button, useDisclosure } from "@heroui/react";
 import RejectModal from "./rejectModal";
@@ -12,6 +13,7 @@ import { BogdError, ErrorCode, processResponse } from "@/lib/utils";
 import { toast } from "sonner";
 import { ZodError } from "zod";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import { useRouter } from "next/navigation";
 
 
 type Props = {
@@ -22,12 +24,13 @@ type Props = {
     timeLeft: string;
     status: string | React.ReactNode;
     bank: string;
-    txnNo: string;
+    txnNo: number;
     account: string;
     invoiceAcc: string;
     recieverAccount: string;
     desc: string;
     currCode: string;
+    availableBalance: number | undefined;
     onClick?: () => void;
     mode?: "accept" | "sent";
 };
@@ -45,10 +48,12 @@ export default function AcceptInvoiceDetails({
     recieverAccount,
     desc,
     currCode,
+    availableBalance,
     mode = "accept",
     onClick
 }: Props
 ) {
+    const router = useRouter();
     const t = useTranslations("transfer");
     const { isOpen, onOpen, onOpenChange } = useDisclosure();
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -57,7 +62,6 @@ export default function AcceptInvoiceDetails({
     const [success, setSuccess] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [errorFormResponse, setErrorFormResponse] = useState("");
-    const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
     const [error, setError] = useState(undefined as string | undefined);
 
     const handleAccept = () => {
@@ -77,28 +81,44 @@ export default function AcceptInvoiceDetails({
     }
 
     const handleSend = async (password: string, otp?: string) => {
-        try {
-            const authValue = password || otp;
-            if (!authValue) {
-                toast.error("Нууц үг эсвэл ОТП код оруулна уу");
-                return;
-            }
-            console.log("utguud", authValue, txnNo)
-            const rsp = await rtpApprove(authValue, txnNo);
-            console.log("resp:::", rsp)
-            const response = processResponse(rsp) as ApiResponse<any>;
-            console.log("response", response)
-            console.log("response", response.message)
-            setSuccessResponse(String(rsp.message));
-            setSuccess(response.success);
-            setIsOpenResultModal(true);
+        const currentBalance = Number(availableBalance);
+        const invoiceAmount = Number(amount);
 
-        } catch (e) {
+        // if (availableBalance === undefined) {
+        //     toast.error("Дансны үлдэгдэл тодорхойгүй байна.");
+        //     return;
+        // }
 
-            console.log("error uu")
-            setIsOpenResultModal(true);
-            setError(e instanceof Error ? e.message : String(e));
+        if (invoiceAmount > currentBalance) {
+            toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${invoiceAmount})`);
+            return;
         }
+
+        else {
+            try {
+                const authValue = password || otp;
+                if (!authValue) {
+                    toast.error("Нууц үг эсвэл ОТП код оруулна уу");
+                    return;
+                }
+                console.log("utguud", authValue, txnNo)
+                const rsp = await rtpApprove(authValue, txnNo);
+                console.log("resp:::", rsp)
+                const response = processResponse(rsp) as ApiResponse<any>;
+                console.log("response", response)
+                console.log("response", response.message)
+                setSuccessResponse(String(response.message));
+                setSuccess(response.success);
+                setIsOpenResultModal(true);
+
+            } catch (e) {
+
+                console.log("error uu")
+                setIsOpenResultModal(true);
+                setError(e instanceof Error ? e.message : String(e));
+            }
+        }
+
     };
 
     const handleReject = async (password: string, otp?: string) => {
@@ -109,9 +129,13 @@ export default function AcceptInvoiceDetails({
                 toast.error("Нууц үг эсвэл ОТП код оруулна уу");
                 return;
             }
+            console.log("utguud", authValue, txnNo)
             const rsp = await rtpReject(authValue, txnNo);
             const response = processResponse(rsp) as ApiResponse<any>;
-
+            console.log("rsp", rsp)
+            console.log("rsp", rsp.message)
+            console.log("response", response)
+            console.log("response", response.message)
 
             setSuccessResponse(String(response.message));
             setSuccess(response.success);
@@ -120,6 +144,7 @@ export default function AcceptInvoiceDetails({
             onOpenChange();
             setIsOpenResultModal(true);
         } catch (e) {
+            console.log("error shuu")
             setSuccess(false);
             setError(e instanceof Error ? e.message : String(e));
             setIsOpenResultModal(true);
@@ -131,6 +156,8 @@ export default function AcceptInvoiceDetails({
         setIsOpenResultModal(false);
         if (success) {
             setIsModalOpen(false);
+            router.refresh();
+
         }
     };
 
