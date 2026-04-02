@@ -1,11 +1,11 @@
 "use client";
+
+import { Key } from "react";
+import { useTranslations } from "next-intl";
+import { Tab } from "@heroui/react";
+import { usePathname, useRouter } from "next/navigation";
 import { getComponentForName } from "@/components/svg";
 import { Tabs } from "@/components/ui/tabs";
-import { Tab } from "@heroui/react";
-import { Session } from "next-auth";
-import { useTranslations } from "next-intl";
-import { usePathname, useRouter } from "next/navigation";
-import { Key } from "react";
 
 export default function TransfersTab({
   links = [],

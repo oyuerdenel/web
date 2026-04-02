@@ -296,7 +296,7 @@ export default function DbsForm() {
       (prev ?? []).filter((e) => e.path[0] !== "toBankRoutingCode"),
     );
   }, [toCurrCode, country?.COUNTRY_ISO2]);
-  const handleSelectionAccount = (accts: any) => {
+  const handleSelectionAccount = useCallback((accts: Account[]) => {
     setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
     if (accts.length > 0) {
       setSelectedAcct(accts[0]);
@@ -316,7 +316,7 @@ export default function DbsForm() {
       setFromCurrCode("");
       setFromAmount(0);
     }
-  };
+  },[lastChanged, fromAmount, toAmount, toCurrCode,calculate]);
   const handleFromAmountChange = useDebouncedCallback(
     (value: number | undefined) => {
       const safeValue: number =
@@ -601,41 +601,25 @@ export default function DbsForm() {
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
         <div className="col-span-6">
-          <TitleSection>{t("sender")}</TitleSection>
+          <TitleSection>{t("outgoing-account")}</TitleSection>
         </div>
-        <div className="col-span-3">
+        <div className="col-span-6">
           <AccountSelect
             showCurr={true}
-            classNames={{ trigger: "min-h-[3rem]" }}
             isRequired
-            aria-label="fromAccount"
-            name="fromAccount"
             onSelectionChange={handleSelectionAccount}
             selectedKeys={
               selectedAcct ? new Set([selectedAcct.account_no]) : []
             }
             useFilter={true}
             selectedCurr={TRANSFER_CURRENCIES}
-            selectorIcon={<LuChevronDown size={"1rem"} />}
             isInvalid={!!getError("fromAccount", errors)}
             errorMessage={
               getError("fromAccount", errors)
                 ? t("please-enter-account-no")
                 : undefined
             }
-          />
-        </div>
-        <div className="col-span-3">
-          <Input
-            isDisabled
-            label={t("available-balance")}
-            value={
-              formatNumber(selectedAcct?.avail_balance ?? 0) +
-              ` ${selectedAcct?.currency ?? ""}`
-            }
-            classNames={{
-              base: "h-full col-span-2",
-            }}
+            showBalance={true}
           />
         </div>
         <Separator className="my-xs col-span-6" />

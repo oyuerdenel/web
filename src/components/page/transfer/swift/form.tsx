@@ -43,6 +43,7 @@ import { useSwiftData } from "@/components/context/swift-data";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 import CountrySelect from "@/components/atom/country-select";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
+import TitleSection from "@/components/atom/title-section";
 
 const initialFormData = {
   senderAccount: '',
@@ -230,22 +231,36 @@ export default function SwiftForm({
       }));
     }
   }
-  const handleAccountChange = useCallback((accts: Account[], name: keyof SwiftFormData["formData"]) => {
-    if (accts.length > 0) {
+  const handleAccountChange = useCallback(
+    (accts: Account[]) => {
       const selected = accts[0];
-      setSelectedAcct(accts[0]);
+      if (!selected) {
+        setSelectedAcct(undefined);
+        setselectedAccCurrCode("");
+        setFormData((prev) => ({
+          ...prev,
+          senderAccount: "",
+        }));
+        setAmountError(false);
+        return;
+      }
+      setSelectedAcct(selected);
       setselectedAccCurrCode(selected.currency);
       setFormData((prev) => ({
         ...prev,
         senderAccount: selected.account_iban,
       }));
-    }
-    else setSelectedAcct(undefined);
 
-    const result = convertBuy(Number(moneyFormat), currCode, selectedAccCurrCode);
-    (result !== undefined && result > Number(availBalance)) ? setAmountError(true) : setAmountError(false);
+      const result = convertBuy(
+        Number(moneyFormat),
+        currCode,
+        selected.currency,
+      );
 
-  }, []);
+      setAmountError(result !== undefined && result > Number(availBalance));
+    },
+    [moneyFormat, currCode, availBalance,convertBuy],
+  );
 
   const handleCountryChange = (val: CountryItem) => {
     setCountrySelected(val);
@@ -361,75 +376,26 @@ export default function SwiftForm({
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[38rem]">
-        <div className="flex flex-col gap-sm">
-          <h2 className="uppercase">{t("outgoing-account")}</h2>
-          {/* <div className="flex flex-row gap-sm">
-            <AccountSelect
-              isRequired
-              aria-label={t("account")}
-              name="senderAccount"
-              selectedKeys={
-                selectedAcct
-                  ? new Set([selectedAcct.account_no] as string[])
-                  : []
-              }
-              onSelectionChange={(keys) => handleAccountChange(keys, "senderAccount")}
-              classNames={{
-                base: "grow",
-                trigger: "min-h-[2.875rem]"
-              }}
-            />
-            <DataInput
-              label={t("available-balance")}
-              value={
-                formatNumber(selectedAcct?.avail_balance ?? 0) +
-                ` ${selectedAcct?.currency ?? ""}`
-              }
-              classNames={{
-                inputWrapper: "text-content6",
-                base: "flex-none w-40",
-                input: "text-end !text-content6",
-                label: "text-end w-full pr-sm"
-              }}
-            />
-          </div> */}
-          <div className="grid grid-cols-6 gap-4">
-            <div className="col-span-3">
-              <AccountSelect
-                showCurr={true}
-                classNames={{ trigger: "min-h-[3rem]" }}
-                isRequired
-                aria-label="fromAccount"
-                name="fromAccount"
-                onSelectionChange={(keys) => handleAccountChange(keys, "senderAccount")}
-                selectedKeys={
-                  selectedAcct ? new Set([selectedAcct.account_no]) : []
-                }
-                useFilter={true}
-                selectedCurr={TRANSFER_CURRENCIES}
-                selectorIcon={<LuChevronDown size={"1rem"} />}
-                isInvalid={!!getError("formData", 'sendersAddress', errors)}
-                errorMessage={
-                  getError("formData", 'sendersAddress', errors)
-                    ? t("please-enter-account-no")
-                    : undefined
-                }
-              />
-            </div>
-            <div className="col-span-3">
-              <Input
-                isDisabled
-                label={t("available-balance")}
-                value={
-                  formatNumber(selectedAcct?.avail_balance ?? 0) +
-                  ` ${selectedAcct?.currency ?? ""}`
-                }
-                classNames={{
-                  base: "h-full col-span-2",
-                }}
-              />
-            </div>
-          </div>
+        <div className="flex flex-col gap-md">
+          <TitleSection>{t("outgoing-account")}</TitleSection>
+          <AccountSelect
+            showCurr={true}
+            isRequired
+            aria-label="fromAccount"
+            name="fromAccount"
+            onSelectionChange={handleAccountChange}
+            selectedKeys={
+              selectedAcct ? new Set([selectedAcct.account_no]) : []
+            }
+            useFilter={true}
+            isInvalid={!!getError("formData", 'senderAccount', errors)}
+            errorMessage={
+              getError("formData", 'senderAccount', errors)
+                ? t("please-enter-account-no")
+                : undefined
+            }
+            showBalance={true}
+          />
           <Separator className="my-xs" />
           <h2 className="uppercase">{t("senders-information")}</h2>
 
