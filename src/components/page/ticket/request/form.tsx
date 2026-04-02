@@ -382,13 +382,7 @@ export default function TicketForm() {
   return (
     <div className="p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-6">
-          <TitleSection>{t("outgoing-account")}</TitleSection>
-        </div>
-        <div className="col-span-6">
-          <TitleSection>{t("receiver")}</TitleSection>
-        </div>
-        <div className="col-span-6">
+        <div className="col-span-6 flex flex-col gap-md">
           <AccountSelect
             showCurr={true}
             isRequired
@@ -406,36 +400,39 @@ export default function TicketForm() {
             showBalance={true}
           />
         </div>
-        <div className="col-span-3">
-          <IbanInput
-            classNames={{
-              base: "grow",
-              inputWrapper: "py-sm px-md h-12",
-              innerWrapper: "pb-0",
-            }}
-            name="iban"
-            label={t("receivers-account")}
-            value={iban}
-            onValueChange={handleToAccountChange}
-            isInvalid={
-              !!getError("toAccount", errors) || !!getError("bank", errors)
-            }
-            errorMessage={
-              getError("bank", errors)
-                ? t("ticket.invalid-bank")
-                : t("invalid-iban")
-            }
-            endContent={isLoading && <Spinner />}
-          />
+        <div className="col-span-6 flex flex-col gap-md">
+          <TitleSection>{t("receiver")}</TitleSection>
+          <div className="grid grid-cols-2 gap-md">
+            <IbanInput
+              classNames={{
+                base: "w-full",
+                inputWrapper: "py-sm px-md h-12",
+                innerWrapper: "pb-0",
+              }}
+              name="iban"
+              label={t("receivers-account")}
+              value={iban}
+              onValueChange={handleToAccountChange}
+              isInvalid={
+                !!getError("toAccount", errors) || !!getError("bank", errors)
+              }
+              errorMessage={
+                getError("bank", errors)
+                  ? t("ticket.invalid-bank")
+                  : t("invalid-iban")
+              }
+              endContent={isLoading && <Spinner />}
+            />
+            <Input
+              readOnly
+              label={t("receivers-name")}
+              value={toAccountName.toString()}
+              classNames={{
+                base: "h-full w-full",
+              }}
+            />
+          </div>
         </div>
-        <Input
-          readOnly
-          label={t("receivers-name")}
-          value={toAccountName.toString()}
-          classNames={{
-            base: "h-full col-span-3",
-          }}
-        />
         <NumberInput
           name="fromAmount"
           label={t("ticket.transfer-amount")}

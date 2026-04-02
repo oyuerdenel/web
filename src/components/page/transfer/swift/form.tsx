@@ -377,7 +377,6 @@ export default function SwiftForm({
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[38rem]">
         <div className="flex flex-col gap-md">
-          <TitleSection>{t("outgoing-account")}</TitleSection>
           <AccountSelect
             showCurr={true}
             isRequired

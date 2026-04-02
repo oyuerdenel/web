@@ -600,10 +600,7 @@ export default function DbsForm() {
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
-        <div className="col-span-6">
-          <TitleSection>{t("outgoing-account")}</TitleSection>
-        </div>
-        <div className="col-span-6">
+        <div className="col-span-6 flex flex-col gap-md">
           <AccountSelect
             showCurr={true}
             isRequired

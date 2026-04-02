@@ -406,7 +406,6 @@ export default function TransactionForm({
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
           <div className="flex flex-col gap-md">
-            <TitleSection>{t("outgoing-account")}</TitleSection>
             <AccountSelect
               name="account"
               defaultAccount={defaultAccount}
@@ -534,6 +533,7 @@ export default function TransactionForm({
             </div>
             <div className={isOwnAccountTransactionForm ? 'flex flex-col gap-sm' : 'hidden'}>
               <AccountSelect
+                showTitle={false}
                 isRequired={isOwnAccountTransactionForm}
                 name="acnt_between"
                 placeholder="Данс сонгох"
