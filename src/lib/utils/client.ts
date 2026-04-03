@@ -7,15 +7,40 @@ import { SESSION_COOKIE_NAME } from "../data/api";
 
 import { useEffect, useRef } from "react";
 
-function useUpdateEffect(effect: () => void, deps: React.DependencyList) {
+export function useUpdateEffect(effect: (args: { isActive: boolean }) => void | Promise<void>, deps: React.DependencyList) {
   const isFirst = useRef(true);
+  const cleanupRef = useRef(undefined as void | (() => void));
 
   useEffect(() => {
     if (isFirst.current) {
       isFirst.current = false;
       return;
     }
-    return effect();
+
+    let isActive = true;
+
+    const run = async () => {
+      // run previous cleanup before next effect (React does this too, but we mirror it safely for async)
+      if (typeof cleanupRef.current === "function") {
+        cleanupRef.current();
+      }
+
+      const cleanup = await effect({ isActive });
+
+      if (typeof cleanup === "function") {
+        cleanupRef.current = cleanup;
+      }
+    };
+
+    run();
+
+    return () => {
+      isActive = false;
+
+      if (typeof cleanupRef.current === "function") {
+        cleanupRef.current();
+      }
+    };
   }, deps);
 }
 
