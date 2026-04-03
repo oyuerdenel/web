@@ -162,6 +162,8 @@ export default function LoginForm({
       if (!roles) {
         // eslint-disable-next-line no-console
         // console.error("No roles found in session");
+
+        setErrorMessage("No roles found in session");
         setLoading(false);
         return false;
       }
@@ -187,6 +189,7 @@ export default function LoginForm({
         // console.log("New device detected, showing 2FA form");
         setCountdownDate(exp * 1000);
         setShow2FA(user as object);
+        setErrorMessage(""); // Clear any previous error messages
         setLoading(false);
       } else {
         // eslint-disable-next-line no-console
