@@ -2,8 +2,22 @@
 
 import { BogdResponse } from "@/types";
 import { errorTypes, AuthError, BogdError } from "./index";
-import Cookies from 'js-cookie';
+import Cookies from "js-cookie";
 import { SESSION_COOKIE_NAME } from "../data/api";
+
+import { useEffect, useRef } from "react";
+
+function useUpdateEffect(effect: () => void, deps: React.DependencyList) {
+  const isFirst = useRef(true);
+
+  useEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false;
+      return;
+    }
+    return effect();
+  }, deps);
+}
 
 export function processResponse(rsp: BogdResponse<any>): any {
   if (!rsp) return undefined;
@@ -31,8 +45,11 @@ export function processResponse(rsp: BogdResponse<any>): any {
   }
 }
 
-
-export async function fetchApi(action: string, data?: object, args: any[] = []) {
+export async function fetchApi(
+  action: string,
+  data?: object,
+  args: any[] = [],
+) {
   // console.log("fetchApi action:", action);
 
   const url = `/b-api`;
@@ -46,7 +63,11 @@ export async function fetchApi(action: string, data?: object, args: any[] = []) 
     const resp = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({ action, args, data: data ? JSON.stringify(data) : undefined }),
+      body: JSON.stringify({
+        action,
+        args,
+        data: data ? JSON.stringify(data) : undefined,
+      }),
       credentials: "include",
     });
     return resp;
@@ -68,7 +89,7 @@ export async function fetchApi(action: string, data?: object, args: any[] = []) 
       throw new BogdError(
         "non-json-response",
         null,
-        "Received non-JSON response from server"
+        "Received non-JSON response from server",
       );
     }
   }
