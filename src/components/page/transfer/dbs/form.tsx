@@ -387,6 +387,9 @@ export default function DbsForm() {
     }
   };
   const handleSwiftChange = (value: string) => {
+    /**
+     * @todo тэмдэгтийн тоо оруул {0,105} validation дээрээ, нэг бол алдаатай гэж үз нэг бол truncate/trim хийх. (value, AN(11))
+    */
     const sanitized = value.replace(/[^a-zA-Z0-9]/g, ""); //AN(11)
     setErrors((prevErrors) => removeError("swift", sanitized, prevErrors));
     setSwift(sanitized);

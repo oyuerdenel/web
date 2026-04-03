@@ -125,7 +125,6 @@ export default function TransactionForm({
   var formErrors: ZodError[] = [];
 
   const fetchIbanInfo = (_iban: string) => {
-    console.log("fetching iban info for", _iban);
     if (confirmIban(_iban)) {
       setIsIbanLoading(true);
       setIsLoading(true);
@@ -160,15 +159,15 @@ export default function TransactionForm({
       if (confirmIban(defaultToAccountNo)) {
         _iban = defaultToAccountNo;
       } else if (defaultToBank) {
-        _iban = calculateIbanChecksum("MN", bankCodeToIbanCode(defaultToBank) + "" + defaultToAccountNo.padStart(12, '0'));
-        setAccountNo(defaultToAccountNo);
-        setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
+        const bank = banks?.find((bank) => bank.bank_name.toUpperCase() === defaultToBank.toUpperCase());
+        _iban = `MN ${calculateIbanChecksum("MN", bankCodeToIbanCode(bank?.bic_code) + "" + defaultToAccountNo.padStart(12, '0'))} ${bankCodeToIbanCode(selectedBank?.bank_code)} ${accountNo.padStart(12, '0')}`
       }
-      if (_iban)
+      if (_iban) {
         setIban(_iban);
+      }
     }
     // @ts-ignore react-hooks/exhaustive-deps
-  }, [banks])
+  }, [banks,defaultToAccountNo])
 
   useEffect(() => {
     onDataChange({
@@ -247,17 +246,17 @@ export default function TransactionForm({
     []
   );
 
-  useEffect(() => {
-    if (!isOwnAccountTransactionForm) {
-      setOwnReceipentAccount(undefined);
-      setAccountNo("");
-      setIban("");
-      setAccountName({ unmasked: "", masked: "" });
-      setSelectedBank(undefined);
-      setSameAccount(false)
-    }
+  // useEffect(() => {
+  //   if (!isOwnAccountTransactionForm) {
+  //     setOwnReceipentAccount(undefined);
+  //     setAccountNo("");
+  //     setIban("");
+  //     setAccountName({ unmasked: "", masked: "" });
+  //     setSelectedBank(undefined);
+  //     setSameAccount(false)
+  //   }
 
-  }, [isOwnAccountTransactionForm]);
+  // }, [isOwnAccountTransactionForm]);
 
   const handleChooseTemplate = useCallback((template: Template) => {
     fetchAccounts()
@@ -372,11 +371,22 @@ export default function TransactionForm({
     }
   }
 
+  /**
+   * Iban өөрчилөгдөх үед тухайн iban-ы accountName, bank авчирч байгаа useEffect.
+  */
   useEffect(() => {
-    fetchIbanInfo(iban);
+    if(confirmIban(iban)) {
+      fetchIbanInfo(iban);
+    }
   },[iban])
 
   const toggleTransaction = () => {
+    setOwnReceipentAccount(undefined);
+    setAccountNo("");
+    setIban("");
+    setAccountName({ unmasked: "", masked: "" });
+    setSelectedBank(undefined);
+    setSameAccount(false)
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
   const transferData: Transfer = {
