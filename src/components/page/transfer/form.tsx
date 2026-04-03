@@ -24,7 +24,7 @@ import {
   startTransaction,
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Input, SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
@@ -125,13 +125,13 @@ export default function TransactionForm({
   var formErrors: ZodError[] = [];
 
   const fetchIbanInfo = (_iban: string) => {
+    console.log("fetching iban info for", _iban);
     if (confirmIban(_iban)) {
       setIsIbanLoading(true);
       setIsLoading(true);
       camIban(_iban)
         .then(rsp => {
           if (rsp) {
-            setIban(rsp.iban_code);
             setAccountNo(rsp.acnt_code);
             setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
             setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
@@ -165,10 +165,10 @@ export default function TransactionForm({
         setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
       }
       if (_iban)
-        fetchIbanInfo(defaultToAccountNo)
+        setIban(_iban);
     }
     // @ts-ignore react-hooks/exhaustive-deps
-  }, [banks, fetchIbanInfo])
+  }, [banks])
 
   useEffect(() => {
     onDataChange({
@@ -279,7 +279,6 @@ export default function TransactionForm({
           setAccountNo(template.to_acc);
           setSelectedBank(banks?.find((bank) => bank.bank_code === template.to_bank) || undefined);
         }
-        fetchIbanInfo(iban);
         setIban(iban);
         setAccountName({
           unmasked: template.to_cust_name,
@@ -309,13 +308,12 @@ export default function TransactionForm({
       setAccountNo(payee.to_acc);
       setSelectedBank(banks?.find((bank) => bank.bank_code === payee.to_bank) || undefined);
     }
-    fetchIbanInfo(iban);
     setIban(iban);
     setAccountName({
       unmasked: payee.to_cust_name,
       masked: payee.to_cust_name,
     });
-  }, [banks, fetchIbanInfo]);
+  }, [banks]);
 
   const handleAmountChange = useCallback((value: number | undefined) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
@@ -371,9 +369,12 @@ export default function TransactionForm({
     if (iban !== _iban) {
       resetToAcct();
       setIban(_iban.toUpperCase());
-      fetchIbanInfo(_iban);
     }
   }
+
+  useEffect(() => {
+    fetchIbanInfo(iban);
+  },[iban])
 
   const toggleTransaction = () => {
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
