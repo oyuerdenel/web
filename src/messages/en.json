@@ -421,7 +421,8 @@
         "You hereby confirm that the transaction you are making is not intended for money laundering, terrorist financing, tax evasion, any illegal activity, or the concealment of criminal acts, and that it is not related to such activities.",
         "I authorize the bank to disclose the necessary information from the information I have provided to the bank to the intermediary bank in accordance with applicable laws and regulations.",
         "All information related to this transaction is true and accurate. If the transaction information is incorrect or transferred by mistake, a request for correction or recall must be submitted within the same day. The bank will take the necessary measures to recover the transferred funds but does not guarantee the return of the funds."
-      ]
+      ],
+      "verification-failed":"The following transaction cannot be processed. Please visit a branch."
     }
   },
   "statement": {

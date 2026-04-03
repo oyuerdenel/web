@@ -399,8 +399,9 @@ export default function DbsForm() {
     setToAccountNumber(sanitized);
   };
   const handleAddressChange = (value: string) => {
-    setErrors((prevErrors) => removeError("address", value, prevErrors));
-    setAddress(value);
+    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(105)
+    setErrors((prevErrors) => removeError("address", sanitized, prevErrors));
+    setAddress(sanitized);
   };
   const handleRecipientBankCodeChange = (value: string) => {
     let sanitized = value;

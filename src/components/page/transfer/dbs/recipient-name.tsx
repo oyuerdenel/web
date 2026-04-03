@@ -82,7 +82,7 @@ export default function RecipientNameInput({
       }
 
       if (rsp.STATUS === "FAILED") {
-        setErrorMessage(rsp.REASON || "Receiver verification failed");
+        setErrorMessage(t_dbs("verification-failed"));
         setComplianceCheckState("FAIL");
         return;
       }
