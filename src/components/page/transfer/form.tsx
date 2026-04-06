@@ -24,7 +24,7 @@ import {
   startTransaction,
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Input, SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
@@ -131,7 +131,6 @@ export default function TransactionForm({
       camIban(_iban)
         .then(rsp => {
           if (rsp) {
-            setIban(rsp.iban_code);
             setAccountNo(rsp.acnt_code);
             setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
             setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
@@ -160,15 +159,15 @@ export default function TransactionForm({
       if (confirmIban(defaultToAccountNo)) {
         _iban = defaultToAccountNo;
       } else if (defaultToBank) {
-        _iban = calculateIbanChecksum("MN", bankCodeToIbanCode(defaultToBank) + "" + defaultToAccountNo.padStart(12, '0'));
-        setAccountNo(defaultToAccountNo);
-        setSelectedBank(banks?.find((bank) => bank.bank_code === defaultToBank) || undefined);
+        const bank = banks?.find((bank) => bank.bank_name.toUpperCase() === defaultToBank.toUpperCase());
+        _iban = `MN ${calculateIbanChecksum("MN", bankCodeToIbanCode(bank?.bic_code) + "" + defaultToAccountNo.padStart(12, '0'))} ${bankCodeToIbanCode(selectedBank?.bank_code)} ${accountNo.padStart(12, '0')}`
       }
-      if (_iban)
-        fetchIbanInfo(defaultToAccountNo)
+      if (_iban) {
+        setIban(_iban);
+      }
     }
     // @ts-ignore react-hooks/exhaustive-deps
-  }, [banks, fetchIbanInfo])
+  }, [banks,defaultToAccountNo])
 
   useEffect(() => {
     onDataChange({
@@ -247,17 +246,17 @@ export default function TransactionForm({
     []
   );
 
-  useEffect(() => {
-    if (!isOwnAccountTransactionForm) {
-      setOwnReceipentAccount(undefined);
-      setAccountNo("");
-      setIban("");
-      setAccountName({ unmasked: "", masked: "" });
-      setSelectedBank(undefined);
-      setSameAccount(false)
-    }
+  // useEffect(() => {
+  //   if (!isOwnAccountTransactionForm) {
+  //     setOwnReceipentAccount(undefined);
+  //     setAccountNo("");
+  //     setIban("");
+  //     setAccountName({ unmasked: "", masked: "" });
+  //     setSelectedBank(undefined);
+  //     setSameAccount(false)
+  //   }
 
-  }, [isOwnAccountTransactionForm]);
+  // }, [isOwnAccountTransactionForm]);
 
   const handleChooseTemplate = useCallback((template: Template) => {
     fetchAccounts()
@@ -279,7 +278,6 @@ export default function TransactionForm({
           setAccountNo(template.to_acc);
           setSelectedBank(banks?.find((bank) => bank.bank_code === template.to_bank) || undefined);
         }
-        fetchIbanInfo(iban);
         setIban(iban);
         setAccountName({
           unmasked: template.to_cust_name,
@@ -309,13 +307,12 @@ export default function TransactionForm({
       setAccountNo(payee.to_acc);
       setSelectedBank(banks?.find((bank) => bank.bank_code === payee.to_bank) || undefined);
     }
-    fetchIbanInfo(iban);
     setIban(iban);
     setAccountName({
       unmasked: payee.to_cust_name,
       masked: payee.to_cust_name,
     });
-  }, [banks, fetchIbanInfo]);
+  }, [banks]);
 
   const handleAmountChange = useCallback((value: number | undefined) => {
     setErrors(prevErrors => removeError("amount", prevErrors));
@@ -371,11 +368,25 @@ export default function TransactionForm({
     if (iban !== _iban) {
       resetToAcct();
       setIban(_iban.toUpperCase());
-      fetchIbanInfo(_iban);
     }
   }
 
+  /**
+   * Iban өөрчилөгдөх үед тухайн iban-ы accountName, bank авчирч байгаа useEffect.
+  */
+  useEffect(() => {
+    if(confirmIban(iban)) {
+      fetchIbanInfo(iban);
+    }
+  },[iban])
+
   const toggleTransaction = () => {
+    setOwnReceipentAccount(undefined);
+    setAccountNo("");
+    setIban("");
+    setAccountName({ unmasked: "", masked: "" });
+    setSelectedBank(undefined);
+    setSameAccount(false)
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
   const transferData: Transfer = {
@@ -406,7 +417,6 @@ export default function TransactionForm({
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
           <div className="flex flex-col gap-md">
-            <TitleSection>{t("outgoing-account")}</TitleSection>
             <AccountSelect
               name="account"
               defaultAccount={defaultAccount}
@@ -534,6 +544,7 @@ export default function TransactionForm({
             </div>
             <div className={isOwnAccountTransactionForm ? 'flex flex-col gap-sm' : 'hidden'}>
               <AccountSelect
+                showTitle={false}
                 isRequired={isOwnAccountTransactionForm}
                 name="acnt_between"
                 placeholder="Данс сонгох"

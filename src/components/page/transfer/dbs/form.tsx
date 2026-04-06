@@ -387,6 +387,9 @@ export default function DbsForm() {
     }
   };
   const handleSwiftChange = (value: string) => {
+    /**
+     * @todo тэмдэгтийн тоо оруул {0,105} validation дээрээ, нэг бол алдаатай гэж үз нэг бол truncate/trim хийх. (value, AN(11))
+    */
     const sanitized = value.replace(/[^a-zA-Z0-9]/g, ""); //AN(11)
     setErrors((prevErrors) => removeError("swift", sanitized, prevErrors));
     setSwift(sanitized);
@@ -399,8 +402,9 @@ export default function DbsForm() {
     setToAccountNumber(sanitized);
   };
   const handleAddressChange = (value: string) => {
-    setErrors((prevErrors) => removeError("address", value, prevErrors));
-    setAddress(value);
+    const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(105)
+    setErrors((prevErrors) => removeError("address", sanitized, prevErrors));
+    setAddress(sanitized);
   };
   const handleRecipientBankCodeChange = (value: string) => {
     let sanitized = value;
@@ -600,10 +604,7 @@ export default function DbsForm() {
   return (
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
-        <div className="col-span-6">
-          <TitleSection>{t("outgoing-account")}</TitleSection>
-        </div>
-        <div className="col-span-6">
+        <div className="col-span-6 flex flex-col gap-md">
           <AccountSelect
             showCurr={true}
             isRequired

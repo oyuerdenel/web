@@ -18,8 +18,8 @@ const Input = extendVariants(NextUIInput, {
       },
       flat: {
         label: "text-sm !text-foreground-500 ",
-        input: "text-md !text-foreground-500 group-data-[readonly=true]:!text-primary-500 ",
-        innerWrapper: "h-[3rem] min-h-[3rem]",
+        input: "text-md !text-foreground-500",
+        innerWrapper: "h-[3rem] min-h-[3rem] pb-[0.25rem]",
         inputWrapper: `
           !outline-none
           ring-0
