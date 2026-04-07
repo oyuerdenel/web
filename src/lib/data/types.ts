@@ -727,7 +727,7 @@ export type Invoices = {
   from_curr: string;
   to_curr: string;
   amount: number;
-  txn_no: string;
+  txn_no: number;
   txn_desc:string;
   to_acc: string;
   post_date: string;
@@ -738,20 +738,7 @@ export type Invoices = {
 
 
 export type InvoiceSentResponse = {
-  invoices: InvoiceSent[];
-};
-
-export type InvoiceSent = {
-  from_curr: string;
-  to_curr: string;
-  amount: number;
-  txn_no: string;
-  txn_desc:string;
-  to_acc: string;
-  post_date: string;
-  from_acc:string;
-  currency:string
-  status :string;
+  invoices: Invoices[];
 };
 
 export type RTPRequestBody = {

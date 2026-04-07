@@ -6,7 +6,7 @@ import TitleSection from "@/components/atom/title-section";
 import { AccountSelect } from "../transfer";
 import { LuChevronDown } from "react-icons/lu";
 import { Input, SubmitButton } from "@/components/atom";
-import ReceiverSection from "./reciever-component";
+import ReceiverSection from "../../organism/invoice/iban-account-component";
 import { BogdError, confirmIban, ErrorCode, formatNumber, processResponse } from "@/lib/utils";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
@@ -15,14 +15,14 @@ import { Account, ApiResponse, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
 import { useRouter } from "next/navigation";
-import InvoiceConfirmOtpIModal from "./confirm-form";
-import InvoiceConfirmContent from "./invoice-confirm-content";
+import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
 import Separator from "@/components/atom/separator";
 import { InvoiceSchema } from "@/types/transfer";
 import { requestRTP, RTPResponse } from "@/actions/transfer/invoice";
 import { BogdResponse } from "@/types";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 
 
 const blankFee: BankFee = {
@@ -65,11 +65,11 @@ export default function NewInvoice({
   const [successResponse, setSuccessResponse] = useState("");
   const [success, setSuccess] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
-  const [errorFormResponse, setErrorFormResponse] = useState("");
+  const [errorFormResponse, setErrorFormResponse] = useState("")
+  const [amountError, setAmountError] = useState<string | undefined>(undefined)
 
   const [purpose, setPurpose] = useState("");
   const [timeLimit, setTimeLimit] = useState("");
-  const [bankName, setBankName] = useState("");
 
   const getError = (name: string, errors: any[] | undefined) => {
     if (!errors) return undefined;
@@ -188,7 +188,6 @@ export default function NewInvoice({
         setSuccess(data.success);
         setIsOpenResultModal(true);
         // handleReset();
-
       }).catch((e) => {
         if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
           setErrors(e.data);
@@ -203,19 +202,19 @@ export default function NewInvoice({
       })
   }
 
-  const handlePress = useCallback(() => {
-    // const result = InvoiceSchema.safeParse({
-    //   // toAccount: accountNo,
-    //   amount
-    // });
+  const validateAmount = (value: number | ""): string | undefined => {
+  if (value === "" || value <= 0) {
+    return t("greater-than-0-amount"); // "Дүн 0-ээс их байх ёстой"
+  }
+  if (selectedAcct && value > selectedAcct.avail_balance) {
+    return t("insufficient-balance"); // "Үлдэгдэл хүрэлцэхгүй байна"
+  }
+  return undefined;
+};
 
-    // if (!result.success) {
-    //   setErrors(result.error.errors as ZodError[])
-    //   return;
-    // }
+  const handlePress = useCallback(() => {
 
     setTimeLimit("5 хоног");
-    setBankName(selectedBank?.bank_name || "");
     setIsOpen(true);
   }, [amount]);
 
@@ -370,7 +369,8 @@ export default function NewInvoice({
           <SelectItem key="rent">Бусад зориулалт</SelectItem>
 
         </Select> */}
-        <Textarea
+
+        {/* <Textarea
           placeholder="Заавал биш - нэмэлт мэдээлэл оруулах боломжтой"
           variant="bordered"
           value={textValue}
@@ -380,7 +380,16 @@ export default function NewInvoice({
           classNames={{
             inputWrapper: "focus-within:border-gray-300"
           }}
-        />
+        /> */}
+
+        <Input
+              name="description"
+              label={t("transaction-description")}
+              placeholder=""
+              onValueChange={setTextValue}
+              value={textValue ?? ""}
+              autoComplete="off"
+            />
 
         <Alert
           color="danger"
@@ -409,7 +418,7 @@ export default function NewInvoice({
         onSubmit={handleSend}>
         <InvoiceConfirmContent
           fromAccount={fromAccount}
-          selectedBank={bankName}
+          selectedBank={selectedBank?.bank_name}
           accountNo={accountNo}
           accountName={accountName.unmasked}
           amount={amount}

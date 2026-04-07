@@ -17,8 +17,8 @@ import { requestOtp } from "@/actions/security";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 import { useCookies } from "react-cookie";
-import Section from "../transfer-section";
-import SectionHeader from "../transfer/transfer-section-header";
+import Section from "../page/transfer-section";
+import SectionHeader from "../page/transfer/transfer-section-header";
 
 export default function InvoiceConfirmOtpIModal({
   onClose = () => { },
@@ -160,7 +160,7 @@ export default function InvoiceConfirmOtpIModal({
             startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
             className="flex-1"
           >
-            {t("change")}
+            Буцах
           </Button>
           <SubmitButton
             isDisabled={loading || sending || (!password && !otp)}

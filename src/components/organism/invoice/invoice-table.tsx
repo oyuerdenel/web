@@ -19,20 +19,16 @@ export default function InvoiceTable({
         <TableHeader>
           <TableRow>
             <TableHead>Дансны дугаар</TableHead>
+            
             {type === 'received' ? (
               <>
-                <TableHead>{t_invoice("biller")}</TableHead>
-                <TableHead>{t("bank")}</TableHead>
-                <TableHead>Нэхэмжлэгчийн данс</TableHead>
+                <TableHead>Нэхэмжлэгч</TableHead>
                 {/* <TableHead>{t("purpose")}</TableHead> */}
 
               </>
             ) : (
               <>
-                <TableHead>Хүлээн авагчийн нэр</TableHead>
-                <TableHead>Хүлээн авагчийн банк</TableHead>
-                <TableHead>Хүлээн авагчийн данс</TableHead>
-                
+                <TableHead>Хүлээн авагч</TableHead>
               </>
 
             )}

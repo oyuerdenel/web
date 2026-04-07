@@ -1,18 +1,21 @@
 import MoneySpan from "@/components/atom/money-span";
+import AccountData from "@/components/molecules/account-data";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 type Props = {
     name: string;
     amount: number;
+    accountName: string | undefined;
     // purpose: string;
     date: string;
-    timeLeft: string;
+    timeLeft: React.ReactNode;
     status: string | React.ReactNode;
     bank: string;
+    logo?: string;
     account: string;
     invoiceAcc: string;
-    desc:string;
+    desc: string;
     isOpen?: boolean;
     onClick?: () => void;
     type?: 'received' | 'sent';
@@ -21,11 +24,13 @@ type Props = {
 export default function InvoiceRow({
     name,
     amount,
+    accountName,
     // purpose,
     date,
     timeLeft,
     status,
     bank,
+    logo,
     account,
     invoiceAcc,
     desc,
@@ -34,33 +39,30 @@ export default function InvoiceRow({
     type = 'received'
 }: Props) {
     return (
-      
+
         <TableRow
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
+             <TableCell>
+                <AccountData
+                    name={accountName}
+                    disableActions
+                >
+                    {account}
+                </AccountData>
+            </TableCell>
 
-            {/* {type ? (
-                <>
-                    <TableCell>{account}</TableCell>
-                    <TableCell>{name}</TableCell>
-                    <TableCell>{bank}</TableCell>
-                    <TableCell>{invoiceAcc}</TableCell>
-
-                </>
-            ) : (
-                <>
-                    <TableCell>{invoiceAcc}</TableCell>
-                    <TableCell>{name}</TableCell>
-                    <TableCell>{bank}</TableCell>
-                    <TableCell>{account}</TableCell>
-                </>
-
-            )} */}
-            <TableCell>{account}</TableCell>
-            <TableCell>{name}</TableCell>
-            <TableCell>{bank}</TableCell>
-            <TableCell>{invoiceAcc}</TableCell>
+            <TableCell>
+                <AccountData
+                    name={name}
+                    icon={logo}
+                    bank={bank}
+                    disableActions
+                >
+                    {invoiceAcc}
+                </AccountData>
+            </TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
             {/* <TableCell>{purpose}</TableCell> */}
             <TableCell>{date}</TableCell>
@@ -68,13 +70,16 @@ export default function InvoiceRow({
             <TableCell>{desc}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
             <TableCell className="text-right">
-                {isOpen ? (
-                    <ChevronUp className="w-4 h-4" />
-                ) : (
-                    <ChevronDown className="w-4 h-4" />
+                {type === "received" && (
+                    isOpen ? (
+                        <ChevronUp className="w-4 h-4" />
+                    ) : (
+                        <ChevronDown className="w-4 h-4" />
+                    )
                 )}
             </TableCell>
+
         </TableRow>
-       
+
     );
 }

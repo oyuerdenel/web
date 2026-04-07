@@ -1,59 +1,82 @@
-import React, { useEffect, useState } from "react";
+"use client";
+import React, { useEffect, useMemo, useState } from "react";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { confirmIban } from "@/lib/utils";
-import { Bank, Invoices } from "@/lib/data/types";
-import InvoiceRow from "./invoice-row";
+import { Account, Bank, Invoices } from "@/lib/data/types";
+import InvoiceRow from "../../organism/invoice/invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
 import { TableRow } from "@/components/ui/table";
+import { useAccounts } from "@/components/context/account";
 
 interface InvoiceItemProps {
   invoice: Invoices;
   isOpen: boolean;
   onClick: () => void;
-  dynamicTimeLeft: string;
+  dynamicTimeLeft: React.ReactNode;
   renderStatus: (status: string) => React.ReactNode;
   type?: 'received' | 'sent';
 }
 
- export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
+export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string }>({
+  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
+  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
     name: "Ачаалж байна...",
-    bankName: "..."
+    bankName: "...",
+    logo: undefined
   });
- const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
+  const { accounts, load: loadAccounts } = useAccounts();
+
+  const myAccountData = useMemo(() => {
+    const targetAcc = type === "received"
+      ? invoice?.from_acc
+      : invoice?.to_acc;
+
+    const found = accounts?.find(a => {
+      return a.account_no === targetAcc;
+    });
+    return found;
+  }, [accounts, invoice.from_acc, invoice.to_acc, type]);
 
   useEffect(() => {
-    if (!confirmIban(invoice.to_acc)) return;
+    loadAccounts();
+  }, [loadAccounts]);
 
-    if (confirmIban(invoice.to_acc)) {
-      camIban(invoice.to_acc).then((rsp) => {
-        
+  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
+  useEffect(() => {
+    if (!confirmIban(acc)) return;
+
+    if (confirmIban(acc)) {
+      camIban(acc).then((rsp) => {
         if (rsp) {
           const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
           setReceiverInfo({
             name: rsp.acnt_name,
-            bankName: bank?.bank_name || "Тодорхойгүй банк"
+            bankName: bank?.bank_name || "Тодорхойгүй банк",
+            logo: bank?.logo_url
           });
         } else {
-          setReceiverInfo({ name: "Мэдээлэл олдсонгүй", bankName: "-" });
+          setReceiverInfo({ name: "", bankName: "", logo: undefined });
         }
       }).catch(() => {
-        setReceiverInfo({ name: "Алдаа гарлаа", bankName: "-" });
+        setReceiverInfo({ name: "", bankName: "", logo: undefined });
       });
     }
-  }, [invoice.to_acc, banks]);
+  }, [acc, banks]);
 
   return (
- 
-     <React.Fragment>
+
+    <React.Fragment>
       <InvoiceRow
-        account={invoice.from_acc}
-        name={receiverInfo.name}           
-        bank={receiverInfo.bankName}       
-        invoiceAcc={invoice.to_acc}
+
+        account={type === "received" ? (invoice.from_acc) : (invoice.to_acc)}
+        accountName={myAccountData?.account_name}
+        name={receiverInfo.name}
+        bank={receiverInfo.bankName}
+        logo={receiverInfo.logo}
+        invoiceAcc={type === "received" ? (invoice.to_acc) : (invoice.from_acc)}
         amount={invoice.amount}
         date={invoice.post_date}
         timeLeft={dynamicTimeLeft}
@@ -65,18 +88,22 @@ interface InvoiceItemProps {
       />
       {isOpen && type === "received" && (
         <TableRow className="w-full">
-          <TableCell colSpan={10}>
+          <TableCell colSpan={8}>
             <div className="w-full p-4 bg-gray-100 rounded-md">
               <AcceptInvoiceDetails
                 account={invoice.from_acc}
                 name={receiverInfo.name}
                 bank={receiverInfo.bankName}
                 invoiceAcc={invoice.to_acc}
+                txnNo={invoice.txn_no}
                 amount={invoice.amount}
                 date={invoice.post_date}
                 timeLeft={dynamicTimeLeft}
                 recieverAccount={invoice.to_acc}
                 status={renderStatus(invoice.status)}
+                desc={invoice.txn_desc}
+                currCode={invoice.currency}
+                availableBalance={myAccountData?.avail_balance}
                 mode="accept"
               />
             </div>
@@ -84,6 +111,6 @@ interface InvoiceItemProps {
         </TableRow>
       )}
     </React.Fragment>
- 
+
   );
 }

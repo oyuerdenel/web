@@ -60,4 +60,46 @@ export async function requestRTP(body: RTPRequestBody) {
     }
 }
 
+export const rtpApprove = async (
+    password: string,
+    txn_no: number,
+) => {
+    try {
+        const response = (await callApi(APIS.RTP_APPROVE, {
+            password,
+            txn_no
+        })) as ApiResponse<any>;
+        if (response.success) {
+            return dataResponse(response) as BogdResponse<any>;
+        } else {
+            return errorResponse(
+                new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+            );
+        }
+    } catch (e) {
+        return errorResponse(e);
+    }
+};
+
+export const rtpReject = async (
+    password: string,
+    txn_no: number,
+) => {
+    try {
+        const response = (await callApi(APIS.RTP_REJECT, {
+            password,
+            txn_no
+        })) as ApiResponse<any>;
+        if (response.success) {
+            return dataResponse(response) as BogdResponse<any>;
+        } else {
+            return errorResponse(
+                new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+            );
+        }
+    } catch (e) {
+        return errorResponse(e);
+    }
+};
+
 
