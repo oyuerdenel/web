@@ -9,7 +9,7 @@ import { processResponse } from "@/lib/utils/client";
 import { Invoices, InvoiceSentResponse } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
 import StatusChip from "../../molecules/invoice/status-chip";
-import TimeLeft from "../../molecules/invoice/time-left";
+import TimeLeft from "../../../lib/utils/time-left";
 
 export default function SentInvoice() {
     const t = useTranslations("paymentRequest");
@@ -17,6 +17,7 @@ export default function SentInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
+
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
@@ -52,7 +53,7 @@ export default function SentInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable type="sent">
+            <InvoiceTable type={true}>
                 <TableBody>
                     {sortedInvoices.map((invoice, index) => (
                         <InvoiceItem
@@ -66,7 +67,7 @@ export default function SentInvoice() {
                                     : "-"
                             }
                             renderStatus={(status) => <StatusChip status={status} />}
-                            type="sent"
+                           type={true}
                         />
                     ))}
                 </TableBody>

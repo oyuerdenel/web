@@ -6,11 +6,11 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 type Props = {
     name: string;
     amount: number;
-    accountName: string | undefined;
+    accountName?: string ;
     // purpose: string;
     date: string;
     timeLeft: React.ReactNode;
-    status: string | React.ReactNode;
+    status?: string | React.ReactNode;
     bank: string;
     logo?: string;
     account: string;
@@ -18,7 +18,7 @@ type Props = {
     desc: string;
     isOpen?: boolean;
     onClick?: () => void;
-    type?: 'received' | 'sent';
+    type: boolean;
 };
 
 export default function InvoiceRow({
@@ -36,7 +36,7 @@ export default function InvoiceRow({
     desc,
     isOpen,
     onClick,
-    type = 'received'
+    type
 }: Props) {
     return (
 
@@ -70,7 +70,7 @@ export default function InvoiceRow({
             <TableCell>{desc}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
             <TableCell className="text-right">
-                {type === "received" && (
+                {!type && (
                     isOpen ? (
                         <ChevronUp className="w-4 h-4" />
                     ) : (

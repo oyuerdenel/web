@@ -17,12 +17,11 @@ interface InvoiceItemProps {
   onClick: () => void;
   dynamicTimeLeft: React.ReactNode;
   renderStatus: (status: string) => React.ReactNode;
-  type?: 'received' | 'sent';
+  type: boolean
 }
 
 export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
   const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
     name: "Ачаалж байна...",
     bankName: "...",
@@ -31,7 +30,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
   const { accounts, load: loadAccounts } = useAccounts();
 
   const myAccountData = useMemo(() => {
-    const targetAcc = type === "received"
+    const targetAcc = !type
       ? invoice?.from_acc
       : invoice?.to_acc;
 
@@ -45,7 +44,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     loadAccounts();
   }, [loadAccounts]);
 
-  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
+  const acc = !type ? invoice.to_acc : invoice.from_acc;
   useEffect(() => {
     if (!confirmIban(acc)) return;
 
@@ -73,12 +72,12 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     <React.Fragment>
       <InvoiceRow
 
-        account={type === "received" ? (invoice.from_acc) : (invoice.to_acc)}
+        account={!type ? (invoice.from_acc) : (invoice.to_acc)}
         accountName={myAccountData?.account_name}
         name={receiverInfo.name}
         bank={receiverInfo.bankName}
         logo={receiverInfo.logo}
-        invoiceAcc={type === "received" ? (invoice.to_acc) : (invoice.from_acc)}
+        invoiceAcc={!type ? (invoice.to_acc) : (invoice.from_acc)}
         amount={invoice.amount}
         date={invoice.post_date}
         timeLeft={dynamicTimeLeft}
@@ -88,7 +87,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
         type={type}
         desc={invoice.txn_desc}
       />
-      {isOpen && type === "received" && (
+      {isOpen && !type  && (
         <TableRow className="w-full">
           <TableCell colSpan={8}>
             <div className="w-full p-4 bg-gray-100 rounded-md">
@@ -106,7 +105,6 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
                 desc={invoice.txn_desc}
                 currCode={invoice.currency}
                 availableBalance={myAccountData?.avail_balance}
-                mode="accept"
               />
             </div>
           </TableCell>

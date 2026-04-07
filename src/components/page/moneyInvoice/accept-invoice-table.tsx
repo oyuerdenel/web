@@ -3,13 +3,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { TableBody } from "@/components/ui/table";
 import { useTranslations } from "next-intl";
 import InvoiceTable from "../../organism/invoice/invoice-table";
-import { Chip } from "@heroui/react";
 import { fetchInvoiceReceived } from "@/actions/transfer/invoice";
 import { InvoiceReceivedResponse, Invoices } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
 import StatusChip from "../../molecules/invoice/status-chip";
-import TimeLeft from "../../molecules/invoice/time-left";
+import TimeLeft from "../../../lib/utils/time-left";
 
 export default function AcceptInvoice() {
     const t = useTranslations("paymentRequest");
@@ -51,7 +50,7 @@ export default function AcceptInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable type="received">
+            <InvoiceTable type={false}>
                 <TableBody>
                     {sortedInvoices.map((invoice, index) => (
                         <InvoiceItem
@@ -65,7 +64,7 @@ export default function AcceptInvoice() {
                                     : "-"
                             }
                             renderStatus={(status) => <StatusChip status={status} />}
-                            type="received"
+                            type={false}
 
                         />
                     ))}

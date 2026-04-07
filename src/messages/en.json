@@ -286,6 +286,9 @@
     "transaction-note-required": "Transaction note is required!",
     "purpose-required": "General purpose is required!",
     "purpose-sub-required": "Sub purpose is required!",
+    "approve": "Approve",
+    "reject": "Татгалзах",
+    
     "next": "Next",
     "back-step": "Back",
     "iban-search": "Search for IBAN",

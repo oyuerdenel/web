@@ -160,7 +160,7 @@ export default function InvoiceConfirmOtpIModal({
             startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
             className="flex-1"
           >
-            Буцах
+            {t("back-step")}
           </Button>
           <SubmitButton
             isDisabled={loading || sending || (!password && !otp)}

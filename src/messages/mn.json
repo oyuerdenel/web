@@ -289,6 +289,8 @@
     "transaction-note-required": "Шилжүүлгийн утга оруулна уу!",
     "purpose-required": "Ерөнхий зориулалт сонгоно уу!",
     "purpose-sub-required": "Дэд зориулалт сонгоно уу!",
+    "approve": "Зөвшөөрөх",
+    "reject": "Татгалзах",    
     "next": "Дараах",
     "errors": {
       "transfer-type": "1 (Банк дотроо) эсвэл 2 (банк хооронд) гэсэн утгууд хангана уу",
@@ -581,7 +583,7 @@
     "requester-account": "Хүсэлт гаргагчийн данс",
     "amount": "Дүн",
     "currency": "Валют",
-    "description": "Утга",
+    "description": "Гүйлгээний утга",
     "status": "Төлөв",
     "actions": "Үйлдлүүд",
     "pending": "Хүлээгдэж буй",

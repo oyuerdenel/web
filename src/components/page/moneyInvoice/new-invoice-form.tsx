@@ -205,10 +205,10 @@ export default function NewInvoice({
 
   const validateAmount = (value: number | ""): string | undefined => {
   if (value === "" || value <= 0) {
-    return t("greater-than-0-amount"); // "Дүн 0-ээс их байх ёстой"
+    return t("greater-than-0-amount"); 
   }
   if (selectedAcct && value > selectedAcct.avail_balance) {
-    return t("insufficient-balance"); // "Үлдэгдэл хүрэлцэхгүй байна"
+    return t("insufficient-balance"); 
   }
   return undefined;
 };
@@ -401,7 +401,7 @@ export default function NewInvoice({
 
       <div className="flex flex-row gap-4 mt-6">
         <Button color="default" className="" onPress={() => router.push('/moneyInvoice')}>
-          Буцах
+          {t("back-step")}
         </Button>
 
         <SubmitButton

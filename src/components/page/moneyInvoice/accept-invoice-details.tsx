@@ -34,7 +34,6 @@ type Props = {
     currCode: string;
     availableBalance: number | undefined;
     onClick?: () => void;
-    mode?: "accept" | "sent";
 };
 export default function AcceptInvoiceDetails({
     name,
@@ -51,7 +50,6 @@ export default function AcceptInvoiceDetails({
     desc,
     currCode,
     availableBalance,
-    mode = "accept",
     onClick
 }: Props
 ) {
@@ -132,7 +130,7 @@ export default function AcceptInvoiceDetails({
         setIsOpenResultModal(false);
         if (success) {
             setIsModalOpen(false);
-            window.location.reload();
+            router.refresh();
 
         }
     };
@@ -163,7 +161,7 @@ export default function AcceptInvoiceDetails({
                         color="primary"
                         onPress={handleAccept}
                     >
-                        Зөвшөөрөх
+                        {t("approve")}
                     </Button>
                     <Button
                         color="secondary"
@@ -171,7 +169,7 @@ export default function AcceptInvoiceDetails({
                         className="font-bold px-8"
                         onPress={onOpen}
                     >
-                        Татгалзах
+                        {t("reject")}
                     </Button>
                 </div>
             </div>
