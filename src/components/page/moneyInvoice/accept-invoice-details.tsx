@@ -9,11 +9,12 @@ import InvoiceConfirmContent from "./invoice-confirm-content";
 import { requestRTP, rtpApprove, rtpReject, RTPResponse } from "@/actions/transfer/invoice";
 import { BogdResponse } from "@/types";
 import { ApiResponse } from "@/lib/data/types";
-import { BogdError, ErrorCode, processResponse } from "@/lib/utils";
+import { BogdError, ErrorCode, formatIban, processResponse } from "@/lib/utils";
 import { toast } from "sonner";
 import { ZodError } from "zod";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
+import MoneySpan from "@/components/atom/money-span";
 
 
 type Props = {
@@ -61,19 +62,10 @@ export default function AcceptInvoiceDetails({
     const [successResponse, setSuccessResponse] = useState("");
     const [success, setSuccess] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
-    const [errorFormResponse, setErrorFormResponse] = useState("");
     const [error, setError] = useState(undefined as string | undefined);
 
     const handleAccept = () => {
         setIsModalOpen(true);
-    };
-
-    const handleCancel = () => {
-
-    };
-    const handleCancelInvoice = () => {
-
-
     };
 
     const handleConfirmModalClose = () => {
@@ -83,11 +75,6 @@ export default function AcceptInvoiceDetails({
     const handleSend = async (password: string, otp?: string) => {
         const currentBalance = Number(availableBalance);
         const invoiceAmount = Number(amount);
-
-        // if (availableBalance === undefined) {
-        //     toast.error("Дансны үлдэгдэл тодорхойгүй байна.");
-        //     return;
-        // }
 
         if (invoiceAmount > currentBalance) {
             toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${invoiceAmount})`);
@@ -101,12 +88,8 @@ export default function AcceptInvoiceDetails({
                     toast.error("Нууц үг эсвэл ОТП код оруулна уу");
                     return;
                 }
-                console.log("utguud", authValue, txnNo)
                 const rsp = await rtpApprove(authValue, txnNo);
-                console.log("resp:::", rsp)
                 const response = processResponse(rsp) as ApiResponse<any>;
-                console.log("response", response)
-                console.log("response", response.message)
                 setSuccessResponse(String(response.message));
                 setSuccess(response.success);
                 setIsOpenResultModal(true);
@@ -132,10 +115,6 @@ export default function AcceptInvoiceDetails({
             console.log("utguud", authValue, txnNo)
             const rsp = await rtpReject(authValue, txnNo);
             const response = processResponse(rsp) as ApiResponse<any>;
-            console.log("rsp", rsp)
-            console.log("rsp", rsp.message)
-            console.log("response", response)
-            console.log("response", response.message)
 
             setSuccessResponse(String(response.message));
             setSuccess(response.success);
@@ -156,7 +135,7 @@ export default function AcceptInvoiceDetails({
         setIsOpenResultModal(false);
         if (success) {
             setIsModalOpen(false);
-            router.refresh();
+            window.location.reload();
 
         }
     };
@@ -164,16 +143,16 @@ export default function AcceptInvoiceDetails({
     return (
         <div className="">
             <div className="grid grid-cols-3 gap-md">
-                <SubtitledData reversed classNames={inputStyle} subtitle="Шилжүүлэх данс">{account}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle="Шилжүүлэх данс">{formatIban(account)}</SubtitledData>
                 <input type="hidden" name="Шилжүүлэх данс" value={account} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Дүн">{amount.toLocaleString()}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle="Дүн"><MoneySpan>{amount}</MoneySpan></SubtitledData>
                 <input type="hidden" name="Дүн" value={amount} />
                 <SubtitledData reversed classNames={inputStyle} subtitle="Хугацаа">{timeLeft}</SubtitledData>
                 <input type="hidden" name="Хугацаа" value={timeLeft} />
 
                 <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн банк">{bank}</SubtitledData>
                 <input type="hidden" name="Хүлээн авагчийн банк" value={bank} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн данс">{recieverAccount}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн данс">{formatIban(recieverAccount)}</SubtitledData>
                 <input type="hidden" name="Хүлээн авагчийн данс" value={recieverAccount} />
                 <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн нэр">{name}</SubtitledData>
                 <input type="hidden" name="Хүлээн авагчийн нэр" value={name} />

@@ -19,21 +19,35 @@ interface InvoiceItemProps {
   type?: 'received' | 'sent';
 }
 
- export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
+export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
   const { banks } = useBanks();
   const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string}>({
+  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
     name: "Ачаалж байна...",
-    bankName: "..."
+    bankName: "...",
+    logo: undefined
   });
   const { accounts, load: loadAccounts } = useAccounts();
-  console.log("accountsssss", accounts)
- const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
 
   const myAccountData = useMemo(() => {
-     return accounts?.find(a => a.account_no === invoice.from_acc);
-   }, [accounts, invoice.from_acc]);
+    const targetAcc = type === "received"
+      ? invoice?.from_acc
+      : invoice?.to_acc;
 
+    const found = accounts?.find(a => {
+      return a.account_no === targetAcc;
+    });
+
+    console.log("FOUND:", found);
+
+    return found;
+  }, [accounts, invoice.from_acc, invoice.to_acc, type]);
+
+  useEffect(() => {
+    loadAccounts();
+  }, [loadAccounts]);
+
+  const acc = type === "received" ? invoice.to_acc : invoice.from_acc;
   useEffect(() => {
     if (!confirmIban(acc)) return;
 
@@ -43,26 +57,31 @@ interface InvoiceItemProps {
         if (rsp) {
           const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
           console.log("bank:::", bank);
+
           setReceiverInfo({
             name: rsp.acnt_name,
-            bankName: bank?.bank_name || "Тодорхойгүй банк"
+            bankName: bank?.bank_name || "Тодорхойгүй банк",
+            logo: bank?.logo_url
           });
         } else {
-          setReceiverInfo({ name: "", bankName: ""});
+          setReceiverInfo({ name: "", bankName: "", logo: undefined });
         }
       }).catch(() => {
-        setReceiverInfo({ name: "", bankName: ""});
+        setReceiverInfo({ name: "", bankName: "", logo: undefined });
       });
     }
   }, [acc, banks]);
 
   return (
- 
-     <React.Fragment>
+
+    <React.Fragment>
       <InvoiceRow
+
         account={type === "received" ? (invoice.from_acc) : (invoice.to_acc)}
-        name={receiverInfo.name}           
-        bank={receiverInfo.bankName}       
+        accountName={myAccountData?.account_name}
+        name={receiverInfo.name}
+        bank={receiverInfo.bankName}
+        logo={receiverInfo.logo}
         invoiceAcc={type === "received" ? (invoice.to_acc) : (invoice.from_acc)}
         amount={invoice.amount}
         date={invoice.post_date}
@@ -75,7 +94,7 @@ interface InvoiceItemProps {
       />
       {isOpen && type === "received" && (
         <TableRow className="w-full">
-          <TableCell colSpan={10}>
+          <TableCell colSpan={7}>
             <div className="w-full p-4 bg-gray-100 rounded-md">
               <AcceptInvoiceDetails
                 account={invoice.from_acc}
@@ -98,6 +117,6 @@ interface InvoiceItemProps {
         </TableRow>
       )}
     </React.Fragment>
- 
+
   );
 }

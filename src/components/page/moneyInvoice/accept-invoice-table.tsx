@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import { TableBody} from "@/components/ui/table";
+import { TableBody } from "@/components/ui/table";
 import { useTranslations } from "next-intl";
 import InvoiceTable from "./invoice-table";
 import { Chip } from "@heroui/react";
@@ -63,7 +63,12 @@ export default function AcceptInvoice() {
         const mm = String(m).padStart(2, '0');
         const ss = String(s).padStart(2, '0');
 
-        return `${d}өдөр ${hh}:${mm}:${ss}`;
+        if (d > 0) {
+            return `${d} өдөр ${hh}:${mm}:${ss}`;
+        }
+
+        return `${hh}:${mm}:${ss}`;
+
     };
 
     const renderStatus = (status: string) => {

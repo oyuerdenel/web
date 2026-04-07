@@ -1,15 +1,19 @@
 import MoneySpan from "@/components/atom/money-span";
+import AccountData from "@/components/molecules/account-data";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { formatIban } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 type Props = {
     name: string;
     amount: number;
+    accountName: string | undefined;
     // purpose: string;
     date: string;
     timeLeft: string;
     status: string | React.ReactNode;
     bank: string;
+    logo?: string;
     account: string;
     invoiceAcc: string;
     desc: string;
@@ -21,11 +25,13 @@ type Props = {
 export default function InvoiceRow({
     name,
     amount,
+    accountName,
     // purpose,
     date,
     timeLeft,
     status,
     bank,
+    logo,
     account,
     invoiceAcc,
     desc,
@@ -39,10 +45,25 @@ export default function InvoiceRow({
             onClick={onClick}
             className="group cursor-pointer hover:bg-gray-50"
         >
-            <TableCell>{account}</TableCell>
-            <TableCell>{name}</TableCell>
-            <TableCell>{bank}</TableCell>
-            <TableCell>{invoiceAcc}</TableCell>
+             <TableCell>
+                <AccountData
+                    name={accountName}
+                    disableActions
+                >
+                    {account}
+                </AccountData>
+            </TableCell>
+
+            <TableCell>
+                <AccountData
+                    name={name}
+                    icon={logo}
+                    bank={bank}
+                    disableActions
+                >
+                    {invoiceAcc}
+                </AccountData>
+            </TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
             {/* <TableCell>{purpose}</TableCell> */}
             <TableCell>{date}</TableCell>

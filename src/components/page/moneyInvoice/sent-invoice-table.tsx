@@ -64,7 +64,11 @@ export default function SentInvoice() {
         const mm = String(m).padStart(2, '0');
         const ss = String(s).padStart(2, '0');
 
-        return `${d}өдөр ${hh}:${mm}:${ss}`;
+         if (d > 0) {
+            return `${d} өдөр ${hh}:${mm}:${ss}`;
+        }
+
+        return `${hh}:${mm}:${ss}`;
     };
 
     const renderStatus = (status: string) => {
