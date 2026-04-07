@@ -20,6 +20,7 @@ type Props = {
     name: string;
     amount: number;
     timeLeft: React.ReactNode;
+    status?: React.ReactNode;
     bank: string;
     txnNo: number;
     account: string;
