@@ -10,17 +10,17 @@ import AcceptInvoiceDetails from "./accept-invoice-details";
 import { TableRow } from "@/components/ui/table";
 import { useAccounts } from "@/components/context/account";
 import { processResponse } from "@/lib/utils/client";
+import StatusChip from "@/components/molecules/invoice/status-chip";
 
 interface InvoiceItemProps {
   invoice: Invoices;
   isOpen: boolean;
   onClick: () => void;
   dynamicTimeLeft: React.ReactNode;
-  renderStatus: (status: string) => React.ReactNode;
   type: boolean
 }
 
-export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, renderStatus, type }: InvoiceItemProps) {
+export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type }: InvoiceItemProps) {
   const { banks } = useBanks();
   const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
     name: "Ачаалж байна...",
@@ -81,7 +81,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
         amount={invoice.amount}
         date={invoice.post_date}
         timeLeft={dynamicTimeLeft}
-        status={renderStatus(invoice.status)}
+        status={<StatusChip status={invoice.status} />}
         onClick={onClick}
         isOpen={isOpen}
         type={type}
@@ -101,7 +101,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
                 date={invoice.post_date}
                 timeLeft={dynamicTimeLeft}
                 recieverAccount={invoice.to_acc}
-                status={renderStatus(invoice.status)}
+                status={<StatusChip status={invoice.status} />}
                 desc={invoice.txn_desc}
                 currCode={invoice.currency}
                 availableBalance={myAccountData?.avail_balance}

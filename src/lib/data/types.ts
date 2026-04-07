@@ -300,11 +300,19 @@ export type AccountTypeResponse = {
   color_code?: string; //hex code
 };
 
+
 export type Currency = "MNT" | "USD" | "RUB" | "CNY" | "JPY" | string;
 
 export type AccountType = "CA" | "BP";
 
 export type LocationType = "BR" | "ATM" | string;
+
+export const InvoiceStatus = {
+  PENDING: "PENDING",
+  ACCEPTED: "ACCEPTED",
+  REJECTED: "REJECTED",
+} as const;
+
 
 export const LocationTypes = {
   ATM: "ATM",

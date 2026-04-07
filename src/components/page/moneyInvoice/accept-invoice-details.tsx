@@ -2,16 +2,14 @@
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Button, useDisclosure } from "@heroui/react";
 import RejectModal from "../../modal/invoice-reject-modal";
-import { useState } from "react";
+import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
 
-import { requestRTP, rtpApprove, rtpReject, RTPResponse } from "@/actions/transfer/invoice";
-import { BogdResponse } from "@/types";
+import { rtpApprove, rtpReject, } from "@/actions/transfer/invoice";
 import { ApiResponse } from "@/lib/data/types";
-import { BogdError, ErrorCode, formatIban, processResponse } from "@/lib/utils";
+import { formatIban, processResponse } from "@/lib/utils";
 import { toast } from "sonner";
-import { ZodError } from "zod";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import MoneySpan from "@/components/atom/money-span";
@@ -24,7 +22,7 @@ type Props = {
     // purpose: string;
     date: string;
     timeLeft: React.ReactNode;
-    status: string | React.ReactNode;
+    status?: React.ReactNode;
     bank: string;
     txnNo: number;
     account: string;

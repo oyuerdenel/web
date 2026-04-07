@@ -19,7 +19,7 @@ export default function InvoiceTable({
         <TableHeader>
           <TableRow>
             <TableHead>{t("account-no")}</TableHead>
-            {type ? <TableHead>{t("vendor")}</TableHead> : <TableHead>{t("receiver")}</TableHead>}
+            {!type ? <TableHead>{t("vendor")}</TableHead> : <TableHead>{t("receiver")}</TableHead>}
             {/* <TableHead>{t("purpose")}</TableHead>  */}
 
             

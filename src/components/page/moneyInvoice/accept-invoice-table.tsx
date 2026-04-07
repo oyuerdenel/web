@@ -4,7 +4,7 @@ import { TableBody } from "@/components/ui/table";
 import { useTranslations } from "next-intl";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceReceived } from "@/actions/transfer/invoice";
-import { InvoiceReceivedResponse, Invoices } from "@/lib/data/types";
+import { InvoiceReceivedResponse, Invoices, InvoiceStatus } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
 import StatusChip from "../../molecules/invoice/status-chip";
@@ -59,11 +59,10 @@ export default function AcceptInvoice() {
                             isOpen={openRow === index}
                             onClick={() => handleToggle(index)}
                             dynamicTimeLeft={
-                                invoice.status === "PENDING"
+                                invoice.status === InvoiceStatus.PENDING
                                     ? <TimeLeft date={invoice.post_date} />
                                     : "-"
                             }
-                            renderStatus={(status) => <StatusChip status={status} />}
                             type={false}
 
                         />
