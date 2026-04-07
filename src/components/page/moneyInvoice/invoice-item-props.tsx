@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { confirmIban } from "@/lib/utils";
-import { Account, Bank, CamIbanResponse, Invoices } from "@/lib/data/types";
+import { CamIbanResponse, Invoices } from "@/lib/data/types";
 import InvoiceRow from "../../organism/invoice/invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
@@ -17,6 +17,7 @@ interface InvoiceItemProps {
   isOpen: boolean;
   onClick: () => void;
   dynamicTimeLeft: React.ReactNode;
+  renderStatus: (status: string) => React.ReactNode;
   type: boolean
 }
 

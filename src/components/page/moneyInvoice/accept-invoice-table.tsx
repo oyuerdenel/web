@@ -6,6 +6,7 @@ import { fetchInvoiceReceived } from "@/actions/transfer/invoice";
 import { InvoiceReceivedResponse, Invoices, InvoiceStatus } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
+import StatusChip from "../../molecules/invoice/status-chip";
 import TimeLeft from "../../../lib/utils/time-left";
 
 export default function ReceivedInvoice() {
@@ -56,6 +57,7 @@ export default function ReceivedInvoice() {
                                     : "-"
                             }
                             type={received_type}
+                            renderStatus={(status) => <StatusChip status={status} />}
                         />
                     ))}
                 </TableBody>

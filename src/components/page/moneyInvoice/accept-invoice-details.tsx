@@ -24,7 +24,10 @@ type Props = {
     txnNo: number;
     account: string;
     recieverAccount: string;
+    desc: string;
+    currCode: string;
     availableBalance?: number;
+    onClick?: () => void;
 };
 export default function AcceptInvoiceDetails({
     name,
@@ -35,6 +38,7 @@ export default function AcceptInvoiceDetails({
     account,
     recieverAccount,
     availableBalance,
+    onClick
 }: Props
 ) {
     const router = useRouter();

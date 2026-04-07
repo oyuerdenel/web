@@ -1,5 +1,8 @@
 "use client";
+<<<<<<< HEAD
 import { useTranslations } from "next-intl";
+=======
+>>>>>>> cbd69915 (fix: translate and type)
 import { useEffect, useState } from "react";
 
 type Props = {

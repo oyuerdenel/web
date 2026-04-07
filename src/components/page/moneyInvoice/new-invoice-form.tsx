@@ -190,6 +190,15 @@ export default function NewInvoice({
   const handleBack = useCallback(() => {
     router.push("/moneyInvoice");
   }, []);
+  const validateAmount = (value: number | ""): string | undefined => {
+  if (value === "" || value <= 0) {
+    return t("greater-than-0-amount"); 
+  }
+  if (selectedAcct && value > selectedAcct.avail_balance) {
+    return t("insufficient-balance"); 
+  }
+  return undefined;
+};
 
   const handlePress = useCallback(() => {
     const parse = InvoiceSchema.safeParse({
