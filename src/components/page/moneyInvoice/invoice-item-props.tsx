@@ -4,7 +4,7 @@ import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { confirmIban } from "@/lib/utils";
 import { Account, Bank, Invoices } from "@/lib/data/types";
-import InvoiceRow from "./invoice-row";
+import InvoiceRow from "../../organism/invoice/invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
 import { TableRow } from "@/components/ui/table";
@@ -14,7 +14,7 @@ interface InvoiceItemProps {
   invoice: Invoices;
   isOpen: boolean;
   onClick: () => void;
-  dynamicTimeLeft: string;
+  dynamicTimeLeft: React.ReactNode;
   renderStatus: (status: string) => React.ReactNode;
   type?: 'received' | 'sent';
 }
@@ -37,9 +37,6 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     const found = accounts?.find(a => {
       return a.account_no === targetAcc;
     });
-
-    console.log("FOUND:", found);
-
     return found;
   }, [accounts, invoice.from_acc, invoice.to_acc, type]);
 
@@ -53,11 +50,8 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
 
     if (confirmIban(acc)) {
       camIban(acc).then((rsp) => {
-        console.log("rsp:::", rsp);
         if (rsp) {
           const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
-          console.log("bank:::", bank);
-
           setReceiverInfo({
             name: rsp.acnt_name,
             bankName: bank?.bank_name || "Тодорхойгүй банк",
@@ -94,7 +88,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
       />
       {isOpen && type === "received" && (
         <TableRow className="w-full">
-          <TableCell colSpan={7}>
+          <TableCell colSpan={8}>
             <div className="w-full p-4 bg-gray-100 rounded-md">
               <AcceptInvoiceDetails
                 account={invoice.from_acc}

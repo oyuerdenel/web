@@ -2,12 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { Bank } from "@/lib/data/types";
-import Section from "../transfer-section";
-import SectionHeader from "../transfer/transfer-section-header";
+
+
 import Panel from "@/components/atom/panel";
 import Subtitle from "@/components/atom/subtitle";
 import Title from "@/components/atom/title";
 import Separator from "@/components/atom/separator";
+import Section from "@/components/page/transfer-section";
+import SectionHeader from "@/components/page/transfer/transfer-section-header";
 
 interface InvoiceConfirmContentProps {
   fromAccount: string;
@@ -16,7 +18,7 @@ interface InvoiceConfirmContentProps {
   accountName: string;
   amount: number | string;
   purpose?: string;
-  timeLimit?: string;
+  timeLimit?: React.ReactNode;
 }
 
 export default function InvoiceConfirmContent({

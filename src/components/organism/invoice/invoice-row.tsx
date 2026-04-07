@@ -1,7 +1,6 @@
 import MoneySpan from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { formatIban } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
 type Props = {
@@ -10,7 +9,7 @@ type Props = {
     accountName: string | undefined;
     // purpose: string;
     date: string;
-    timeLeft: string;
+    timeLeft: React.ReactNode;
     status: string | React.ReactNode;
     bank: string;
     logo?: string;

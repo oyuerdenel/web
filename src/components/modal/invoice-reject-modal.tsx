@@ -11,14 +11,9 @@ import {
 } from "@heroui/react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { HiOutlineXMark } from "react-icons/hi2";
-import Section from "../transfer-section";
-import SectionHeader from "../transfer/transfer-section-header";
+import Section from "../page/transfer-section";
 import { Input } from "@/components/atom";
 import { useCookies } from "react-cookie";
-import { requestOtp } from "@/actions/security";
-import { processResponse } from "@/lib/utils";
-import { toast } from "sonner";
 
 type RejectModalProps = {
     isOpen: boolean;

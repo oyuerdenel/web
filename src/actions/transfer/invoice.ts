@@ -69,14 +69,9 @@ export const rtpApprove = async (
             password,
             txn_no
         })) as ApiResponse<any>;
-        console.log("response::::::::::", response)
         if (response.success) {
-            console.log("successs::::::::", response)
-            // const dataRes = dataResponse(response.data) as BogdResponse<any>;
-            // return { ...dataRes, message: response.message, resp_success: response.success }
             return dataResponse(response) as BogdResponse<any>;
         } else {
-             console.log("error::::::::")
             return errorResponse(
                 new BogdError(ErrorCode.ApiSpecificError, null, response.message)
             );
@@ -95,14 +90,9 @@ export const rtpReject = async (
             password,
             txn_no
         })) as ApiResponse<any>;
-        console.log("responseReject::::::::::", response)
         if (response.success) {
-            console.log("successs::::::::", response)
-            // const dataRes = dataResponse(response.data) as BogdResponse<any>;
-            // return { ...dataRes, message: response.message, resp_success: response.success }
             return dataResponse(response) as BogdResponse<any>;
         } else {
-             console.log("error::::::::")
             return errorResponse(
                 new BogdError(ErrorCode.ApiSpecificError, null, response.message)
             );

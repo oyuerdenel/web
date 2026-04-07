@@ -3,12 +3,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { TableBody } from "@/components/ui/table";
 
 import { useTranslations } from "next-intl";
-import InvoiceTable from "./invoice-table";
-import { Chip } from "@heroui/react";
+import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceSent } from "@/actions/transfer/invoice";
 import { processResponse } from "@/lib/utils/client";
 import { Invoices, InvoiceSentResponse } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
+import StatusChip from "../../molecules/invoice/status-chip";
+import TimeLeft from "../../molecules/invoice/time-left";
 
 export default function SentInvoice() {
     const t = useTranslations("paymentRequest");
@@ -47,52 +48,6 @@ export default function SentInvoice() {
         );
     }, [invoices]);
 
-    const getTimeLeftDisplay = (dateStr: string) => {
-        const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
-        const expiry = new Date(dateStr).getTime() + TOTAL_MS;
-        const diff = expiry - currentTime.getTime();
-
-        if (diff <= 0) return "Дууссан";
-
-        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const m = Math.floor((diff / 1000 / 60) % 60);
-        const s = Math.floor((diff / 1000) % 60);
-
-
-        const hh = String(h).padStart(2, '0');
-        const mm = String(m).padStart(2, '0');
-        const ss = String(s).padStart(2, '0');
-
-         if (d > 0) {
-            return `${d} өдөр ${hh}:${mm}:${ss}`;
-        }
-
-        return `${hh}:${mm}:${ss}`;
-    };
-
-    const renderStatus = (status: string) => {
-        if (status === "PENDING") {
-            return (
-                <Chip
-                    variant="flat"
-                    color="warning"
-                    className="font-bold border-1 border-warning-200 text-[10px]"
-                >
-                    {t("pending")}
-                </Chip>
-            );
-        }
-        return (
-            <Chip
-                variant="flat"
-                color="success"
-                className="font-bold border-1 border-success-200 text-[10px]"
-            >
-                {t("accepted")}
-            </Chip>
-        );
-    };
 
     if (!isMounted) return null;
     return (
@@ -107,10 +62,10 @@ export default function SentInvoice() {
                             onClick={() => handleToggle(index)}
                             dynamicTimeLeft={
                                 invoice.status === "PENDING"
-                                    ? getTimeLeftDisplay(invoice.post_date)
+                                    ? <TimeLeft date={invoice.post_date} />
                                     : "-"
                             }
-                            renderStatus={renderStatus}
+                            renderStatus={(status) => <StatusChip status={status} />}
                             type="sent"
                         />
                     ))}

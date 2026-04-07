@@ -6,7 +6,7 @@ import TitleSection from "@/components/atom/title-section";
 import { AccountSelect } from "../transfer";
 import { LuChevronDown } from "react-icons/lu";
 import { Input, SubmitButton } from "@/components/atom";
-import ReceiverSection from "./reciever-component";
+import ReceiverSection from "../../organism/invoice/iban-account-component";
 import { BogdError, confirmIban, ErrorCode, formatNumber, processResponse } from "@/lib/utils";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
@@ -15,14 +15,14 @@ import { Account, ApiResponse, Bank, BankFee } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
 import { useRouter } from "next/navigation";
-import InvoiceConfirmOtpIModal from "./confirm-form";
-import InvoiceConfirmContent from "./invoice-confirm-content";
+import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
 import Separator from "@/components/atom/separator";
 import { InvoiceSchema } from "@/types/transfer";
 import { requestRTP, RTPResponse } from "@/actions/transfer/invoice";
 import { BogdResponse } from "@/types";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
+import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 
 
 const blankFee: BankFee = {
@@ -181,7 +181,6 @@ export default function NewInvoice({
       purpose: "OTHR"
 
     };
-    console.log("body", body);
     (requestRTP(body) as Promise<BogdResponse<RTPResponse>>)
       .then((rsp) => {
         const data = processResponse(rsp) as ApiResponse<RTPResponse>

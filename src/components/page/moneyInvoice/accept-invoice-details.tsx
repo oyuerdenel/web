@@ -1,11 +1,11 @@
 "use client";
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Button, useDisclosure } from "@heroui/react";
-import RejectModal from "./rejectModal";
+import RejectModal from "../../modal/invoice-reject-modal";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import InvoiceConfirmOtpIModal from "./confirm-form";
-import InvoiceConfirmContent from "./invoice-confirm-content";
+import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
+
 import { requestRTP, rtpApprove, rtpReject, RTPResponse } from "@/actions/transfer/invoice";
 import { BogdResponse } from "@/types";
 import { ApiResponse } from "@/lib/data/types";
@@ -15,6 +15,7 @@ import { ZodError } from "zod";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import MoneySpan from "@/components/atom/money-span";
+import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
     amount: number;
     // purpose: string;
     date: string;
-    timeLeft: string;
+    timeLeft: React.ReactNode;
     status: string | React.ReactNode;
     bank: string;
     txnNo: number;
@@ -95,8 +96,6 @@ export default function AcceptInvoiceDetails({
                 setIsOpenResultModal(true);
 
             } catch (e) {
-
-                console.log("error uu")
                 setIsOpenResultModal(true);
                 setError(e instanceof Error ? e.message : String(e));
             }
@@ -112,7 +111,6 @@ export default function AcceptInvoiceDetails({
                 toast.error("Нууц үг эсвэл ОТП код оруулна уу");
                 return;
             }
-            console.log("utguud", authValue, txnNo)
             const rsp = await rtpReject(authValue, txnNo);
             const response = processResponse(rsp) as ApiResponse<any>;
 
@@ -123,7 +121,6 @@ export default function AcceptInvoiceDetails({
             onOpenChange();
             setIsOpenResultModal(true);
         } catch (e) {
-            console.log("error shuu")
             setSuccess(false);
             setError(e instanceof Error ? e.message : String(e));
             setIsOpenResultModal(true);
@@ -148,7 +145,7 @@ export default function AcceptInvoiceDetails({
                 <SubtitledData reversed classNames={inputStyle} subtitle="Дүн"><MoneySpan>{amount}</MoneySpan></SubtitledData>
                 <input type="hidden" name="Дүн" value={amount} />
                 <SubtitledData reversed classNames={inputStyle} subtitle="Хугацаа">{timeLeft}</SubtitledData>
-                <input type="hidden" name="Хугацаа" value={timeLeft} />
+                {/* <input type="hidden" name="Хугацаа" value={timeLeft} /> */}
 
                 <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн банк">{bank}</SubtitledData>
                 <input type="hidden" name="Хүлээн авагчийн банк" value={bank} />
