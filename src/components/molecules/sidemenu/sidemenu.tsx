@@ -8,7 +8,7 @@ import Company from "./company";
 import { useCookies } from "react-cookie";
 import { cn } from "@/lib/tailwindUtils";
 import { getComponentForName } from "@/components/svg";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Separator from "@/components/atom/separator";
 
 export default function SidebarMenu({
@@ -23,22 +23,24 @@ export default function SidebarMenu({
 
   const router = useRouter();
   const pathname = usePathname();
-  const [cookies] = useCookies(["isCorporate", "roles"]);
-  const [showCompany, setShowCompany] = useState(false);
+  const disabledKeys = useMemo(() => {
+    return items.map(section => section.filter(item => !item.link).map(item => item.name)).flat();
+  }, [items]);
 
-  useEffect(() => {
-    setShowCompany(!!cookies?.isCorporate);
-  }, [cookies]);
+  const selectedKeys = useMemo(() => {
+    const selected = items
+      .reduce((strings, section) => ([...strings, ...section.filter(item => !!item.link && pathname.indexOf(item.link) == 0)
+        .map(item => (item.name))]), [] as string[]);
+    return new Set(selected);
+  }, [items, pathname]);
 
   return (
     <div>
-      {showCompany && (
-        <div className="rounded border-b-1 bg-content3 border-primary mx-2 mt-2 items-center">
-          <Company isCollapsed={isCollapsed} name={companyName} />
-        </div>
-      )}
+      <Header companyName={companyName} isCollapsed={isCollapsed} />
       <div className="flex h-full">
         <Listbox
+          disabledKeys={disabledKeys}
+          selectedKeys={selectedKeys}
           aria-label="Side menu"
           selectionMode="single"
           hideSelectedIcon
@@ -83,10 +85,8 @@ export default function SidebarMenu({
                 return (
                   <ListboxItem
                     isReadOnly={!item.link}
-                    isDisabled={!item.link}
-                    isSelected={!!item.link && pathname.indexOf(item.link) == 0}
                     key={item.name}
-                    onClick={(e) => {
+                    onPress={(e) => {
                       if (!item.link) return;
                       if (e.ctrlKey || e.metaKey) {
                         window.open(item.link, '_blank');
@@ -120,4 +120,33 @@ export default function SidebarMenu({
       </div>
     </div>
   );
+}
+
+
+
+const Header = ({
+  companyName,
+  isCollapsed = false,
+}: {
+  companyName: string;
+  isCollapsed?: boolean;
+}) => {
+  const [mounted, setMounted] = useState(false);
+
+  const [cookies] = useCookies(["isCorporate", "roles"]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
+  return (
+    <div>
+      {!!cookies?.isCorporate && (
+        <div className="rounded border-b-1 bg-content3 border-primary mx-2 mt-2 items-center">
+          <Company isCollapsed={isCollapsed} name={companyName} />
+        </div>
+      )}
+    </div>);
 }
