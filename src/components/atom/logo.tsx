@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
-import LogoIcon from "./logo-icon";
 import { semanticColors } from "@heroui/theme";
 import { useTheme } from "next-themes";
+
+import LogoIcon from "./logo-icon";
 import BanknameEN from "./logo-bankname-en";
 import BanknameMN from "./logo-bankname-mn";
-import { useEffect, useState } from "react";
+
 const LOGO_IMAGE_DIMENSION = 35;
 const LOGO_NAME_WIDTH = 130;
 const LOGO_NAME_HEIGHT = 25;
+
 export default function Logo({
   imageDimension = LOGO_IMAGE_DIMENSION,
   logoNameWidth = LOGO_NAME_WIDTH * 1.2,
@@ -24,11 +26,8 @@ export default function Logo({
 }) {
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
-  const [semanticTheme, setSemanticTheme] = useState("light");
 
-  useEffect(() => {
-    setSemanticTheme(resolvedTheme?.includes("dark") ? "dark" : "light");
-  }, [resolvedTheme])
+  const semanticTheme = resolvedTheme?.includes("dark") ? "dark" : "light";
 
   const LogoComponent = locale == "mn" ? BanknameMN : BanknameEN;
 
