@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -6,6 +7,7 @@ type Props = {
 };
 
 export default function TimeLeft({ date }: Props) {
+  const t = useTranslations("paymentRequest");
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
@@ -13,16 +15,16 @@ export default function TimeLeft({ date }: Props) {
     return () => clearInterval(timer);
   }, []);
 
-  const TOTAL_MS = 5 * 24 * 60 * 60 * 1000;
-  const expiry = new Date(date).getTime() + TOTAL_MS;
-  const diff = expiry - currentTime.getTime();
+  const InvoiceTotalMS = 5 * 24 * 60 * 60 * 1000;
+  const InvoiceExpiry = new Date(date).getTime() + InvoiceTotalMS;
+  const InvoiceDiff = InvoiceExpiry - currentTime.getTime();
 
-  if (diff <= 0) return <>Дууссан</>;
+  if (InvoiceDiff <= 0) return <>{t("expired")}</>;
 
-  const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const m = Math.floor((diff / 1000 / 60) % 60);
-  const s = Math.floor((diff / 1000) % 60);
+  const d = Math.floor(InvoiceDiff / (1000 * 60 * 60 * 24));
+  const h = Math.floor((InvoiceDiff / (1000 * 60 * 60)) % 24);
+  const m = Math.floor((InvoiceDiff / 1000 / 60) % 60);
+  const s = Math.floor((InvoiceDiff / 1000) % 60);
 
   const hh = String(h).padStart(2, "0");
   const mm = String(m).padStart(2, "0");

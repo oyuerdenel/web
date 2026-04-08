@@ -9,7 +9,7 @@ import {
     Spinner,
     Alert
 } from "@heroui/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import Section from "../page/transfer-section";
 import { Input } from "@/components/atom";
@@ -33,11 +33,19 @@ export default function RejectModal({ isOpen, onOpenChange, onSubmit }: RejectMo
     const [otpMessage, setOtpMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
-     const clearInputs = () => {
+    const clearInputs = () => {
         setPassword("");
         setOtp("");
         setErrorMessage("");
     };
+
+    const handleBack = useCallback((onClose: () => void) => {
+        setPassword("");
+        setOtp("");
+        setErrorMessage("");
+        onClose();
+    }, []);
+
 
     const handleAction = async () => {
         setIsLoading(true);
@@ -47,6 +55,7 @@ export default function RejectModal({ isOpen, onOpenChange, onSubmit }: RejectMo
             setIsLoading(false);
         }
     };
+
 
     return (
         <Modal
@@ -63,7 +72,7 @@ export default function RejectModal({ isOpen, onOpenChange, onSubmit }: RejectMo
                         <ModalBody className="flex flex-col">
                             <div > Та энэ нэхэмжлэхээс татгалзахдаа итгэлтэй байна уу?</div>
                             <Section>
-                               
+
                                 {loading && <Spinner />}
                                 {!loading && !!otpMessage && (
                                     <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>
@@ -109,21 +118,17 @@ export default function RejectModal({ isOpen, onOpenChange, onSubmit }: RejectMo
                         <ModalFooter className="flex justify-center gap-2">
                             <Button
                                 variant="flat"
-                                onPress={() => {
-                                    clearInputs(); 
-                                    onClose();     
-                                }}
-                                
+                                onPress={() => handleBack(onClose)}
                                 isDisabled={isLoading}
                             >
-                                Болих
+                                {t("back-step")}
                             </Button>
                             <Button
                                 color="secondary"
                                 onPress={handleAction}
                                 isLoading={isLoading}
                             >
-                                Татгалзах
+                                {t("reject")}
                             </Button>
                         </ModalFooter>
                     </>

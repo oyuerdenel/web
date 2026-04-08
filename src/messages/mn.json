@@ -609,7 +609,8 @@
     "cancel-submit":"Болих",
     "sent-date":"Илгээсэн огноо",
     "time-remaining":"Хугацаа үлдсэн",
-    "time":"Хугацаа"
+    "time":"Хугацаа",
+    "expired":"Дууссан"
   },
   "settings": {
     "personal-information": "Хувийн мэдээлэл",

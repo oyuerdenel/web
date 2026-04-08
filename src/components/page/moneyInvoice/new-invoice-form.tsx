@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, use } from "react";
 import TitleSection from "@/components/atom/title-section";
 import { AccountSelect } from "../transfer";
 import { LuChevronDown } from "react-icons/lu";
@@ -204,14 +204,19 @@ export default function NewInvoice({
   }
 
   const validateAmount = (value: number | ""): string | undefined => {
-  if (value === "" || value <= 0) {
-    return t("greater-than-0-amount"); 
-  }
-  if (selectedAcct && value > selectedAcct.avail_balance) {
-    return t("insufficient-balance"); 
-  }
-  return undefined;
-};
+    if (value === "" || value <= 0) {
+      return t("greater-than-0-amount");
+    }
+    if (selectedAcct && value > selectedAcct.avail_balance) {
+      return t("insufficient-balance");
+    }
+    return undefined;
+  };
+
+  const handleBack = useCallback(() => {
+    router.push("/moneyInvoice");
+  }, []);
+
 
   const handlePress = useCallback(() => {
 
@@ -384,13 +389,13 @@ export default function NewInvoice({
         /> */}
 
         <Input
-              name="description"
-              label={t("transaction-description")}
-              placeholder=""
-              onValueChange={setTextValue}
-              value={textValue ?? ""}
-              autoComplete="off"
-            />
+          name="description"
+          label={t("transaction-description")}
+          placeholder=""
+          onValueChange={setTextValue}
+          value={textValue ?? ""}
+          autoComplete="off"
+        />
 
         <Alert
           color="danger"
@@ -400,7 +405,7 @@ export default function NewInvoice({
       </div>
 
       <div className="flex flex-row gap-4 mt-6">
-        <Button color="default" className="" onPress={() => router.push('/moneyInvoice')}>
+        <Button color="default" className="" onPress={handleBack}>
           {t("back-step")}
         </Button>
 
