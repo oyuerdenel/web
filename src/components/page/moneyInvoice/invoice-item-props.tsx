@@ -93,9 +93,6 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
                 amount={invoice.amount}
                 timeLeft={dynamicTimeLeft}
                 recieverAccount={invoice.to_acc}
-                status={<StatusChip status={invoice.status} />}
-                desc={invoice.txn_desc}
-                currCode={invoice.currency}
                 availableBalance={myAccountData?.avail_balance}
               />
             </div>

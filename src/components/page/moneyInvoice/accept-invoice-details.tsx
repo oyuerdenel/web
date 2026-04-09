@@ -20,7 +20,6 @@ type Props = {
     name: string;
     amount: number;
     timeLeft: React.ReactNode;
-    status?: React.ReactNode;
     bank: string;
     txnNo: number;
     account: string;
@@ -39,7 +38,6 @@ export default function AcceptInvoiceDetails({
     account,
     recieverAccount,
     availableBalance,
-    onClick
 }: Props
 ) {
     const router = useRouter();

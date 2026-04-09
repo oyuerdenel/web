@@ -88,7 +88,6 @@ export default function NewInvoice({
             if (resp) {
               setIban(resp.iban_code);
               setAccountNo(resp.acnt_code);
-
               setAccountName({ unmasked: resp.acnt_name, masked: resp.masked_name });
               setSelectedBank(
                 banks?.find((bank) => bank.bic_code === resp.bic_code) || undefined
@@ -190,15 +189,6 @@ export default function NewInvoice({
   const handleBack = useCallback(() => {
     router.push("/moneyInvoice");
   }, []);
-  const validateAmount = (value: number | ""): string | undefined => {
-  if (value === "" || value <= 0) {
-    return t("greater-than-0-amount"); 
-  }
-  if (selectedAcct && value > selectedAcct.avail_balance) {
-    return t("insufficient-balance"); 
-  }
-  return undefined;
-};
 
   const handlePress = useCallback(() => {
     const parse = InvoiceSchema.safeParse({
