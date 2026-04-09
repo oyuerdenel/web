@@ -35,12 +35,7 @@ import FlipLoginCard from "./flip-login-card";
 export default function LoginPage({ searchParams }: { searchParams: object }) {
   const t_global = useTranslations("global");
   const { theme } = useTheme();
-  const [themeColor, setThemeColor] = useState("light");
-
-  useEffect(() => {
-    setThemeColor((theme?.includes("-") && theme?.split("-")[1]) || theme || "light");
-  }, [theme]);
-
+  const themeColor = theme?.includes("-") ? theme.split("-")[1] : theme || "light";
 
   return (
     <div className="flex flex-col justify-center items-center gap-5 mt-10 min-w-min">
