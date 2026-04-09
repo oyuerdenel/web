@@ -1,6 +1,4 @@
-
 "use client";
-
 import { LuArrowUp } from "react-icons/lu";
 import { BsSearch } from "react-icons/bs";
 import { Spinner, Image } from "@heroui/react";
@@ -43,11 +41,9 @@ export default function ReceiverSection({
   getError,
 }: ReceiverSectionProps) {
   const t = useTranslations("transfer");
-
   return (
     <div className="flex flex-col gap-sm">
       <TitleSection>{t("receiver-information")}</TitleSection>
-      
       <div className="flex flex-row gap-2">
         <div className="w-full">
           <Button onClick={() => setIbanInfoOpen(!ibanInfoOpen)}>
@@ -55,15 +51,13 @@ export default function ReceiverSection({
           </Button>
         </div>
       </div>
-
       {ibanInfoOpen && (
-        <IbanCalculator 
+        <IbanCalculator
           onUse={(calculatedIban) => {
             handleIbanChange(calculatedIban);
-          }} 
+          }}
         />
       )}
-
       <div className="flex flex-col gap-sm">
         <IbanInput
           name="uxIban"
@@ -78,9 +72,8 @@ export default function ReceiverSection({
           }
         />
         <input name="iban" type="hidden" value={iban ?? ""} />
-
         <Input
-        readOnly
+          isReadOnly
           classNames={{
             input: "hidden",
             inputWrapper: "flex items-center",
@@ -106,21 +99,19 @@ export default function ReceiverSection({
             </div>
           }
         />
-
         <input type="hidden" name="bank" value={selectedBank?.bic_code ?? ""} />
         <input type="hidden" name="bankId" value={selectedBank?.bank_code ?? ""} />
         <input type="hidden" name="bankLogoUrl" value={selectedBank?.logo_url ?? ""} />
         <input type="hidden" name="bankName" value={selectedBank?.bank_name ?? ""} />
         <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
-
         <div className="flex flex-col sm:flex-row items-start gap-sm">
           <Input
-          readOnly 
-            value={accountNo} 
-            label={t("receivers-account")} 
+            isReadOnly
+            value={accountNo}
+            label={t("receivers-account")}
           />
           <Input
-          readOnly
+            isReadOnly
             classNames={{
               inputWrapper: "text-content6",
               base: "flex-none w-40",
@@ -134,8 +125,8 @@ export default function ReceiverSection({
           <input type="hidden" name="currency" value={currency ?? ""} />
         </div>
 
-        <Input 
-        readOnly
+        <Input
+          isReadOnly
           name="accountName"
           value={accountName.masked ?? ""}
           label={t("receivers-account-name")}

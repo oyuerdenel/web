@@ -6,33 +6,43 @@ type Props = {
   date: string;
 };
 
+const ONE_SECOND_MS = 1000;
+const ONE_MINUTE_MS = 60 * ONE_SECOND_MS;
+const ONE_HOUR_MS = 60 * ONE_MINUTE_MS;
+const ONE_DAY_MS = 24 * ONE_HOUR_MS;
+
+const INVOICE_EXPIRY_DURATION_MS = 5 * ONE_DAY_MS;
+
 export default function TimeLeft({ date }: Props) {
   const t = useTranslations("paymentRequest");
   const [currentTime, setCurrentTime] = useState(new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
+    const timer = setInterval(
+      () => setCurrentTime(new Date()),
+      ONE_SECOND_MS
+    );
     return () => clearInterval(timer);
   }, []);
 
-  const InvoiceTotalMS = 5 * 24 * 60 * 60 * 1000;
-  const InvoiceExpiry = new Date(date).getTime() + InvoiceTotalMS;
-  const InvoiceDiff = InvoiceExpiry - currentTime.getTime();
+  const invoiceCreatedTime = new Date(date).getTime();
+  const invoiceExpiryTime = invoiceCreatedTime + INVOICE_EXPIRY_DURATION_MS;
+  const timeLeftMs = invoiceExpiryTime - currentTime.getTime();
 
-  if (InvoiceDiff <= 0) return <>{t("expired")}</>;
+  if (timeLeftMs <= 0) return <>{t("expired")}</>;
 
-  const d = Math.floor(InvoiceDiff / (1000 * 60 * 60 * 24));
-  const h = Math.floor((InvoiceDiff / (1000 * 60 * 60)) % 24);
-  const m = Math.floor((InvoiceDiff / 1000 / 60) % 60);
-  const s = Math.floor((InvoiceDiff / 1000) % 60);
+  const days = Math.floor(timeLeftMs / ONE_DAY_MS);
+  const hours = Math.floor((timeLeftMs / ONE_HOUR_MS) % 24);
+  const minutes = Math.floor((timeLeftMs / ONE_MINUTE_MS) % 60);
+  const seconds = Math.floor((timeLeftMs / ONE_SECOND_MS) % 60);
 
-  const hh = String(h).padStart(2, "0");
-  const mm = String(m).padStart(2, "0");
-  const ss = String(s).padStart(2, "0");
+  const formattedHours = String(hours).padStart(2, "0");
+  const formattedMinutes = String(minutes).padStart(2, "0");
+  const formattedSeconds = String(seconds).padStart(2, "0");
 
-  if (d > 0) {
-    return <>{`${d} өдөр ${hh}:${mm}:${ss}`}</>;
+  if (days > 0) {
+    return <>{`${days} ${t("day")} ${formattedHours}:${formattedMinutes}:${formattedSeconds}`}</>;
   }
 
-  return <>{`${hh}:${mm}:${ss}`}</>;
+  return <>{`${formattedHours}:${formattedMinutes}:${formattedSeconds}`}</>;
 }

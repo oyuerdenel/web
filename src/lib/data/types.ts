@@ -751,7 +751,8 @@ export type Invoices = {
   to_acc: string;
   post_date: string;
   from_acc:string;
-  currency:string
+  currency:string;
+  type:string;
   status :string;
 };
 

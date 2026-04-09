@@ -20,17 +20,12 @@ export default function InvoiceTable({
           <TableRow>
             <TableHead>{t("account-no")}</TableHead>
             {!type ? <TableHead>{t("vendor")}</TableHead> : <TableHead>{t("receiver")}</TableHead>}
-            {/* <TableHead>{t("purpose")}</TableHead>  */}
-
-            
             <TableHead>{t_invoice("amount")}</TableHead>
             <TableHead>{t_invoice("sent-date")}</TableHead>
             <TableHead>{t_invoice("time-remaining")}</TableHead>
             <TableHead>{t_invoice("description")}</TableHead>
             <TableHead>{t_invoice("status")}</TableHead>
-            
             <TableHead></TableHead>
-
           </TableRow>
         </TableHeader>
         {children}

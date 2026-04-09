@@ -1,5 +1,4 @@
 "use client";
-
 import { Chip } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { InvoiceStatus } from "@/lib/data/types";

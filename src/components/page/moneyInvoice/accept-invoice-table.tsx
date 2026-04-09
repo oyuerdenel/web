@@ -1,29 +1,21 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { TableBody } from "@/components/ui/table";
-import { useTranslations } from "next-intl";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceReceived } from "@/actions/transfer/invoice";
 import { InvoiceReceivedResponse, Invoices, InvoiceStatus } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
-import StatusChip from "../../molecules/invoice/status-chip";
 import TimeLeft from "../../../lib/utils/time-left";
 
-export default function AcceptInvoice() {
-    const t = useTranslations("paymentRequest");
+export default function ReceivedInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
-    const [currentTime, setCurrentTime] = React.useState(new Date());
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
+    const received_type = false;
 
     useEffect(() => {
         setIsMounted(true);
-        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-        return () => clearInterval(timer);
-    }, []);
-
-    useEffect(() => {
         fetchInvoiceReceived().then((resp) => {
             try {
                 var received = processResponse(resp) as InvoiceReceivedResponse;
@@ -50,7 +42,7 @@ export default function AcceptInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable type={false}>
+            <InvoiceTable type={received_type}>
                 <TableBody>
                     {sortedInvoices.map((invoice, index) => (
                         <InvoiceItem
@@ -63,8 +55,7 @@ export default function AcceptInvoice() {
                                     ? <TimeLeft date={invoice.post_date} />
                                     : "-"
                             }
-                            type={false}
-
+                            type={received_type}
                         />
                     ))}
                 </TableBody>

@@ -6,8 +6,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 type Props = {
     name: string;
     amount: number;
-    accountName?: string ;
-    // purpose: string;
+    accountName?: string;
     date: string;
     timeLeft: React.ReactNode;
     status?: string | React.ReactNode;
@@ -25,7 +24,6 @@ export default function InvoiceRow({
     name,
     amount,
     accountName,
-    // purpose,
     date,
     timeLeft,
     status,
@@ -39,12 +37,9 @@ export default function InvoiceRow({
     type
 }: Props) {
     return (
-
         <TableRow
-            onClick={onClick}
-            className="group cursor-pointer hover:bg-gray-50"
-        >
-             <TableCell>
+            onClick={onClick} className="group cursor-pointer hover:bg-gray-50">
+            <TableCell>
                 <AccountData
                     name={accountName}
                     disableActions
@@ -52,7 +47,6 @@ export default function InvoiceRow({
                     {account}
                 </AccountData>
             </TableCell>
-
             <TableCell>
                 <AccountData
                     name={name}
@@ -64,7 +58,6 @@ export default function InvoiceRow({
                 </AccountData>
             </TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
-            {/* <TableCell>{purpose}</TableCell> */}
             <TableCell>{date}</TableCell>
             <TableCell>{timeLeft}</TableCell>
             <TableCell>{desc}</TableCell>

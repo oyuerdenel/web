@@ -1,22 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Bank } from "@/lib/data/types";
-
-
 import Panel from "@/components/atom/panel";
 import Subtitle from "@/components/atom/subtitle";
 import Title from "@/components/atom/title";
 import Separator from "@/components/atom/separator";
 import Section from "@/components/page/transfer-section";
 import SectionHeader from "@/components/page/transfer/transfer-section-header";
+import MoneySpan from "@/components/atom/money-span";
 
 interface InvoiceConfirmContentProps {
   fromAccount: string;
-  selectedBank: string | undefined;
-  accountNo: string ;
+  selectedBank?: string;
+  accountNo: string;
   accountName: string;
-  amount: number | string;
+  amount?: number;
   purpose?: string;
   timeLimit?: React.ReactNode;
 }
@@ -62,16 +60,12 @@ timeLimit,
         <SectionHeader>{t_invoice("invoice-details")}</SectionHeader>
         <Panel>
           <Subtitle>{t_invoice("amount")}</Subtitle>
-          <Title>{amount}</Title>
+          <Title><MoneySpan>{amount}</MoneySpan></Title>
         </Panel>
         <Panel>
           <Subtitle>{t_invoice("time")}</Subtitle>
           <Title>{timeLimit}</Title>
         </Panel>
-        {/* <Panel>
-          <Subtitle>{t("purpose")}</Subtitle>
-          <Title>{purpose}</Title>
-        </Panel> */}
       </Section>
     </div>
   );
