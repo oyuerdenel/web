@@ -379,7 +379,6 @@ type ZodError = {
 
 function getError(name: string, errors: ZodError[] | undefined) {
   if (!errors) return undefined;
-  console.log("Searching for:", name, "in errors:", errors);
   return errors.find((error) => error.path.includes(name));
 }
 function removeError(name: string, prevErrors: ZodError[] | undefined, messageToRemove?: string) {
