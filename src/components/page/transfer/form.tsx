@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  LuArrowUp,
-  LuRefreshCcw,
-  LuSearch
-} from "react-icons/lu";
+import { LuRefreshCcw } from "react-icons/lu";
 
 import {
   Account,
@@ -12,6 +8,7 @@ import {
   AccountTypeResponse,
   Bank,
   BankFee,
+  IbanInfo,
   Payee,
   Template,
 } from "@/lib/data/types";
@@ -20,11 +17,10 @@ import { useFormState } from "react-dom";
 import {
   ApproveTransactionResponse,
   TransactionFormResponse,
-  camIban,
   startTransaction,
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Input, SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
@@ -33,14 +29,18 @@ import {
   Modal,
   ModalContent,
   ModalFooter,
-  Spinner,
-  Image,
 } from "@heroui/react";
 import { AccountSelect } from "@/components/page/transfer";
 import { processResponse } from "@/lib/utils/client";
 import { useRouter } from "next/navigation";
 import ConfirmForm from "./confirm-form";
-import { AuthError, bankCodeToIbanCode, BogdError, calculateIbanChecksum, confirmIban, ErrorCode, formatNumber, getBankLogo } from "@/lib/utils";
+import {
+  AuthError,
+  BogdError,
+  confirmIban,
+  ErrorCode,
+  formatNumber,
+} from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/components/context/auth";
 import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
@@ -53,16 +53,14 @@ import Details from "./details";
 import { useCookies } from "react-cookie";
 import { useSession } from "next-auth/react";
 import Separator from "@/components/atom/separator";
-import IbanInput from "@/components/molecules/iban-input";
 import { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
-import IbanCalculator from "@/components/organism/iban-calculator";
+import { generateIban } from "@/components/organism/iban-calculator";
 import { useBanks } from "@/components/context/banks";
 import TitleSection from "@/components/atom/title-section";
 import Button from "@/components/atom/tab-button";
 import { useAccounts } from "@/components/context/account";
-import { BsSearch } from "react-icons/bs";
-import AvailableBalance from "./available-balance";
 import NumberInput from "@/components/atom/number-input";
+import RecipientIbanInput from "@/components/molecules/recipient-input";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -77,12 +75,11 @@ const blankFee: BankFee = {
   min_amount: 0,
 };
 
-
 export default function TransactionForm({
   defaultAccount,
   defaultToAccountNo,
   defaultToBank,
-  onDataChange = (data: Transfer) => { },
+  onDataChange = (data: Transfer) => {},
 }: {
   defaultAccount?: string;
   defaultToAccountNo?: string;
@@ -93,65 +90,42 @@ export default function TransactionForm({
   const [cookies] = useCookies(["isCorporate", "roles"]);
   const { data: session } = useSession();
   const [response, formAction] = useFormState(startTransaction, initialState);
-  const [formResponse, setFormResponse] = useState(undefined as TransactionFormResponse | undefined);
-  const [selectedBank, setSelectedBank] = useState(undefined as Bank | undefined);
-  const [selectedAcct, setSelectedAcct] = useState(undefined as Account | undefined);
-  const [ownReceipentAccount, setOwnReceipentAccount] = useState(undefined as Account | undefined);
-  const [accountNo, setAccountNo] = useState(defaultToAccountNo || ("" as string));
+  const [formResponse, setFormResponse] = useState(
+    undefined as TransactionFormResponse | undefined,
+  );
+  const [selectedAcct, setSelectedAcct] = useState(
+    undefined as Account | undefined,
+  );
+  const [ownReceipentAccount, setOwnReceipentAccount] = useState(
+    undefined as Account | undefined,
+  );
+
+  const [iban, setIban] = useState("");
+  const [selectedBank, setSelectedBank] = useState(
+    undefined as Bank | undefined,
+  );
+  const [accountNo, setAccountNo] = useState("");
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [amount, setAmount] = useState<number | undefined>(undefined);
   const [description, setDescription] = useState("");
   const [currency, setCurrency] = useState(LOCAL_CURR);
   const [fee, setFee] = useState(blankFee);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isIbanLoading, setIsIbanLoading] = useState(false);
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
   const [approveVisible, setApproveVisible] = useState(false);
   const [finishedModalVisible, setFinishedModalVisible] = useState(false);
   const [finishSuccess, setFinishSuccess] = useState(false);
   const [finishMessage, setFinishMessage] = useState("");
   const { banks } = useBanks();
-  const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
-  const [sameAccount, setSameAccount] = useState(false);
 
   // өөрийн данс хооронд эсвэл энгийн гүйлгээ эсэх.
-  const [isOwnAccountTransactionForm, setIsOwnAccountTransactionForm] = useState(false);
+  const [isOwnAccountTransactionForm, setIsOwnAccountTransactionForm] =
+    useState(false);
   const [isIbanOwnAccount, setIsIbanOwnAccount] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
-  const [iban, setIban] = useState(defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ("" as string));
-  const { accounts, load: loadAccounts } = useAccounts();
+  const { load: loadAccounts, accounts } = useAccounts();
 
   var router = useRouter();
   var formErrors: ZodError[] = [];
-
-  const fetchIbanInfo = (_iban: string) => {
-    if (confirmIban(_iban)) {
-      setIsIbanLoading(true);
-      setIsLoading(true);
-      camIban(_iban)
-        .then(rsp => {
-          if (rsp) {
-            setAccountNo(rsp.acnt_code);
-            setIsIbanOwnAccount(!!accounts?.some(acct => acct.account_no === _iban));
-            setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
-            setSelectedBank(banks?.find((bank) => bank.bic_code == rsp.bic_code) || undefined);
-          } else {
-            setAccountNo("");
-            setAccountName({ unmasked: "", masked: "" });
-            setSelectedBank(undefined);
-          }
-        })
-        .catch(e => {
-          setAccountNo("");
-          setAccountName({ unmasked: "", masked: "" });
-          setSelectedBank(undefined);
-        })
-        .finally(() => {
-          setIsLoading(false);
-          setIsIbanLoading(false);
-        });
-    }
-  }
 
   useEffect(() => {
     if (defaultToAccountNo) {
@@ -159,21 +133,24 @@ export default function TransactionForm({
       if (confirmIban(defaultToAccountNo)) {
         _iban = defaultToAccountNo;
       } else if (defaultToBank) {
-        const bank = banks?.find((bank) => bank.bank_name.toUpperCase() === defaultToBank.toUpperCase());
-        _iban = `MN ${calculateIbanChecksum("MN", bankCodeToIbanCode(bank?.bic_code) + "" + defaultToAccountNo.padStart(12, '0'))} ${bankCodeToIbanCode(selectedBank?.bank_code)} ${accountNo.padStart(12, '0')}`
+        const bank = banks?.find(
+          (bank) =>
+            bank.bank_name.toUpperCase() === defaultToBank.toUpperCase(),
+        );
+        _iban = generateIban(bank?.bank_code || "", defaultToAccountNo);
       }
       if (_iban) {
         setIban(_iban);
       }
     }
     // @ts-ignore react-hooks/exhaustive-deps
-  }, [banks,defaultToAccountNo])
+  }, [banks, defaultToAccountNo]);
 
   useEffect(() => {
     onDataChange({
       recipientBank: selectedBank?.bank_name,
       recipientAccountNumber: accountNo,
-      recipientAccountName: accountName.masked,
+      recipientAccountName: accountName?.masked,
       senderBank: "Богд банк",
       senderAccountNumber: selectedAcct?.account_no,
       senderAccountName: selectedAcct?.account_name,
@@ -183,9 +160,9 @@ export default function TransactionForm({
     });
   }, [
     selectedBank,
-    selectedAcct,
     accountNo,
     accountName,
+    selectedAcct,
     amount,
     description,
     currency,
@@ -217,7 +194,7 @@ export default function TransactionForm({
       setFinishSuccess(true);
       setFinishMessage(message);
     },
-    []
+    [],
   );
 
   // calculate fees
@@ -231,7 +208,7 @@ export default function TransactionForm({
     var fee = (selectedAcct[key] as BankFee[]).find(
       (bankFee) =>
         bankFee.max_amount >= (amount || 0) &&
-        bankFee.min_amount <= (amount || 0)
+        bankFee.min_amount <= (amount || 0),
     );
     if (fee) setFee(fee);
     else {
@@ -243,150 +220,144 @@ export default function TransactionForm({
     (approveResponse: ApproveTransactionResponse) => {
       setApproveVisible(false);
     },
-    []
+    [],
   );
 
-  // useEffect(() => {
-  //   if (!isOwnAccountTransactionForm) {
-  //     setOwnReceipentAccount(undefined);
-  //     setAccountNo("");
-  //     setIban("");
-  //     setAccountName({ unmasked: "", masked: "" });
-  //     setSelectedBank(undefined);
-  //     setSameAccount(false)
-  //   }
+  useEffect(() => {
+    setErrors((prevErrors) => removeError("accountNo", prevErrors));
+    setOwnReceipentAccount(undefined);
+    setIban("");
+    handleIbanInfoChange(undefined);
+    setAmount(undefined);
+    setDescription("");
+    setCurrency(LOCAL_CURR);
+  }, [isOwnAccountTransactionForm]);
 
-  // }, [isOwnAccountTransactionForm]);
+  const handleChooseTemplate = useCallback(
+    (template: Template) => {
+      fetchAccounts()
+        .then((acct_rsp: BogdResponse<AccountListResponse>) => {
+          const accounts = reduceToAccounts(
+            processResponse(acct_rsp) as AccountListResponse,
+          );
+          const selectedAccount = accounts.find(
+            (acct) => acct.account_no == template.from_acc,
+          );
 
-  const handleChooseTemplate = useCallback((template: Template) => {
-    fetchAccounts()
-      .then((acct_rsp: BogdResponse<AccountListResponse>) => {
-        const accounts = reduceToAccounts(
-          processResponse(acct_rsp) as AccountListResponse
-        );
-        const selectedAccount = accounts.find(
-          (acct) => acct.account_no == template.from_acc
-        );
+          var iban: string;
 
-        var iban: string;
-
-        if (confirmIban(template.to_acc)) {
-          iban = template.to_acc;
-        } else {
-          const bban = bankCodeToIbanCode(template.to_bank) + "" + template.to_acc.padStart(12, '0')
-          iban = "MN" + calculateIbanChecksum("MN", bban) + bban;
+          if (confirmIban(template.to_acc)) {
+            iban = template.to_acc;
+          } else {
+            iban = generateIban(template.to_bank, template.to_acc);
+          }
+          setIban(iban);
           setAccountNo(template.to_acc);
           setSelectedBank(banks?.find((bank) => bank.bank_code === template.to_bank) || undefined);
-        }
-        setIban(iban);
-        setAccountName({
-          unmasked: template.to_cust_name,
-          masked: template.to_cust_name,
+          setAccountName({
+            unmasked: template.to_cust_name,
+            masked: template.to_cust_name
+          });
+          setAmount(template.amount);
+          setCurrency(template.curr_code);
+          setDescription(template.description);
+          setSelectedAcct(selectedAccount);
+        })
+        .catch((e) => {
+          if (e instanceof AuthError) {
+            onOpenAuthRequiredModal("/transfer");
+          }
         });
-        setAmount(template.amount);
-        setCurrency(template.curr_code);
-        setDescription(template.description);
-        setSelectedAcct(selectedAccount);
-      })
-      .catch((e) => {
-        if (e instanceof AuthError) {
-          onOpenAuthRequiredModal("/transfer");
-        }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    },
+    [banks],
+  );
+
+  const handleChoosePayee = useCallback(
+    (payee: Payee) => {
+      var iban: string;
+      if (confirmIban(payee.to_acc)) {
+        iban = payee.to_acc;
+      } else {
+        iban = generateIban(payee.to_bank, payee.to_acc);
+      }
+      setIban(iban);
+      setAccountName({
+        unmasked: payee.to_cust_name,
+        masked: payee.to_cust_name
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [banks]);
-
-  const handleChoosePayee = useCallback((payee: Payee) => {
-    var iban: string;
-
-    if (confirmIban(payee.to_acc)) {
-      iban = payee.to_acc;
-    } else {
-      const bban = bankCodeToIbanCode(payee.to_bank) + "" + payee.to_acc.padStart(12, '0')
-      iban = "MN" + calculateIbanChecksum("MN", bban) + bban;
       setAccountNo(payee.to_acc);
       setSelectedBank(banks?.find((bank) => bank.bank_code === payee.to_bank) || undefined);
-    }
-    setIban(iban);
-    setAccountName({
-      unmasked: payee.to_cust_name,
-      masked: payee.to_cust_name,
-    });
-  }, [banks]);
+    },
+    [banks],
+  );
 
   const handleAmountChange = useCallback((value: number | undefined) => {
-    setErrors(prevErrors => removeError("amount", prevErrors));
+    setErrors((prevErrors) => removeError("amount", prevErrors));
     setAmount(value);
-  }, [banks]);
+  }, []);
 
-  const handleAccountChange = useCallback((accts: Account[]) => {
-    setErrors(prevErrors => removeError("account", prevErrors));
-    setErrors(prev => removeError("accountNo", prev, "same-account"));
-    if (accts.length > 0) {
-      setSelectedAcct(accts[0]);
-      accts[0].account_no === ownReceipentAccount?.account_no ? setSameAccount(true) : setSameAccount(false);
-    }
-    else setSelectedAcct(undefined);
-  }, [ownReceipentAccount]);
+  const handleAccountChange = useCallback(
+    (accts: Account[]) => {
+      setErrors((prevErrors) => removeError("account", prevErrors));
+      setErrors((prev) => removeError("accountNo", prev, "same-account"));
+      if (accts.length > 0) {
+        setSelectedAcct(accts[0]);
+      } else setSelectedAcct(undefined);
+    },
+    [ownReceipentAccount],
+  );
 
-  const handleAccountBetweenChange = useCallback((accts: Account[]) => {
-    if (accts.length > 0) {
-      setOwnReceipentAccount(accts[0]);
-      isOwnAccountTransactionForm ? handleIbanChange(accts[0].account_iban) : undefined
-      accts[0].account_no === selectedAcct?.account_no ? setSameAccount(true) : setSameAccount(false);
-    }
-
-    else setOwnReceipentAccount(undefined);
-  }, [isOwnAccountTransactionForm, selectedAcct]);
+  const handleAccountBetweenChange = useCallback(
+    (accts: Account[]) => {
+      if (accts.length > 0) {
+        setOwnReceipentAccount(accts[0]);
+        isOwnAccountTransactionForm ? setIban(accts[0].account_no) : undefined;
+      } else setOwnReceipentAccount(undefined);
+    },
+    [isOwnAccountTransactionForm, selectedAcct],
+  );
 
   const handleReset = () => {
-    setSelectedBank(undefined);
+    setOwnReceipentAccount(undefined);
     setSelectedAcct(undefined);
-    setAccountNo("");
     setIban("");
-    setAccountName({ unmasked: "", masked: "" });
+    handleIbanInfoChange(undefined);
     setAmount(0);
     setDescription("");
     setCurrency(LOCAL_CURR);
     setFee(blankFee);
-    setIsLoading(false);
     setErrors(undefined);
     setApproveVisible(false);
+    setFinishedModalVisible(false)
     setFinishSuccess(false);
     setFinishMessage("");
   };
 
-  const resetToAcct = () => {
-    setAccountNo("");
-    setAccountName({ unmasked: "", masked: "" });
-    setSelectedBank(undefined);
-  }
-
-  const handleIbanChange = (value: string) => {
-    const _iban = value;
-    setErrors(prevErrors => removeError("accountNo", prevErrors));
-    if (iban !== _iban) {
-      resetToAcct();
-      setIban(_iban.toUpperCase());
+  const handleIbanChange = useCallback(
+    (value: string) => {
+      setIban(value);
+      setErrors((prevErrors) => removeError("accountNo", prevErrors));
+      setIsIbanOwnAccount(
+        !!value && !!accounts?.some((acct) => acct.account_no === value),
+      );
+    },
+    [accounts],
+  );
+  const handleIbanInfoChange = useCallback((ibanInfo?: IbanInfo) => {
+    if (ibanInfo) {
+      setSelectedBank(ibanInfo.bank);
+      setAccountNo(ibanInfo.account_no);
+      setAccountName(ibanInfo.account_name || { masked: "", unmasked: "" });
+    } else {
+      setSelectedBank(undefined);
+      setAccountNo("");
+      setAccountName({ masked: "", unmasked: "" });
     }
-  }
-
-  /**
-   * Iban өөрчилөгдөх үед тухайн iban-ы accountName, bank авчирч байгаа useEffect.
-  */
-  useEffect(() => {
-    if(confirmIban(iban)) {
-      fetchIbanInfo(iban);
-    }
-  },[iban])
-
+  }, []);
   const toggleTransaction = () => {
     setOwnReceipentAccount(undefined);
-    setAccountNo("");
     setIban("");
-    setAccountName({ unmasked: "", masked: "" });
-    setSelectedBank(undefined);
-    setSameAccount(false)
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
   const transferData: Transfer = {
@@ -413,10 +384,16 @@ export default function TransactionForm({
           {!cookies.isCorporate && (
             <ChooseAccountBook onChoosePayee={handleChoosePayee} />
           )}
+          <Button onClick={toggleTransaction}>
+            <LuRefreshCcw className="text-base" />
+            {isOwnAccountTransactionForm
+              ? t("txns")
+              : t("between-own-accounts")}
+          </Button>
         </div>
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
-          <div className="flex flex-col gap-md">
+          <div className="flex flex-col gap-ssm">
             <AccountSelect
               name="account"
               defaultAccount={defaultAccount}
@@ -434,30 +411,16 @@ export default function TransactionForm({
             />
             <Separator className="my-xs" />
             <TitleSection>{t("receiver")}</TitleSection>
-            <div className="flex flex-row gap-2">
-              <div className="w-1/2">
-                <Button onClick={() => setIbanInfoOpen(!ibanInfoOpen)}>
-                  {ibanInfoOpen ? <LuArrowUp /> : <BsSearch />} {t("iban-search")}
-                </Button>
-              </div>
-              <div className="w-1/2">
-                <Button onClick={toggleTransaction}>
-                  <LuRefreshCcw className="text-base" />
-                  {isOwnAccountTransactionForm ? t("txns") : t("between-own-accounts")}
-                </Button>
-              </div>
-            </div>
-
-            {ibanInfoOpen && <IbanCalculator onUse={(iban) => {
-              handleIbanChange(iban);
-            }} />}
-
-            <div className={isOwnAccountTransactionForm ? 'hidden' : 'flex flex-col gap-sm'}>
-              <IbanInput
-                name="uxIban"
-                label="IBAN"
-                value={iban ?? ""}
-                onValueChange={handleIbanChange}
+            {!isOwnAccountTransactionForm ? (
+              <RecipientIbanInput
+                iban={iban}
+                onIbanChange={handleIbanChange}
+                ibanInfo={{
+                  bank: selectedBank,
+                  account_no: accountNo,
+                  account_name: accountName,
+                }}
+                onIbanInfoChange={handleIbanInfoChange}
                 isInvalid={!!getError("accountNo", errors)}
                 errorMessage={
                   getError("accountNo", errors)
@@ -465,110 +428,83 @@ export default function TransactionForm({
                     : t("invalid-iban")
                 }
               />
-              <input
-                name="iban"
-                type="hidden"
-                value={iban ?? ""}
-              />
-              <Input
-                isReadOnly
-                classNames={{
-                  input: "hidden",
-                  inputWrapper: "flex items-center",
-                  innerWrapper: "gap-sm"
-                }}
-                startContent={
-                  !!selectedBank && !isIbanLoading &&
-                  <Image
-                    alt={selectedBank.bank_name}
-                    className="w-6 h-6 object-contain"
-                    src={getBankLogo(selectedBank)}
-                  /> || isIbanLoading && <Spinner /> || undefined
-                }
-                endContent={
-                  <div className="flex flex-col items-start">
-                    <span className={`text-content6 ${selectedBank ? "text-xs" : "text-sm"}`}>
-                      {t("bank")}
-                    </span>
-                    <span className="font-semibold">
-                      {selectedBank?.bank_name || ""}
-                    </span>
-                  </div>
-                }
-              />
-              <input type="hidden" name="bank" value={selectedBank?.bic_code ?? ""} />
-              <input
-                type="hidden"
-                name="bankId"
-                value={selectedBank?.bank_code ?? ""}
-              />
-              <input
-                type="hidden"
-                name="bankLogoUrl"
-                value={selectedBank?.logo_url ?? ""}
-              />
-              <input
-                type="hidden"
-                name="bankName"
-                value={selectedBank?.bank_name ?? ""}
-              />
-              <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
-              <div className="flex flex-col sm:flex-row items-start gap-sm">
-                <Input
-                  isReadOnly
-                  value={accountNo}
-                  label={t("receivers-account")}
+            ) : (
+              <>
+                <AccountSelect
+                  showTitle={false}
+                  isRequired={isOwnAccountTransactionForm}
+                  name="acnt_between"
+                  placeholder="Данс сонгох"
+                  onSelectionChange={handleAccountBetweenChange}
+                  selectedKeys={
+                    ownReceipentAccount?.account_no &&
+                    ownReceipentAccount.account_no !== selectedAcct?.account_no
+                      ? new Set([ownReceipentAccount.account_no])
+                      : new Set()
+                  }
+                  isInvalid={!!getError("accountNo", errors)}
+                  errorMessage={
+                    getError("accountNo", errors)
+                      ? t(getError("accountNo", errors)?.message as string)
+                      : undefined
+                  }
+                  disabledAccounts={[selectedAcct?.account_no || ""]}
                 />
-                <Input
-                  isReadOnly
-                  classNames={{
-                    inputWrapper: "text-content6",
-                    base: "flex-none w-40",
-                    input: "text-end !text-content6",
-                    label: "text-end w-full pr-sm"
-                  }}
-                  value={currency}
-                  label={t("currency")}
-                />
-                <input type="hidden" name="accountNo" value={accountNo ?? ""} />
-                <input type="hidden" name="currency" value={currency ?? ""} />
-              </div>
-              <Input
-                isReadOnly
-                name="accountName"
-                value={accountName.masked ?? ""}
-                label={t("receivers-account-name")}
-              />
-              <input type="hidden" name="accountName" value={accountName.masked ?? ""} />
-              <input type="hidden" name="acctUnmaskedName" value={accountName.unmasked ?? ""} />
-            </div>
-            <div className={isOwnAccountTransactionForm ? 'flex flex-col gap-sm' : 'hidden'}>
-              <AccountSelect
-                showTitle={false}
-                isRequired={isOwnAccountTransactionForm}
-                name="acnt_between"
-                placeholder="Данс сонгох"
-                onSelectionChange={handleAccountBetweenChange}
-                selectedKeys={
-                  ownReceipentAccount?.account_no
-                    ? new Set([ownReceipentAccount.account_no])
-                    : new Set()
-                }
-                classNames={{
-                  base: "grow",
-                  trigger: "min-h-[2.875rem]"
-                }}
-              />
-              {sameAccount && (
-                <p className="text-tiny text-danger">{t("same-account")}</p>
-              )}
-            </div>
+                <div className="hidden">
+                  <RecipientIbanInput
+                    iban={iban}
+                    ibanInfo={{
+                      bank: selectedBank,
+                      account_no: accountNo,
+                      account_name: accountName,
+                    }}
+                    onIbanInfoChange={handleIbanInfoChange}
+                  />
+                </div>
+              </>
+            )}
+            <input type="hidden" name="iban" value={iban ?? ""} />
+            <input
+              type="hidden"
+              name="bank"
+              value={selectedBank?.bic_code ?? ""}
+            />
+            <input
+              type="hidden"
+              name="bankId"
+              value={selectedBank?.bank_code ?? ""}
+            />
+            <input
+              type="hidden"
+              name="bankLogoUrl"
+              value={selectedBank?.logo_url ?? ""}
+            />
+            <input
+              type="hidden"
+              name="bankName"
+              value={selectedBank?.bank_name ?? ""}
+            />
+            <input type="hidden" name="fee" value={JSON.stringify(fee ?? {})} />
+            <input type="hidden" name="accountNo" value={accountNo} />
+            <input type="hidden" name="currency" value={currency ?? ""} />
+            <input
+              type="hidden"
+              name="accountName"
+              value={accountName?.masked ?? ""}
+            />
+            <input
+              type="hidden"
+              name="acctUnmaskedName"
+              value={accountName?.unmasked ?? ""}
+            />
             <Separator className="my-xs" />
             <TitleSection>{t("transfer-info")}</TitleSection>
             <div className="flex flex-row gap-sm">
               <NumberInput
                 endContent={
-                  <span className="text-sm text-content6">{selectedAcct?.currency}</span>
+                  <span className="text-sm text-content6">
+                    {selectedAcct?.currency}
+                  </span>
                 }
                 isRequired
                 name="amount"
@@ -589,11 +525,10 @@ export default function TransactionForm({
                   base: "flex-none w-60",
                   input: "text-end !text-content6",
                   label: "text-end w-full origin-top-right translate-x-[-24px]",
-                  inputWrapper: "text-content6"
+                  inputWrapper: "text-content6",
                 }}
                 value={
-                  formatNumber(fee?.fee_value ?? 0) +
-                  ` ${fee?.fee_curr_code}`
+                  formatNumber(fee?.fee_value ?? 0) + ` ${fee?.fee_curr_code}`
                 }
                 label={fee.fee_name || t("fee")}
               />
@@ -614,7 +549,7 @@ export default function TransactionForm({
                   onValueChange={handleOpenChange}
                   color="default"
                   classNames={{
-                    label: "text-content6 text-sm"
+                    label: "text-content6 text-sm",
                   }}
                 >
                   {t("save-transaction-template")}
@@ -674,13 +609,11 @@ export default function TransactionForm({
         <ModalContent
           className={cn(
             "border-b-2",
-            finishSuccess ? "border-primary" : "border-warning"
+            finishSuccess ? "border-primary" : "border-warning",
           )}
         >
           {finishSuccess && (
-            <ResponseSuccess
-              title={t("success")}
-            >
+            <ResponseSuccess title={t("success")}>
               {finishMessage}
               <Details transfer={transferData} />
             </ResponseSuccess>
@@ -696,9 +629,7 @@ export default function TransactionForm({
                 handleReset();
                 if (finishSuccess) {
                   await loadAccounts(true);
-                  router.push(
-                    `/transfer`
-                  );
+                  router.push(`/transfer`);
                 }
               }}
             >
@@ -726,9 +657,13 @@ function getError(name: string, errors: ZodError[] | undefined) {
   return errors.find((error) => error.path.includes(name));
 }
 
-function removeError(name: string, prevErrors: ZodError[] | undefined, messageToRemove?: string) {
+function removeError(
+  name: string,
+  prevErrors: ZodError[] | undefined,
+  messageToRemove?: string,
+) {
   if (!prevErrors) return prevErrors;
-  return prevErrors.filter(error => {
+  return prevErrors.filter((error) => {
     if (messageToRemove) {
       return !(error.path.includes(name) && error.message === messageToRemove);
     }

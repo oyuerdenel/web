@@ -3,6 +3,7 @@
 import { extendVariants, Input as NextUIInput } from "@heroui/react";
 import { ComponentProps } from "react";
 
+export const CONTENT_LABEL_CLASS = "!text-content6";
 const Input = extendVariants(NextUIInput, {
   variants: {
     variant: {
@@ -17,7 +18,7 @@ const Input = extendVariants(NextUIInput, {
         label: "text-sm text-content6",
       },
       flat: {
-        label: "text-sm !text-foreground-500 ",
+        label: `${CONTENT_LABEL_CLASS} text-sm`,
         input: "text-md !text-foreground-500",
         innerWrapper: "h-[3rem] min-h-[3rem] pb-[0.25rem]",
         inputWrapper: `

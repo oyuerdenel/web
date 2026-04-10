@@ -160,6 +160,17 @@ export type CamIbanResponse = {
   iban_code: string;
 };
 
+export type IbanInfo = {
+  bank?: Bank;
+  account_no: string;
+  account_name?: IbanAccountName;
+}
+
+export type IbanAccountName = {
+  unmasked: string;
+  masked: string;
+};
+
 export type CustomerNameResponse = {
   bank_code: string;
   curr_code: string;

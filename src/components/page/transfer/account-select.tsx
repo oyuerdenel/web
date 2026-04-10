@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 export default function AccountSelect({
   defaultAccount,
   onSelectionChange = () => {},
+  disabledAccounts = [],
   useFilter = true,
   selectedCurr = [],
   showCurr = false,
@@ -28,12 +29,13 @@ export default function AccountSelect({
 }: Omit<SelectProps, "children" | "onSelectionChange"> & {
   children?: ReactNode;
   defaultAccount?: string;
+  onSelectionChange?: (accounts: Account[]) => void;
+  disabledAccounts?: string[];
   useFilter?: boolean;
   selectedCurr?: string[];
   showCurr?: boolean;
   showBalance?: boolean;
   showTitle?: boolean;
-  onSelectionChange?: (accounts: Account[]) => void;
 }) {
   const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
@@ -52,13 +54,15 @@ export default function AccountSelect({
   const filteredAccounts = useMemo(() => {
     if (!accounts) return [];
     if (!useFilter) return accounts;
-
     return accounts.filter(
       (account) =>
         account.can_transfer &&
-        (selectedCurr.length === 0 || selectedCurr.includes(account.currency)),
+        (selectedCurr.length === 0 ||
+          selectedCurr.includes(account.currency)) &&
+        (disabledAccounts.length === 0 ||
+          !disabledAccounts.includes(account.account_no)),
     );
-  }, [accounts, useFilter, selectedCurr]);
+  }, [accounts, useFilter, selectedCurr, disabledAccounts]);
 
   /**
    * setting default selected account

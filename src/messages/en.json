@@ -112,7 +112,10 @@
     "iban": {
       "calculator": "IBAN calculator",
       "choose-bank": "Select bank",
-      "account": "Account"
+      "account": "Account",
+      "enter-checksum": "Enter checksum",
+      "enter-bank-code": "Enter bank code",
+      "enter-account-number": "Enter account number"
     },
     "calc": {
       "loan": "Loan",
