@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { confirmIban } from "@/lib/utils";
-import { CamIbanResponse, Invoices } from "@/lib/data/types";
+import { CamIbanResponse, Invoices, InvoiceType } from "@/lib/data/types";
 import InvoiceRow from "../../organism/invoice/invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
@@ -17,7 +17,7 @@ interface InvoiceItemProps {
   isOpen: boolean;
   onClick: () => void;
   dynamicTimeLeft: React.ReactNode;
-  type: boolean
+  type: string
 }
 
 export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type }: InvoiceItemProps) {
@@ -30,7 +30,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
   const { accounts } = useAccounts();
 
   const myAccountData = useMemo(() => {
-    const targetAcc = !type
+    const targetAcc = type !== InvoiceType.SENT
       ? invoice?.from_acc
       : invoice?.to_acc;
 
@@ -40,7 +40,16 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     return invoiceFoundAcc;
   }, [accounts, invoice.from_acc, invoice.to_acc, type]);
 
-  const acc = !type ? invoice.to_acc : invoice.from_acc;
+  // const acc = type === InvoiceType.RECEIVED ? invoice.to_acc : invoice.from_acc;
+  const acc = useMemo(() => {
+    if (type === InvoiceType.RECEIVED) return invoice.to_acc;
+    if (type === InvoiceType.SENT) return invoice.from_acc;
+    if (type === InvoiceType.HISTORY) {
+      return invoice.type === "IN" ? invoice.from_acc : invoice.to_acc;
+    }
+    return "";
+  }, [type, invoice]);
+
   useEffect(() => {
     if (!confirmIban(acc)) return;
 
@@ -63,25 +72,52 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     }
   }, [acc, banks]);
 
+  const { mainAcc, counterAcc } = useMemo(() => {
+    if (type === InvoiceType.RECEIVED) {
+      return {
+        mainAcc: invoice.from_acc,
+        counterAcc: invoice.to_acc,
+      };
+    }
+    if (type === InvoiceType.SENT) {
+      return {
+        mainAcc: invoice.to_acc,
+        counterAcc: invoice.from_acc,
+      };
+    }
+    if (type === InvoiceType.HISTORY) {
+      const isIn = invoice.type === "IN";
+      return {
+        mainAcc: isIn ? invoice.to_acc : invoice.from_acc,
+        counterAcc: isIn ? invoice.from_acc : invoice.to_acc,
+      };
+    }
+
+    return { mainAcc: "", counterAcc: "" };
+  }, [type, invoice]);
+
   return (
     <>
       <InvoiceRow
-        account={!type ? (invoice.from_acc) : (invoice.to_acc)}
+        // account={type === InvoiceType.RECEIVED ? invoice.from_acc : invoice.to_acc}
+        account={mainAcc}
         accountName={myAccountData?.account_name}
         name={receiverInfo.name}
         bank={receiverInfo.bankName}
         logo={receiverInfo.logo}
-        invoiceAcc={!type ? (invoice.to_acc) : (invoice.from_acc)}
+        // invoiceAcc={type === InvoiceType.RECEIVED ? invoice.to_acc : invoice.from_acc}
+        invoiceAcc={counterAcc}
         amount={invoice.amount}
         date={invoice.post_date}
         timeLeft={dynamicTimeLeft}
         status={<StatusChip status={invoice.status} />}
+        invoiceType={invoice.type}
         onClick={onClick}
         isOpen={isOpen}
         type={type}
         desc={invoice.txn_desc}
       />
-      {isOpen && !type && (
+      {isOpen && type === InvoiceType.RECEIVED && (
         <TableRow className="w-full">
           <TableCell colSpan={8}>
             <div className="w-full p-4 bg-gray-100 rounded-md">

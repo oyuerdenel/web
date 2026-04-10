@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { TableBody } from "@/components/ui/table";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceReceived } from "@/actions/transfer/invoice";
-import { InvoiceReceivedResponse, Invoices, InvoiceStatus } from "@/lib/data/types";
+import { InvoiceReceivedResponse, Invoices, InvoiceStatus, InvoiceType } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
@@ -12,7 +12,6 @@ export default function ReceivedInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
-    const received_type = false;
 
     useEffect(() => {
         setIsMounted(true);
@@ -42,7 +41,7 @@ export default function ReceivedInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable type={received_type}>
+            <InvoiceTable type={InvoiceType.RECEIVED}>
                 <TableBody>
                     {sortedInvoices.map((invoice, index) => (
                         <InvoiceItem
@@ -55,7 +54,7 @@ export default function ReceivedInvoice() {
                                     ? <TimeLeft date={invoice.post_date} />
                                     : "-"
                             }
-                            type={received_type}
+                            type={InvoiceType.RECEIVED}
                         />
                     ))}
                 </TableBody>

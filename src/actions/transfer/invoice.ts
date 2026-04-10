@@ -1,7 +1,7 @@
 "use server";
 import Api, { APIS, callApi, options } from "@/lib/data/api.server";
 import { errorResponse, dataResponse, BogdError, ErrorCode, AuthError } from "@/lib/utils";
-import { ApiResponse, CountryItem, CountryResponse, InvoiceReceivedResponse, InvoiceSentResponse, RTPRequestBody, SendMoneySwiftRequestBody, SwiftFeeResponse, SwiftPurposeCodeResponse, SwiftPurposeResponse } from "@/lib/data/types";
+import { ApiResponse, CountryItem, CountryResponse, InvoiceHistoryResponse, InvoiceReceivedResponse, InvoiceSentResponse, RTPRequestBody, SendMoneySwiftRequestBody, SwiftFeeResponse, SwiftPurposeCodeResponse, SwiftPurposeResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
@@ -44,6 +44,24 @@ export const fetchInvoiceSent = async () => {
         return errorResponse(e);
     }
 };
+export const fetchInvoiceHistory = async () => {
+    try {
+        const resp = (await callApi(
+            APIS.RTP_HISTORY
+        )) as ApiResponse<InvoiceHistoryResponse>;
+        if (resp.success) {
+            return dataResponse(resp.data) as BogdResponse<InvoiceHistoryResponse>;
+        } else {
+            return errorResponse(
+                new BogdError(ErrorCode.ApiSpecificError, null, resp.message)
+            );
+        }
+
+    } catch (e) {
+        return errorResponse(e);
+    }
+};
+
 export type RTPResponse = {};
 export async function requestRTP(body: RTPRequestBody) {
     const session = await getServerSession(authOptions);

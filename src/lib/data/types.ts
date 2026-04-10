@@ -311,8 +311,14 @@ export const InvoiceStatus = {
   PENDING: "PENDING",
   ACCEPTED: "ACCEPTED",
   REJECTED: "REJECTED",
+  INVOICEREJ: "INVOICEREJ",
 } as const;
 
+export const InvoiceType = {
+  RECEIVED: "RECEIVED",
+  SENT: "SENT",
+  HISTORY: "HISTORY",
+} as const;
 
 export const LocationTypes = {
   ATM: "ATM",
@@ -758,6 +764,9 @@ export type Invoices = {
 
 
 export type InvoiceSentResponse = {
+  invoices: Invoices[];
+};
+export type InvoiceHistoryResponse = {
   invoices: Invoices[];
 };
 

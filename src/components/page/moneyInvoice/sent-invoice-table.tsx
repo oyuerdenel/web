@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceSent } from "@/actions/transfer/invoice";
 import { processResponse } from "@/lib/utils/client";
-import { Invoices, InvoiceSentResponse, InvoiceStatus } from "@/lib/data/types";
+import { Invoices, InvoiceSentResponse, InvoiceStatus, InvoiceType } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
 
@@ -13,7 +13,6 @@ export default function SentInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
-    const sent_type = true;
 
     useEffect(() => {
         setIsMounted(true);
@@ -44,7 +43,7 @@ export default function SentInvoice() {
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable type={sent_type}>
+            <InvoiceTable type={InvoiceType.SENT}>
                 <TableBody>
                     {sortedInvoices.map((invoice, index) => (
                         <InvoiceItem
@@ -57,7 +56,7 @@ export default function SentInvoice() {
                                     ? <TimeLeft date={invoice.post_date} />
                                     : "-"
                             }
-                            type={sent_type}
+                            type={InvoiceType.SENT}
                         />
                     ))}
                 </TableBody>
