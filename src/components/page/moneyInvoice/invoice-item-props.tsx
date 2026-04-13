@@ -28,17 +28,25 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     logo: undefined
   });
   const { accounts } = useAccounts();
-
   const myAccountData = useMemo(() => {
-    const targetAcc = type !== InvoiceType.SENT
-      ? invoice?.from_acc
-      : invoice?.to_acc;
+    if (!accounts || accounts.length === 0) return undefined;
+    let targetAcc = "";
+
+    if (type === InvoiceType.RECEIVED) {
+      targetAcc = invoice?.from_acc;
+    } else if (type === InvoiceType.SENT) {
+      targetAcc = invoice?.to_acc;
+    } else if (type === InvoiceType.HISTORY) {
+      const isIn = invoice.type === "IN";
+      targetAcc = isIn ? invoice?.to_acc : invoice?.from_acc;
+    }
 
     const invoiceFoundAcc = accounts?.find(a => {
       return a.account_no === targetAcc;
     });
+
     return invoiceFoundAcc;
-  }, [accounts, invoice.from_acc, invoice.to_acc, type]);
+  }, [accounts, invoice.from_acc, invoice.to_acc, invoice.type, type]);
 
   // const acc = type === InvoiceType.RECEIVED ? invoice.to_acc : invoice.from_acc;
   const acc = useMemo(() => {
