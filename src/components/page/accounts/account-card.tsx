@@ -60,6 +60,29 @@ const colorMap: ColorMapType = {
   },
 };
 
+/**
+ * backend-ээс шууд "54,656.34" гэсэн утгатай string тоо эсвэл "5.55%" хувь ирж байгаа тул ялгаж
+ * салгах зориулттай regex
+ */
+const detailValueRegex = {
+  money: /^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)$/,
+  percent: /^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)%$/,
+  string: /^[\s\S]*$/u,
+};
+
+/**
+ * detailValueRegex.money.test("930,198.54")  => true
+ * detailValueRegex.percent.test("6.60%")    => true
+ * detailValueRegex.unicodeString.test("Текст") => true
+ *
+ * @returns "money" | "percent" | "string"
+ */
+const getDetailValueType: (value: string) => "money" | "percent" | "string" | string = (value: string) => {
+  if (detailValueRegex.percent.test(value)) return "percent";
+  if (detailValueRegex.money.test(value)) return "money";
+  return "string";
+};
+
 export default function AccountCard({ account, color }: { account: Account, color: ColorType }) {
   const t = useTranslations("accounts");
   var router = useRouter();
@@ -237,15 +260,50 @@ const AccountDetails = ({ account, isOpen = false }: { account: Account, isOpen:
 }
 
 const AccountDetailRow = ({ description, value }: { description: string, value: any }) => {
+
   return (
     <div className="flex flex-row justify-between">
-      <div className="text-start">
+      <div className="text-start text-content6">
         {description}
       </div>
-      <div className="text-end text-content6">{confirmIban(value) ? formatIban(value) : value}</div>
+      <DetailValue>{value}</DetailValue>
     </div>
   );
 }
+
+/**
+ * backend-ээс шууд "12,345.67" гэсэн утгатай string тоо эсвэл "5.55%" хувь ирж байгаа тул ялгаж
+ * өөр өөр format-аар value харуулах component
+ *
+ * @param param0
+ * @returns
+ */
+const DetailValue = ({ children: value }: { children: any }) => {
+
+  if (confirmIban(value)) {
+    return <div className="text-end" data-value-type={"iban"}>{formatIban(value)}</div>;
+  }
+
+  let valueText = typeof value === "string" ? value : String(value);
+  const valueType = getDetailValueType(valueText);
+
+  if(valueType === "money") {
+    valueText = valueText.replace(/,/g, "");
+    return <MoneySpan className="text-end" data-value-type={valueType}>{+valueText}</MoneySpan>;
+  }
+
+  if (valueType === "percent") {
+    const normalizedValue = valueText.replace(/^([+-]?)(\.)/, "$10.");
+    return (
+      <div className="text-end" data-value-type={valueType}>{normalizedValue}</div>
+    );
+  }
+
+  return (
+    <div className="text-end" data-value-type={valueType}>{value}</div>
+  );
+}
+
 const AccountDetailRowSkeleton = () => {
   /**
    * @todo i18n
@@ -261,7 +319,7 @@ const AccountDetailRowSkeleton = () => {
             key={index}
             className="flex flex-row justify-between"
           >
-            <div key={`label_${index}`} className="text-start">
+            <div key={`label_${index}`} className="text-start text-content6">
               {row}
             </div>
             <Skeleton key={`skeleton_${index}`} className={cn("h-3 rounded-lg", skeletonWidths[rnd])} />

@@ -26,7 +26,8 @@ export default function MoneySpan({
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
-    const [integerPart, decimalPart] = formattedNumber.split(".");
+    const [rawIntegerPart, decimalPart] = formattedNumber.split(".");
+    const integerPart = rawIntegerPart || "0";
     value = (
       <span className={`whitespace-nowrap ${className}`}>
         {`${showPositiveSign && children > 0 ? "+" : ""}${integerPart}`}
