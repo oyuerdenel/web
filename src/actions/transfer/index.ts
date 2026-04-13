@@ -55,7 +55,7 @@ export async function cancelTransaction(transId: string) {
 }
 
 export async function getCorpTransactionsList(
-  list_type: string | "read" | "verify" | "transfer" | "pending"
+  list_type: string | "read" | "verify" | "transfer" | "pending",
 ) {
   try {
     const resp = await Api.getCorpTransactionsList(list_type);
@@ -67,7 +67,7 @@ export async function getCorpTransactionsList(
 
 async function updateTransaction(
   transId: string,
-  status: "verify" | "cancel" | "transfer"
+  status: "verify" | "cancel" | "transfer",
 ) {
   var response: ApiResponse<any> | undefined = undefined;
 
@@ -81,7 +81,7 @@ async function updateTransaction(
       return dataResponse(true);
     } else {
       return errorResponse(
-        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message),
       );
     }
   } catch (e) {
@@ -99,7 +99,7 @@ export async function fetchTransactionTemplates() {
       return dataResponse(response.data?.template_list);
     } else {
       return errorResponse(
-        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message),
       );
     }
   } catch (e) {
@@ -120,7 +120,7 @@ export async function fetchTransactionPayees() {
       return dataResponse(response.data?.payee_list);
     } else {
       return errorResponse(
-        new BogdError(ErrorCode.ApiSpecificError, null, response.message)
+        new BogdError(ErrorCode.ApiSpecificError, null, response.message),
       );
     }
   } catch (e) {
@@ -131,13 +131,13 @@ export async function fetchTransactionPayees() {
 
 export async function startTransaction(
   prevState: BogdResponse<any>,
-  formData: FormData
+  formData: FormData,
 ) {
   const session = await getServerSession(authOptions);
 
   if (!session)
     return errorResponse(
-      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin"),
     );
 
   // console.log("transaction.formData: ", formData);
@@ -172,7 +172,7 @@ export async function startTransaction(
 
   if (!parse.success) {
     return errorResponse(
-      new BogdError(ErrorCode.ValidationError, parse.error.errors)
+      new BogdError(ErrorCode.ValidationError, parse.error.errors),
     );
   }
 
@@ -183,21 +183,23 @@ export async function startTransaction(
   var rsp;
   const isCorporate = isCorporateSession(session);
 
-  let isEnabled : IsEnabled;
+  let isEnabled: IsEnabled;
   try {
-    const resp = (await Api.twoFaAuthStatus()) as ApiResponse<{ "2fa_type": IsEnabled }>;
-    isEnabled = resp.data["2fa_type"]
+    const resp = (await Api.twoFaAuthStatus()) as ApiResponse<{
+      "2fa_type": IsEnabled;
+    }>;
+    isEnabled = resp.data["2fa_type"];
   } catch (e) {
     isEnabled = null;
   }
   try {
     if (isCorporate) {
-      if(isEnabled!==TwoFaVerification)
-      { rsp = await callApi(APIS.GET_OTP_CORPORATE)}
-     else
-      { rsp = { success: true, message: "" } as ApiResponse<any> }
-    }
-    else {
+      if (isEnabled !== TwoFaVerification) {
+        rsp = await callApi(APIS.GET_OTP_CORPORATE);
+      } else {
+        rsp = { success: true, message: "" } as ApiResponse<any>;
+      }
+    } else {
       rsp = await callApi(APIS.GET_OTP_PERSON, {
         amount: data.amount,
       });
@@ -217,12 +219,12 @@ export async function startTransaction(
 
 export async function approveTransaction(
   prevState: BogdResponse<any>,
-  formData: FormData
+  formData: FormData,
 ) {
   const session = await getServerSession(authOptions);
   if (!session)
     return errorResponse(
-      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin"),
     );
   // const infoResp = (await callApi(
   //   APIS.INFO_CATEGORY
@@ -232,13 +234,13 @@ export async function approveTransaction(
     otp: formData.get("otp"),
     password: formData.get("password"),
     transactionFormData: JSON.parse(
-      (formData.get("transactionFormData") as string) || "{}"
+      (formData.get("transactionFormData") as string) || "{}",
     ),
   });
 
   if (!parse.success) {
     return errorResponse(
-      new BogdError(ErrorCode.ValidationError, parse.error.errors)
+      new BogdError(ErrorCode.ValidationError, parse.error.errors),
     );
   }
   const { data: confirmFormData } = parse;
@@ -321,11 +323,17 @@ export async function approveTransaction(
 }
 
 export async function camIban(iban: string) {
-  const camResponse = await Api.getCamIban(iban);
-  if (camResponse.success) {
-    return camResponse.data as CamIbanResponse;
+  try {
+    const resp = await Api.getCamIban(iban);
+    if (!resp.success) {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, resp.message),
+      );
+    }
+    return dataResponse(resp.data) as BogdResponse<CamIbanResponse>;
+  } catch (e) {
+    return errorResponse(e);
   }
-  return null;
 }
 
 export async function customerName(iban: string) {
@@ -333,11 +341,11 @@ export async function customerName(iban: string) {
     const customerNameResponse = await Api.getCustomerName(iban);
     if (customerNameResponse.success) {
       return dataResponse(
-        customerNameResponse.data
+        customerNameResponse.data,
       ) as BogdResponse<CustomerNameResponse>;
     }
     return dataResponse(
-      customerNameResponse.data
+      customerNameResponse.data,
     ) as BogdResponse<CustomerNameResponse>;
   } catch (e) {
     return errorResponse(e);
@@ -346,7 +354,7 @@ export async function customerName(iban: string) {
 
 export async function transfer(
   body: TransactionRequestBody | TransactionDifferentBankRequestBody,
-  internal = false
+  internal = false,
 ) {
   var transactionResp: ApiResponse<TransactionResponse>;
 
@@ -354,7 +362,7 @@ export async function transfer(
 
   if (!session)
     return errorResponse(
-      new AuthError(ErrorCode.Unauthorized, null, "please-relogin")
+      new AuthError(ErrorCode.Unauthorized, null, "please-relogin"),
     );
 
   const isCorporate = isCorporateSession(session);
@@ -401,4 +409,3 @@ export type ApproveTransactionResponse = {
   success: boolean;
   transactionId?: number;
 } | null;
-
