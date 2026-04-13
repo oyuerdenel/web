@@ -28,42 +28,45 @@ export default function RecipientIbanInput({
   const { banks } = useBanks();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const fetchIbanInfo = useCallback(
+    (_iban: string) => {
+      if (confirmIban(_iban)) {
+        setIsLoading(true);
+        camIban(_iban)
+          .then((resp) => {
+            const rsp = processResponse(resp) as CamIbanResponse;
+            const bank = banks?.find((bank) => bank.bic_code == rsp.bic_code);
+            onIbanInfoChange({
+              bank: bank,
+              account_name: {
+                unmasked: rsp.acnt_name,
+                masked: rsp.masked_name,
+              },
+              account_no: rsp.acnt_code,
+            });
+          })
+          .catch((e) => {
+            if (e instanceof BogdError && e.code === ErrorCode.ApiSpecificError) {
+              setError(e.message);
+            } else if (e instanceof Error || e instanceof BogdError) {
+              toast.error(e.message);
+            } else if (!!e) {
+              toast.error(e as string);
+            }
+            onIbanInfoChange(undefined);
+          })
+          .finally(() => {
+            setIsLoading(false);
+          });
+      }
+    },
+    [banks, onIbanInfoChange],
+  );
   useEffect(() => {
     if (iban) {
       fetchIbanInfo(iban);
     }
-  }, [iban]);
-  const fetchIbanInfo = (_iban: string) => {
-    if (confirmIban(_iban)) {
-      setIsLoading(true);
-      camIban(_iban)
-        .then((rsp) => {
-          const resp = processResponse(rsp) as CamIbanResponse;
-          const bank = banks?.find((bank) => bank.bic_code == resp.bic_code);
-          onIbanInfoChange({
-            bank: bank,
-            account_name: {
-              unmasked: resp.acnt_name,
-              masked: resp.masked_name,
-            },
-            account_no: resp.acnt_code,
-          });
-        })
-        .catch((e) => {
-          if (e instanceof BogdError && e.code === ErrorCode.ApiSpecificError) {
-            setError(e.message);
-          } else if (e instanceof Error || e instanceof BogdError) {
-            toast.error(e.message);
-          } else if (!!e) {
-            toast.error(e as string);
-          }
-          onIbanInfoChange(undefined);
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
-    }
-  };
+  }, [iban, fetchIbanInfo]);
   const handleIbanInputChange = useCallback(
     (value: string) => {
       setError("");
@@ -71,7 +74,7 @@ export default function RecipientIbanInput({
       onIbanChange?.(value);
       fetchIbanInfo(value);
     },
-    [fetchIbanInfo],
+    [fetchIbanInfo, onIbanChange, onIbanInfoChange],
   );
   return (
     <>
@@ -82,11 +85,11 @@ export default function RecipientIbanInput({
         value={iban ?? ""}
         onValueChange={handleIbanInputChange}
         isInvalid={!!error || !!inputProps.isInvalid}
-        errorMessage={error?.toString() || inputProps.errorMessage}
+        errorMessage={error || inputProps.errorMessage}
       />
       <SelectedBankInput
-      bank={ibanInfo?.bank}
-      isLoading={isLoading}
+        bank={ibanInfo?.bank}
+        isLoading={isLoading}
       />
       <Input
         isReadOnly

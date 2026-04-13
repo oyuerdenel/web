@@ -3,12 +3,13 @@ import React, { useEffect, useMemo, useState } from "react";
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { confirmIban } from "@/lib/utils";
-import { Account, Bank, Invoices } from "@/lib/data/types";
+import { Account, Bank, CamIbanResponse, Invoices } from "@/lib/data/types";
 import InvoiceRow from "../../organism/invoice/invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
 import { TableRow } from "@/components/ui/table";
 import { useAccounts } from "@/components/context/account";
+import { processResponse } from "@/lib/utils/client";
 
 interface InvoiceItemProps {
   invoice: Invoices;
@@ -50,10 +51,11 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
 
     if (confirmIban(acc)) {
       camIban(acc).then((rsp) => {
-        if (rsp) {
-          const bank = banks?.find((b) => b.bic_code === rsp.bic_code)
+        const resp = processResponse(rsp) as CamIbanResponse;
+        if (resp) {
+          const bank = banks?.find((b) => b.bic_code === resp.bic_code)
           setReceiverInfo({
-            name: rsp.acnt_name,
+            name: resp.acnt_name,
             bankName: bank?.bank_name || "Тодорхойгүй банк",
             logo: bank?.logo_url
           });

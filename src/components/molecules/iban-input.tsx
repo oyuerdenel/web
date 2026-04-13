@@ -53,11 +53,6 @@ export default function IbanInput({
     setIban(_iban.replace(/\s+/g, "").toUpperCase());
   };
 
-  const handleUse = useCallback((iban: string) => {
-    handleIbanChange(iban);
-    setIbanInfoOpen(false);
-  }, []);
-
   const handleModalClose = useCallback(() => {
     setIbanInfoOpen(false);
   }, []);
@@ -66,7 +61,7 @@ export default function IbanInput({
     setIbanInfoOpen(true);
   }, []);
 
-  const handleIbanChange = (value: string) => {
+  const handleIbanChange = useCallback((value: string) => {
     const _iban = addMNreplaceSpace(value);
 
     onValueChange(_iban.toUpperCase());
@@ -97,7 +92,12 @@ export default function IbanInput({
         );
       }
     });
-  };
+  },[onValueChange]);
+
+  const handleUse = useCallback((iban: string) => {
+    handleIbanChange(iban);
+    setIbanInfoOpen(false);
+  }, [handleIbanChange]);
 
   const handleKeyUp = (e: KeyboardEvent<HTMLInputElement>) => {
     handleCaret(e.target as HTMLInputElement);
