@@ -14,8 +14,7 @@ export default function StatusChip({ status }: Props) {
     return (
       <Chip
         variant="flat"
-        color="warning"
-        className="font-bold border-1 border-warning-200 text-[10px]"
+        className="font-bold border-1 border-secondary-500 text-[10px] bg-secondary-300 text-background"
       >
         {t("pending")}
       </Chip>
@@ -26,8 +25,7 @@ export default function StatusChip({ status }: Props) {
     return (
       <Chip
         variant="flat"
-        color="danger"
-        className="font-bold border-1 border-danger-200 text-[10px]"
+        className="font-bold border-1 border-rejected-500 text-[10px] bg-rejected-400 text-background"
       >
         INVOICEREJ
       </Chip>
@@ -38,8 +36,7 @@ export default function StatusChip({ status }: Props) {
     return (
       <Chip
         variant="flat"
-        color="danger"
-        className="font-bold border-1 border-danger-200 text-[10px]"
+        className="font-bold border-1 border-rejected-500 text-[10px] bg-rejected-400 text-background"
       >
         Татгалзсан
       </Chip>
@@ -49,8 +46,7 @@ export default function StatusChip({ status }: Props) {
     return (
       <Chip
         variant="flat"
-        color="success"
-        className="font-bold border-1 border-success-200 text-[10px]"
+        className="font-bold border-1 border-primary-500 text-[10px] bg-primary-400 text-background"
       >
         {t("accepted")}
       </Chip>

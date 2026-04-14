@@ -77,6 +77,14 @@ const lightBase = {
       200:"#34363B",
       100:"#BDB8C1",
     },
+    rejected:{
+      DEFAULT: "#EF4444",
+      500:"#EF4444",
+      400:"#F87171",
+      300:"#FCA5A5",
+      200:"#FECACA",
+      100:"#FEF2F2",
+    },
   },
 };
 

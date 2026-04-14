@@ -25,8 +25,6 @@ export default function SentInvoice() {
                 setInvoices(invoiceList);
 
                 const uniqueAccounts = Array.from(new Set(invoiceList.map(inv => inv.from_acc)));
-
-
                 const results = await Promise.all(
                     uniqueAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
                 );
