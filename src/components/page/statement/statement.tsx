@@ -7,7 +7,7 @@ import WithTranslationsProvider from "@/components/atom/with-translations-provid
 export function Statement({
   searchParams,
 }: {
-  searchParams: StatementRequestBody;
+  searchParams?: StatementRequestBody;
 }) {
   const TranslatedStatementTable = WithTranslationsProvider(StatementTable, [
     "global",
@@ -17,9 +17,7 @@ export function Statement({
   return (
     <Suspense
       key={
-        searchParams.account_no +
-        searchParams.start_date +
-        searchParams.end_date
+        `${searchParams?.account_no}${searchParams?.start_date}${searchParams?.end_date}`
       }
       fallback={<StatementSkeleton />}
     >

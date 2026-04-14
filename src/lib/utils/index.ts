@@ -207,6 +207,14 @@ function getLocaleNow(tz: string | undefined | null) {
   return formatInTimeZone(new Date(), tzName, "yyyy-MM-dd HH:mm:ss XXX");
 }
 
+
+function formatLocalDate(date: Date) {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, "0");
+  const day = `${date.getDate()}`.padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
 function getBankLogo(bank: Bank) {
   var logo = BANK_LOGOS.find((logo) => logo.bank_code == bank.bank_code);
   if (logo) {
@@ -220,6 +228,7 @@ export {
   regNoRegex,
   emailRegex,
   ibanRegex,
+  formatLocalDate,
   formatIban,
   getLocaleNow,
   calculateIbanChecksum,

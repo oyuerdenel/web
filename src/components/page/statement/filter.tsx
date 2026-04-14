@@ -36,12 +36,12 @@ import ExcelButton from "./excel-button";
 import PdfButton from "./pdf-button";
 import { Key, useState } from "react";
 import FilterModal, { FilterType } from "./filter-modal";
-import { urlSearchParamsToObject } from "@/lib/utils";
+import { formatLocalDate, urlSearchParamsToObject } from "@/lib/utils";
 import Separator from "@/components/atom/separator";
 
 export default function StatementFilter({
   searchParams,
-  onFilter = (searchParams: StatementRequestBody) => { },
+  onFilter = (searchParams: StatementRequestBody, filters?: ((txns: Transaction[]) => Transaction[])[]) => { },
   numRows = 0,
 }: {
   searchParams: StatementRequestBody;
@@ -61,18 +61,18 @@ export default function StatementFilter({
     [] as ((txns: Transaction[]) => Transaction[])[]
   );
   var locales = mn;
-
-  if (current_locale == "mn") {
-    locales = mn;
-  } else {
+  if (current_locale == "en" || current_locale == "en-US") {
     locales = enUS;
   }
 
   const t = useTranslations("statement");
+  const today = new Date();
 
   const [value, setValue] = React.useState({
-    from: new Date(editedSearchParams?.start_date || Date.now()),
-    to: new Date(editedSearchParams?.end_date || Date.now()),
+    from: new Date(editedSearchParams?.start_date || formatLocalDate(
+        new Date(today.getFullYear(), today.getMonth(), 1)
+      )),
+    to: new Date(editedSearchParams?.end_date || formatLocalDate(today)),
   });
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -118,12 +118,12 @@ export default function StatementFilter({
     onClose();
   };
 
-  const handleOpenChange = React.useCallback((isOpen: boolean) => {
+  const handleOpenChange = (isOpen: boolean) => {
     if (formRef.current && !isOpen) {
       doSearch(formRef.current);
     }
     //eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedAcct]);
+  };
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const {
@@ -135,9 +135,11 @@ export default function StatementFilter({
   const handleFilterModalChange = (filter: FilterType) => {
     const params = new URLSearchParams(editedSearchParams);
     const filters = [];
+
     if (!params.get("account_no")) {
       params.set("account_no", selectedAcct?.account_no.toString() || "")
     }
+
     if (filter.description) {
       params.set("description", filter.description);
       filters.push((txns: Transaction[]) =>
@@ -154,6 +156,7 @@ export default function StatementFilter({
     } else {
       params.delete("account");
     }
+
     if (filter.minAmount != 0) {
       params.set("minAmount", filter.minAmount.toString());
       filters.push((txns: Transaction[]) =>
@@ -165,6 +168,7 @@ export default function StatementFilter({
     } else {
       params.delete("minAmount");
     }
+
     if (filter.maxAmount != 0) {
       params.set("maxAmount", filter.maxAmount.toString());
       filters.push((txns: Transaction[]) =>
@@ -177,6 +181,7 @@ export default function StatementFilter({
     } else {
       params.delete("maxAmount");
     }
+
     if (filter.range != "") {
       let newStartDate = null;
       let newEndDate = new Date(Date.now());
@@ -209,6 +214,10 @@ export default function StatementFilter({
         txns.filter((txn) => isAfter(txn.date, newStartDate) && newEndDate)
       );
 
+      /**
+       * Шинэ date range нь одоогийн date range-ээс гадуур байвал URL-ийг шинэчилж,
+       * өгөгдлийг шинэ date range-ээр татаж авах хэрэгтэй
+       */
       if (
         isBefore(newStartDate, `${searchParams.start_date}`) ||
         isAfter(newEndDate.setHours(0, 0, 0, 0), `${searchParams.end_date}`)
@@ -235,12 +244,6 @@ export default function StatementFilter({
 
   const handleFilterByType = (type: Key) => {
     setSearchParams({ ...editedSearchParams, type: type as string });
-    const params = new URLSearchParams({
-      ...editedSearchParams,
-      type: type as string,
-    } as {
-      [key: string]: any;
-    });
     onFilter({ ...editedSearchParams, type: type as string }, filters);
   };
 

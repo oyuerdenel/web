@@ -1,5 +1,5 @@
 "use client";
-import React, { ReactNode, useCallback } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchStatements } from "@/actions/statement";
 import {
   ModifiedStatementResponse,
@@ -7,41 +7,57 @@ import {
   StatementResponse,
   Transaction,
 } from "@/lib/data/types";
-import { AuthError } from "@/lib/utils";
+import { AuthError, formatLocalDate } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import TransactionsTable from "./transactions-table";
-import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 import StatementFilter from "./filter";
 import StatementSkeleton from "./statement-skeleton";
 
-const initialValues: StatementRequestBody = {
-  account_no: "",
-  start_date: new Date(Date.now()).toISOString().substring(0, 10),
-  end_date: new Date(Date.now()).toISOString().substring(0, 10),
-};
 export default function StatementTable({
   searchParams,
   onFetchedData = () => {},
 }: {
-  searchParams: StatementRequestBody;
+  searchParams?: StatementRequestBody;
   onFetchedData?: (totalPages: number) => void;
 }) {
   const t = useTranslations("statement");
-  searchParams = { ...initialValues, ...searchParams };
+
+  const clientDateDefaults = useMemo(() => {
+    const today = new Date();
+    return {
+      account_no: "",
+      start_date: formatLocalDate(
+        new Date(today.getFullYear(), today.getMonth(), 1)
+      ),
+      end_date: formatLocalDate(today),
+    } as StatementRequestBody;
+  }, []);
+
+  const effectiveSearchParams = useMemo(
+    () => ({ ...clientDateDefaults, ...searchParams }),
+    [clientDateDefaults, searchParams]
+  );
+
   const [statementList, setStatementList] = useState(
     undefined as ModifiedStatementResponse | undefined
   );
-  const [clientSearchParams, setSearchParams] = useState(searchParams);
-  const [transactions, setTransactions] = useState([] as Transaction[]);
+
+  /**
+   * type expense | income filter-ээс орж ирэх searchParam орсон үед
+   */
+  const [searchParamsWithFilter, setSearchParamsWithFilter] = useState(
+    effectiveSearchParams
+  );
+
   const [filters, setFilters] = useState(
     [] as ((txns: Transaction[]) => Transaction[])[] | undefined
   );
 
-  useEffect(() => {
-    fetchStatements(searchParams)
+  const doFetch = useCallback((filter: StatementRequestBody) => {
+    fetchStatements(filter)
       .then((rsp) => {
         return Promise.resolve(processResponse(rsp));
       })
@@ -57,44 +73,52 @@ export default function StatementTable({
           toast.error(e as string);
         }
       });
-    //eslint-ignore-next-line
-  }, []);
+    }, []);
+
+  useEffect(() => {
+    setSearchParamsWithFilter(effectiveSearchParams);
+    doFetch(effectiveSearchParams);
+
+  }, [effectiveSearchParams]);
+
+  useEffect(() => {
+    if (searchParamsWithFilter === effectiveSearchParams) return;
+
+    doFetch(searchParamsWithFilter);
+  }, [searchParamsWithFilter, effectiveSearchParams]);
 
   const handleFilter = (
     params: StatementRequestBody,
     filters?: ((txns: Transaction[]) => Transaction[])[]
   ) => {
-    setSearchParams(params);
+    setSearchParamsWithFilter(params);
     setFilters(filters);
   };
 
-  useEffect(() => {
-    let filteredTransactions =
-      statementList?.transactions || ([] as Transaction[]);
-    if (clientSearchParams.type == "expense") {
-      filteredTransactions = filteredTransactions.filter(
-        (txn) => txn.credit > 0
-      );
-    } else if (clientSearchParams.type == "income") {
-      filteredTransactions = filteredTransactions.filter(
-        (txn) => txn.debit > 0
-      );
+  const filteredTransactions = useMemo(() => {
+    let editedFilters = filters;
+    if (!editedFilters) {
+      editedFilters = [];
+    }
+    let filtered = statementList?.transactions || ([] as Transaction[]);
+
+    if (searchParamsWithFilter.type == "expense") {
+      editedFilters.push((txns) => txns.filter((txn) => txn.credit > 0));
+    } else if (searchParamsWithFilter.type == "income") {
+      editedFilters.push((txns) => txns.filter((txn) => txn.debit > 0));
     }
 
-    if (Array.isArray(filters) && filters.length > 0) {
-      filteredTransactions = filters.reduce(
-        (txns, filter) => filter(txns),
-        filteredTransactions
-      );
+    if (Array.isArray(editedFilters) && editedFilters.length > 0) {
+      filtered = editedFilters.reduce((txns, filter) => filter(txns), filtered);
     }
 
-    setTransactions(filteredTransactions);
-  }, [clientSearchParams, filters, statementList]);
+    return filtered;
+  }, [searchParamsWithFilter, filters, statementList]);
 
   return (
     <>
       <StatementFilter
-        searchParams={clientSearchParams}
+        searchParams={searchParamsWithFilter}
         onFilter={handleFilter}
         numRows={statementList?.rows}
       />
@@ -103,14 +127,15 @@ export default function StatementTable({
         {statementList && (
           <TransactionsTable
             filtered={
-              (clientSearchParams.type != "all" && !!clientSearchParams.type) ||
-              !!clientSearchParams.account ||
-              !!clientSearchParams.description ||
-              !!clientSearchParams.maxAmount ||
-              !!clientSearchParams.minAmount
+              (searchParamsWithFilter.type != "all" &&
+                !!searchParamsWithFilter.type) ||
+              !!searchParamsWithFilter.account ||
+              !!searchParamsWithFilter.description ||
+              !!searchParamsWithFilter.maxAmount ||
+              !!searchParamsWithFilter.minAmount
             }
             transactionsResponse={statementList}
-            transactions={transactions}
+            transactions={filteredTransactions}
             className="min-w-[65.625rem] w-full"
           />
         )}
