@@ -21,7 +21,6 @@ import {
   NumberInput,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import AccountSelect from "../account-select";
 import Separator from "@/components/atom/separator";
 import { getSession } from 'next-auth/react'
 import { fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
@@ -43,7 +42,7 @@ import { useSwiftData } from "@/components/context/swift-data";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 import CountrySelect from "@/components/atom/country-select";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
-import TitleSection from "@/components/atom/title-section";
+import SenderAccountSelect from "../transfer-account-select";
 
 const initialFormData = {
   senderAccount: '',
@@ -377,7 +376,7 @@ export default function SwiftForm({
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[38rem]">
         <div className="flex flex-col gap-md">
-          <AccountSelect
+          <SenderAccountSelect
             showCurr={true}
             isRequired
             aria-label="fromAccount"
@@ -393,7 +392,6 @@ export default function SwiftForm({
                 ? t("please-enter-account-no")
                 : undefined
             }
-            showBalance={true}
           />
           <Separator className="my-xs" />
           <h2 className="uppercase">{t("senders-information")}</h2>

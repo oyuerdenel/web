@@ -13,8 +13,18 @@ import { confirmIban, formatIban } from "@/lib/utils";
 import { useAccounts } from "@/components/context/account";
 import AvailableBalance from "./available-balance";
 import { LuChevronDown } from "react-icons/lu";
-import TitleSection from "@/components/atom/title-section";
 import { useTranslations } from "next-intl";
+
+export type AccountSelectProps = Omit<SelectProps, "children" | "onSelectionChange"> & {
+  children?: ReactNode;
+  defaultAccount?: string;
+  onSelectionChange?: (accounts: Account[]) => void;
+  disabledAccounts?: string[];
+  useFilter?: boolean;
+  selectedCurr?: string[];
+  showCurr?: boolean;
+  showBalance?: boolean;
+};
 
 export default function AccountSelect({
   defaultAccount,
@@ -24,19 +34,8 @@ export default function AccountSelect({
   selectedCurr = [],
   showCurr = false,
   showBalance,
-  showTitle = true,
   ...props
-}: Omit<SelectProps, "children" | "onSelectionChange"> & {
-  children?: ReactNode;
-  defaultAccount?: string;
-  onSelectionChange?: (accounts: Account[]) => void;
-  disabledAccounts?: string[];
-  useFilter?: boolean;
-  selectedCurr?: string[];
-  showCurr?: boolean;
-  showBalance?: boolean;
-  showTitle?: boolean;
-}) {
+}: AccountSelectProps) {
   const [selectedKeys, setSelected] = useState<Set<string>>(new Set());
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
   const {
@@ -44,8 +43,6 @@ export default function AccountSelect({
     load: loadAccounts,
     loading: loadingAccounts,
   } = useAccounts();
-
-  const t = useTranslations("transfer");
 
   useEffect(() => {
     loadAccounts();
@@ -113,47 +110,44 @@ export default function AccountSelect({
   }, [filteredAccounts, defaultAccount, handleSelectionChange, selectedKeys]);
 
   return (
-    <>
-      {showTitle && <TitleSection>{t("outgoing-account")}</TitleSection>}
-      <div className="flex gap-md items-start">
-        <Select
-          // @ts-ignore
-          items={filteredAccounts ?? ([] as Account[])}
-          aria-label={`select account`}
-          placeholder=""
-          selectedKeys={selectedKeys}
-          classNames={{
-            base: "grow",
-            trigger: "bg-content2 min-h-[3rem]",
-          }}
-          onSelectionChange={handleSelectionChange}
-          isLoading={loadingAccounts}
-          selectorIcon={<LuChevronDown size={"1rem"} />}
-          renderValue={(items) =>
-            items.map((item) => (
-              <AccountDisplay
-                key={(item as SelectedItemProps<Account>).data?.account_no}
-                acct={(item as SelectedItemProps<Account>).data}
-                showCurr={false}
-              />
-            ))
-          }
-          {...props}
-        >
-          {(acct: Account) => (
-            <SelectItem key={acct.account_no} textValue={acct.account_no}>
-              <AccountDisplay acct={acct} showCurr={showCurr} />
-            </SelectItem>
-          )}
-        </Select>
-        {!!showBalance && (
-          <AvailableBalance
-            currency={selectedAccount?.currency ?? ""}
-            avail_balance={selectedAccount?.avail_balance ?? 0}
-          />
+    <div className="flex gap-md items-start">
+      <Select
+        // @ts-ignore
+        items={filteredAccounts ?? ([] as Account[])}
+        aria-label={`select account`}
+        placeholder=""
+        selectedKeys={selectedKeys}
+        classNames={{
+          base: "grow",
+          trigger: "bg-content2 min-h-[3rem]",
+        }}
+        onSelectionChange={handleSelectionChange}
+        isLoading={loadingAccounts}
+        selectorIcon={<LuChevronDown size={"1rem"} />}
+        renderValue={(items) =>
+          items.map((item) => (
+            <AccountDisplay
+              key={(item as SelectedItemProps<Account>).data?.account_no}
+              acct={(item as SelectedItemProps<Account>).data}
+              showCurr={false}
+            />
+          ))
+        }
+        {...props}
+      >
+        {(acct: Account) => (
+          <SelectItem key={acct.account_no} textValue={acct.account_no}>
+            <AccountDisplay acct={acct} showCurr={showCurr} />
+          </SelectItem>
         )}
-      </div>
-    </>
+      </Select>
+      {!!showBalance && (
+        <AvailableBalance
+          currency={selectedAccount?.currency ?? ""}
+          avail_balance={selectedAccount?.avail_balance ?? 0}
+        />
+      )}
+    </div>
   );
 }
 
