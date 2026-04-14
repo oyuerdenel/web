@@ -321,11 +321,17 @@ export async function approveTransaction(
 }
 
 export async function camIban(iban: string) {
-  const camResponse = await Api.getCamIban(iban);
-  if (camResponse.success) {
-    return camResponse.data as CamIbanResponse;
+  try {
+    const resp = await Api.getCamIban(iban);
+    if (!resp.success) {
+      return errorResponse(
+        new BogdError(ErrorCode.ApiSpecificError, null, resp.message),
+      );
+    }
+    return dataResponse(resp.data) as BogdResponse<CamIbanResponse>;
+  } catch (e) {
+    return errorResponse(e);
   }
-  return null;
 }
 
 export async function customerName(iban: string) {
@@ -401,4 +407,3 @@ export type ApproveTransactionResponse = {
   success: boolean;
   transactionId?: number;
 } | null;
-

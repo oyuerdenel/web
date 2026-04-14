@@ -11,7 +11,7 @@ import { BogdError, confirmIban, ErrorCode, formatNumber, processResponse } from
 import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
 import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
-import { Account, ApiResponse, Bank, BankFee } from "@/lib/data/types";
+import { Account, ApiResponse, Bank, BankFee, CamIbanResponse } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
 import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
 import { useRouter } from "next/navigation";
@@ -99,13 +99,14 @@ export default function NewInvoice({
         setIsIbanLoading(true);
         camIban(_iban)
           .then((rsp) => {
-            if (rsp) {
-              setIban(rsp.iban_code);
-              setAccountNo(rsp.acnt_code);
+            const resp = processResponse(rsp) as CamIbanResponse;
+            if (resp) {
+              setIban(resp.iban_code);
+              setAccountNo(resp.acnt_code);
 
-              setAccountName({ unmasked: rsp.acnt_name, masked: rsp.masked_name });
+              setAccountName({ unmasked: resp.acnt_name, masked: resp.masked_name });
               setSelectedBank(
-                banks?.find((bank) => bank.bic_code === rsp.bic_code) || undefined
+                banks?.find((bank) => bank.bic_code === resp.bic_code) || undefined
               );
             } else {
               resetReceiver();
