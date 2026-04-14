@@ -24,8 +24,6 @@ type Props = {
     txnNo: number;
     account: string;
     recieverAccount: string;
-    desc: string;
-    currCode: string;
     availableBalance?: number;
     onClick?: () => void;
 };

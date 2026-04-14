@@ -1,8 +1,5 @@
 "use client";
-<<<<<<< HEAD
 import { useTranslations } from "next-intl";
-=======
->>>>>>> cbd69915 (fix: translate and type)
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -28,8 +25,7 @@ export default function TimeLeft({ date }: Props) {
     return () => clearInterval(timer);
   }, []);
 
-  const invoiceCreatedTime = new Date(date).getTime();
-  const invoiceExpiryTime = invoiceCreatedTime + INVOICE_EXPIRY_DURATION_MS;
+  const invoiceExpiryTime = new Date(date).getTime() + INVOICE_EXPIRY_DURATION_MS;
   const timeLeftMs = invoiceExpiryTime - currentTime.getTime();
 
   if (timeLeftMs <= 0) return <>{t("expired")}</>;
