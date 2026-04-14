@@ -612,7 +612,8 @@
     "confirmation":"Are you sure you want to reject this invoice?",
     "day":"day",
     "time-description":"After sending the invoice, the recipient has 5 days to approve or reject it. If the time limit expires, it will automatically become invalid.",
-    "5-days":"5 days"
+    "5-days":"5 days",
+    "related-account":"Related Account"
   },
 
   "settings": {

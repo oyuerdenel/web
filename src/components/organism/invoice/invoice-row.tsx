@@ -55,9 +55,9 @@ export default function InvoiceRow({
             {type === InvoiceType.HISTORY &&
                 <TableCell className="text-right">
                     {invoiceType === "IN" ? (
-                        <IoArrowForwardOutline className="w-4 h-4" />
-                    ) : (
                         <IoArrowBackOutline className="w-4 h-4" />
+                    ) : (
+                        <IoArrowForwardOutline className="w-4 h-4" />
                     )}
                 </TableCell>
             }

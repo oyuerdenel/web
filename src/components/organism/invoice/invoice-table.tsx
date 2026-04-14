@@ -21,7 +21,15 @@ export default function InvoiceTable({
           <TableRow>
             <TableHead>{t("account-no")}</TableHead>
             {type === InvoiceType.HISTORY && <TableHead></TableHead>}
-            {type === InvoiceType.RECEIVED ? <TableHead>{t("vendor")}</TableHead> : <TableHead>{t("receiver")}</TableHead>}
+            {
+              type === InvoiceType.RECEIVED ? (
+                <TableHead>{t("vendor")}</TableHead>
+              ) : type === InvoiceType.SENT ? (
+                <TableHead>{t("receiver")}</TableHead>
+              ) : type === InvoiceType.HISTORY ? (
+                <TableHead>{t_invoice("related-account")}</TableHead>
+              ) : null
+            }
             <TableHead>{t_invoice("amount")}</TableHead>
             <TableHead>{t_invoice("sent-date")}</TableHead>
             {type !== InvoiceType.HISTORY && (

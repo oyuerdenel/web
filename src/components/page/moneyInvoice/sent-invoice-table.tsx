@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { TableBody } from "@/components/ui/table";
-import { useTranslations } from "next-intl";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceSent } from "@/actions/transfer/invoice";
 import { processResponse } from "@/lib/utils/client";
