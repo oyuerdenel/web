@@ -17,16 +17,17 @@ interface InvoiceItemProps {
   isOpen: boolean;
   onClick: () => void;
   dynamicTimeLeft: React.ReactNode;
-  type: string
+  type: string;
+  prefetchedData?: any;
 }
 
-export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type }: InvoiceItemProps) {
+export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type, prefetchedData }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
-    name: "Ачаалж байна...",
-    bankName: "...",
-    logo: undefined
-  });
+  // const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
+  //   name: "Ачаалж байна...",
+  //   bankName: "...",
+  //   logo: undefined
+  // });
   const { accounts } = useAccounts();
   const myAccountData = useMemo(() => {
     if (!accounts || accounts.length === 0) return undefined;
@@ -58,27 +59,39 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     return "";
   }, [type, invoice]);
 
-  useEffect(() => {
-    if (!confirmIban(acc)) return;
+  // useEffect(() => {
+  //   if (!confirmIban(acc)) return;
 
-    if (confirmIban(acc)) {
-      camIban(acc).then((rsp) => {
-        const resp = processResponse(rsp) as CamIbanResponse;
-        if (resp) {
-          const bank = banks?.find((b) => b.bic_code === resp.bic_code)
-          setReceiverInfo({
-            name: resp.acnt_name,
-            bankName: bank?.bank_name || "Тодорхойгүй банк",
-            logo: bank?.logo_url
-          });
-        } else {
-          setReceiverInfo({ name: "", bankName: "", logo: undefined });
-        }
-      }).catch(() => {
-        setReceiverInfo({ name: "", bankName: "", logo: undefined });
-      });
+  //   if (confirmIban(acc)) {
+  //     camIban(acc).then((rsp) => {
+  //       const resp = processResponse(rsp) as CamIbanResponse;
+  //       if (resp) {
+  //         const bank = banks?.find((b) => b.bic_code === resp.bic_code)
+  //         setReceiverInfo({
+  //           name: resp.acnt_name,
+  //           bankName: bank?.bank_name || "Тодорхойгүй банк",
+  //           logo: bank?.logo_url
+  //         });
+  //       } else {
+  //         setReceiverInfo({ name: "", bankName: "", logo: undefined });
+  //       }
+  //     }).catch(() => {
+  //       setReceiverInfo({ name: "", bankName: "", logo: undefined });
+  //     });
+  //   }
+  // }, [prefetchedData, banks]);
+
+  const receiverInfo = useMemo(() => {
+    if (prefetchedData) {
+      const bank = banks?.find((b) => b.bic_code === prefetchedData.bic_code);
+      return {
+        name: prefetchedData.acnt_name,
+        bankName: bank?.bank_name || "Тодорхойгүй банк",
+        logo: bank?.logo_url
+      };
     }
-  }, [acc, banks]);
+    return { name: "...", bankName: "...", logo: undefined };
+  }, [prefetchedData, banks]);
 
   const { mainAcc, counterAcc } = useMemo(() => {
     if (type === InvoiceType.RECEIVED) {

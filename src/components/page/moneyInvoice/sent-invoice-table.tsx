@@ -7,19 +7,35 @@ import { processResponse } from "@/lib/utils/client";
 import { Invoices, InvoiceSentResponse, InvoiceStatus, InvoiceType } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
+import { camIban } from "@/actions/transfer";
 
 export default function SentInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
 
+    const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
+
     useEffect(() => {
         setIsMounted(true);
-        fetchInvoiceSent().then((resp) => {
+        fetchInvoiceSent().then(async (resp) => {
             try {
                 var sent = processResponse(resp) as InvoiceSentResponse;
                 const invoiceList = sent?.invoices || [];
                 setInvoices(invoiceList);
+
+                const uniqueAccounts = Array.from(new Set(invoiceList.map(inv => inv.from_acc)));
+
+
+                const results = await Promise.all(
+                    uniqueAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
+                );
+
+                const dataMap: Record<string, any> = {};
+                results.forEach(item => {
+                    if (item.res) dataMap[item.acc] = item.res;
+                });
+                setReceiverDataMap(dataMap);
             } catch (error) {
                 setInvoices([]);
             }
@@ -50,6 +66,7 @@ export default function SentInvoice() {
                             invoice={invoice}
                             isOpen={openRow === index}
                             onClick={() => handleToggle(index)}
+                            prefetchedData={receiverDataMap[invoice.from_acc]}
                             dynamicTimeLeft={
                                 invoice.status === InvoiceStatus.PENDING
                                     ? <TimeLeft date={invoice.post_date} />
