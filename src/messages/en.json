@@ -92,6 +92,9 @@
     "cancel": "Cancel",
     "transaction": "Transaction",
     "transfer": "Transfer",
+    "account": {
+      "outgoing-account": "Outgoing account"
+    },
     "account-book": "Account book",
     "payment": "Payment",
     "purchased-loan": "Purchased Loan",

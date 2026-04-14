@@ -45,7 +45,7 @@ export default function AccountSelect({
     loading: loadingAccounts,
   } = useAccounts();
 
-  const t = useTranslations("transfer");
+  const t = useTranslations("global.account");
 
   useEffect(() => {
     loadAccounts();

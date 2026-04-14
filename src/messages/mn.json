@@ -89,6 +89,9 @@
     "cancel": "Болих",
     "transaction": "Гүйлгээ",
     "transfer": "Гүйлгээ хийх",
+    "account": {
+      "outgoing-account": "Шилжүүлэх данс"
+    },
     "account-book": "Дансны дэвтэр",
     "transaction_template": "Гүйлгээний загвар",
     "payment": "Төлбөр төлөх",
@@ -289,7 +292,7 @@
     "transaction-note-required": "Шилжүүлгийн утга оруулна уу!",
     "purpose-required": "Ерөнхий зориулалт сонгоно уу!",
     "purpose-sub-required": "Дэд зориулалт сонгоно уу!",
-    
+
     "next": "Дараах",
     "errors": {
       "transfer-type": "1 (Банк дотроо) эсвэл 2 (банк хооронд) гэсэн утгууд хангана уу",
