@@ -2,15 +2,7 @@
 import { HiOutlineArrowRight, HiOutlineArrowLeft } from "react-icons/hi2";
 import { Input, SubmitButton } from "@/components/atom";
 import { useTranslations } from "next-intl";
-import {
-  Button,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  Spinner,
-} from "@heroui/react";
+import { Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Spinner } from "@heroui/react";
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import Alert from "@/components/molecules/alert";
 import { requestOtp } from "@/actions/security";
@@ -20,26 +12,28 @@ import { useCookies } from "react-cookie";
 import Section from "../page/transfer-section";
 import SectionHeader from "../page/transfer/transfer-section-header";
 
+type ConfirmModalProps = {
+  children?: ReactNode;
+  isOpen: boolean;
+  onClose?: Function;
+  amount?: number;
+  header?: ReactNode;
+  sending?: boolean;
+  onSuccess?: (message: string, transId?: number) => void;
+  onSubmit: (password: string, otp?: string) => void;
+
+};
 export default function InvoiceConfirmOtpIModal({
   onClose = () => { },
-  onSubmit = (password: string, otp?: string) => { },
-  onSuccess = (message, transId) => { },
+  onSubmit,
+  onSuccess,
   children = null,
   sending = false,
   isOpen = false,
   header,
   amount = 0,
   ...props
-}: {
-  children?: ReactNode;
-  isOpen: boolean;
-  onClose?: Function;
-  amount?: number;
-  header?: ReactNode;
-  onSuccess?: (message: string, transId?: number) => void;
-  sending?: boolean;
-  onSubmit?: (password: string, otp?: string) => void;
-}) {
+}: ConfirmModalProps) {
   const t = useTranslations("transfer");
   const [cookies] = useCookies(["isCorporate", "roles"]);
 
@@ -86,16 +80,16 @@ export default function InvoiceConfirmOtpIModal({
     setErrorMessage("");
   }
 
-  const handleModalClose = () => {
+  const handleModalClose = useCallback(() => {
     reset();
     onClose();
-  };
+  }, [onClose]);
 
   const handleSubmit = useCallback(() => {
     onSubmit(password, otp);
   }, [otp, password]);
 
-  
+
 
   return (
     <Modal
@@ -160,7 +154,7 @@ export default function InvoiceConfirmOtpIModal({
             startContent={<HiOutlineArrowLeft className="text-[1.5em]" />}
             className="flex-1"
           >
-            Буцах
+            {t("back-step")}
           </Button>
           <SubmitButton
             isDisabled={loading || sending || (!password && !otp)}

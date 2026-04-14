@@ -1,33 +1,22 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import { TableBody } from "@/components/ui/table";
-
 import { useTranslations } from "next-intl";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceSent } from "@/actions/transfer/invoice";
 import { processResponse } from "@/lib/utils/client";
-import { Invoices, InvoiceSentResponse } from "@/lib/data/types";
+import { Invoices, InvoiceSentResponse, InvoiceStatus } from "@/lib/data/types";
 import InvoiceItem from "./invoice-item-props";
-import StatusChip from "../../molecules/invoice/status-chip";
-import TimeLeft from "../../molecules/invoice/time-left";
+import TimeLeft from "../../../lib/utils/time-left";
 
 export default function SentInvoice() {
-    const t = useTranslations("paymentRequest");
-    const [currentTime, setCurrentTime] = React.useState(new Date());
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
-    const handleToggle = (index: number) => {
-        setOpenRow(prev => (prev === index ? null : index));
-    };
+    const sent_type = true;
 
     useEffect(() => {
         setIsMounted(true);
-        const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-        return () => clearInterval(timer);
-    }, []);
-
-    useEffect(() => {
         fetchInvoiceSent().then((resp) => {
             try {
                 var sent = processResponse(resp) as InvoiceSentResponse;
@@ -48,11 +37,14 @@ export default function SentInvoice() {
         );
     }, [invoices]);
 
+    const handleToggle = (index: number) => {
+        setOpenRow(prev => (prev === index ? null : index));
+    };
 
     if (!isMounted) return null;
     return (
         <>
-            <InvoiceTable type="sent">
+            <InvoiceTable type={sent_type}>
                 <TableBody>
                     {sortedInvoices.map((invoice, index) => (
                         <InvoiceItem
@@ -61,12 +53,11 @@ export default function SentInvoice() {
                             isOpen={openRow === index}
                             onClick={() => handleToggle(index)}
                             dynamicTimeLeft={
-                                invoice.status === "PENDING"
+                                invoice.status === InvoiceStatus.PENDING
                                     ? <TimeLeft date={invoice.post_date} />
                                     : "-"
                             }
-                            renderStatus={(status) => <StatusChip status={status} />}
-                            type="sent"
+                            type={sent_type}
                         />
                     ))}
                 </TableBody>

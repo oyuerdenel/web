@@ -2,10 +2,10 @@
 import { Button, Tab, Tabs } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { Key, useState } from "react";
-import AcceptInvoice from "../page/moneyInvoice/accept-invoice-table";
 import SentInvoice from "../page/moneyInvoice/sent-invoice-table";
 import { useRouter } from "next/navigation";
 import { HiPlusSmall } from "react-icons/hi2";
+import ReceivedInvoice from "../page/moneyInvoice/accept-invoice-table";
 export function InvoiceTab() {
     const t_invoice = useTranslations("paymentRequest");
     const router = useRouter();
@@ -36,7 +36,7 @@ export function InvoiceTab() {
             </div>
             <div className="w-full">
                 {tab === "acceptInvoice" ? (
-                    <AcceptInvoice />
+                    <ReceivedInvoice />
                 ) : (
                     <SentInvoice />
                 )}

@@ -1,17 +1,14 @@
 "use client";
 import SubtitledData from "@/components/atom/subtitle-data";
-import { Button, useDisclosure } from "@heroui/react";
+import { Button } from "@heroui/react";
 import RejectModal from "../../modal/invoice-reject-modal";
-import { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
 import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
-
-import { requestRTP, rtpApprove, rtpReject, RTPResponse } from "@/actions/transfer/invoice";
-import { BogdResponse } from "@/types";
+import { rtpApprove, rtpReject, } from "@/actions/transfer/invoice";
 import { ApiResponse } from "@/lib/data/types";
-import { BogdError, ErrorCode, formatIban, processResponse } from "@/lib/utils";
+import { formatIban, processResponse } from "@/lib/utils";
 import { toast } from "sonner";
-import { ZodError } from "zod";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useRouter } from "next/navigation";
 import MoneySpan from "@/components/atom/money-span";
@@ -21,94 +18,88 @@ import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confir
 type Props = {
     name: string;
     amount: number;
-    // purpose: string;
-    date: string;
     timeLeft: React.ReactNode;
-    status: string | React.ReactNode;
     bank: string;
     txnNo: number;
     account: string;
-    invoiceAcc: string;
     recieverAccount: string;
-    desc: string;
-    currCode: string;
-    availableBalance: number | undefined;
-    onClick?: () => void;
-    mode?: "accept" | "sent";
+    availableBalance?: number;
 };
 export default function AcceptInvoiceDetails({
     name,
     amount,
-    // purpose,
-    date,
     timeLeft,
-    status,
     bank,
     txnNo,
     account,
-    invoiceAcc,
     recieverAccount,
-    desc,
-    currCode,
     availableBalance,
-    mode = "accept",
-    onClick
 }: Props
 ) {
     const router = useRouter();
     const t = useTranslations("transfer");
-    const { isOpen, onOpen, onOpenChange } = useDisclosure();
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const t_invoice = useTranslations("paymentRequest");
+    const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+    const [isAcceptModalOpen, setIsAcceptModalOpen] = useState(false);
     const inputStyle = { container: "border rounded-md border-default py-xs px-md flex-1 w-full bg-white" };
     const [successResponse, setSuccessResponse] = useState("");
     const [success, setSuccess] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [error, setError] = useState(undefined as string | undefined);
+    const [currentBalance, setCurrentBalance] = useState(0);
+    const [invoiceAmount, setInvoiceAmount] = useState(0);
 
-    const handleAccept = () => {
-        setIsModalOpen(true);
-    };
+    const handleAccept = useCallback(() => {
+        setIsAcceptModalOpen(true);
+    }, []);
 
-    const handleConfirmModalClose = () => {
-        setIsModalOpen(false);
-    }
+    const handleReject = useCallback(() => {
+        setIsRejectModalOpen(true);
+    }, []);
+
+    const handleAcceptModalClose = useCallback(() => {
+        setIsAcceptModalOpen(false);
+    }, []);
+
+    const handleRejectModalClose = useCallback(() => {
+        setIsRejectModalOpen(false);
+    }, []);
 
     const handleSend = async (password: string, otp?: string) => {
-        const currentBalance = Number(availableBalance);
-        const invoiceAmount = Number(amount);
+        setCurrentBalance(Number(availableBalance));
+        setInvoiceAmount(amount);
 
         if (invoiceAmount > currentBalance) {
             toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${invoiceAmount})`);
             return;
         }
-
         else {
             try {
                 const authValue = password || otp;
                 if (!authValue) {
-                    toast.error("Нууц үг эсвэл ОТП код оруулна уу");
+                    toast.error(t("enter-password-otp"));
                     return;
                 }
                 const rsp = await rtpApprove(authValue, txnNo);
                 const response = processResponse(rsp) as ApiResponse<any>;
                 setSuccessResponse(String(response.message));
                 setSuccess(response.success);
-                setIsOpenResultModal(true);
 
             } catch (e) {
-                setIsOpenResultModal(true);
                 setError(e instanceof Error ? e.message : String(e));
             }
+            finally {
+                setIsOpenResultModal(true);
+            }
         }
-
     };
 
-    const handleReject = async (password: string, otp?: string) => {
+    const handleRejectSent = async (password: string, otp?: string) => {
         try {
             const authValue = password || otp;
 
             if (!authValue) {
-                toast.error("Нууц үг эсвэл ОТП код оруулна уу");
+                toast.error(t("enter-password-otp"));
                 return;
             }
             const rsp = await rtpReject(authValue, txnNo);
@@ -116,74 +107,59 @@ export default function AcceptInvoiceDetails({
 
             setSuccessResponse(String(response.message));
             setSuccess(response.success);
+            setIsRejectModalOpen(true)
 
-
-            onOpenChange();
-            setIsOpenResultModal(true);
         } catch (e) {
             setSuccess(false);
             setError(e instanceof Error ? e.message : String(e));
+        }
+        finally {
             setIsOpenResultModal(true);
         }
     };
-
-
     const resultModal = () => {
         setIsOpenResultModal(false);
         if (success) {
-            setIsModalOpen(false);
-            window.location.reload();
-
+            setIsAcceptModalOpen(false);
+            router.refresh();
         }
     };
 
     return (
         <div className="">
             <div className="grid grid-cols-3 gap-md">
-                <SubtitledData reversed classNames={inputStyle} subtitle="Шилжүүлэх данс">{formatIban(account)}</SubtitledData>
-                <input type="hidden" name="Шилжүүлэх данс" value={account} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Дүн"><MoneySpan>{amount}</MoneySpan></SubtitledData>
-                <input type="hidden" name="Дүн" value={amount} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хугацаа">{timeLeft}</SubtitledData>
-                {/* <input type="hidden" name="Хугацаа" value={timeLeft} /> */}
-
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн банк">{bank}</SubtitledData>
-                <input type="hidden" name="Хүлээн авагчийн банк" value={bank} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн данс">{formatIban(recieverAccount)}</SubtitledData>
-                <input type="hidden" name="Хүлээн авагчийн данс" value={recieverAccount} />
-                <SubtitledData reversed classNames={inputStyle} subtitle="Хүлээн авагчийн нэр">{name}</SubtitledData>
-                <input type="hidden" name="Хүлээн авагчийн нэр" value={name} />
-
-
-                {/* <SubtitledData reversed classNames={inputStyle} subtitle={t("purpose")}>{purpose}</SubtitledData>
-                <input type="hidden" name={t("purpose")} value={purpose} /> */}
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("outgoing-account")}>{formatIban(account)}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("amount")}><MoneySpan>{amount}</MoneySpan></SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("time")}>{timeLeft}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-bank")}>{bank}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account")}>{formatIban(recieverAccount)}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account-name")}>{name}</SubtitledData>
 
                 <div className="flex gap-3">
                     <Button
                         color="primary"
                         onPress={handleAccept}
                     >
-                        Зөвшөөрөх
+                        {t("approve")}
                     </Button>
                     <Button
                         color="secondary"
                         variant="flat"
                         className="font-bold px-8"
-                        onPress={onOpen}
+                        onPress={handleReject}
                     >
-                        Татгалзах
+                        {t("reject")}
                     </Button>
                 </div>
             </div>
             <RejectModal
-                isOpen={isOpen}
-                onOpenChange={onOpenChange}
-                onSubmit={handleReject}
+                isOpen={isRejectModalOpen}
+                onClose={handleRejectModalClose}
+                onSubmit={handleRejectSent}
             />
-
             <InvoiceConfirmOtpIModal
-                isOpen={isModalOpen}
-                onClose={handleConfirmModalClose}
+                isOpen={isAcceptModalOpen}
+                onClose={handleAcceptModalClose}
                 onSubmit={handleSend}>
                 <InvoiceConfirmContent
                     fromAccount={account}
@@ -191,7 +167,6 @@ export default function AcceptInvoiceDetails({
                     accountNo={recieverAccount}
                     accountName={name}
                     amount={amount}
-                    // purpose={purpose}
                     timeLimit={timeLeft}
                 />
             </InvoiceConfirmOtpIModal>
@@ -203,12 +178,8 @@ export default function AcceptInvoiceDetails({
                 onClose={resultModal}
             >
                 {success && (
-                    <ResponseSuccess
-                        title={t("success")}
-                    >
-                        <div>
-                            {successResponse}
-                        </div>
+                    <ResponseSuccess title={t("success")}>
+                        {successResponse}
                     </ResponseSuccess>
                 )}
                 {!success && (

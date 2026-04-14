@@ -1,7 +1,7 @@
 "use client";
-
 import { Chip } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { InvoiceStatus } from "@/lib/data/types";
 
 type Props = {
   status: string;
@@ -10,7 +10,7 @@ type Props = {
 export default function StatusChip({ status }: Props) {
   const t = useTranslations("paymentRequest");
 
-  if (status === "PENDING") {
+  if (status === InvoiceStatus.PENDING) {
     return (
       <Chip
         variant="flat"
