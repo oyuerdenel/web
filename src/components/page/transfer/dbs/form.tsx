@@ -1,6 +1,5 @@
 "use client";
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
-import { AccountSelect } from "@/components/page/transfer";
 import { BogdError, Currencies, ErrorCode, formatNumber } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
@@ -59,6 +58,7 @@ import { cn } from "@/lib/tailwindUtils";
 import { InfoIcon } from "lucide-react";
 import AccountNameInput, { ComplianceState } from "./recipient-name";
 import RecipientNameInput from "./recipient-name";
+import SenderAccountSelect from "../transfer-account-select";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -605,7 +605,7 @@ export default function DbsForm() {
     <div className="w-full max-w-[700px] rounded-lg flex flex-col">
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
         <div className="col-span-6 flex flex-col gap-md">
-          <AccountSelect
+          <SenderAccountSelect
             showCurr={true}
             isRequired
             onSelectionChange={handleSelectionAccount}
@@ -620,7 +620,6 @@ export default function DbsForm() {
                 ? t("please-enter-account-no")
                 : undefined
             }
-            showBalance={true}
           />
         </div>
         <Separator className="my-xs col-span-6" />

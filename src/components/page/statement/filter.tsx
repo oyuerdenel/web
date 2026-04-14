@@ -256,7 +256,6 @@ export default function StatementFilter({
         ref={formRef}
       >
         <AccountSelect
-          showTitle={false}
           aria-label={t("account")}
           useFilter={false}
           isRequired

@@ -89,9 +89,6 @@
     "cancel": "Болих",
     "transaction": "Гүйлгээ",
     "transfer": "Гүйлгээ хийх",
-    "account": {
-      "outgoing-account": "Шилжүүлэх данс"
-    },
     "account-book": "Дансны дэвтэр",
     "transaction_template": "Гүйлгээний загвар",
     "payment": "Төлбөр төлөх",

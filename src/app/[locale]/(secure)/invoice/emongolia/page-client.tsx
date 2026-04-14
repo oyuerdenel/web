@@ -144,7 +144,6 @@ export default function PageClient({}: {}) {
         * @todo дансны сонголт хэсгийг сайжруулах, дансны үлдэгдэл харуулах, мөн зөвхөн татвар төлөхөд ашиглаж болох данснуудыг шүүх
       */}
       <AccountSelect
-        showTitle={false}
         id="fromAccount"
         className="w-96 mb-md"
         aria-label={t("outgoing-account")}

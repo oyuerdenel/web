@@ -3,7 +3,6 @@ import { fetchExchangeRates } from "@/actions/public";
 import { customerName } from "@/actions/transfer";
 import { Input, SubmitButton } from "@/components/atom";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
-import { AccountSelect } from "@/components/page/transfer";
 import { Account, CustomerNameResponse, ExchangeRate } from "@/lib/data/types";
 import {
   BogdError,
@@ -30,6 +29,7 @@ import { LOCAL_CURR } from "@/global";
 import NumberInput from "@/components/atom/number-input";
 import ConfirmDetail from "./confirm-detail";
 import TitleSection from "@/components/atom/title-section";
+import SenderAccountSelect from "../../transfer/transfer-account-select";
 export default function TicketForm() {
   const [fromAccount, setFromAccount] = useState("" as string);
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
@@ -383,7 +383,7 @@ export default function TicketForm() {
     <div className="p-md w-full max-w-[1000px] rounded-lg flex flex-col gap-md">
       <div className="grid grid-cols-12 gap-4">
         <div className="col-span-6 flex flex-col gap-md">
-          <AccountSelect
+          <SenderAccountSelect
             showCurr={true}
             isRequired
             onSelectionChange={handleSelectionAccount}
@@ -397,7 +397,6 @@ export default function TicketForm() {
                 ? t("please-enter-account-no")
                 : undefined
             }
-            showBalance={true}
           />
         </div>
         <div className="col-span-6 flex flex-col gap-md">

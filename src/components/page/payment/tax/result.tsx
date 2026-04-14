@@ -179,7 +179,6 @@ export default function Result({ details, children, invoiceId, onNeedsRefresh = 
                 * @todo дансны сонголт хэсгийг сайжруулах, дансны үлдэгдэл харуулах, мөн зөвхөн татвар төлөхөд ашиглаж болох данснуудыг шүүх
               */}
               <AccountSelect
-                showTitle={false}
                 id="fromAccount"
                 className="w-[22rem]"
                 classNames={{ trigger: "bg-background" }}

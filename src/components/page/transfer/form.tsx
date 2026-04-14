@@ -61,6 +61,7 @@ import Button from "@/components/atom/tab-button";
 import { useAccounts } from "@/components/context/account";
 import NumberInput from "@/components/atom/number-input";
 import RecipientIbanInput from "@/components/molecules/recipient-input";
+import SenderAccountSelect from "./transfer-account-select";
 
 const initialState: BogdResponse<any> = {
   error: null,
@@ -394,7 +395,7 @@ export default function TransactionForm({
         <Separator className="my-sm mt-md" />
         <form action={formAction}>
           <div className="flex flex-col gap-ssm">
-            <AccountSelect
+            <SenderAccountSelect
               name="account"
               defaultAccount={defaultAccount}
               selectedKeys={
@@ -407,7 +408,6 @@ export default function TransactionForm({
               errorMessage={
                 getError("account", errors) ? t("choose-account") : undefined
               }
-              showBalance={true}
             />
             <Separator className="my-xs" />
             <TitleSection>{t("receiver")}</TitleSection>
@@ -431,7 +431,6 @@ export default function TransactionForm({
             ) : (
               <>
                 <AccountSelect
-                  showTitle={false}
                   isRequired={isOwnAccountTransactionForm}
                   name="acnt_between"
                   placeholder="Данс сонгох"
