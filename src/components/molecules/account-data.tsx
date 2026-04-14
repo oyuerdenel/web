@@ -39,6 +39,18 @@ export default function AccountData({
 
   accountNo = accountNo + (currency ? " " + currency.toUpperCase() : "");
 
+  const handleCopy = () => {
+    navigator?.clipboard?.writeText(children);
+    toast.info(`${children} ${t("copied")}`);
+  };
+
+  const handlePressTransfer = () => {
+    push(
+      `/transfer?to_account=${children}` +
+      (bankCode ? `&to_bank=${bankCode}` : "")
+    );
+  };
+
   return (
     <div className="flex flex-row items-center gap-sm">
       {icon && typeof icon == "string" && (
@@ -61,10 +73,7 @@ export default function AccountData({
                 isIconOnly
                 variant="light"
                 className="w-lg h-lg min-w-lg"
-                onPress={() => {
-                  navigator?.clipboard?.writeText(children);
-                  toast.info(`${children} ${t("copied")}`);
-                }}
+                onPress={handleCopy}
               >
                 <LuCopy
                   size="1.25em"
@@ -78,12 +87,7 @@ export default function AccountData({
                 isIconOnly
                 variant="light"
                 className="w-lg h-lg min-w-lg"
-                onPress={() => {
-                  push(
-                    `/transfer?to_account=${children}` +
-                    (bankCode ? `&to_bank=${bankCode}` : "")
-                  );
-                }}
+                onPress={handlePressTransfer}
               >
                 <RiSendPlaneFill
                   size="1.25em"
