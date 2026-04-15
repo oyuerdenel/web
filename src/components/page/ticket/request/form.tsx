@@ -8,8 +8,6 @@ import {
   BogdError,
   confirmIban,
   ErrorCode,
-  formatNumber,
-  toNumber,
 } from "@/lib/utils";
 import { processResponse } from "@/lib/utils/client";
 import { useFormatter, useTranslations } from "next-intl";
@@ -30,6 +28,7 @@ import NumberInput from "@/components/atom/number-input";
 import ConfirmDetail from "./confirm-detail";
 import TitleSection from "@/components/atom/title-section";
 import SenderAccountSelect from "../../transfer/transfer-account-select";
+
 export default function TicketForm() {
   const [fromAccount, setFromAccount] = useState("" as string);
   const [fromCurrCode, setFromCurrCode] = useState("" as string);
@@ -40,7 +39,6 @@ export default function TicketForm() {
   const [toCurrCode, setToCurrCode] = useState("" as string);
   const [toAmount, setToAmount] = useState(0);
   const [toRate, setToRate] = useState(0);
-  const [password, setPassword] = useState("" as string);
   const [description, setDescription] = useState("" as string);
   const [custPhone, setCustPhone] = useState("" as string);
 
@@ -52,7 +50,6 @@ export default function TicketForm() {
   const [rates, setRates] = useState([] as ExchangeRate[]);
   const [sending, setSending] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
-  const [successResponse, setSuccessResponse] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isOpenConfirmModal, setIsOpenConfirmModal] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
@@ -66,12 +63,15 @@ export default function TicketForm() {
     });
     // eslint-disable-next-line
   }, []);
+
   useEffect(() => {
     handleChange("fromAmount", fromAmount);
   }, [toAccount]);
+
   useEffect(() => {
     handleChange("toAmount", toAmount);
   }, [fromAccount]);
+
   const handleSelectionAccount = useCallback((accts: Account[]) => {
     setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
     if (accts.length > 0) {
@@ -98,7 +98,8 @@ export default function TicketForm() {
       setFromAccount("");
       setFromCurrCode("");
     }
-  },[fromAmount, rates]);
+  }, [fromAmount, rates]);
+
   const checkBank = (value: string) => {
     const raw = value.replace(/\s/g, "");
     const schema = TicketFormSchema(availBalance);
@@ -121,6 +122,7 @@ export default function TicketForm() {
       });
     }
   };
+
   const checkBalance = (value: number, balance: number) => {
     const schema = TicketFormSchema(balance);
     const fieldSchema = z.object({ balance: schema.shape.balance });
@@ -142,6 +144,7 @@ export default function TicketForm() {
       });
     }
   };
+
   const handleToAccountChange = (value: string) => {
     setToAccountName("");
     checkBank(value);
@@ -187,6 +190,7 @@ export default function TicketForm() {
         });
     }
   };
+
   const set = (
     type: ChangeType,
     value: number,
@@ -335,7 +339,7 @@ export default function TicketForm() {
       .then((data) => {
         const temp = processResponse(data) as TicketFormResponse;
         if (temp.deal_code) {
-          setSuccessResponse(temp.deal_code);
+          // setSuccessResponse(temp.deal_code);
           setIsOpenConfirmModal(false);
           setSuccess(true);
           setIsOpenResultModal(true);
@@ -374,7 +378,7 @@ export default function TicketForm() {
     setToAmount(0);
     setDescription("");
     setCustPhone("");
-    setPassword("");
+    // setPassword("");
     setSelectedAcct(undefined);
     setIban("");
     setErrors(undefined);

@@ -1,6 +1,6 @@
 import { ModifiedStatementResponse } from "@/lib/data/types";
 import { Transaction } from "@/lib/data/types";
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
 import { cn } from "@heroui/react";
 import {
   TableBody,
@@ -31,7 +31,7 @@ export default function TransactionsTable({
 }) {
   const t = useTranslations("statement");
 
-  const groupedData: [] = lodash.groupBy(transactions, "date");
+  const groupedData: [] = useMemo(() => lodash.groupBy(transactions, "date"), [transactions]);
 
   return (
     <StatementHeader className={className} showFrom={showFrom}>
