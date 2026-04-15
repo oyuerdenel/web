@@ -37,36 +37,38 @@ export default function TransactionsList({
   const [approveModalIsOpen, setApproveVisible] = useState(false);
   const [cancelModalIsOpen, setCancelVisible] = useState(false);
   const [processTxnModalIsOpen, setProcessTxnVisible] = useState(false);
+
   useEffect(() => {
     setHeader();
     setLoading(true);
     fetchTransactionList()
-    .then(()=>{
-      setLoading(false)
-    });
+      .then(() => {
+        setLoading(false)
+      });
   }, []);
-  const fetchTransactionList = async() => {
-    try{
+
+  const fetchTransactionList = async () => {
+    try {
       const response = processResponse(await getCorpTransactionsList(listType)) as TransactionListResponse
       setTransactionStatuses(response.list, listType);
       setTransactions(response);
-    } catch(e){
+    } catch (e) {
       if (e instanceof AuthError) {
-          redirect("/login?callbackUrl=/verify/transfer");
-        } else {
-          throw e;
-        }
+        redirect("/login?callbackUrl=/verify/transfer");
+      } else {
+        throw e;
+      }
     }
   }
-  const handleApproveButton = (txn:TransactionsByType) => {
+  const handleApproveButton = (txn: TransactionsByType) => {
     setSelectedTxn(txn)
     setApproveVisible(true);
   };
-  const handleCancelButton = (txn:TransactionsByType) => {
+  const handleCancelButton = (txn: TransactionsByType) => {
     setSelectedTxn(txn)
     setCancelVisible(true);
   };
-  const handleProcessButton = (txn:TransactionsByType) => {
+  const handleProcessButton = (txn: TransactionsByType) => {
     setSelectedTxn(txn)
     setProcessTxnVisible(true);
   };
@@ -79,8 +81,9 @@ export default function TransactionsList({
   const handleProcessTxnModalClose = () => {
     setProcessTxnVisible(false);
   };
-  const handleApprove = async (transactionId?:string) => {
-    if(transactionId){
+
+  const handleApprove = async (transactionId?: string) => {
+    if (transactionId) {
       setPending(true);
       try {
         const response = await signTransaction(transactionId) as BogdResponse<any>
@@ -104,8 +107,8 @@ export default function TransactionsList({
       setApproveVisible(false);
     }
   };
-  const handleCancel = async (transactionId?:string) => {
-    if(transactionId){
+  const handleCancel = async (transactionId?: string) => {
+    if (transactionId) {
       setPending(true);
       try {
         const response = (await cancelTransaction(transactionId)) as BogdResponse<any>;
@@ -128,8 +131,8 @@ export default function TransactionsList({
       setCancelVisible(false);
     }
   };
-  const handleProcessTxn = async (transactionId?:string) => {
-    if(transactionId){
+  const handleProcessTxn = async (transactionId?: string) => {
+    if (transactionId) {
       setPending(true);
       try {
         const response = (await processTransaction(transactionId)) as BogdResponse<any>;
@@ -157,7 +160,7 @@ export default function TransactionsList({
   const { onOpenAuthRequiredModal } = useAuth();
 
   if (loading) {
-    return ( <MainSkeleton /> );
+    return (<MainSkeleton />);
   }
 
   if (!transactions?.list?.length) {
@@ -180,7 +183,7 @@ export default function TransactionsList({
       <PromptModal
         isOpen={cancelModalIsOpen}
         onClose={handleCancelModalClose}
-        onApprove={()=>{handleCancel(selectedTxn?.trans_id)}}
+        onApprove={() => { handleCancel(selectedTxn?.trans_id) }}
         pending={pending}
         title={t("cancel-transfer")}
         prompt={t("cancel-this-transfer")}
@@ -189,7 +192,7 @@ export default function TransactionsList({
       <PromptModal
         isOpen={processTxnModalIsOpen}
         onClose={handleProcessTxnModalClose}
-        onApprove={()=>{handleProcessTxn(selectedTxn?.trans_id)}}
+        onApprove={() => { handleProcessTxn(selectedTxn?.trans_id) }}
         pending={pending}
         title={t("send-transfer")}
         prompt={t("process-txn-prompt")}
@@ -198,7 +201,7 @@ export default function TransactionsList({
       <ApproveTransferModal
         isOpen={approveModalIsOpen}
         onClose={handleApproveModalClose}
-        onApprove={()=>{handleApprove(selectedTxn?.trans_id)}}
+        onApprove={() => { handleApprove(selectedTxn?.trans_id) }}
         pending={pending}
       />
     </CorpTransactionsTable>
