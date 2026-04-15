@@ -1,15 +1,12 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
-import { camIban } from "@/actions/transfer";
 import { useBanks } from "@/components/context/banks";
-import { confirmIban } from "@/lib/utils";
-import { CamIbanResponse, Invoices, InvoiceType } from "@/lib/data/types";
+import { Invoices, InvoiceType } from "@/lib/data/types";
 import InvoiceRow from "../../organism/invoice/invoice-row";
 import TableCell from "@/components/atom/table-cell";
 import AcceptInvoiceDetails from "./accept-invoice-details";
 import { TableRow } from "@/components/ui/table";
 import { useAccounts } from "@/components/context/account";
-import { processResponse } from "@/lib/utils/client";
 import StatusChip from "@/components/molecules/invoice/status-chip";
 
 interface InvoiceItemProps {
@@ -23,13 +20,9 @@ interface InvoiceItemProps {
 
 export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type, prefetchedData }: InvoiceItemProps) {
   const { banks } = useBanks();
-  // const [receiverInfo, setReceiverInfo] = useState<{ name: string; bankName: string; logo: string | undefined }>({
-  //   name: "Ачаалж байна...",
-  //   bankName: "...",
-  //   logo: undefined
-  // });
   const { accounts } = useAccounts();
   const myAccountData = useMemo(() => {
+    console.log("Accounts in context:", accounts);
     if (!accounts || accounts.length === 0) return undefined;
     let targetAcc = "";
 
@@ -49,7 +42,6 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     return invoiceFoundAcc;
   }, [accounts, invoice.from_acc, invoice.to_acc, invoice.type, type]);
 
-  // const acc = type === InvoiceType.RECEIVED ? invoice.to_acc : invoice.from_acc;
   const acc = useMemo(() => {
     if (type === InvoiceType.RECEIVED) return invoice.to_acc;
     if (type === InvoiceType.SENT) return invoice.from_acc;
@@ -58,28 +50,6 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
     }
     return "";
   }, [type, invoice]);
-
-  // useEffect(() => {
-  //   if (!confirmIban(acc)) return;
-
-  //   if (confirmIban(acc)) {
-  //     camIban(acc).then((rsp) => {
-  //       const resp = processResponse(rsp) as CamIbanResponse;
-  //       if (resp) {
-  //         const bank = banks?.find((b) => b.bic_code === resp.bic_code)
-  //         setReceiverInfo({
-  //           name: resp.acnt_name,
-  //           bankName: bank?.bank_name || "Тодорхойгүй банк",
-  //           logo: bank?.logo_url
-  //         });
-  //       } else {
-  //         setReceiverInfo({ name: "", bankName: "", logo: undefined });
-  //       }
-  //     }).catch(() => {
-  //       setReceiverInfo({ name: "", bankName: "", logo: undefined });
-  //     });
-  //   }
-  // }, [prefetchedData, banks]);
 
   const receiverInfo = useMemo(() => {
     if (prefetchedData) {
@@ -116,17 +86,15 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
 
     return { mainAcc: "", counterAcc: "" };
   }, [type, invoice]);
-
+  
   return (
     <>
       <InvoiceRow
-        // account={type === InvoiceType.RECEIVED ? invoice.from_acc : invoice.to_acc}
         account={mainAcc}
         accountName={myAccountData?.account_name}
         name={receiverInfo.name}
         bank={receiverInfo.bankName}
         logo={receiverInfo.logo}
-        // invoiceAcc={type === InvoiceType.RECEIVED ? invoice.to_acc : invoice.from_acc}
         invoiceAcc={counterAcc}
         amount={invoice.amount}
         date={invoice.post_date}

@@ -3,16 +3,12 @@
 import { useState, useCallback, useEffect, use } from "react";
 import TitleSection from "@/components/atom/title-section";
 import { AccountSelect } from "../transfer";
-import { LuChevronDown } from "react-icons/lu";
 import { Input, SubmitButton } from "@/components/atom";
-import ReceiverSection from "../../organism/invoice/iban-account-component";
 import { BogdError, confirmIban, ErrorCode, formatNumber, processResponse } from "@/lib/utils";
-import { camIban } from "@/actions/transfer";
-import { useBanks } from "@/components/context/banks";
 import { BOGD_BANK_BIC, LOCAL_CURR } from "@/global";
-import { Account, ApiResponse, Bank, BankFee, CamIbanResponse } from "@/lib/data/types";
+import { Account, ApiResponse, Bank, BankFee, IbanInfo } from "@/lib/data/types";
 import { useTranslations } from "next-intl";
-import { Alert, Button, NumberInput, Select, SelectItem, Textarea } from "@heroui/react";
+import { Alert, Button, NumberInput } from "@heroui/react";
 import { useRouter } from "next/navigation";
 import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
 import Separator from "@/components/atom/separator";
@@ -22,7 +18,8 @@ import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 import { InvoiceSchema } from "@/types/transfer";
-
+import RecipientIbanInput from "@/components/molecules/recipient-input";
+import { useAccounts } from "@/components/context/account";
 
 const blankFee: BankFee = {
   fee_value: 0,
@@ -37,7 +34,6 @@ export default function NewInvoice({
 }: {
   defaultToAccountNo?: string;
 }) {
-  const { banks } = useBanks();
   const router = useRouter();
   const [iban, setIban] = useState(
     defaultToAccountNo && confirmIban(defaultToAccountNo) ? defaultToAccountNo : ""
@@ -49,13 +45,10 @@ export default function NewInvoice({
   );
   const [fromAccount, setFromAccount] = useState("" as string);
   const [amount, setAmount] = useState<number | undefined>(undefined);
-  // const [amount, setAmount] = useState<number | undefined>(undefined);
   const [accountNo, setAccountNo] = useState(defaultToAccountNo || "");
   const [accountName, setAccountName] = useState({ unmasked: "", masked: "" });
   const [currency, setCurrency] = useState(LOCAL_CURR);
   const [selectedBank, setSelectedBank] = useState<Bank | undefined>(undefined);
-  const [isIbanLoading, setIsIbanLoading] = useState(false);
-  const [ibanInfoOpen, setIbanInfoOpen] = useState(false);
   const [fee, setFee] = useState(blankFee);
   const [textValue, setTextValue] = useState("");
   const [errors, setErrors] = useState(undefined as ZodError[] | undefined);
@@ -63,9 +56,9 @@ export default function NewInvoice({
   const [successResponse, setSuccessResponse] = useState("");
   const [success, setSuccess] = useState(false);
   const [isOpenResultModal, setIsOpenResultModal] = useState(false);
-  const [errorFormResponse, setErrorFormResponse] = useState("")
-
+  const [errorFormResponse, setErrorFormResponse] = useState("");
   const [timeLimit, setTimeLimit] = useState("");
+  const { accounts } = useAccounts();
 
   const handleSelectionAccount = (accts: any) => {
     setErrors((prevErrors) => removeError("fromAccount", prevErrors));
@@ -78,48 +71,31 @@ export default function NewInvoice({
     }
   };
 
-  const fetchIbanInfo = useCallback(
-    (_iban: string) => {
-      if (confirmIban(_iban)) {
-        setIsIbanLoading(true);
-        camIban(_iban)
-          .then((rsp) => {
-            const resp = processResponse(rsp) as CamIbanResponse;
-            if (resp) {
-              setIban(resp.iban_code);
-              setAccountNo(resp.acnt_code);
-              setAccountName({ unmasked: resp.acnt_name, masked: resp.masked_name });
-              setSelectedBank(
-                banks?.find((bank) => bank.bic_code === resp.bic_code) || undefined
-              );
-            } else {
-              resetReceiver();
-            }
-          })
-          .catch(() => resetReceiver())
-          .finally(() => setIsIbanLoading(false));
-      }
+  const handleAmountChange = useCallback((value: number | undefined) => {
+    setErrors(prevErrors => removeError("amount", prevErrors));
+    setAmount(value);
+  }, []);
+
+  const handleIbanChange = useCallback(
+    (value: string) => {
+      setIban(value);
+      setErrors((prevErrors) => removeError("accountNo", prevErrors));
     },
-    [banks]
+    [accounts],
   );
 
-  const resetReceiver = () => {
-    setAccountNo("");
-    setAccountName({ unmasked: "", masked: "" });
-    setSelectedBank(undefined);
-  };
-
-  const handleIbanChange = (value: string) => {
-    setErrors(prevErrors => removeError("accountNo", prevErrors));
-    const val = value.toUpperCase();
-    setIban(val);
-    if (confirmIban(val)) {
-      fetchIbanInfo(val);
+  const handleIbanInfoChange = useCallback((ibanInfo?: IbanInfo) => {
+    if (ibanInfo) {
+      setSelectedBank(ibanInfo.bank);
+      setAccountNo(ibanInfo.account_no);
+      setAccountName(ibanInfo.account_name || { masked: "", unmasked: "" });
     } else {
-      resetReceiver();
+      setSelectedBank(undefined);
+      setAccountNo("");
+      setAccountName({ masked: "", unmasked: "" });
     }
-  };
-  
+  }, []);
+
   useEffect(() => {
     if (!selectedBank || !selectedAcct) return;
     var key: string = "bank_fees";
@@ -137,21 +113,26 @@ export default function NewInvoice({
     }
   }, [amount, selectedAcct, selectedBank]);
 
+  const handleBack = useCallback(() => {
+    router.push("/moneyInvoice");
+  }, []);
 
-  useEffect(() => {
-    if (defaultToAccountNo && confirmIban(defaultToAccountNo)) {
-      fetchIbanInfo(defaultToAccountNo);
+  const handlePress = useCallback(() => {
+    const parse = InvoiceSchema.safeParse({
+      accountNo,
+      amount,
+    });
+    if (!parse.success) {
+      setErrors(parse.error.errors as ZodError[])
+      return;
     }
-  }, [defaultToAccountNo, fetchIbanInfo]);
+    setTimeLimit("5 хоног");
+    setIsOpen(true);
+  }, [amount]);
 
   const handleConfirmModalClose = () => {
     setIsOpen(false);
   }
-  const handleAmountChange = useCallback((value: number | undefined) => {
-    setErrors(prevErrors => removeError("amount", prevErrors));
-    setAmount(value);
-  }, []);
-
   const handleSend = (password: string, otp?: string) => {
     const body = {
       password: password || otp,
@@ -171,7 +152,6 @@ export default function NewInvoice({
         setSuccessResponse(String(data.message));
         setSuccess(data.success);
         setIsOpenResultModal(true);
-        // handleReset();
       }).catch((e) => {
         if (e instanceof BogdError && e.code === ErrorCode.ValidationError) {
           setErrors(e.data);
@@ -185,24 +165,6 @@ export default function NewInvoice({
         }
       })
   }
-
-  const handleBack = useCallback(() => {
-    router.push("/moneyInvoice");
-  }, []);
-
-  const handlePress = useCallback(() => {
-    const parse = InvoiceSchema.safeParse({
-      accountNo,
-      amount,
-    });
-    if (!parse.success) {
-      setErrors(parse.error.errors as ZodError[])
-      return;
-    }
-    setTimeLimit("5 хоног");
-    setIsOpen(true);
-  }, [amount]);
-
   const resultModal = () => {
     if (success) {
       router.push("/moneyInvoice")
@@ -210,7 +172,6 @@ export default function NewInvoice({
       setIsOpenResultModal(false);
       setIsOpen(false);
     }
-
   }
 
   return (
@@ -234,19 +195,22 @@ export default function NewInvoice({
       />
 
       <Separator className="my-xs" />
-      <ReceiverSection
+      <TitleSection>{t("receiver")}</TitleSection>
+      <RecipientIbanInput
         iban={iban}
-        accountNo={accountNo}
-        accountName={accountName}
-        currency={currency}
-        selectedBank={selectedBank}
-        isIbanLoading={isIbanLoading}
-        ibanInfoOpen={ibanInfoOpen}
-        setIbanInfoOpen={setIbanInfoOpen}
-        handleIbanChange={handleIbanChange}
-        fee={fee}
-        errors={errors}
-        getError={getError}
+        onIbanChange={handleIbanChange}
+        ibanInfo={{
+          bank: selectedBank,
+          account_no: accountNo,
+          account_name: accountName,
+        }}
+        onIbanInfoChange={handleIbanInfoChange}
+        isInvalid={!!getError("accountNo", errors)}
+        errorMessage={
+          getError("accountNo", errors)
+            ? t(getError("accountNo", errors)?.message as string)
+            : t("invalid-iban")
+        }
       />
 
       <Separator className="my-xs" />
@@ -319,7 +283,7 @@ export default function NewInvoice({
         />
       </div>
 
-      <div className="flex flex-row gap-4 mt-6">
+      <div className="flex flex-row gap-4">
         <Button color="default" className="" onPress={handleBack}>
           {t("back-step")}
         </Button>

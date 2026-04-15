@@ -8,12 +8,12 @@ import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
 import { camIban } from "@/actions/transfer";
+import { confirmIban } from "@/lib/utils";
 
 export default function InvoiceHistory() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
-
     const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
 
     useEffect(() => {
@@ -23,15 +23,16 @@ export default function InvoiceHistory() {
                 var history = processResponse(resp) as InvoiceHistoryResponse;
                 const invoiceList = history.invoices || [];
                 setInvoices(invoiceList);
-
-                const uniqueAccounts = Array.from(new Set(invoiceList.map(inv => inv.type === "IN" ? inv.from_acc : inv.to_acc)));
-                const results = await Promise.all(
-                    uniqueAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
+                const invoiceHistoryAccounts = Array.from(new Set(invoiceList.map(inv => inv.type === "IN" ? inv.from_acc : inv.to_acc).filter(acc => confirmIban(acc))));
+                const historyResults = await Promise.all(
+                    invoiceHistoryAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
                 );
-
                 const dataMap: Record<string, any> = {};
-                results.forEach(item => {
-                    if (item.res) dataMap[item.acc] = item.res;
+                historyResults.forEach(item => {
+                    if (item.res) {
+                        const processed = processResponse(item.res);
+                        if (processed) dataMap[item.acc] = processed;
+                    }
                 });
                 setReceiverDataMap(dataMap);
             } catch (error) {
@@ -63,7 +64,7 @@ export default function InvoiceHistory() {
                             invoice={invoice}
                             isOpen={openRow === index}
                             onClick={() => handleToggle(index)}
-                            prefetchedData={receiverDataMap[invoice.type === "IN" ? invoice.from_acc : invoice.to_acc]} 
+                            prefetchedData={receiverDataMap[invoice.type === "IN" ? invoice.from_acc : invoice.to_acc]}
                             dynamicTimeLeft={
                                 invoice.status === InvoiceStatus.PENDING
                                     ? <TimeLeft date={invoice.post_date} />

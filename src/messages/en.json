@@ -294,7 +294,7 @@
     "purpose-required": "General purpose is required!",
     "purpose-sub-required": "Sub purpose is required!",
     "approve": "Approve",
-    "reject": "Татгалзах",
+    "reject": "Reject",
     "enter-password-otp": "Please enter password or OTP code",
     "next": "Next",
     "back-step": "Back",
@@ -608,12 +608,16 @@
     "reject-submit":"Submit Rejection",
     "cancel-submit":"Cancel",
     "sent-date":"Sent Date",
+    "expired":"Expired",
     "time-remaining":"Time Remaining",
     "confirmation":"Are you sure you want to reject this invoice?",
     "day":"day",
     "time-description":"After sending the invoice, the recipient has 5 days to approve or reject it. If the time limit expires, it will automatically become invalid.",
     "5-days":"5 days",
-    "related-account":"Related Account"
+    "related-account":"Related Account",
+    "received":"Received",
+    "sent":"Sent",
+    "history":"History"
   },
 
   "settings": {

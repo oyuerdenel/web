@@ -8,12 +8,12 @@ import { processResponse } from "@/lib/utils/client";
 import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
 import { camIban } from "@/actions/transfer";
+import { confirmIban } from "@/lib/utils";
 
 export default function ReceivedInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
-
     const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
 
     useEffect(() => {
@@ -21,17 +21,18 @@ export default function ReceivedInvoice() {
         fetchInvoiceReceived().then(async (resp) => {
             try {
                 var received = processResponse(resp) as InvoiceReceivedResponse;
-                const invoiceList = received?.invoices || [];
-                setInvoices(invoiceList);
-
-                const uniqueAccounts = Array.from(new Set(invoiceList.map(inv => inv.to_acc)));
-                const results = await Promise.all(
-                    uniqueAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
+                const invoiceReceivedList = received?.invoices || [];
+                setInvoices(invoiceReceivedList);
+                const receivedAccounts = Array.from(new Set(invoiceReceivedList.map(inv => inv.to_acc).filter(acc => confirmIban(acc))));
+                const receivedResults = await Promise.all(
+                    receivedAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
                 );
-
                 const dataMap: Record<string, any> = {};
-                results.forEach(item => {
-                    if (item.res) dataMap[item.acc] = item.res;
+                receivedResults.forEach(item => {
+                    if (item.res) {
+                        const processed = processResponse(item.res);
+                        if (processed) dataMap[item.acc] = processed;
+                    }
                 });
                 setReceiverDataMap(dataMap);
             } catch (error) {
@@ -47,11 +48,9 @@ export default function ReceivedInvoice() {
             new Date(b.post_date).getTime() - new Date(a.post_date).getTime()
         );
     }, [invoices]);
-
     const handleToggle = (index: number) => {
         setOpenRow(prev => (prev === index ? null : index));
     };
-
     if (!isMounted) return null;
     return (
         <>

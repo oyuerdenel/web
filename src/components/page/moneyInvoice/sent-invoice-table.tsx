@@ -8,12 +8,12 @@ import { Invoices, InvoiceSentResponse, InvoiceStatus, InvoiceType } from "@/lib
 import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
 import { camIban } from "@/actions/transfer";
+import { confirmIban } from "@/lib/utils";
 
 export default function SentInvoice() {
     const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
-
     const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
 
     useEffect(() => {
@@ -23,15 +23,16 @@ export default function SentInvoice() {
                 var sent = processResponse(resp) as InvoiceSentResponse;
                 const invoiceList = sent?.invoices || [];
                 setInvoices(invoiceList);
-
-                const uniqueAccounts = Array.from(new Set(invoiceList.map(inv => inv.from_acc)));
-                const results = await Promise.all(
-                    uniqueAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
+                const invoiceSentAccounts = Array.from(new Set(invoiceList.map(inv => inv.from_acc).filter(acc => confirmIban(acc))));
+                const invoiceResults = await Promise.all(
+                    invoiceSentAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
                 );
-
                 const dataMap: Record<string, any> = {};
-                results.forEach(item => {
-                    if (item.res) dataMap[item.acc] = item.res;
+                invoiceResults.forEach(item => {
+                    if (item.res) {
+                        const processed = processResponse(item.res);
+                        if (processed) dataMap[item.acc] = processed;
+                    }
                 });
                 setReceiverDataMap(dataMap);
             } catch (error) {
@@ -40,7 +41,6 @@ export default function SentInvoice() {
         }).catch((error) => {
             setInvoices([]);
         });
-
     }, []);
 
     const sortedInvoices = useMemo(() => {

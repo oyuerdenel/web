@@ -15,7 +15,6 @@ import MoneySpan from "@/components/atom/money-span";
 import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 import IbanSpan from "@/components/atom/iban-span";
 
-
 type Props = {
     name: string;
     amount: number;
@@ -106,7 +105,6 @@ export default function AcceptInvoiceDetails({
             }
             const rsp = await rtpReject(authValue, txnNo);
             const response = processResponse(rsp) as ApiResponse<any>;
-
             setSuccessResponse(String(response.message));
             setSuccess(response.success);
             setIsRejectModalOpen(true)
@@ -132,7 +130,7 @@ export default function AcceptInvoiceDetails({
             <div className="grid grid-cols-3 gap-md">
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("outgoing-account")}>{formatIban(account)}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("amount")}><MoneySpan>{amount}</MoneySpan></SubtitledData>
-                <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("time")}>{timeLeft}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("time-remaining")}>{timeLeft}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-bank")}>{bank}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account")}>{formatIban(recieverAccount)}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account-name")}>{name}</SubtitledData>
