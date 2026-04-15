@@ -50,7 +50,7 @@ export type EmongoliaInvoiceResponse = {
 
 export type EmongoliaRequest = {
   password: string;
-  register_code: string;
+  register_code?: string;
   from_acc: string;
   invoices: string;
 };

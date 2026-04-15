@@ -1,4 +1,5 @@
 "use client";
+
 import { fetchEmongolia, reqPayEmongolia } from "@/actions/etax";
 import MoneySpan from "@/components/atom/money-span";
 import Panel from "@/components/atom/panel";
@@ -23,18 +24,18 @@ import {
 import {
   EmongoliaInvoice,
   EmongoliaInvoiceResponse,
+  EmongoliaRequest,
   EmongoliaResponse,
 } from "@/lib/data/etax.types";
 import { Account, ApiResponse } from "@/lib/data/types";
-import { Invoice } from "@/lib/smartpayment/types";
 import { processResponse } from "@/lib/utils";
 import { BogdResponse } from "@/types";
 import { Button, Checkbox, useDisclosure } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { toast } from "sonner";
 
-export default function PageClient({}: {}) {
+export default function PageClient({ }: {}) {
   const t_emongolia = useTranslations("emongolia");
   const t_bpay = useTranslations("bpay");
   const t = useTranslations("transfer");
@@ -48,17 +49,28 @@ export default function PageClient({}: {}) {
   const [resultMessage, setResultMessage] = useState("" as string);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [sending, setSending] = useState(false);
-  const [resultModal, setResultModal] = useState(false);
+  const [resultModalIsOpen, setResultModalIsOpen] = useState(false);
   const [success, setSuccess] = useState(false);
   const [invoices, setInvoices] = useState([] as EmongoliaInvoice[]);
   const [loading, setLoading] = useState(true);
-  const handleCheck = (r: EmongoliaInvoice, val: boolean) => {
-    if (val) {
-      setSelected([...selected, r.ref_num]);
-    } else {
-      setSelected(selected.filter((ref) => ref != r.ref_num));
-    }
-  };
+
+  /**
+   * per row handler declarations
+   */
+  const handleInvoiceCheckMap = useMemo(() => {
+    const handlers = new Map<string, (checked: boolean) => void>();
+    invoices.forEach(inv => {
+      handlers.set(inv.ref_num, (checked: boolean) => {
+        setSelected(prev =>
+          checked
+            ? [...prev, inv.ref_num]
+            : prev.filter(ref => ref !== inv.ref_num)
+        );
+      });
+    });
+    return handlers;
+  }, [invoices]);
+
   const handelAllCheck = (val: boolean) => {
     // setAllSelected(val);
     if (val) {
@@ -67,27 +79,30 @@ export default function PageClient({}: {}) {
       setSelected([]);
     }
   };
+
   const handleConfirmModal = (password: string, otp?: string) => {
-    const refNo_sum = invoices.reduce(
+    const selectedRefNumbers = selectedInvoices.reduce(
       (total, r) =>
-        total + (selected.includes(r.ref_num) ? r.ref_num + "," : ""),
+        total + r.ref_num + ",",
       ""
     );
+
+
     setSending(true);
-    const body = {
-      password: password || otp,
-      from_acc: fromAccount?.account_no,
-      invoices: refNo_sum
+    const body: EmongoliaRequest = {
+      password: password || otp || "",
+      from_acc: fromAccount?.account_no || "",
+      invoices: selectedRefNumbers
     };
-    //@ts-ignore
+
     (reqPayEmongolia(body) as Promise<BogdResponse<EmongoliaResponse>>)
       .then((response) => {
         const resp = processResponse(
           response
         ) as ApiResponse<EmongoliaResponse>;
         setSuccess(true);
-        setResultModal(true);
-        setResultMessage(String(resp.message?? ""));
+        setResultModalIsOpen(true);
+        setResultMessage(String(resp.message ?? ""));
       })
       .catch((e) => {
         if (e instanceof Error) {
@@ -103,18 +118,28 @@ export default function PageClient({}: {}) {
       });
   };
 
+  const handleCloseResultModal = () => {
+    setResultModalIsOpen(false);
+    setError("");
+    setResultMessage("");
+  };
+
+  const handleBillPayPress = useCallback(() => {
+    onOpen();
+  }, [onOpen]);
+
   useEffect(() => {
     setLoading(true);
     fetchEmongolia().then((resp: any) => {
       const invoice = processResponse(resp) as EmongoliaInvoiceResponse;
       setInvoices(invoice.invoices);
     })
-    .catch((e) => {
-      toast.error(e as string);
-    })
-    .finally(() => {
-      setLoading(false);
-    });
+      .catch((e) => {
+        toast.error(e as string);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -128,12 +153,32 @@ export default function PageClient({}: {}) {
       setIndeterminate(true);
     }
   }, [selected]);
+
   const handleConfirmModalClose = () => {
     onClose();
   };
-  const payClose = () => {
-    onClose();
-  };
+
+  const totalAmount = useMemo(() => {
+    return invoices.reduce(
+      (total, r) => total + r.amount + r.fee,
+      0
+    );
+  }, [invoices]);
+
+
+  const selectedInvoices = useMemo(() => {
+    return invoices.filter((r) => selected.includes(r.ref_num));
+  }, [invoices, selected]);
+
+
+
+  const totalSelectedAmount = useMemo(() => {
+    return selectedInvoices.reduce(
+      (total, r) => total + r.amount + r.fee,
+      0
+    );
+  }, [selectedInvoices]);
+
   return (
     <div>
       <h1 className="font-bold mb-md">{t_emongolia('invoice')}</h1>
@@ -189,9 +234,7 @@ export default function PageClient({}: {}) {
               <TableCell>
                 <Checkbox
                   isSelected={selected.includes(r.ref_num)}
-                  onValueChange={(val) => {
-                    handleCheck(r, val);
-                  }}
+                  onValueChange={handleInvoiceCheckMap.get(r.ref_num)}
                 />
               </TableCell>
               <TableCell>{r.ref_num}</TableCell>
@@ -215,18 +258,11 @@ export default function PageClient({}: {}) {
               <div className="flex flex-row gap-md items-center justify-end">
                 <span>{t_emongolia('total-amount')}:</span>
                 <MoneySpan>
-                  {invoices.reduce(
-                    (total, r) =>
-                      total +
-                      (selected.includes(r.ref_num) ? r.amount + r.fee : 0),
-                    0
-                  )}
+                  {totalAmount}
                 </MoneySpan>
                 <Button
-                  isDisabled={!fromAccount || selected.length==0}
-                  onPress={() => {
-                    onOpen();
-                  }}
+                  isDisabled={!fromAccount || selected.length == 0}
+                  onPress={handleBillPayPress}
                   color="primary"
                 >
                   {t_bpay("pay-bill")}
@@ -251,8 +287,7 @@ export default function PageClient({}: {}) {
         </Section>
         <table>
           <tbody>
-            {invoices
-              .filter((d) => selected.includes(d.ref_num))
+            {selectedInvoices
               .map((d) => (
                 <tr key={d.ref_num}>
                   <td>
@@ -269,12 +304,7 @@ export default function PageClient({}: {}) {
               </td>
               <td className="text-end font-semibold text-lg border-t border-t-default-400">
                 <MoneySpan>
-                  {invoices.reduce(
-                    (total, r) =>
-                      total +
-                      (selected.includes(r.ref_num) ? r.amount + r.fee : 0),
-                    0
-                  )}
+                  {totalSelectedAmount}
                 </MoneySpan>
               </td>
             </tr>
@@ -284,11 +314,9 @@ export default function PageClient({}: {}) {
       </ConfirmOtpModal>
       <ResponseModal
         size="sm"
-        isOpen={resultModal}
+        isOpen={resultModalIsOpen}
         success={success}
-        onClose={() => {
-          setResultModal(false);
-        }}
+        onClose={handleCloseResultModal}
       >
         {success && (
           <ResponseSuccess title={t("success")}>
