@@ -112,6 +112,10 @@
     "iban": {
       "calculator": "IBAN calculator",
       "choose-bank": "Select bank",
+      "error": {
+        "invalid-account": "Please enter a valid account number",
+        "required-account": "Please enter an account number"
+      },
       "account": "Account",
       "enter-checksum": "Enter checksum",
       "enter-bank-code": "Enter bank code",

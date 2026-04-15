@@ -110,6 +110,10 @@
     "iban": {
       "calculator": "IBAN лавлах",
       "choose-bank": "Банк сонгоно уу",
+      "error": {
+        "invalid-account": "Дансны дугаараа бүрэн оруулна уу",
+        "required-account": "Дансны дугаар оруулна уу"
+      },
       "account": "Данс",
       "enter-checksum": "Хяналтын дугаар оруулах",
       "enter-bank-code": "Банкны код оруулах",

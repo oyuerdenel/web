@@ -11,6 +11,9 @@ import { LuCopy } from "react-icons/lu";
 
 const subData0Style = "flex flex-row items-center justify-between border rounded-md border-default py-sm px-md mb-md";
 
+const MIN_ACCOUNT_NO_LENGTH = 9;
+const MAX_ACCOUNT_NO_LENGTH = 12;
+
 export default function IbanCalculator({
   onUse = () => {},
   submitLabel,
@@ -24,6 +27,9 @@ export default function IbanCalculator({
     undefined as Bank | undefined,
   );
   const [accountNo, setAccountNo] = useState("");
+
+  const isInvalid = !selectedBank || !accountNo || accountNo.length < MIN_ACCOUNT_NO_LENGTH;
+  const [submitted, setSubmitted] = useState(false);
 
   const iban = useMemo(() => {
     return generateIban(selectedBank?.bank_code || "", accountNo);
@@ -39,8 +45,10 @@ export default function IbanCalculator({
   }, []);
 
   const handleOnPress = useCallback(() => {
+    setSubmitted(true);
+    if (isInvalid) return;
     onUse(iban);
-  }, [iban, onUse]);
+  }, [iban, onUse, isInvalid]);
 
   return (
     <>
@@ -51,15 +59,28 @@ export default function IbanCalculator({
         selectedKeys={
           selectedBank ? new Set([selectedBank.bic_code] as string[]) : []
         }
+        description={submitted && !selectedBank ? t("iban.choose-bank") : ""}
       />
       <Input
         label={t("iban.account")}
         onValueChange={handleValueChange}
         value={accountNo}
+        maxLength={MAX_ACCOUNT_NO_LENGTH}
+        description={
+          submitted && !accountNo
+            ? t("iban.error.required-account")
+            : submitted && accountNo.length < MIN_ACCOUNT_NO_LENGTH
+              ? t("iban.error.invalid-account")
+              : ""
+        }
       />
       <div className={subData0Style}>
         <div>{iban}</div>
-        <Button isIconOnly onPress={handleOnPress}>
+        <Button
+          isIconOnly
+          onPress={handleOnPress}
+          isDisabled={submitted && isInvalid}
+        >
           {submitLabel ?? <LuCopy size="1rem" />}
         </Button>
       </div>
