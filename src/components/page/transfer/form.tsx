@@ -145,7 +145,7 @@ export default function TransactionForm({
       }
     }
     // @ts-ignore react-hooks/exhaustive-deps
-  }, [banks, defaultToAccountNo]);
+  }, [banks, defaultToAccountNo, defaultToBank]);
 
   useEffect(() => {
     onDataChange({
@@ -224,6 +224,18 @@ export default function TransactionForm({
     [],
   );
 
+  const handleIbanInfoChange = useCallback((ibanInfo?: IbanInfo) => {
+    if (ibanInfo) {
+      setSelectedBank(ibanInfo.bank);
+      setAccountNo(ibanInfo.account_no);
+      setAccountName(ibanInfo.account_name || { masked: "", unmasked: "" });
+    } else {
+      setSelectedBank(undefined);
+      setAccountNo("");
+      setAccountName({ masked: "", unmasked: "" });
+    }
+  }, []);
+
   useEffect(() => {
     setErrors((prevErrors) => removeError("accountNo", prevErrors));
     setOwnReceipentAccount(undefined);
@@ -232,7 +244,7 @@ export default function TransactionForm({
     setAmount(undefined);
     setDescription("");
     setCurrency(LOCAL_CURR);
-  }, [isOwnAccountTransactionForm]);
+  }, [isOwnAccountTransactionForm, handleIbanInfoChange]);
 
   const handleChooseTemplate = useCallback(
     (template: Template) => {
@@ -269,8 +281,8 @@ export default function TransactionForm({
             onOpenAuthRequiredModal("/transfer");
           }
         });
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [banks],
   );
 
@@ -306,7 +318,7 @@ export default function TransactionForm({
         setSelectedAcct(accts[0]);
       } else setSelectedAcct(undefined);
     },
-    [ownReceipentAccount],
+    [],
   );
 
   const handleAccountBetweenChange = useCallback(
@@ -316,7 +328,7 @@ export default function TransactionForm({
         isOwnAccountTransactionForm ? setIban(accts[0].account_no) : undefined;
       } else setOwnReceipentAccount(undefined);
     },
-    [isOwnAccountTransactionForm, selectedAcct],
+    [isOwnAccountTransactionForm],
   );
 
   const handleReset = () => {
@@ -345,17 +357,7 @@ export default function TransactionForm({
     },
     [accounts],
   );
-  const handleIbanInfoChange = useCallback((ibanInfo?: IbanInfo) => {
-    if (ibanInfo) {
-      setSelectedBank(ibanInfo.bank);
-      setAccountNo(ibanInfo.account_no);
-      setAccountName(ibanInfo.account_name || { masked: "", unmasked: "" });
-    } else {
-      setSelectedBank(undefined);
-      setAccountNo("");
-      setAccountName({ masked: "", unmasked: "" });
-    }
-  }, []);
+
   const toggleTransaction = () => {
     setOwnReceipentAccount(undefined);
     setIban("");
