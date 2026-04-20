@@ -20,7 +20,7 @@ import {
   startTransaction,
 } from "@/actions/transfer";
 import { fetchAccounts } from "@/actions/account";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Input, SubmitButton } from "@/components/atom";
 import {
   Button as ClearButton,
@@ -118,10 +118,12 @@ export default function TransactionForm({
   const [finishMessage, setFinishMessage] = useState("");
   const { banks } = useBanks();
 
+  const [saveTemplate, setSaveTemplate] = useState(false);
+  const [templateName, setTemplateName] = useState("");
+  const [templateResetKey, setTemplateResetKey] = useState(0);
+
   // өөрийн данс хооронд эсвэл энгийн гүйлгээ эсэх.
-  const [isOwnAccountTransactionForm, setIsOwnAccountTransactionForm] =
-    useState(false);
-  const [isIbanOwnAccount, setIsIbanOwnAccount] = useState(false);
+  const [isOwnAccountTransactionForm, setIsOwnAccountTransactionForm] = useState(false);
   const { onOpenAuthRequiredModal } = useAuth();
   const { load: loadAccounts, accounts } = useAccounts();
 
@@ -345,18 +347,21 @@ export default function TransactionForm({
     setFinishedModalVisible(false)
     setFinishSuccess(false);
     setFinishMessage("");
+    setSaveTemplate(false);
+    setTemplateName("");
+    setTemplateResetKey((prev) => prev + 1);
   };
 
   const handleIbanChange = useCallback(
     (value: string) => {
       setIban(value);
       setErrors((prevErrors) => removeError("accountNo", prevErrors));
-      setIsIbanOwnAccount(
-        !!value && !!accounts?.some((acct) => acct.account_no === value),
-      );
-    },
-    [accounts],
+    },[]
   );
+
+  const isIbanOwnAccount = useMemo(() => {
+    return (!!iban && !!accounts?.some((acct) => acct.account_no === iban));
+  }, [iban, accounts]);
 
   const toggleTransaction = () => {
     setOwnReceipentAccount(undefined);
@@ -543,11 +548,16 @@ export default function TransactionForm({
               autoComplete="off"
             />
             <CollapsibleTriggered
+              key={templateResetKey}
               trigger={(handleOpenChange: OnOpenChanged) => (
                 <Checkbox
                   value="1"
                   name="saveTemplate"
-                  onValueChange={handleOpenChange}
+                  isSelected={saveTemplate}
+                  onValueChange={(checked) => {
+                    setSaveTemplate(checked);
+                    handleOpenChange(checked);
+                  }}
                   color="default"
                   classNames={{
                     label: "text-content6 text-sm",
@@ -561,6 +571,8 @@ export default function TransactionForm({
                 name="template_name"
                 label={t("transaction-template-name")}
                 placeholder={t("name")}
+                value={templateName}
+                onValueChange={setTemplateName}
               />
             </CollapsibleTriggered>
             <div className="flex flex-row gap-sm">
