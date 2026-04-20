@@ -69,7 +69,6 @@ export default function InvoiceConfirmOtpIModal({
     } else {
       reset();
     }
-
   }, [isOpen])
 
   const reset = () => {
@@ -79,7 +78,6 @@ export default function InvoiceConfirmOtpIModal({
     setLoading(false);
     setErrorMessage("");
   }
-
   const handleModalClose = useCallback(() => {
     reset();
     onClose();
@@ -88,9 +86,7 @@ export default function InvoiceConfirmOtpIModal({
   const handleSubmit = useCallback(() => {
     onSubmit(password, otp);
   }, [otp, password]);
-
-
-
+  
   return (
     <Modal
       isOpen={isOpen}

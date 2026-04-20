@@ -11,8 +11,8 @@ import StatusChip from "@/components/molecules/invoice/status-chip";
 
 interface InvoiceItemProps {
   invoice: Invoices;
-  isOpen: boolean;
-  onClick: () => void;
+  isOpen?: boolean;
+  onClick?: () => void;
   dynamicTimeLeft: React.ReactNode;
   type: string;
   prefetchedData?: any;
@@ -20,9 +20,9 @@ interface InvoiceItemProps {
 
 export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type, prefetchedData }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const { accounts } = useAccounts();
+  const {accounts} = useAccounts();
+
   const myAccountData = useMemo(() => {
-    console.log("Accounts in context:", accounts);
     if (!accounts || accounts.length === 0) return undefined;
     let targetAcc = "";
 
@@ -92,6 +92,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
       <InvoiceRow
         account={mainAcc}
         accountName={myAccountData?.account_name}
+        // accountName={loadingAccounts ? "Ачаалж байна..." : (myAccountData?.account_name)}
         name={receiverInfo.name}
         bank={receiverInfo.bankName}
         logo={receiverInfo.logo}

@@ -66,9 +66,6 @@ export default function RejectModal({ isOpen, onClose, onSubmit }: RejectModalPr
             isOpen={isOpen}
             onClose={handleModalClose}
             size="md"
-
-        // isDismissable={false}
-        // hideCloseButton={true}
         >
             <ModalContent>
                 <>
@@ -76,7 +73,6 @@ export default function RejectModal({ isOpen, onClose, onSubmit }: RejectModalPr
                     <ModalBody className="flex flex-col">
                         <div>{t_invoice("confirmation")}</div>
                         <Section>
-
                             {loading && <Spinner />}
                             {!loading && !!otpMessage && (
                                 <Alert title={t("note").toUpperCase()}>{otpMessage}</Alert>

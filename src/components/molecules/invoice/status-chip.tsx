@@ -8,7 +8,7 @@ type Props = {
 };
 
 export default function StatusChip({ status }: Props) {
-  const t = useTranslations("paymentRequest");
+  const t_invoice = useTranslations("paymentRequest");
 
   if (status === InvoiceStatus.PENDING) {
     return (
@@ -16,7 +16,7 @@ export default function StatusChip({ status }: Props) {
         variant="flat"
         className="font-bold border-1 border-secondary-500 text-[10px] bg-secondary-300 text-background"
       >
-        {t("pending")}
+        {t_invoice("pending")}
       </Chip>
     );
   }
@@ -27,7 +27,7 @@ export default function StatusChip({ status }: Props) {
         variant="flat"
         className="font-bold border-1 border-rejected-500 text-[10px] bg-rejected-400 text-background"
       >
-        INVOICEREJ
+        {t_invoice("rejected")}
       </Chip>
     );
   }
@@ -38,7 +38,7 @@ export default function StatusChip({ status }: Props) {
         variant="flat"
         className="font-bold border-1 border-rejected-500 text-[10px] bg-rejected-400 text-background"
       >
-        Татгалзсан
+        {t_invoice("rejected")}
       </Chip>
     );
   }
@@ -48,7 +48,7 @@ export default function StatusChip({ status }: Props) {
         variant="flat"
         className="font-bold border-1 border-primary-500 text-[10px] bg-primary-400 text-background"
       >
-        {t("accepted")}
+        {t_invoice("accepted")}
       </Chip>
     );
   }

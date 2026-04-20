@@ -9,14 +9,16 @@ import InvoiceItem from "./invoice-item-props";
 import TimeLeft from "../../../lib/utils/time-left";
 import { camIban } from "@/actions/transfer";
 import { confirmIban } from "@/lib/utils";
+import { useAccounts } from "@/components/context/account";
 
 export default function SentInvoice() {
-    const [openRow, setOpenRow] = React.useState<number | null>(null);
     const [isMounted, setIsMounted] = useState(false);
     const [invoices, setInvoices] = useState([] as Invoices[]);
     const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
+    const { load: loadAccounts } = useAccounts();
 
     useEffect(() => {
+        loadAccounts();
         setIsMounted(true);
         fetchInvoiceSent().then(async (resp) => {
             try {
@@ -41,17 +43,13 @@ export default function SentInvoice() {
         }).catch((error) => {
             setInvoices([]);
         });
-    }, []);
+    }, [loadAccounts]);
 
     const sortedInvoices = useMemo(() => {
         return [...invoices].sort((a, b) =>
             new Date(b.post_date).getTime() - new Date(a.post_date).getTime()
         );
     }, [invoices]);
-
-    const handleToggle = (index: number) => {
-        setOpenRow(prev => (prev === index ? null : index));
-    };
 
     if (!isMounted) return null;
     return (
@@ -62,8 +60,6 @@ export default function SentInvoice() {
                         <InvoiceItem
                             key={index}
                             invoice={invoice}
-                            isOpen={openRow === index}
-                            onClick={() => handleToggle(index)}
                             prefetchedData={receiverDataMap[invoice.from_acc]}
                             dynamicTimeLeft={
                                 invoice.status === InvoiceStatus.PENDING

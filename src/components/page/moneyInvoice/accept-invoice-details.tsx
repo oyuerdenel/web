@@ -2,7 +2,7 @@
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Button } from "@heroui/react";
 import RejectModal from "../../modal/invoice-reject-modal";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
 import { rtpApprove, rtpReject, } from "@/actions/transfer/invoice";
@@ -47,8 +47,6 @@ export default function AcceptInvoiceDetails({
     const [success, setSuccess] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [error, setError] = useState(undefined as string | undefined);
-    const [currentBalance, setCurrentBalance] = useState(0);
-    const [invoiceAmount, setInvoiceAmount] = useState(0);
 
     const handleAccept = useCallback(() => {
         setIsAcceptModalOpen(true);
@@ -67,8 +65,8 @@ export default function AcceptInvoiceDetails({
     }, []);
 
     const handleSend = async (password: string, otp?: string) => {
-        setCurrentBalance(Number(availableBalance));
-        setInvoiceAmount(amount);
+        const currentBalance = Number(availableBalance ?? 0);
+        const invoiceAmount = amount;
 
         if (invoiceAmount > currentBalance) {
             toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${invoiceAmount})`);
@@ -117,13 +115,15 @@ export default function AcceptInvoiceDetails({
             setIsOpenResultModal(true);
         }
     };
-    const resultModal = () => {
+    const resultModal = useCallback(() => {
         setIsOpenResultModal(false);
         if (success) {
+            router.push("/moneyInvoice");
             setIsAcceptModalOpen(false);
-            router.refresh();
+            setIsRejectModalOpen(false);
+            // router.refresh();
         }
-    };
+    }, [success, router]);
 
     return (
         <div className="">
