@@ -11,16 +11,16 @@ import StatusChip from "@/components/molecules/invoice/status-chip";
 
 interface InvoiceItemProps {
   invoice: Invoices;
-  isOpen?: boolean;
-  onClick?: () => void;
   dynamicTimeLeft: React.ReactNode;
   type: string;
   prefetchedData?: any;
+  onActionConflict?: () => void;
 }
 
-export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft, type, prefetchedData }: InvoiceItemProps) {
+export default function InvoiceItem({ invoice, dynamicTimeLeft, type, prefetchedData, onActionConflict }: InvoiceItemProps) {
   const { banks } = useBanks();
-  const {accounts} = useAccounts();
+  const { accounts } = useAccounts();
+  const [isRowOpen, setIsRowOpen] = useState(false);
 
   const myAccountData = useMemo(() => {
     if (!accounts || accounts.length === 0) return undefined;
@@ -86,13 +86,16 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
 
     return { mainAcc: "", counterAcc: "" };
   }, [type, invoice]);
-  
+
+  const handleToggle = () => {
+    setIsRowOpen((prev) => !prev);
+  };
+
   return (
     <>
       <InvoiceRow
         account={mainAcc}
         accountName={myAccountData?.account_name}
-        // accountName={loadingAccounts ? "Ачаалж байна..." : (myAccountData?.account_name)}
         name={receiverInfo.name}
         bank={receiverInfo.bankName}
         logo={receiverInfo.logo}
@@ -102,12 +105,12 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
         timeLeft={dynamicTimeLeft}
         status={<StatusChip status={invoice.status} />}
         invoiceType={invoice.type}
-        onClick={onClick}
-        isOpen={isOpen}
+        onClick={handleToggle}
+        isOpen={isRowOpen}
         type={type}
         desc={invoice.txn_desc}
       />
-      {isOpen && type === InvoiceType.RECEIVED && (
+      {isRowOpen && type === InvoiceType.RECEIVED && (
         <TableRow className="w-full">
           <TableCell colSpan={8}>
             <div className="w-full p-4 bg-gray-100 rounded-md">
@@ -120,6 +123,7 @@ export default function InvoiceItem({ invoice, isOpen, onClick, dynamicTimeLeft,
                 timeLeft={dynamicTimeLeft}
                 recieverAccount={invoice.to_acc}
                 availableBalance={myAccountData?.avail_balance}
+                onActionConflict={onActionConflict}
               />
             </div>
           </TableCell>

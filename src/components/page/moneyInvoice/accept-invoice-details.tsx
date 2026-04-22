@@ -25,6 +25,7 @@ type Props = {
     recieverAccount: string;
     availableBalance?: number;
     onClick?: () => void;
+    onActionConflict?: () => void;
 };
 export default function AcceptInvoiceDetails({
     name,
@@ -35,6 +36,8 @@ export default function AcceptInvoiceDetails({
     account,
     recieverAccount,
     availableBalance,
+    onActionConflict
+
 }: Props
 ) {
     const router = useRouter();
@@ -116,14 +119,14 @@ export default function AcceptInvoiceDetails({
         }
     };
     const resultModal = useCallback(() => {
+        console.log("resultModal", success);
         setIsOpenResultModal(false);
         if (success) {
-            router.push("/moneyInvoice");
             setIsAcceptModalOpen(false);
             setIsRejectModalOpen(false);
-            // router.refresh();
+            onActionConflict?.();
         }
-    }, [success, router]);
+    }, [success]);
 
     return (
         <div className="">

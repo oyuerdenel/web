@@ -7,9 +7,11 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
 import { InvoiceSchema, SwiftFormSchema } from "@/types/transfer";
 import { z } from "zod";
+import { revalidatePath, unstable_noStore as noStore } from "next/cache";
 
 
 export const fetchInvoiceReceived = async () => {
+    noStore();
     try {
         const resp = (await callApi(
             APIS.RTP_RECEIVED
@@ -109,6 +111,7 @@ export const rtpReject = async (
             txn_no
         })) as ApiResponse<any>;
         if (response.success) {
+            revalidatePath("/moneyInvoice");
             return dataResponse(response) as BogdResponse<any>;
         } else {
             return errorResponse(
