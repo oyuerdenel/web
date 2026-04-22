@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 
+/**
+ *
+ */
 type WithShakeOptions<P> = {
   duration?: number;
   amplitude?: number; // px
+  totalFrames?: number;
   watch?: (props: P) => any[];
 };
 
@@ -19,13 +23,26 @@ const DIRECTIONS: Offset[] = [
   { x: -1, y: 1 },
 ];
 
+/**
+ *
+ * @param WrappedComponent
+ * @param options
+ *  {
+ *    duration: how long the shake should last (default: 400ms)
+ *    amplitude: how far the shake should move (default: 6px)
+ *    totalFrames: how many times to change direction during the shake (default: 20)
+ *    watch: a function that picks which props to track for changes (default: tracks all props, but you can customize this for better performance)
+ *  }
+ * @returns
+ */
 export function withShake<P extends object>(
   WrappedComponent: React.ComponentType<P>,
   options: WithShakeOptions<P> = {}
 ) {
   const {
     duration = 400,
-    amplitude = 6,
+    amplitude = 2,
+    totalFrames = 20,
     watch = (props: P) => [props],
   } = options;
 
@@ -45,7 +62,6 @@ export function withShake<P extends object>(
       if (!changed) return;
 
       let frame = 0;
-      const totalFrames = 20;
       const intervalTime = duration / totalFrames;
 
       const interval = setInterval(() => {
