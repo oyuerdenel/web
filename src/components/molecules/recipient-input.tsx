@@ -35,7 +35,7 @@ export default function RecipientIbanInput({
         camIban(_iban)
           .then((resp) => {
             const rsp = processResponse(resp) as CamIbanResponse;
-            const bank = banks?.find((bank) => bank.bic_code == rsp.bic_code);
+            const bank = banks?.find((bank) => bank.bic_code === rsp.bic_code);
             onIbanInfoChange({
               bank: bank,
               account_name: {
