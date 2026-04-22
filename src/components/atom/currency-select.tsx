@@ -16,11 +16,13 @@ export default function CurrencySelect({
   onSelectionChange,
   value,
   showFlag,
+  triggerFlash,
   ...props
 }: Omit<SelectProps, "children"> & {
   currencies: CurrencyItem[];
   value?: string;
   showFlag?: boolean;
+  triggerFlash?: number;
 }) {
   const mnt = currencies?.find((c) => c.code === LOCAL_CURR);;
   const [selectedKeys, setSelected] = useState(new Set<string>([]));

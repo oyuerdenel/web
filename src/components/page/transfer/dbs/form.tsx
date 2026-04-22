@@ -59,6 +59,7 @@ import { InfoIcon } from "lucide-react";
 import AccountNameInput, { ComplianceState } from "./recipient-name";
 import RecipientNameInput from "./recipient-name";
 import SenderAccountSelect from "../transfer-account-select";
+import { withShake } from "@/components/atom/with-shake";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -91,6 +92,12 @@ type QuoteError =
   | { field: "from"; message: string }
   | { field: "to"; message: string }
   | null;
+
+const FlashingCurrencySelect = withShake(CurrencySelect, {
+  watch: (props) => [props.triggerFlash],
+  amplitude: 2,
+});
+
 export default function DbsForm() {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
@@ -147,6 +154,7 @@ export default function DbsForm() {
   const [sending, setSending] = useState(false);
   const [requestError, setRequestError] = useState(false);
   const [quoteError, setQuoteError] = useState<QuoteError>(null);
+  const [triggerFlash, setTriggerFlash] = useState(0);
 
   const [complianceState, setComplianceState] =
     useState<ComplianceState>("UNINIT");
@@ -663,7 +671,7 @@ export default function DbsForm() {
               currencySymbol={Currencies[toCurrCode?.CCY ?? ""]?.symbol || ""}
               isDisabled={isQuoteLoading}
               endContent={
-                <CurrencySelect
+                <FlashingCurrencySelect
                   aria-label="To currency"
                   isLoading={loading}
                   currencies={currencies.map((c: any) => ({ code: c.CCY }))}
@@ -671,6 +679,7 @@ export default function DbsForm() {
                   classNames={currencySelectClassNames}
                   isDisabled={isQuoteLoading}
                   showFlag={true}
+                  triggerFlash={triggerFlash}
                 />
               }
               isInvalid={
@@ -747,6 +756,11 @@ export default function DbsForm() {
             classNames: {
               inputWrapper: "px-md",
             },
+          }}
+          onClick={(e) => {
+            if(!toCurrCode) {
+              setTriggerFlash((prev) => prev + 1);
+            }
           }}
         >
           {Array.isArray(dbsCountryResponse)
