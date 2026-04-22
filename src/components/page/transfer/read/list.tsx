@@ -2,8 +2,7 @@
 import { TransactionListResponse } from "@/lib/data/types";
 import { AuthError, setTransactionStatuses } from "@/lib/utils";
 import FilteredTransactions from "@/components/page/transfer/read/filtered-transactions";
-import { Suspense, useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getCorpTransactionsList } from "@/actions/transfer";
 import { BogdResponse } from "@/types";
@@ -11,7 +10,6 @@ import { processResponse } from "@/lib/utils/client";
 import { toast } from "sonner";
 
 export default function ReadTransactionsList() {
-  const t = useTranslations("global");
   const router = useRouter();
 
   const [transactions, setTransactions] = useState(
@@ -39,5 +37,5 @@ export default function ReadTransactionsList() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return <FilteredTransactions data={transactions?.list} />;
+  return <FilteredTransactions data={transactions?.list || undefined} />;
 }

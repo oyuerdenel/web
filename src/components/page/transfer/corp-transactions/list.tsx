@@ -4,7 +4,7 @@ import { AuthError, BogdError, setTransactionStatuses } from "@/lib/utils";
 import { redirect } from "next/navigation";
 import CorpTransactionsTable from "../corp-transactions/table";
 import TransactionsBody from "../corp-transactions/table-body";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { LayoutContext } from "@/app/[locale]/(secure)/verify/transfer/client-layout";
 import { useTranslations } from "next-intl";
 import { cancelTransaction, getCorpTransactionsList, processTransaction, signTransaction } from "@/actions/transfer";
@@ -42,7 +42,7 @@ export default function TransactionsList({
     setHeader();
     setLoading(true);
     fetchTransactionList()
-      .then(() => {
+      .finally(() => {
         setLoading(false)
       });
   }, []);
@@ -56,7 +56,7 @@ export default function TransactionsList({
       if (e instanceof AuthError) {
         redirect("/login?callbackUrl=/verify/transfer");
       } else {
-        throw e;
+        toast.error(e instanceof BogdError ? e.message : (e as string) || "Гүйлгээний жагсаалтыг татахад алдаа гарлаа");
       }
     }
   }

@@ -32,7 +32,7 @@ export default function ClientLayout({
         <TransfersTab
           links={corpTransVerifyMenuLinks({
             session,
-            isCorporate: isCorporate,
+            isCorporate,
           })}
         />
         {header}
