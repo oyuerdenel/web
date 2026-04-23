@@ -2,7 +2,7 @@
 
 import { settingsMethod, verificationSendCode, verificationVerify } from "@/actions/settings";
 import { processResponse } from "@/lib/utils";
-import { Select, SelectItem } from "@heroui/react";
+import { SelectItem } from "@heroui/react";
 import React, { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
@@ -13,6 +13,7 @@ import TextPasswordSection from "./textPasswordSection";
 import PasswordVerifyModal from "@/components/organism/password-verify-modal";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import Select from "@/components/atom/select";
 
 export default function TransferChangePassword() {
     const [error, setError] = useState(undefined as string | undefined);

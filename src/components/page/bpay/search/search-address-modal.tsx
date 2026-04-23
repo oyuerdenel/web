@@ -7,6 +7,7 @@ import {
   searchByAddress,
 } from "@/actions/bpay";
 import { Input, SubmitButton } from "@/components/atom";
+import Select from "@/components/atom/select";
 import { Aimag } from "@/lib/bpay";
 import { SearchResult } from "@/lib/bpay/types";
 import {
@@ -16,7 +17,6 @@ import {
   ModalFooter,
   ModalHeader,
   ModalProps,
-  Select,
   SelectItem,
   type Selection,
 } from "@heroui/react";

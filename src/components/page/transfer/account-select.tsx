@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState, ReactNode, useMemo, useCallback } from "react";
-import { type Selection } from "@heroui/react";
-import { SelectItem, SelectProps, SelectedItemProps } from "@heroui/react";
-import { Select } from "@heroui/react";
+import { SelectItem, type Selection } from "@heroui/react";
 /**
  * TODO - implement customSelect
  */
@@ -13,9 +11,12 @@ import { confirmIban, formatIban } from "@/lib/utils";
 import { useAccounts } from "@/components/context/account";
 import AvailableBalance from "./available-balance";
 import { LuChevronDown } from "react-icons/lu";
-import { useTranslations } from "next-intl";
+import Select, { SelectProps } from "@/components/atom/select";
 
-export type AccountSelectProps = Omit<SelectProps, "children" | "onSelectionChange"> & {
+export type AccountSelectProps = Omit<
+  SelectProps,
+  "children" | "onSelectionChange"
+> & {
   children?: ReactNode;
   defaultAccount?: string;
   onSelectionChange?: (accounts: Account[]) => void;
@@ -112,8 +113,6 @@ export default function AccountSelect({
   return (
     <div className="flex gap-md items-start">
       <Select
-        // @ts-ignore
-        items={filteredAccounts ?? ([] as Account[])}
         aria-label={`select account`}
         placeholder=""
         selectedKeys={selectedKeys}
@@ -124,22 +123,18 @@ export default function AccountSelect({
         onSelectionChange={handleSelectionChange}
         isLoading={loadingAccounts}
         selectorIcon={<LuChevronDown size={"1rem"} />}
-        renderValue={(items) =>
-          items.map((item) => (
-            <AccountDisplay
-              key={(item as SelectedItemProps<Account>).data?.account_no}
-              acct={(item as SelectedItemProps<Account>).data}
-              showCurr={false}
-            />
-          ))
+        renderValue={() =>
+          selectedAccount ? (
+            <AccountDisplay acct={selectedAccount} showCurr={false} />
+          ) : null
         }
         {...props}
       >
-        {(acct: Account) => (
+        {filteredAccounts.map((acct) => (
           <SelectItem key={acct.account_no} textValue={acct.account_no}>
             <AccountDisplay acct={acct} showCurr={showCurr} />
           </SelectItem>
-        )}
+        ))}
       </Select>
       {!!showBalance && (
         <AvailableBalance
