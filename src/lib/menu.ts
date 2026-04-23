@@ -4,6 +4,7 @@ export type MenuLink = {
   name: string;
   link?: string | undefined | null;
   icon: string;
+  hasNumber?: boolean;
 };
 
 export default function Links(
@@ -11,42 +12,12 @@ export default function Links(
   roles: string[],
   t: (key: string) => string
 ) {
-  var links = [
+  var links: MenuLink[][] = [
     [
       {
         name: t("accounts"),
         link: "/accounts",
         icon: "accounts",
-      },
-      ...(!isCorporate || roles.includes(ROLES.TRANSFER)
-        ? [
-            {
-              name: t("transaction"),
-              link: "/transfer",
-              icon: "transfer",
-            },
-          ]
-        : []),
-      ...(isCorporate &&
-      (roles.includes(ROLES.VERIFY_TRANSFER) || roles.includes(ROLES.TRANSFER))
-        ? [
-            {
-              name: t("verify-transfer"),
-              link: "/verify/transfer",
-              icon: "pencil",
-              hasNumber: true,
-            },
-          ]
-        : []),
-      {
-        name: t("statement"),
-        link: "/statement",
-        icon: "statement",
-      },
-      {
-        name: t("transaction_template"),
-        link: "/account-book",
-        icon: "bookmark",
       },
     ],
     [
@@ -102,5 +73,42 @@ export default function Links(
       // },
     ],
   ];
+
+  if(!isCorporate || roles.includes(ROLES.TRANSFER)) {
+    links[0].push({
+      name: t("transaction"),
+      link: "/transfer",
+      icon: "transfer",
+    });
+  }
+
+  if(isCorporate && (roles.includes(ROLES.VERIFY_TRANSFER) || roles.includes(ROLES.TRANSFER))) {
+    if(roles.includes(ROLES.TRANSFER)) {
+      links[0].push({
+        name: t("verify-transfer"),
+        link: "/verify/transfer/send",
+        icon: "pencil",
+      });
+    } else {
+      links[0].push({
+        name: t("verify-transfer"),
+        link: "/verify/transfer",
+        icon: "pencil",
+        hasNumber: true,
+      });
+    }
+  }
+
+  links[0].push({
+        name: t("statement"),
+        link: "/statement",
+        icon: "statement",
+      },
+      {
+        name: t("transaction_template"),
+        link: "/account-book",
+        icon: "bookmark",
+      },
+  );
   return links as MenuLink[][];
 }

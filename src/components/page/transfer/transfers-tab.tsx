@@ -1,6 +1,6 @@
 "use client";
 
-import { Key } from "react";
+import { Key, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { Tab } from "@heroui/react";
 import { usePathname, useRouter } from "next/navigation";
@@ -21,14 +21,20 @@ export default function TransfersTab({
 
   var router = useRouter();
 
+  const handleSelectionChange = (key: Key) => {
+    router.push(key as string);
+  }
+
+  const selectedKey = useMemo(() => {
+    return links.find((link) => link.href === pathname)?.href;
+  }, [links, pathname]);
+
   return (
     <Tabs
       aria-label="Options"
-      selectedKey={links.find((link) => link.href === pathname)?.href}
+      selectedKey={selectedKey}
       color="secondary"
-      onSelectionChange={(key: Key) => {
-        router.push(key as string);
-      }}
+      onSelectionChange={handleSelectionChange}
       className="mb-md"
     >
       {links.map((link) => {

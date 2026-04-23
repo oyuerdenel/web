@@ -56,7 +56,7 @@ export default function TransactionsList({
       if (e instanceof AuthError) {
         redirect("/login?callbackUrl=/verify/transfer");
       } else {
-        toast.error(e instanceof BogdError ? e.message : (e as string) || "Гүйлгээний жагсаалтыг татахад алдаа гарлаа");
+        toast.error(e instanceof BogdError || e instanceof Error ? e.message : (e as string) || "Гүйлгээний жагсаалтыг татахад алдаа гарлаа");
       }
     }
   }
