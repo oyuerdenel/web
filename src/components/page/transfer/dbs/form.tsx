@@ -780,7 +780,6 @@ export default function DbsForm() {
           className="col-span-3"
           name="swift"
           label={t("swift-code")}
-          placeholder=" "
           onValueChange={handleSwiftChange}
           value={swift}
           isInvalid={!!getError("swift", errors)}
@@ -800,7 +799,6 @@ export default function DbsForm() {
           className="col-span-3"
           name="toAccountNumber"
           label={t("receivers-account")}
-          placeholder=" "
           onValueChange={handleToAccountNumberChange}
           value={toAccountNumber}
           isInvalid={!!getError("toAccountNumber", errors)}
@@ -817,7 +815,6 @@ export default function DbsForm() {
           className="col-span-6"
           name="address"
           label={t("receivers-address")}
-          placeholder=" "
           onValueChange={handleAddressChange}
           value={address}
           isInvalid={!!getError("address", errors)}
@@ -833,7 +830,6 @@ export default function DbsForm() {
             className="col-span-6"
             name="recipientBankCode"
             label={bankCodeLabel}
-            placeholder=" "
             onValueChange={handleRecipientBankCodeChange}
             value={recipientBankCode}
             isInvalid={!!getError("recipientBankCode", errors)}
@@ -879,7 +875,7 @@ export default function DbsForm() {
         </div>
         <PurposeSelectGroup
           isDisabled={inputsDisabled}
-          loading={loading}
+          isLoading={loading}
           purposes={purposes.map((item, index) => ({
             id: index,
             name: locale === "en" ? item.parentName2 : item.parentName,
@@ -905,7 +901,6 @@ export default function DbsForm() {
           className="col-span-6"
           name="description"
           label={t("description")}
-          placeholder=" "
           onValueChange={handleDescriptionChange}
           value={description}
           isInvalid={!!getError("description", errors)}

@@ -728,7 +728,7 @@ export default function SwiftForm({
           <PurposeSelectGroup
             purposes={purposes || []}
             onChange={handlePurposeGroupChange}
-            loading={loadingSwiftData}
+            isLoading={loadingSwiftData}
             errorGeneral={
               getError('formData', 'generalPurpose', errors)
                 ? t("purpose-required")

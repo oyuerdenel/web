@@ -2,6 +2,7 @@ import {
   Autocomplete as HeroAutocomplete,
   type AutocompleteProps
 } from "@heroui/react";
+import { CONTENT_LABEL_CLASS } from "./input";
 
 export default function Autocomplete({
   inputProps,
@@ -14,6 +15,9 @@ export default function Autocomplete({
         ...inputProps,
         classNames: {
           ...inputProps?.classNames,
+          label: `${CONTENT_LABEL_CLASS} text-sm
+            ${inputProps?.classNames?.label ?? ""}
+          `,
           inputWrapper: `
             !outline-none
             ring-0

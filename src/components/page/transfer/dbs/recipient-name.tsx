@@ -1,5 +1,5 @@
-import { SubmitButton } from "@/components/atom";
-import { Input, Spinner } from "@heroui/react";
+import { Input, SubmitButton } from "@/components/atom";
+import { Spinner } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineCheckCircle } from "react-icons/ai";
@@ -136,7 +136,6 @@ export default function RecipientNameInput({
     case "INIT":
       complianceInputEndContent = (
         <SubmitButton
-          className="h-full"
           color="primary"
           onPress={handleVerifyReceiverName}
           isDisabled={complianceCheckState != "INIT"}
@@ -163,7 +162,6 @@ export default function RecipientNameInput({
       isRequired
       name="toAccountName"
       label={t("receivers-name")}
-      placeholder=" "
       onValueChange={handleToAccountNameChange}
       value={toAccountName}
       endContent={complianceInputEndContent}
