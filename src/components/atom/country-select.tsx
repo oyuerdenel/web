@@ -1,11 +1,11 @@
 import {
-  Autocomplete,
   AutocompleteItem,
   AutocompleteProps,
 } from "@heroui/react";
 import { useCountries } from "../context/countries";
 import { Key, useCallback, useEffect, useMemo } from "react";
 import { CountryItem } from "@/lib/data/types";
+import Autocomplete from "./auto-complete";
 
 export default function CountrySelect({
   value,
@@ -54,11 +54,6 @@ export default function CountrySelect({
         textValue.toLowerCase().includes(inputValue.toLowerCase())
       }
       onSelectionChange={handleSelectionChange}
-      inputProps={{
-        classNames: {
-          inputWrapper: "px-md"
-        },
-      }}
     >
       {Array.isArray(countries)
         ? countries.map((item) => (
