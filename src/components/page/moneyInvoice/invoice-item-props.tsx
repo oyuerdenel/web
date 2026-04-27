@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import { useBanks } from "@/components/context/banks";
 import { Invoices, InvoiceType } from "@/lib/data/types";
 import InvoiceRow from "../../organism/invoice/invoice-row";
@@ -17,39 +17,32 @@ interface InvoiceItemProps {
   onActionConflict?: () => void;
 }
 
-export default function InvoiceItem({ invoice, dynamicTimeLeft, type, prefetchedData, onActionConflict }: InvoiceItemProps) {
+const InvoiceItem = memo(({ invoice, dynamicTimeLeft, type, prefetchedData, onActionConflict }: InvoiceItemProps) => {
   const { banks } = useBanks();
   const { accounts } = useAccounts();
   const [isRowOpen, setIsRowOpen] = useState(false);
 
   const myAccountData = useMemo(() => {
-    if (!accounts || accounts.length === 0) return undefined;
+    if (!accounts?.length) return undefined;
     let targetAcc = "";
 
-    if (type === InvoiceType.RECEIVED) {
-      targetAcc = invoice?.from_acc;
-    } else if (type === InvoiceType.SENT) {
-      targetAcc = invoice?.to_acc;
-    } else if (type === InvoiceType.HISTORY) {
-      const isIn = invoice.type === "IN";
-      targetAcc = isIn ? invoice?.to_acc : invoice?.from_acc;
+    if (type === InvoiceType.RECEIVED) targetAcc = invoice?.from_acc;
+    else if (type === InvoiceType.SENT) targetAcc = invoice?.to_acc;
+    else if (type === InvoiceType.HISTORY) {
+      targetAcc = invoice.type === "IN" ? invoice.to_acc : invoice.from_acc;
     }
 
-    const invoiceFoundAcc = accounts?.find(a => {
-      return a.account_no === targetAcc;
-    });
-
-    return invoiceFoundAcc;
+    return accounts.find(a => a.account_no === targetAcc);
   }, [accounts, invoice.from_acc, invoice.to_acc, invoice.type, type]);
 
-  const acc = useMemo(() => {
-    if (type === InvoiceType.RECEIVED) return invoice.to_acc;
-    if (type === InvoiceType.SENT) return invoice.from_acc;
-    if (type === InvoiceType.HISTORY) {
-      return invoice.type === "IN" ? invoice.from_acc : invoice.to_acc;
-    }
-    return "";
-  }, [type, invoice]);
+  // const acc = useMemo(() => {
+  //   if (type === InvoiceType.RECEIVED) return invoice.to_acc;
+  //   if (type === InvoiceType.SENT) return invoice.from_acc;
+  //   if (type === InvoiceType.HISTORY) {
+  //     return invoice.type === "IN" ? invoice.from_acc : invoice.to_acc;
+  //   }
+  //   return "";
+  // }, [type, invoice]);
 
   const receiverInfo = useMemo(() => {
     if (prefetchedData) {
@@ -65,27 +58,17 @@ export default function InvoiceItem({ invoice, dynamicTimeLeft, type, prefetched
 
   const { mainAcc, counterAcc } = useMemo(() => {
     if (type === InvoiceType.RECEIVED) {
-      return {
-        mainAcc: invoice.from_acc,
-        counterAcc: invoice.to_acc,
-      };
+      return { mainAcc: invoice.from_acc, counterAcc: invoice.to_acc };
     }
     if (type === InvoiceType.SENT) {
-      return {
-        mainAcc: invoice.to_acc,
-        counterAcc: invoice.from_acc,
-      };
+      return { mainAcc: invoice.to_acc, counterAcc: invoice.from_acc };
     }
-    if (type === InvoiceType.HISTORY) {
-      const isIn = invoice.type === "IN";
-      return {
-        mainAcc: isIn ? invoice.to_acc : invoice.from_acc,
-        counterAcc: isIn ? invoice.from_acc : invoice.to_acc,
-      };
-    }
-
-    return { mainAcc: "", counterAcc: "" };
-  }, [type, invoice]);
+    const isIn = invoice.type === "IN";
+    return {
+      mainAcc: isIn ? invoice.to_acc : invoice.from_acc,
+      counterAcc: isIn ? invoice.from_acc : invoice.to_acc,
+    };
+  }, [type, invoice.from_acc, invoice.to_acc, invoice.type]);
 
   const handleToggle = () => {
     setIsRowOpen((prev) => !prev);
@@ -131,4 +114,6 @@ export default function InvoiceItem({ invoice, dynamicTimeLeft, type, prefetched
       )}
     </>
   );
-}
+});
+
+export default InvoiceItem;

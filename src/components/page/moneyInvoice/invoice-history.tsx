@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TableBody } from "@/components/ui/table";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceHistory } from "@/actions/transfer/invoice";
@@ -16,34 +16,53 @@ export default function InvoiceHistory() {
     const [invoices, setInvoices] = useState([] as Invoices[]);
     const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
     const { load: loadAccounts } = useAccounts();
+    const cacheRef = useRef<Record<string, any>>({});
+
+    const fetchInvoices = useCallback(async () => {
+        try {
+            const resp = await fetchInvoiceHistory();
+            var history = processResponse(resp) as InvoiceHistoryResponse;
+            const invoiceHistoryList = history.invoices || [];
+            setInvoices(invoiceHistoryList);
+
+            const uniqueIbans = Array.from(new Set(
+                invoiceHistoryList
+                    .map(inv => inv.type === "IN" ? inv.from_acc : inv.to_acc)
+                    .filter(acc => confirmIban(acc) && !cacheRef.current[acc])
+            ));
+
+            if (uniqueIbans.length === 0) return;
+            const results = await Promise.allSettled(
+                uniqueIbans.map(acc => camIban(acc))
+            );
+
+            const newData: Record<string, any> = {};
+
+            results.forEach((res, idx) => {
+                const acc = uniqueIbans[idx];
+                if (res.status === "fulfilled") {
+                    const processed = processResponse(res.value);
+                    if (processed) {
+                        cacheRef.current[acc] = processed;
+                        newData[acc] = processed;
+                    }
+                }
+            });
+
+            if (Object.keys(newData).length > 0) {
+                setReceiverDataMap(prev => ({ ...prev, ...newData }));
+            }
+
+        } catch (error) {
+            setInvoices([]);
+        }
+    }, []);
 
     useEffect(() => {
-        loadAccounts();
         setIsMounted(true);
-        fetchInvoiceHistory().then(async (resp) => {
-            try {
-                var history = processResponse(resp) as InvoiceHistoryResponse;
-                const invoiceList = history.invoices || [];
-                setInvoices(invoiceList);
-                const invoiceHistoryAccounts = Array.from(new Set(invoiceList.map(inv => inv.type === "IN" ? inv.from_acc : inv.to_acc).filter(acc => confirmIban(acc))));
-                const historyResults = await Promise.all(
-                    invoiceHistoryAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
-                );
-                const dataMap: Record<string, any> = {};
-                historyResults.forEach(item => {
-                    if (item.res) {
-                        const processed = processResponse(item.res);
-                        if (processed) dataMap[item.acc] = processed;
-                    }
-                });
-                setReceiverDataMap(dataMap);
-            } catch (error) {
-                setInvoices([]);
-            }
-        }).catch((error) => {
-            setInvoices([]);
-        });
-    }, [loadAccounts]);
+        loadAccounts();
+        fetchInvoices();
+    }, [loadAccounts, fetchInvoices]);
 
     const sortedInvoices = useMemo(() => {
         return [...invoices].sort((a, b) =>

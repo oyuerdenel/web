@@ -10,7 +10,6 @@ import { ApiResponse } from "@/lib/data/types";
 import { formatIban, processResponse } from "@/lib/utils";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
-import { useRouter } from "next/navigation";
 import MoneySpan from "@/components/atom/money-span";
 import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 import IbanSpan from "@/components/atom/iban-span";
@@ -40,7 +39,6 @@ export default function AcceptInvoiceDetails({
 
 }: Props
 ) {
-    const router = useRouter();
     const t = useTranslations("transfer");
     const t_invoice = useTranslations("paymentRequest");
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
@@ -51,43 +49,31 @@ export default function AcceptInvoiceDetails({
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [error, setError] = useState(undefined as string | undefined);
 
-    const handleAccept = useCallback(() => {
-        setIsAcceptModalOpen(true);
-    }, []);
-
-    const handleReject = useCallback(() => {
-        setIsRejectModalOpen(true);
-    }, []);
-
-    const handleAcceptModalClose = useCallback(() => {
-        setIsAcceptModalOpen(false);
-    }, []);
-
-    const handleRejectModalClose = useCallback(() => {
-        setIsRejectModalOpen(false);
-    }, []);
+    const handleAccept = useCallback(() => setIsAcceptModalOpen(true), []);
+    const handleReject = useCallback(() => setIsRejectModalOpen(true), []);
+    const handleAcceptModalClose = useCallback(() => setIsAcceptModalOpen(false), []);
+    const handleRejectModalClose = useCallback(() => setIsRejectModalOpen(false), []);
 
     const handleSend = async (password: string, otp?: string) => {
         const currentBalance = Number(availableBalance ?? 0);
-        const invoiceAmount = amount;
 
-        if (invoiceAmount > currentBalance) {
-            toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${invoiceAmount})`);
+        if (amount > currentBalance) {
+            toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${amount})`);
             return;
         }
         else {
             try {
                 const authValue = password || otp;
-                if (!authValue) {
-                    toast.error(t("enter-password-otp"));
-                    return;
-                }
+                if (!authValue) throw new Error(t("enter-password-otp"));
+
                 const rsp = await rtpApprove(authValue, txnNo);
                 const response = processResponse(rsp) as ApiResponse<any>;
                 setSuccessResponse(String(response.message));
                 setSuccess(response.success);
+                if (!response.success) setError(response.message);
 
             } catch (e) {
+                setSuccess(false)
                 setError(e instanceof Error ? e.message : String(e));
             }
             finally {
@@ -100,10 +86,8 @@ export default function AcceptInvoiceDetails({
         try {
             const authValue = password || otp;
 
-            if (!authValue) {
-                toast.error(t("enter-password-otp"));
-                return;
-            }
+            if (!authValue) throw new Error(t("enter-password-otp"));
+
             const rsp = await rtpReject(authValue, txnNo);
             const response = processResponse(rsp) as ApiResponse<any>;
             setSuccessResponse(String(response.message));
@@ -118,15 +102,14 @@ export default function AcceptInvoiceDetails({
             setIsOpenResultModal(true);
         }
     };
-    const resultModal = useCallback(() => {
-        console.log("resultModal", success);
+    const handleCloseResult = useCallback(() => {
         setIsOpenResultModal(false);
         if (success) {
             setIsAcceptModalOpen(false);
             setIsRejectModalOpen(false);
             onActionConflict?.();
         }
-    }, [success]);
+    }, [success, onActionConflict]);
 
     return (
         <div className="">
@@ -178,7 +161,7 @@ export default function AcceptInvoiceDetails({
                 size="sm"
                 isOpen={isOpenResultModal}
                 success={success}
-                onClose={resultModal}
+                onClose={handleCloseResult}
             >
                 {success && (
                     <ResponseSuccess title={t("success")}>

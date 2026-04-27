@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TableBody } from "@/components/ui/table";
 import InvoiceTable from "../../organism/invoice/invoice-table";
 import { fetchInvoiceSent } from "@/actions/transfer/invoice";
@@ -16,34 +16,52 @@ export default function SentInvoice() {
     const [invoices, setInvoices] = useState([] as Invoices[]);
     const [receiverDataMap, setReceiverDataMap] = useState<Record<string, any>>({});
     const { load: loadAccounts } = useAccounts();
+    const cacheRef = useRef<Record<string, any>>({});
+
+    const fetchInvoices = useCallback(async () => {
+        try {
+            const resp = await fetchInvoiceSent();
+            const sent = processResponse(resp) as InvoiceSentResponse;
+            const invoiceSentList = sent?.invoices || [];
+            setInvoices(invoiceSentList);
+            const uniqueIbans = Array.from(new Set(
+                invoiceSentList
+                    .map(inv => inv.from_acc)
+                    .filter(acc => confirmIban(acc) && !cacheRef.current[acc])
+            ));
+
+            if (uniqueIbans.length === 0) return;
+
+            const results = await Promise.allSettled(
+                uniqueIbans.map(acc => camIban(acc))
+            );
+            const newData: Record<string, any> = {};
+
+            results.forEach((res, idx) => {
+                const acc = uniqueIbans[idx];
+
+                if (res.status === "fulfilled") {
+                    const processed = processResponse(res.value);
+                    if (processed) {
+                        cacheRef.current[acc] = processed;
+                        newData[acc] = processed;
+                    }
+                }
+            });
+            if (Object.keys(newData).length > 0) {
+                setReceiverDataMap(prev => ({ ...prev, ...newData }));
+            }
+        } catch (error) {
+            setInvoices([]);
+        }
+    }, []);
 
     useEffect(() => {
-        loadAccounts();
         setIsMounted(true);
-        fetchInvoiceSent().then(async (resp) => {
-            try {
-                var sent = processResponse(resp) as InvoiceSentResponse;
-                const invoiceList = sent?.invoices || [];
-                setInvoices(invoiceList);
-                const invoiceSentAccounts = Array.from(new Set(invoiceList.map(inv => inv.from_acc).filter(acc => confirmIban(acc))));
-                const invoiceResults = await Promise.all(
-                    invoiceSentAccounts.map(acc => camIban(acc).then(res => ({ acc, res })).catch(() => ({ acc, res: null })))
-                );
-                const dataMap: Record<string, any> = {};
-                invoiceResults.forEach(item => {
-                    if (item.res) {
-                        const processed = processResponse(item.res);
-                        if (processed) dataMap[item.acc] = processed;
-                    }
-                });
-                setReceiverDataMap(dataMap);
-            } catch (error) {
-                setInvoices([]);
-            }
-        }).catch((error) => {
-            setInvoices([]);
-        });
-    }, [loadAccounts]);
+        loadAccounts();
+        fetchInvoices();
+    }, [loadAccounts, fetchInvoices]);
+
 
     const sortedInvoices = useMemo(() => {
         return [...invoices].sort((a, b) =>
@@ -56,19 +74,23 @@ export default function SentInvoice() {
         <>
             <InvoiceTable type={InvoiceType.SENT}>
                 <TableBody>
-                    {sortedInvoices.map((invoice, index) => (
-                        <InvoiceItem
-                            key={index}
-                            invoice={invoice}
-                            prefetchedData={receiverDataMap[invoice.from_acc]}
-                            dynamicTimeLeft={
-                                invoice.status === InvoiceStatus.PENDING
-                                    ? <TimeLeft date={invoice.post_date} />
-                                    : "-"
-                            }
-                            type={InvoiceType.SENT}
-                        />
-                    ))}
+                    {sortedInvoices.map((invoice) => {
+                        const uniqueKey = `${invoice.from_acc}-${invoice.post_date}-${invoice.amount}`;
+
+                        return (
+                            <InvoiceItem
+                                key={uniqueKey}
+                                invoice={invoice}
+                                prefetchedData={receiverDataMap[invoice.from_acc]}
+                                dynamicTimeLeft={
+                                    invoice.status === InvoiceStatus.PENDING
+                                        ? <TimeLeft date={invoice.post_date} />
+                                        : "-"
+                                }
+                                type={InvoiceType.SENT}
+                            />
+                        );
+                    })}
                 </TableBody>
             </InvoiceTable>
         </>
