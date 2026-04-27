@@ -28,7 +28,7 @@ export default function ClientLayout({
   return (
     <LayoutContext.Provider value={{ title, setTitle, header, setHeader }}>
       <h1 className="font-bold mb-md">{title}</h1>
-      <div className="flex flex-row justify-between">
+      <div className="flex flex-row justify-between items-start">
         <TransfersTab
           links={corpTransVerifyMenuLinks({
             session,

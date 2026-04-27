@@ -25,11 +25,9 @@ import {
 import TitleSection from "@/components/atom/title-section";
 import {
   Alert,
-  Autocomplete,
   AutocompleteItem,
   NumberInputProps,
   Radio,
-  RadioGroup,
   SharedSelection,
   Spinner,
   Tooltip,
@@ -60,6 +58,9 @@ import AccountNameInput, { ComplianceState } from "./recipient-name";
 import RecipientNameInput from "./recipient-name";
 import SenderAccountSelect from "../transfer-account-select";
 import { withShake } from "@/components/atom/with-shake";
+import Autocomplete from "@/components/atom/auto-complete";
+import { CONTENT_LABEL_CLASS } from "@/components/atom/input";
+import RadioGroup from "@/components/atom/radio-group";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -847,7 +848,9 @@ export default function DbsForm() {
           label={t_dbs("recipient-type")}
           orientation="horizontal"
           className="rounded col-span-3 bg-default-100 gap-xs h-full justify-center px-md text-default-600"
-          classNames={{ label: "text-xs", wrapper: "gap-lg" }}
+          classNames={{
+            base: inputsDisabled && "!opacity-40 cursor-not-allowed"
+          }}
           value={toType}
           onValueChange={handleToTypeChange}
           isInvalid={!!getError("toType", errors)}
