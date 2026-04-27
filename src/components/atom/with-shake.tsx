@@ -37,7 +37,7 @@ const DIRECTIONS: Offset[] = [
  */
 export function withShake<P extends object>(
   WrappedComponent: React.ComponentType<P>,
-  options: WithShakeOptions<P> = {}
+  options: WithShakeOptions<P> = {},
 ) {
   const {
     duration = 400,
@@ -52,12 +52,14 @@ export function withShake<P extends object>(
     const prevDeps = useRef<any[]>([]);
     const lastDir = useRef<number | null>(null);
 
-    const deps = watch(props);
+    const deps = React.useMemo(() => watch(props), [props]);
 
     useEffect(() => {
       const changed =
         prevDeps.current.length !== deps.length ||
         deps.some((dep, i) => !Object.is(dep, prevDeps.current[i]));
+
+      prevDeps.current = deps;
 
       if (!changed) return;
 
@@ -89,7 +91,7 @@ export function withShake<P extends object>(
       }, intervalTime);
 
       return () => clearInterval(interval);
-    }, deps);
+    }, [deps]);
 
     useEffect(() => {
       prevDeps.current = deps;
