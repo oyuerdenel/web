@@ -17,7 +17,7 @@ interface InvoiceItemProps {
   onActionConflict?: () => void;
 }
 
-const InvoiceItem = memo(({ invoice, dynamicTimeLeft, type, prefetchedData, onActionConflict }: InvoiceItemProps) => {
+const InvoiceItem = memo(function InvoiceItem({ invoice, dynamicTimeLeft, type, prefetchedData, onActionConflict }: InvoiceItemProps) {
   const { banks } = useBanks();
   const { accounts } = useAccounts();
   const [isRowOpen, setIsRowOpen] = useState(false);
@@ -34,15 +34,6 @@ const InvoiceItem = memo(({ invoice, dynamicTimeLeft, type, prefetchedData, onAc
 
     return accounts.find(a => a.account_no === targetAcc);
   }, [accounts, invoice.from_acc, invoice.to_acc, invoice.type, type]);
-
-  // const acc = useMemo(() => {
-  //   if (type === InvoiceType.RECEIVED) return invoice.to_acc;
-  //   if (type === InvoiceType.SENT) return invoice.from_acc;
-  //   if (type === InvoiceType.HISTORY) {
-  //     return invoice.type === "IN" ? invoice.from_acc : invoice.to_acc;
-  //   }
-  //   return "";
-  // }, [type, invoice]);
 
   const receiverInfo = useMemo(() => {
     if (prefetchedData) {
