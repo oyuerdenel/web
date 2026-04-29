@@ -455,6 +455,7 @@ export default function TransactionForm({
                       : undefined
                   }
                   disabledAccounts={[selectedAcct?.account_no || ""]}
+                  showCurr={true}
                 />
                 <div className="hidden">
                   <RecipientIbanInput

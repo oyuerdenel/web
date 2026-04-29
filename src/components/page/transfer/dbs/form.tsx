@@ -627,7 +627,6 @@ export default function DbsForm() {
       <div className="grid grid-cols-6 gap-4 items-start gap-y-ssm gap-x-md">
         <div className="col-span-6 flex flex-col gap-md">
           <SenderAccountSelect
-            showCurr={true}
             isRequired
             onSelectionChange={handleSelectionAccount}
             selectedKeys={

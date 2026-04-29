@@ -118,7 +118,8 @@ export default function AccountSelect({
         selectedKeys={selectedKeys}
         classNames={{
           base: "grow",
-          trigger: "bg-content2 min-h-[3rem]",
+          trigger: "bg-content2 min-h-[3rem] min-w-0",
+
         }}
         onSelectionChange={handleSelectionChange}
         isLoading={loadingAccounts}
@@ -159,12 +160,13 @@ function AccountDisplay({
   }
 
   return (
-    <div className="flex flex-row justify-between items-center">
-      <div className="flex flex-col">
-        <span className="text-semibold">{acctDisplay}</span>
-        <span className="text-content6 text-sm">{acct?.account_name}</span>
+    <div className="flex flex-row justify-between items-center gap-sm min-w-0">
+      <div className="flex flex-col min-w-0 flex-1 w-0">
+        <span className="truncate text-semibold">{acctDisplay}</span>
+        <span className="truncate text-content6 text-sm">{acct?.account_name}</span>
       </div>
-      {!!showCurr && <span className="text-xs">{acct?.currency}</span>}
+
+      {!!showCurr && <span className="shrink-0 text-xs">{acct?.currency}</span>}
     </div>
   );
 }
