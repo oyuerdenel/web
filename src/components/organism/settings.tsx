@@ -13,8 +13,12 @@ import { ROLES } from "@/global";
 import { isCorporateSession } from "@/lib/utils/server";
 import { QRProvider } from "../context/two-fa-qr";
 import TransferChangePassword from "../page/settings/transfer-change-password";
+import { useSearchParams } from "next/navigation";
 
 export default function Settings() {
+    const searchParams = useSearchParams();
+    const tabParam = searchParams.get("tab");
+    
     const [selectedTab, setSelectedTab] = useState("profile");
     const t = useTranslations("settings");
     const [transfer, setTransfer] = useState(false);
@@ -42,10 +46,16 @@ export default function Settings() {
             if (session?.roles) {
                 session.roles?.includes(ROLES.TRANSFER) ? setTransfer(true) : setTransfer(false);
             }
-            setIsCorprate(isCorporateSession(session));
+            const isCorp = isCorporateSession(session);
+            setIsCorprate(isCorp);
+
+            if (tabParam) {
+                setSelectedTab(tabParam);
+            } else {
+                isCorp ? setSelectedTab("password") : setSelectedTab("profile");
+            }
         });
-        corprate ? setSelectedTab("password") : setSelectedTab("profile");
-    }, [corprate]);
+    }, [tabParam]);
 
      const tabs = [
         ...(transfer && corprate

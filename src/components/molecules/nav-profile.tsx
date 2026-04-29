@@ -22,10 +22,10 @@ export default function NavProfile({ user, roles }: { user: User, roles: string[
         push("/devices");
         break;
       case "changePassword":
-        push("/changePassword");
+        push("/settings?tab=password");
         break;
       case "twoFaAuth":
-        push("/two-fa-auth");
+        push("/settings?tab=autoOn");
         break;
     }
   };
