@@ -259,6 +259,7 @@ export default function StatementFilter({
         ref={formRef}
       >
         <AccountSelect
+          showCurr={true}
           aria-label={t("account")}
           useFilter={false}
           isRequired

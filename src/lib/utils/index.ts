@@ -175,7 +175,7 @@ const bankCodeToIbanCode = (bankCode?: string) => {
 const formatIban = (value: string | undefined) => {
   if (!value) return value;
 
-  const subs = /^[A-Za-z]{2}/.test(value) ? [2, 2, 4] : [2, 4];
+  const subs = /^[A-Za-z]{2}/.test(value) ? [4, 4, 2] : [2, 4, 2];
 
   let pos = 0;
   const parts = subs.map((len) => {
