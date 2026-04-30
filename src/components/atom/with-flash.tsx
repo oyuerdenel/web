@@ -12,7 +12,6 @@ export function withFlash<P extends object>(
 ) {
   const {
     duration = 500,
-    color = "yellow",
     watch = (props: P) => [props], // fallback (not ideal, but safe)
   } = options;
 
@@ -23,7 +22,7 @@ export function withFlash<P extends object>(
     const deps = watch(props);
 
     useEffect(() => {
-      const changed =
+        const changed =
         prevDeps.current.length === 0 ||
         deps.some((dep, i) => dep !== prevDeps.current[i]);
 
@@ -40,14 +39,16 @@ export function withFlash<P extends object>(
     useEffect(() => {
       prevDeps.current = deps;
     });
-
-    const style: React.CSSProperties = {
-      transition: `background-color ${duration}ms ease`,
-      backgroundColor: flash ? color : "transparent",
-    };
-
     return (
-      <div style={style} id="flash-wrapper">
+      <div
+        className={`transition-shadow ${
+          flash ? "ring-2 ring-primary-500/45" : "ring-0 ring-transparent"
+        }`}
+        style={{
+          transitionDuration: `${duration}ms`,
+          borderRadius: "0 0.3rem 0.3rem 0",
+        }}
+      >
         <WrappedComponent {...props} />
       </div>
     );

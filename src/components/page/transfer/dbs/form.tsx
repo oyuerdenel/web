@@ -60,6 +60,7 @@ import SenderAccountSelect from "../transfer-account-select";
 import { withShake } from "@/components/atom/with-shake";
 import Autocomplete from "@/components/atom/auto-complete";
 import RadioGroup from "@/components/atom/radio-group";
+import { withFlash } from "@/components/atom/with-flash";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -93,9 +94,9 @@ type QuoteError =
   | { field: "to"; message: string }
   | null;
 
-const FlashingCurrencySelect = withShake(CurrencySelect, {
+const FlashingCurrencySelect = withFlash(CurrencySelect, {
   watch: (props) => [props.triggerFlash],
-  amplitude: 2,
+  duration: 1000,
 });
 
 export default function DbsForm() {
