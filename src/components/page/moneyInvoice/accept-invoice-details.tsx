@@ -129,11 +129,11 @@ export default function AcceptInvoiceDetails({
     return (
         <div className="">
             <div className="grid grid-cols-3 gap-md">
-                <SubtitledData reversed classNames={inputStyle} subtitle={t("outgoing-account")}><IbanSpan>{account}</IbanSpan></SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("outgoing-account")}>{formatIban(account)}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("amount")}><MoneySpan>{amount}</MoneySpan></SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("time")}>{timeLeft}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-bank")}>{bank}</SubtitledData>
-                <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account")}><IbanSpan>{recieverAccount}</IbanSpan></SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account")}>{formatIban(recieverAccount)}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account-name")}>{name}</SubtitledData>
 
                 <div className="flex gap-3">

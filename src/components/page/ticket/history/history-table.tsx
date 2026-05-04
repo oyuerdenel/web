@@ -52,10 +52,10 @@ export default function TicketHistoryList({
                                         </SubtitledData>
                                     </Cell>
                                     <Cell>
-                                        <IbanSpan>{item.buy_acnt_code}</IbanSpan>
+                                        {formatIban(item.buy_acnt_code)}
                                     </Cell>
                                     <Cell>
-                                        <IbanSpan>{item.sell_acnt_code}</IbanSpan>
+                                        {formatIban(item.sell_acnt_code)}
                                     </Cell>
                                     <Cell>
                                         <Chip variant="flat" color={`${item.status === "OPEN" ? "default" : item.status === "CANCELLED" ? "danger" : "success"}`}>
