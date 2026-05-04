@@ -14,8 +14,6 @@ const Select = extendVariants(NextUISelect, {
           hover:!bg-default-200
 
           data-[focus=true]:border-primary-500
-          data-[focus=true]:border-1
-          data-[focus=true]:border-primary-500
           data-[focus=true]:hover:!bg-default-50
 
           data-[focus-visible=true]:ring-0

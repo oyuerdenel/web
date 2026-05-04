@@ -1,9 +1,8 @@
 "use client";
-import React, { useCallback } from "react";
-import { SelectItem, SelectProps } from "@heroui/react";
+import React, { useCallback, useMemo } from "react";
+import { Select, SelectItem, SelectProps } from "@heroui/react";
 import { useState, useEffect } from "react";
 import { type Selection } from "@heroui/react";
-import Select from "@/components/atom/select";
 import { LOCAL_CURR } from "@/global";
 import CurrencyFlag from "./curr-flag";
 
@@ -24,7 +23,10 @@ export default function CurrencySelect({
   showFlag?: boolean;
   triggerFlash?: number;
 }) {
-  const mnt = currencies?.find((c) => c.code === LOCAL_CURR);;
+  const mnt = useMemo(
+    () => currencies?.find((c) => c.code === LOCAL_CURR),
+    [currencies]
+  );
   const [selectedKeys, setSelected] = useState(new Set<string>([]));
 
   const handleSelectionChange = useCallback(
@@ -42,7 +44,7 @@ export default function CurrencySelect({
       }
       if (onSelectionChange) onSelectionChange(selectedCurrencies);
     },
-    [onSelectionChange, currencies]
+    [onSelectionChange,mnt]
   );
 
   useEffect(() => {
@@ -50,7 +52,9 @@ export default function CurrencySelect({
     if (mnt) {
       setSelected(new Set([mnt.code]));
     }
-  }, [currencies]);
+    //selectedKeys-ийг dependency-дээ оруулж өөрчлөгдөх бүрт шалгах нь зөв биш.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currencies,mnt]);
 
   useEffect(() => {
     if (typeof value === "string" && !selectedKeys.has(value)) {
@@ -69,7 +73,6 @@ export default function CurrencySelect({
 
   return (
     <Select
-      items={currencies ?? ([] as CurrencyItem[])}
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
       renderValue={(items) => {
@@ -79,8 +82,7 @@ export default function CurrencySelect({
       {...props}
     >
       {
-        // @ts-ignore
-        (curr: CurrencyItem) => (
+        currencies.map((curr)=>
           <SelectItem key={curr.code} textValue={curr.code}>
             {renderItem(curr.code)}
           </SelectItem>

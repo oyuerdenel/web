@@ -54,12 +54,11 @@ import MoneySpan from "@/components/atom/money-span";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 import { cn } from "@/lib/tailwindUtils";
 import { InfoIcon } from "lucide-react";
-import AccountNameInput, { ComplianceState } from "./recipient-name";
+import { ComplianceState } from "./recipient-name";
 import RecipientNameInput from "./recipient-name";
 import SenderAccountSelect from "../transfer-account-select";
 import { withShake } from "@/components/atom/with-shake";
 import Autocomplete from "@/components/atom/auto-complete";
-import { CONTENT_LABEL_CLASS } from "@/components/atom/input";
 import RadioGroup from "@/components/atom/radio-group";
 type RecipientType = "corporate" | "individual";
 type Limit = {
@@ -173,7 +172,7 @@ export default function DbsForm() {
   const submitDisabled = isQuoteLoading || complianceState !== "SUCCESS";
   const locale = useLocale();
   const prevCode = useRef<string | null>(null);
-  const calculate = ({
+  const calculate = useCallback(({
     direction,
     fromAmount,
     fromCurrency,
@@ -261,7 +260,10 @@ export default function DbsForm() {
         toast.error(e.message);
       })
       .finally(() => setIsQuoteLoading(false));
-  };
+  },[
+    t,
+    t_dbs
+  ])
   useEffect(() => {
     setLoading(true);
     Promise.all([fetchDbsCurrList(), fetchPurpose()])
@@ -305,27 +307,32 @@ export default function DbsForm() {
       (prev ?? []).filter((e) => e.path[0] !== "toBankRoutingCode"),
     );
   }, [toCurrCode, country?.COUNTRY_ISO2]);
-  const handleSelectionAccount = useCallback((accts: Account[]) => {
-    setErrors((prevErrors) => removeError("fromAccount", accts[0], prevErrors));
-    if (accts.length > 0) {
-      setSelectedAcct(accts[0]);
-      setFromAccount(accts[0].account_iban);
-      setFromCurrCode(accts[0].currency);
-      calculate({
-        direction: lastChanged,
-        fromAmount: fromAmount,
-        fromCurrency: accts[0].currency,
-        toAmount: toAmount,
-        toCurrency: toCurrCode?.CCY ?? "",
-      });
-      setAvailBalance(accts[0].avail_balance);
-    } else {
-      setSelectedAcct(undefined);
-      setFromAccount("");
-      setFromCurrCode("");
-      setFromAmount(0);
-    }
-  },[lastChanged, fromAmount, toAmount, toCurrCode,calculate]);
+  const handleSelectionAccount = useCallback(
+    (accts: Account[]) => {
+      setErrors((prevErrors) =>
+        removeError("fromAccount", accts[0], prevErrors),
+      );
+      if (accts.length > 0) {
+        setSelectedAcct(accts[0]);
+        setFromAccount(accts[0].account_iban);
+        setFromCurrCode(accts[0].currency);
+        calculate({
+          direction: lastChanged,
+          fromAmount: fromAmount,
+          fromCurrency: accts[0].currency,
+          toAmount: toAmount,
+          toCurrency: toCurrCode?.CCY ?? "",
+        });
+        setAvailBalance(accts[0].avail_balance);
+      } else {
+        setSelectedAcct(undefined);
+        setFromAccount("");
+        setFromCurrCode("");
+        setFromAmount(0);
+      }
+    },
+    [lastChanged, fromAmount, toAmount, toCurrCode, calculate],
+  );
   const handleFromAmountChange = useDebouncedCallback(
     (value: number | undefined) => {
       const safeValue: number =
@@ -383,6 +390,11 @@ export default function DbsForm() {
       });
     }
   };
+  const handleOnClickCountry = () => {
+    if (!toCurrCode) {
+      setTriggerFlash((prev) => prev + 1);
+    }
+  };
   const handleCountryChange = (key: Key | null) => {
     if (!key) return;
     if (key) {
@@ -398,7 +410,7 @@ export default function DbsForm() {
   const handleSwiftChange = (value: string) => {
     /**
      * @todo тэмдэгтийн тоо оруул {0,105} validation дээрээ, нэг бол алдаатай гэж үз нэг бол truncate/trim хийх. (value, AN(11))
-    */
+     */
     const sanitized = value.replace(/[^a-zA-Z0-9]/g, ""); //AN(11)
     setErrors((prevErrors) => removeError("swift", sanitized, prevErrors));
     setSwift(sanitized);
@@ -758,11 +770,10 @@ export default function DbsForm() {
               inputWrapper: "px-md",
             },
           }}
-          onClick={(e) => {
-            if(!toCurrCode) {
-              setTriggerFlash((prev) => prev + 1);
-            }
+          listboxProps={{
+            emptyContent: t_dbs("empty-country")
           }}
+          onClick={handleOnClickCountry}
         >
           {Array.isArray(dbsCountryResponse)
             ? dbsCountryResponse.map((item) => {
@@ -849,7 +860,7 @@ export default function DbsForm() {
           orientation="horizontal"
           className="rounded col-span-3 bg-default-100 gap-xs h-full justify-center px-md text-default-600"
           classNames={{
-            base: inputsDisabled && "!opacity-40 cursor-not-allowed"
+            base: inputsDisabled && "!opacity-40 cursor-not-allowed",
           }}
           value={toType}
           onValueChange={handleToTypeChange}
