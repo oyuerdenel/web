@@ -12,7 +12,6 @@ import {
   PopoverContent,
   PopoverTrigger,
   Radio,
-  RadioGroup,
   useDisclosure,
 } from "@heroui/react";
 import { useMemo, useState } from "react";
@@ -31,6 +30,7 @@ import { mn, enUS } from "date-fns/locale";
 import { DayPickerSingleProps } from "react-day-picker";
 import NumberInput from "../atom/number-input";
 import { Input } from "../atom";
+import RadioGroup from "../atom/radio-group";
 
 type Row = {
   idx: number;
@@ -258,7 +258,7 @@ export default function LoanCalc({ sidebar = false }: { sidebar?: boolean }) {
         value={method}
         onValueChange={(v) => setMethod(v as any)}
         classNames={{
-          wrapper: "bg-content2 rounded-lg p-sm inline-flex gap-sm w-fit",
+          wrapper: "inline-flex w-fit gap-sm",
         }}
       >
         <Radio value="annuity">{t("annuity-loan")}</Radio>

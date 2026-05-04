@@ -25,11 +25,9 @@ import {
 import TitleSection from "@/components/atom/title-section";
 import {
   Alert,
-  Autocomplete,
   AutocompleteItem,
   NumberInputProps,
   Radio,
-  RadioGroup,
   SharedSelection,
   Spinner,
   Tooltip,
@@ -60,6 +58,9 @@ import AccountNameInput, { ComplianceState } from "./recipient-name";
 import RecipientNameInput from "./recipient-name";
 import SenderAccountSelect from "../transfer-account-select";
 import { withShake } from "@/components/atom/with-shake";
+import Autocomplete from "@/components/atom/auto-complete";
+import { CONTENT_LABEL_CLASS } from "@/components/atom/input";
+import RadioGroup from "@/components/atom/radio-group";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -780,7 +781,6 @@ export default function DbsForm() {
           className="col-span-3"
           name="swift"
           label={t("swift-code")}
-          placeholder=" "
           onValueChange={handleSwiftChange}
           value={swift}
           isInvalid={!!getError("swift", errors)}
@@ -800,7 +800,6 @@ export default function DbsForm() {
           className="col-span-3"
           name="toAccountNumber"
           label={t("receivers-account")}
-          placeholder=" "
           onValueChange={handleToAccountNumberChange}
           value={toAccountNumber}
           isInvalid={!!getError("toAccountNumber", errors)}
@@ -817,7 +816,6 @@ export default function DbsForm() {
           className="col-span-6"
           name="address"
           label={t("receivers-address")}
-          placeholder=" "
           onValueChange={handleAddressChange}
           value={address}
           isInvalid={!!getError("address", errors)}
@@ -833,7 +831,6 @@ export default function DbsForm() {
             className="col-span-6"
             name="recipientBankCode"
             label={bankCodeLabel}
-            placeholder=" "
             onValueChange={handleRecipientBankCodeChange}
             value={recipientBankCode}
             isInvalid={!!getError("recipientBankCode", errors)}
@@ -851,7 +848,9 @@ export default function DbsForm() {
           label={t_dbs("recipient-type")}
           orientation="horizontal"
           className="rounded col-span-3 bg-default-100 gap-xs h-full justify-center px-md text-default-600"
-          classNames={{ label: "text-xs", wrapper: "gap-lg" }}
+          classNames={{
+            base: inputsDisabled && "!opacity-40 cursor-not-allowed"
+          }}
           value={toType}
           onValueChange={handleToTypeChange}
           isInvalid={!!getError("toType", errors)}
@@ -879,7 +878,7 @@ export default function DbsForm() {
         </div>
         <PurposeSelectGroup
           isDisabled={inputsDisabled}
-          loading={loading}
+          isLoading={loading}
           purposes={purposes.map((item, index) => ({
             id: index,
             name: locale === "en" ? item.parentName2 : item.parentName,
@@ -905,7 +904,6 @@ export default function DbsForm() {
           className="col-span-6"
           name="description"
           label={t("description")}
-          placeholder=" "
           onValueChange={handleDescriptionChange}
           value={description}
           isInvalid={!!getError("description", errors)}

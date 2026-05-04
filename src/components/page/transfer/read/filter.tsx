@@ -1,4 +1,5 @@
-import { Radio, RadioGroup } from "@heroui/react";
+import RadioGroup from "@/components/atom/radio-group";
+import { Radio } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 export const FilterValue = {
@@ -21,18 +22,15 @@ export default function Filter({
     <RadioGroup
       orientation="horizontal"
       onValueChange={handleSubmit}
-      classNames={{
-        wrapper: "bg-content2 rounded-lg p-sm flex flex-row gap-sm",
-      }}
       defaultValue={FilterValue.ALL}
     >
-      <Radio value={FilterValue.ALL} className="py-sm px-lg m-0">
+      <Radio value={FilterValue.ALL}>
         {t("corp-trans-history-all")}
       </Radio>
-      <Radio value={FilterValue.SUCCESS} className="py-sm px-lg m-0">
+      <Radio value={FilterValue.SUCCESS}>
         {t("corp-trans-history-success")}
       </Radio>
-      <Radio value={FilterValue.FAILURE} className="py-sm px-lg m-0">
+      <Radio value={FilterValue.FAILURE}>
         {t("corp-trans-history-failure")}
       </Radio>
     </RadioGroup>

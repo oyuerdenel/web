@@ -16,9 +16,7 @@ import {
   Image,
   type Selection,
   SelectItem,
-  Select,
   SelectProps,
-  NumberInput,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
@@ -43,6 +41,8 @@ import CurrencySelectWithData from "@/components/atom/currency-select-with-data"
 import CountrySelect from "@/components/atom/country-select";
 import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 import SenderAccountSelect from "../transfer-account-select";
+import Select from "@/components/atom/select";
+import NumberInput from "@/components/atom/number-input";
 
 const initialFormData = {
   senderAccount: '',
@@ -177,9 +177,9 @@ export default function SwiftForm({
       );
     }
   };
-  const handleAmountChange = (eventOrValue: React.ChangeEvent<HTMLInputElement> | number) => {
+  const handleAmountChange = (eventOrValue: React.ChangeEvent<HTMLInputElement> | number | undefined) => {
     const name = "transferAmount";
-    const value = typeof eventOrValue === "number" ? eventOrValue.toString() : eventOrValue.target.value;
+    const value = typeof eventOrValue === "number" ? eventOrValue.toString() : eventOrValue?.target.value;
     if (name === "transferAmount") {
       setMoneyFormat(Number(value));
       const result = convertBuy(Number(value), currCode, selectedAccCurrCode);
@@ -428,9 +428,8 @@ export default function SwiftForm({
               label={t("amount")}
               size="sm"
               className="max-w-md"
-              hideStepper
               name="transferAmount"
-              onChange={handleAmountChange}
+              onValueChange={handleAmountChange}
               value={undefined}
               placeholder="0.00"
               isInvalid={amountError || !!getError('formData', 'transferAmount', errors)}
@@ -729,7 +728,7 @@ export default function SwiftForm({
           <PurposeSelectGroup
             purposes={purposes || []}
             onChange={handlePurposeGroupChange}
-            loading={loadingSwiftData}
+            isLoading={loadingSwiftData}
             errorGeneral={
               getError('formData', 'generalPurpose', errors)
                 ? t("purpose-required")
