@@ -82,11 +82,11 @@ export default function CurrencySelect({
       {...props}
     >
       {
-        currencies.map((curr)=>{ return(
+        currencies.map((curr)=>
           <SelectItem key={curr.code} textValue={curr.code}>
             {renderItem(curr.code)}
           </SelectItem>
-        )} )
+        )
       }
     </Select>
   );
