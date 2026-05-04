@@ -10,6 +10,7 @@ import { Chip, useDisclosure } from "@heroui/react";
 import { useState } from "react";
 import HistoryDetailModal from "./history-detail-modal";
 import Cell from "@/components/atom/table-cell";
+import IbanSpan from "@/components/atom/iban-span";
 export default function TicketHistoryList({
     history
 }:{
@@ -51,10 +52,10 @@ export default function TicketHistoryList({
                                         </SubtitledData>
                                     </Cell>
                                     <Cell>
-                                        {formatIban(item.buy_acnt_code)}
+                                        <IbanSpan>{item.buy_acnt_code}</IbanSpan>
                                     </Cell>
                                     <Cell>
-                                        {formatIban(item.sell_acnt_code)}
+                                        <IbanSpan>{item.sell_acnt_code}</IbanSpan>
                                     </Cell>
                                     <Cell>
                                         <Chip variant="flat" color={`${item.status === "OPEN" ? "default" : item.status === "CANCELLED" ? "danger" : "success"}`}>

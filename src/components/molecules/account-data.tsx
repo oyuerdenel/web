@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import React, { ReactNode } from "react";
 import { confirmIban, formatIban } from "@/lib/utils";
+import IbanSpan from "../atom/iban-span";
 
 export default function AccountData({
   children,
@@ -66,7 +67,7 @@ export default function AccountData({
           <span className={`text-sm capitalize text-content6`}>{switched ? accountNo : name}</span>
         )}
         <div className="group flex flex-row items-center gap-1">
-          <span className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</span>
+          <IbanSpan className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</IbanSpan>
           {!disableActions && confirmIban(children) && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button

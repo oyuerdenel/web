@@ -29,7 +29,7 @@ import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
-import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
+import { AuthError, confirmIban, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
 import { CopyButton } from "@/components/atom/copy-button";

@@ -12,6 +12,7 @@ import { useAccounts } from "@/components/context/account";
 import AvailableBalance from "./available-balance";
 import { LuChevronDown } from "react-icons/lu";
 import Select, { SelectProps } from "@/components/atom/select";
+import IbanSpan from "@/components/atom/iban-span";
 
 export type AccountSelectProps = Omit<
   SelectProps,
@@ -162,10 +163,9 @@ function AccountDisplay({
   return (
     <div className="flex flex-row justify-between items-center gap-sm min-w-0">
       <div className="flex flex-col min-w-0 flex-1 w-0">
-        <span className="truncate text-semibold">{acctDisplay}</span>
+        <IbanSpan className="truncate">{acctDisplay}</IbanSpan>
         <span className="truncate text-content6 text-sm">{acct?.account_name}</span>
       </div>
-
       {!!showCurr && <span className="shrink-0 text-xs">{acct?.currency}</span>}
     </div>
   );
