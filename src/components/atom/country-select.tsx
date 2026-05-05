@@ -3,7 +3,7 @@ import {
   AutocompleteProps,
 } from "@heroui/react";
 import { useCountries } from "../context/countries";
-import { Key, useCallback, useEffect, useMemo } from "react";
+import { Key, useCallback, useMemo } from "react";
 import { CountryItem } from "@/lib/data/types";
 import Autocomplete from "./auto-complete";
 
@@ -17,13 +17,8 @@ export default function CountrySelect({
 }) {
   const {
     countries,
-    load: loadCountries,
     loading: loadingCountries,
   } = useCountries();
-
-  useEffect(() => {
-    loadCountries();
-  }, [loadCountries]);
 
   const countryMap = useMemo(
     () =>

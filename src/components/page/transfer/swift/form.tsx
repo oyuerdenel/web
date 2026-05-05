@@ -48,6 +48,7 @@ import PurposeSelectGroup from "@/components/molecules/transaction-purpose";
 import SenderAccountSelect from "../transfer-account-select";
 import Select from "@/components/atom/select";
 import NumberInput from "@/components/atom/number-input";
+import { LOCAL_CURR } from "@/global";
 
 const initialFormData = {
   senderAccount: '',
@@ -95,7 +96,11 @@ export default function SwiftForm({
   const [countrySelected, setCountrySelected] = useState(undefined as CountryItem | undefined);
 
   const [amountError, setAmountError] = useState(false);
-  const [selectedAccCurrCode, setselectedAccCurrCode] = useState("");
+  /**
+   * @todo
+   * selectedAcct байхад энэ state шаардлагагүй байна
+   */
+  const [selectedAccCurrCode, setSelectedAccCurrCode] = useState("");
   const [currCode, setCurrCode] = useState("");
   const [moneyFormat, setMoneyFormat] = useState<number>(0);
 
@@ -107,9 +112,6 @@ export default function SwiftForm({
   const [formData, setFormData] = useState(initialFormData);
 
   const { purposes, fees, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
-  useEffect(() => {
-      loadSwiftData();
-    }, [loadSwiftData]);
 
   useEffect(() => {
     loadSwiftData();
@@ -183,7 +185,7 @@ export default function SwiftForm({
       setMoneyFormat(Number(value));
       const result = convertBuy(Number(value), currCode, selectedAccCurrCode);
 
-      currCode === "MNT"
+      currCode === LOCAL_CURR
         ? ((availBalance !== undefined && availBalance < Number(moneyFormat))
           ? setAmountError(true) : setAmountError(false))
         : ((result !== undefined && result > Number(availBalance))
@@ -224,7 +226,7 @@ export default function SwiftForm({
       const selected = accts[0];
       if (!selected) {
         setSelectedAcct(undefined);
-        setselectedAccCurrCode("");
+        setSelectedAccCurrCode("");
         setFormData((prev) => ({
           ...prev,
           senderAccount: "",
@@ -233,7 +235,7 @@ export default function SwiftForm({
         return;
       }
       setSelectedAcct(selected);
-      setselectedAccCurrCode(selected.currency);
+      setSelectedAccCurrCode(selected.currency);
       setFormData((prev) => ({
         ...prev,
         senderAccount: selected.account_iban,

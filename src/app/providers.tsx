@@ -10,10 +10,13 @@ import { BanksProvider } from "@/components/context/banks";
 import { ExchangeRateProvider } from "@/components/context/ex-rates";
 import { CurrencyProvider } from "@/components/context/currencies";
 import { SwiftDataProvider } from "@/components/context/swift-data";
-import { CountryProvider } from "@/components/context/countries";
 import { AccountProvider } from "@/components/context/account";
-import { QRProvider } from "@/components/context/two-fa-qr";
-export default function Providers({ children }: { children: React.ReactNode }) {
+
+export default function Providers({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <HeroUIProvider>
       <AuthProvider>
@@ -33,15 +36,12 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               >
                   <CurrencyProvider>
                     <SwiftDataProvider>
-                      <CountryProvider>
-                        <AccountProvider>
-                          <SessionProvider>
-
-                              <Toaster richColors position="top-right" closeButton />
-                              {children}
-                          </SessionProvider>
-                        </AccountProvider>
-                      </CountryProvider>
+                      <AccountProvider>
+                        <SessionProvider>
+                            <Toaster richColors position="top-right" closeButton />
+                            {children}
+                        </SessionProvider>
+                      </AccountProvider>
                     </SwiftDataProvider>
                   </CurrencyProvider>
               </NextThemesProvider>

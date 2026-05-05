@@ -22,10 +22,8 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({
   children,
-  params: { locale },
 }: {
   children: React.ReactNode;
-  params: { locale: string };
 }) {
   const t = await getTranslations("global");
   const ProvidersWithTranslations = WithTranslationsProvider(Providers, [
@@ -35,7 +33,7 @@ export default async function RootLayout({
   ]);
 
   return (
-    <html lang={locale} suppressHydrationWarning className={cn("font-sans antialiased", nunito.variable, "bg-default-200")}>
+    <html suppressHydrationWarning className={cn("font-sans antialiased", nunito.variable, "bg-default-200")}>
       <body className="text-base">
         <ProvidersWithTranslations>
           {children}

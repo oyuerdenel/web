@@ -106,7 +106,7 @@ export const APIS = {
   REGISTER: { path: "/signup/createebuser", isSecure: false },
   CUSTOMER_NAME: { path: "/account/customername" },
 
-  COUNTRY: { path: "/info/countrylist", method: "GET" },
+  COUNTRY: { path: "/info/countrylist", method: "GET", isSecure: false },
   SWIFT_PURPOSE: { path: "/swift/purposelist", method: "GET" },
   SWIFT_FEE: { path: "/transaction/swiftcharges" },
 
