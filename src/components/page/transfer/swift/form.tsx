@@ -23,19 +23,24 @@ import Separator from "@/components/atom/separator";
 import { getSession } from 'next-auth/react'
 import { fetchPurposeCode, requestSwiftInternational, SendMoneySwiftResponse } from "@/actions/transfer/swift";
 import { BogdResponse } from "@/types";
-import { BogdError, processResponse, ErrorCode, formatNumber } from "@/lib/utils";
-import { LuArrowDown, LuChevronDown } from "react-icons/lu";
+import { BogdError, processResponse, ErrorCode } from "@/lib/utils";
 import SubtitledData from "@/components/atom/subtitle-data";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
 import ConfirmOtpModal from "@/components/organism/confirm-otp-modal";
 import Section from "../../transfer-section";
 import SectionHeader from "../transfer-section-header";
-import { SwiftFormData, SwiftFormSchema, SwiftFormStepOneSchema, SwiftFormStepTwoSchema } from "@/types/transfer";
+/**
+ * @todo
+ *
+ * SwiftFormStepOneSchema, SwiftFormStepTwoSchema
+ * schema-нууд хэрэглээ хасагдсан энэ form-оос өөр хаана ашиглаж байгаа
+ * ашиглаагүй бол бүр мөсөн устгах
+ */
+import { SwiftFormData, SwiftFormSchema } from "@/types/transfer";
 import z from 'zod';
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
 import { useExchangeRates } from "@/components/context/ex-rates";
-import { useCountries } from "@/components/context/countries";
 import { useSwiftData } from "@/components/context/swift-data";
 import CurrencySelectWithData from "@/components/atom/currency-select-with-data";
 import CountrySelect from "@/components/atom/country-select";
@@ -84,19 +89,15 @@ export default function SwiftForm({
   const [selectedAcct, setSelectedAcct] = useState(
     undefined as Account | undefined
   );
-  const [purposeCode, setPurposeCode] = useState([] as PurposeItemCode[]);
   const subData1Style = { container: "border rounded-md border-default py-xs px-md flex-1 !items-start" };
 
   const [feeSelected, setFeeSelected] = useState(undefined as SwiftFee | undefined);
   const [countrySelected, setCountrySelected] = useState(undefined as CountryItem | undefined);
-  const [purposeSelected, setPurposeSelected] = useState(undefined as PurposeItem | undefined);
-  const [purposeCodeSelected, setPurposeCodeSelected] = useState(undefined as PurposeItemCode | undefined);
 
   const [amountError, setAmountError] = useState(false);
   const [selectedAccCurrCode, setselectedAccCurrCode] = useState("");
   const [currCode, setCurrCode] = useState("");
   const [moneyFormat, setMoneyFormat] = useState<number>(0);
-  const TRANSFER_CURRENCIES: string[] = ["USD", "MNT"] as const;
 
   const [isOpen, setIsOpen] = useState(false);
   const [errorFormResponse, setErrorFormResponse] = useState("");
@@ -105,14 +106,12 @@ export default function SwiftForm({
   const [successResponse, setSuccessResponse] = useState("");
   const [formData, setFormData] = useState(initialFormData);
 
-  const { countries, load: loadCountries, loading: loadingCountries } = useCountries();
   const { purposes, fees, load: loadSwiftData, loading: loadingSwiftData } = useSwiftData();
   useEffect(() => {
       loadSwiftData();
     }, [loadSwiftData]);
 
   useEffect(() => {
-    loadCountries();
     loadSwiftData();
 
     getSession().then(session => {
@@ -207,16 +206,6 @@ export default function SwiftForm({
     }));
   }
 
-
-  useEffect(() => {
-    if (purposeSelected) {
-      fetchPurposeCode(purposeSelected.id).then((resp: any) => {
-        var purposeCode = processResponse(resp) as SwiftPurposeCodeResponse;
-        setPurposeCode(purposeCode.purpose_list);
-      });
-    }
-  }, [purposeSelected]);
-
   const handleSelectionFromCurrency = (value: Selection) => {
     if (value instanceof Set) {
       const temp_currency = Array.from(value)[0];
@@ -305,8 +294,6 @@ export default function SwiftForm({
     setFormData(initialFormData);
     setCountrySelected(undefined);
     setFeeSelected(undefined);
-    setPurposeSelected(undefined);
-    setPurposeCodeSelected(undefined);
     setMoneyFormat(0);
   };
 
