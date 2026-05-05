@@ -48,7 +48,7 @@ export default async function AccountsList({ }) {
     <div className="-m-sm sm:-m-md p-md w-full">
       <div className="gap-xs px-md">
         <div className="py-sm font-bold">{user?.name} {t_global('welcome')}</div>
-        <div className="flex flex-col md:flex-row gap-xl py-sm">
+        <div className="flex flex-col lg:flex-row gap-xl py-sm">
           <BalanceCard
             icon={<LuArrowDownUp size="1.25rem" className="text-primary" />}
             title={t("total-balance")}
@@ -69,7 +69,7 @@ export default async function AccountsList({ }) {
           </BalanceCard>
         </div>
       </div>
-      <div className="flex flex-col md:flex-row gap-xl mt-sm mx-md">
+      <div className="flex flex-col xl:flex-row gap-xl mt-sm mx-md">
         <AccountListByType listByType={accountsChecking} color="primary">
           <TranslationWrapper componentCreateAccount={AccountTypeCheckin} name={accountsChecking?.name || t("current")} />
         </AccountListByType>
@@ -99,7 +99,7 @@ const AccountListByType = ({
   ]);
 
   return (
-    <div className="md:w-1/3">
+    <div className="xl:w-1/3">
       <Card>
         {children}
         <CardBody>
