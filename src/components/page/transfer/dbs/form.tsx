@@ -96,7 +96,7 @@ type QuoteError =
 
 const FlashingCurrencySelect = withFlash(CurrencySelect, {
   watch: (props) => [props.triggerFlash],
-  duration: 1000,
+  thickness: 2
 });
 
 export default function DbsForm() {
@@ -391,9 +391,11 @@ export default function DbsForm() {
       });
     }
   };
-  const handleOnClickCountry = () => {
-    if (!toCurrCode) {
-      setTriggerFlash((prev) => prev + 1);
+  const handleOnClickCountry = (isOpen: Boolean) => {
+    if(isOpen){
+      if (!toCurrCode) {
+        setTriggerFlash((prev) => prev + 1);
+      }
     }
   };
   const handleCountryChange = (key: Key | null) => {
@@ -774,7 +776,7 @@ export default function DbsForm() {
           listboxProps={{
             emptyContent: t_dbs("empty-country")
           }}
-          onClick={handleOnClickCountry}
+          onOpenChange={handleOnClickCountry}
         >
           {Array.isArray(dbsCountryResponse)
             ? dbsCountryResponse.map((item) => {
