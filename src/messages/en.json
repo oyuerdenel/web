@@ -115,7 +115,8 @@
       "choose-bank": "Select bank",
       "error": {
         "invalid-account": "Please enter a valid account number",
-        "required-account": "Please enter an account number"
+        "required-account": "Please enter an account number",
+        "iban-info-not-found": "Unable to verify IBAN information. Please enter it again."
       },
       "account": "Account",
       "enter-checksum": "Enter checksum",
