@@ -132,9 +132,9 @@ export default function Nav({
           <TransferButton />
         </NavbarItem>
         <NavbarItem className="">
-          <ul className="flex flex-initial flex-row gap-1 lg:gap-2">
+          <ul className="flex flex-initial flex-row gap-1 lg:gap-2 items-center">
             <NavbarItem>
-              <TokenTimer />
+              <TokenTimer disableRefresh/>
             </NavbarItem>
             <NavbarItem className="align-middle">
               <NavProfile user={user} roles={roles}/>
