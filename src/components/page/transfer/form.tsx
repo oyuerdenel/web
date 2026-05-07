@@ -88,6 +88,7 @@ export default function TransactionForm({
   onDataChange?: (data: Transfer) => void;
 }) {
   const t = useTranslations("transfer");
+  const t_iban = useTranslations("global.iban");
   const [cookies] = useCookies(["isCorporate", "roles"]);
   const { data: session } = useSession();
   const [response, formAction] = useFormState(startTransaction, initialState);
@@ -226,7 +227,19 @@ export default function TransactionForm({
     [],
   );
 
+  const clearIbanErrors = useCallback(() => {
+    setErrors((prevErrors) => {
+      let nextErrors = prevErrors;
+      nextErrors = removeError("accountNo", nextErrors);
+      nextErrors = removeError("bankId", nextErrors);
+      nextErrors = removeError("accountName", nextErrors);
+      nextErrors = removeError("acctUnmaskedName", nextErrors);
+      return nextErrors;
+    });
+  }, []);
+
   const handleIbanInfoChange = useCallback((ibanInfo?: IbanInfo) => {
+    clearIbanErrors()
     if (ibanInfo) {
       setSelectedBank(ibanInfo.bank);
       setAccountNo(ibanInfo.account_no);
@@ -236,17 +249,18 @@ export default function TransactionForm({
       setAccountNo("");
       setAccountName({ masked: "", unmasked: "" });
     }
-  }, []);
+  }, [clearIbanErrors]);
 
   useEffect(() => {
     setErrors((prevErrors) => removeError("accountNo", prevErrors));
     setOwnReceipentAccount(undefined);
     setIban("");
+    clearIbanErrors();
     handleIbanInfoChange(undefined);
     setAmount(undefined);
     setDescription("");
     setCurrency(LOCAL_CURR);
-  }, [isOwnAccountTransactionForm, handleIbanInfoChange]);
+  }, [isOwnAccountTransactionForm, handleIbanInfoChange, clearIbanErrors]);
 
   const handleChooseTemplate = useCallback(
     (template: Template) => {
@@ -277,6 +291,7 @@ export default function TransactionForm({
           setCurrency(template.curr_code);
           setDescription(template.description);
           setSelectedAcct(selectedAccount);
+          clearIbanErrors();
         })
         .catch((e) => {
           if (e instanceof AuthError) {
@@ -303,8 +318,9 @@ export default function TransactionForm({
       });
       setAccountNo(payee.to_acc);
       setSelectedBank(banks?.find((bank) => bank.bank_code === payee.to_bank) || undefined);
+      clearIbanErrors();
     },
-    [banks],
+    [banks, clearIbanErrors],
   );
 
   const handleAmountChange = useCallback((value: number | undefined) => {
@@ -338,7 +354,7 @@ export default function TransactionForm({
     setSelectedAcct(undefined);
     setIban("");
     handleIbanInfoChange(undefined);
-    setAmount(0);
+    setAmount(undefined);
     setDescription("");
     setCurrency(LOCAL_CURR);
     setFee(blankFee);
@@ -355,8 +371,8 @@ export default function TransactionForm({
   const handleIbanChange = useCallback(
     (value: string) => {
       setIban(value);
-      setErrors((prevErrors) => removeError("accountNo", prevErrors));
-    },[]
+      clearIbanErrors();
+    },[clearIbanErrors]
   );
 
   const isIbanOwnAccount = useMemo(() => {
@@ -364,8 +380,6 @@ export default function TransactionForm({
   }, [iban, accounts]);
 
   const toggleTransaction = () => {
-    setOwnReceipentAccount(undefined);
-    setIban("");
     setIsOwnAccountTransactionForm(!isOwnAccountTransactionForm);
   };
   const transferData: Transfer = {
@@ -384,6 +398,7 @@ export default function TransactionForm({
     description: description ? description : t("transaction"),
     amount: amount || 0,
   };
+  const ibanInfoFetchError = !!getError("bankId", errors) || !!getError("accountName", errors) || !!getError("acctUnmaskedName", errors)
   return (
     <div className="flex flex-row gap-md justify-center">
       <div className="w-[38rem]">
@@ -400,7 +415,7 @@ export default function TransactionForm({
           </Button>
         </div>
         <Separator className="my-sm mt-md" />
-        <form action={formAction}>
+        <form action={formAction} noValidate>
           <div className="flex flex-col gap-ssm">
             <SenderAccountSelect
               name="account"
@@ -428,11 +443,13 @@ export default function TransactionForm({
                   account_name: accountName,
                 }}
                 onIbanInfoChange={handleIbanInfoChange}
-                isInvalid={!!getError("accountNo", errors)}
+                isInvalid={(!!getError("accountNo", errors) || !!ibanInfoFetchError)}
                 errorMessage={
                   getError("accountNo", errors)
                     ? t(getError("accountNo", errors)?.message as string)
-                    : t("invalid-iban")
+                    : ibanInfoFetchError
+                      ? t_iban("error.iban-info-not-found")
+                      : t("invalid-iban")
                 }
               />
             ) : (
@@ -448,11 +465,13 @@ export default function TransactionForm({
                       ? new Set([ownReceipentAccount.account_no])
                       : new Set()
                   }
-                  isInvalid={!!getError("accountNo", errors)}
+                  isInvalid={(!!getError("accountNo", errors) || !!ibanInfoFetchError)}
                   errorMessage={
                     getError("accountNo", errors)
                       ? t(getError("accountNo", errors)?.message as string)
-                      : undefined
+                      : ibanInfoFetchError
+                        ? t_iban("error.iban-info-not-found")
+                        : undefined
                   }
                   disabledAccounts={[selectedAcct?.account_no || ""]}
                 />
@@ -516,7 +535,7 @@ export default function TransactionForm({
                 name="amount"
                 label={t("amount")}
                 placeholder="0.00"
-                value={amount === 0 ? undefined : amount}
+                value={amount}
                 onValueChange={handleAmountChange}
                 errorMessage={
                   getError("amount", errors)
