@@ -67,7 +67,7 @@ export default function AccountData({
           <span className={`text-sm capitalize text-content6`}>{switched ? accountNo : name}</span>
         )}
         <div className="group flex flex-row items-center gap-1">
-          <IbanSpan className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</IbanSpan>
+          <span className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</span>
           {!disableActions && confirmIban(children) && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button
