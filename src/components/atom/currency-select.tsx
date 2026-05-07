@@ -75,6 +75,9 @@ export default function CurrencySelect({
     <Select
       selectedKeys={selectedKeys}
       onSelectionChange={handleSelectionChange}
+      classNames={{
+        trigger:`data-[focus-visible=true]:ring-0`
+      }}
       renderValue={(items) => {
         const selectedKey = items[0]?.key as string;
         return renderItem(selectedKey);

@@ -1,6 +1,6 @@
 "use client";
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
-import { BogdError, Currencies, ErrorCode, formatNumber } from "@/lib/utils";
+import { BogdError, Currencies, ErrorCode } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
 import React, { Key, useCallback, useEffect, useRef, useState } from "react";
@@ -33,7 +33,7 @@ import {
   Tooltip,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight, LuChevronDown } from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
@@ -60,6 +60,7 @@ import SenderAccountSelect from "../transfer-account-select";
 import { withShake } from "@/components/atom/with-shake";
 import Autocomplete from "@/components/atom/auto-complete";
 import RadioGroup from "@/components/atom/radio-group";
+import { withFlash } from "@/components/atom/with-flash";
 type RecipientType = "corporate" | "individual";
 type Limit = {
   amount: number;
@@ -93,9 +94,9 @@ type QuoteError =
   | { field: "to"; message: string }
   | null;
 
-const FlashingCurrencySelect = withShake(CurrencySelect, {
+const FlashingCurrencySelect = withFlash(CurrencySelect, {
   watch: (props) => [props.triggerFlash],
-  amplitude: 2,
+  thickness: 2
 });
 
 export default function DbsForm() {
@@ -390,9 +391,11 @@ export default function DbsForm() {
       });
     }
   };
-  const handleOnClickCountry = () => {
-    if (!toCurrCode) {
-      setTriggerFlash((prev) => prev + 1);
+  const handleOnClickCountry = (isOpen: Boolean) => {
+    if(isOpen){
+      if (!toCurrCode) {
+        setTriggerFlash((prev) => prev + 1);
+      }
     }
   };
   const handleCountryChange = (key: Key | null) => {
@@ -773,7 +776,7 @@ export default function DbsForm() {
           listboxProps={{
             emptyContent: t_dbs("empty-country")
           }}
-          onClick={handleOnClickCountry}
+          onOpenChange={handleOnClickCountry}
         >
           {Array.isArray(dbsCountryResponse)
             ? dbsCountryResponse.map((item) => {
@@ -803,6 +806,13 @@ export default function DbsForm() {
         <div className="col-span-3">
           <RecipientNameInput
             onComplianceStateChange={handleComplianceStateChange}
+            onNameChange={setToAccountName}
+            isInvalid={!!getError("toAccountName", errors)}
+            errorMessage={
+              getError("toAccountName", errors)
+                ? t_dbs("account-name-invalid")
+                : undefined
+            }
           />
         </div>
         <Input
