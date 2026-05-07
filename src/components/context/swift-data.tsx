@@ -1,6 +1,7 @@
 import { fetchFees, fetchPurpose } from "@/actions/transfer/swift";
 import { PurposeItem, SwiftFee, SwiftFeeResponse, SwiftPurposeResponse } from "@/lib/data/types";
 import { processResponse } from "@/lib/utils/client";
+import { useLocale } from "next-intl";
 import { createContext, useContext, useEffect, useState } from "react";
 
 type SwiftContextType = {
@@ -24,6 +25,18 @@ export const SwiftDataProvider = ({ children }: { children: React.ReactNode }) =
   const [fees, setFees] = useState<SwiftFee[] | undefined>(undefined);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  const locale = useLocale();
+
+  /**
+   * reload on locale change,
+   * гэхдээ өмнө нь load хийсэн үед л
+   */
+  useEffect(() => {
+    if(loaded) {
+      load();
+    }
+  }, [locale]);
 
   const load = async () => {
     if (loaded || loading) return;

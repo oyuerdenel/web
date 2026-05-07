@@ -1,6 +1,7 @@
 "use client";
 
 import { CountryProvider } from "@/components/context/countries";
+import { SwiftDataProvider } from "../context/swift-data";
 
 /**
  * Wrapper for all locale-specific providers.
@@ -8,8 +9,10 @@ import { CountryProvider } from "@/components/context/countries";
  */
 export function LocalizedProviders({ children }: { children: React.ReactNode }) {
   return (
-    <CountryProvider>
-      {children}
-    </CountryProvider>
+    <SwiftDataProvider>
+      <CountryProvider>
+        {children}
+      </CountryProvider>
+    </SwiftDataProvider>
   );
 }

@@ -34,16 +34,14 @@ export default function Providers({
                   "citizen-dark",
                 ]}
               >
-                  <CurrencyProvider>
-                    <SwiftDataProvider>
-                      <AccountProvider>
-                        <SessionProvider>
-                            <Toaster richColors position="top-right" closeButton />
-                            {children}
-                        </SessionProvider>
-                      </AccountProvider>
-                    </SwiftDataProvider>
-                  </CurrencyProvider>
+                <CurrencyProvider>
+                  <AccountProvider>
+                    <SessionProvider>
+                      <Toaster richColors position="top-right" closeButton />
+                      {children}
+                    </SessionProvider>
+                  </AccountProvider>
+                </CurrencyProvider>
               </NextThemesProvider>
             </ExchangeRateProvider>
           </BanksProvider>

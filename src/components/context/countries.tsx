@@ -24,6 +24,7 @@ export const CountryProvider = ({ children }: { children: React.ReactNode }) => 
   const locale = useLocale();
   const [countries, setCountries] = useState<CountryItem[] | undefined>(undefined);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -31,13 +32,16 @@ export const CountryProvider = ({ children }: { children: React.ReactNode }) => 
       const rsp = await fetchCountry();
       const response = processResponse(rsp) as CountryResponse;
       setCountries(response.country_list);
+      setLoaded(true)
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    load();
+    if(loaded) {
+      load();
+    }
   }, [locale]);
 
   return (
