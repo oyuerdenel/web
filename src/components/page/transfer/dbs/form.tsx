@@ -1,6 +1,6 @@
 "use client";
 import { CurrencySelect, Input, SubmitButton } from "@/components/atom";
-import { BogdError, Currencies, ErrorCode, formatNumber } from "@/lib/utils";
+import { BogdError, Currencies, ErrorCode } from "@/lib/utils";
 import { useLocale, useTranslations } from "next-intl";
 import Separator from "@/components/atom/separator";
 import React, { Key, useCallback, useEffect, useRef, useState } from "react";
@@ -33,7 +33,7 @@ import {
   Tooltip,
 } from "@heroui/react";
 import CurrencyFlag from "@/components/atom/curr-flag";
-import { LuArrowRight, LuChevronDown } from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 import NumberInput from "@/components/atom/number-input";
 import {
   fetchDbsCurrList,
@@ -806,6 +806,13 @@ export default function DbsForm() {
         <div className="col-span-3">
           <RecipientNameInput
             onComplianceStateChange={handleComplianceStateChange}
+            onNameChange={setToAccountName}
+            isInvalid={!!getError("toAccountName", errors)}
+            errorMessage={
+              getError("toAccountName", errors)
+                ? t_dbs("account-name-invalid")
+                : undefined
+            }
           />
         </div>
         <Input

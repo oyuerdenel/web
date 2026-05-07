@@ -11,6 +11,7 @@ import {
   DbsCheckReceiverStatusRequestResponse,
 } from "@/lib/data/types";
 import { MdOutlineDangerous } from "react-icons/md";
+import { InputProps } from "@/components/atom/input";
 export type ComplianceState =
   | "UNINIT"
   | "INIT"
@@ -23,9 +24,12 @@ const MAX_ERROR_COUNT = 3;
 const CHECK_INTERVAL = 5000;
 export default function RecipientNameInput({
   onComplianceStateChange,
+  onNameChange,
+  ...props
 }: {
   onComplianceStateChange: (value: ComplianceState) => void;
-}) {
+  onNameChange: (value: string) => void;
+} & InputProps) {
   const t = useTranslations("transfer");
   const t_dbs = useTranslations("transfer.dbs");
 
@@ -124,6 +128,7 @@ export default function RecipientNameInput({
   const handleToAccountNameChange = (value: string) => {
     const sanitized = value.replace(/[^A-Za-z0-9 \/\-\?\:\(\)\.\,\'\+]/g, ""); //S(35)
     setToAccountName(sanitized);
+    onNameChange(sanitized);
     setErrorMessage("");
     if (sanitized.length == 0) setComplianceCheckState("UNINIT");
     else setComplianceCheckState("INIT");
@@ -166,6 +171,7 @@ export default function RecipientNameInput({
       value={toAccountName}
       endContent={complianceInputEndContent}
       description={<div className="text-danger">{errorMessage}</div>}
+      {...props}
     />
   );
 }
