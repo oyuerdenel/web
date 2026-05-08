@@ -174,19 +174,35 @@ const bankCodeToIbanCode = (bankCode?: string) => {
 
 const formatIban = (value: string | undefined) => {
   if (!value) return value;
+  value = value.replace(/\s+/g, "");
 
-  const subs = /^[A-Za-z]{2}/.test(value) ? [2, 2, 4] : [2, 4];
+  const fixedSubs = /^[A-Za-z]{2}/.test(value) ? [2, 2, 4] : [2, 4];
 
   let pos = 0;
-  const parts = subs.map((len) => {
-    const part = value.slice(pos, pos + len);
+  const parts: string[] = [];
+
+  for (const len of fixedSubs) {
+    parts.push(value.slice(pos, pos + len));
     pos += len;
-    return part;
-  });
+  }
+
+  const rest = value.slice(pos);
+
+  // rest-ийн эхэнд байгаа дараалсан 0-үүдийг тусад нь тасална
+  const zeroMatch = rest.match(/^0+/);
+
+  if (zeroMatch) {
+    const zeros = zeroMatch[0];
+    parts.push(zeros);
+    pos += zeros.length;
+  }
+
+  // үлдсэн хэсэг
   if (pos < value.length) {
     parts.push(value.slice(pos));
   }
-  return parts.join(" ");
+
+  return parts.filter(Boolean).join(" ");
 };
 
 const regNoRegex = /^[\u0400-\u04FF\u0500-\u052FөӨүҮ]{2}[0-9]{8}$/;

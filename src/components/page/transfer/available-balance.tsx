@@ -17,7 +17,7 @@ export default function AvailableBalance({
       value=" "
       endContent={<MoneySpan currency={currency}>{avail_balance}</MoneySpan>}
       classNames={{
-        base: "flex-none w-40",
+        base: "flex-none w-36",
         input: "text-transparent caret-transparent pointer-events-none",
         label: "text-end w-full pr-sm",
       }}

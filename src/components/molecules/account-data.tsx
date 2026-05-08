@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import React, { ReactNode } from "react";
 import { confirmIban, formatIban } from "@/lib/utils";
+import IbanSpan from "../atom/iban-span";
 
 export default function AccountData({
   children,

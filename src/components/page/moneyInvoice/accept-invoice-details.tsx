@@ -13,6 +13,7 @@ import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/mod
 import { useRouter } from "next/navigation";
 import MoneySpan from "@/components/atom/money-span";
 import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
+import IbanSpan from "@/components/atom/iban-span";
 
 
 type Props = {

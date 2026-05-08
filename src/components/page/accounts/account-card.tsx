@@ -29,10 +29,11 @@ import MoneySpan from "@/components/atom/money-span";
 import withTooltip from "@/components/atom/with-tooltip";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CollapsibleTriggered, { OnOpenChanged } from "@/components/molecules/collapsible-triggered";
-import { AuthError, confirmIban, formatIban, processResponse } from "@/lib/utils";
+import { AuthError, confirmIban, processResponse } from "@/lib/utils";
 import { fetchAccountDetail } from "@/actions/account";
 import IconButton from "@/components/atom/icon-button";
 import { CopyButton } from "@/components/atom/copy-button";
+import IbanSpan from "@/components/atom/iban-span";
 
 export type ColorType = "primary" | "warning" | "tertiary" | string;
 
@@ -136,7 +137,7 @@ export default function AccountCard({ account, color }: { account: Account, colo
       >
         <div className="w-auto font-semibold text-sm">{account.account_name}</div>
         <div className="flex flex-1 flex-row items-center text-content6 group-hover:text-primary-foreground group-focus-within:text-primary-foreground">
-          <div className="flex-1 text-right truncate">{formatIban(account.account_no)}</div>
+          <div className="flex-1 text-right truncate"><IbanSpan>{account.account_no}</IbanSpan></div>
           <CopyButton
             content={t("copy-account-number")}
             value={account.account_no}
@@ -281,7 +282,7 @@ const AccountDetailRow = ({ description, value }: { description: string, value: 
 const DetailValue = ({ children: value }: { children: any }) => {
 
   if (confirmIban(value)) {
-    return <div className="text-end" data-value-type={"iban"}>{formatIban(value)}</div>;
+    return <div className="text-end" data-value-type={"iban"}><IbanSpan>{value}</IbanSpan></div>;
   }
 
   let valueText = typeof value === "string" ? value : String(value);

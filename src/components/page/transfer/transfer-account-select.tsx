@@ -11,6 +11,7 @@ export default function SenderAccountSelect({
       <TitleSection>{t("outgoing-account")}</TitleSection>
       <AccountSelect
         showBalance={true}
+        showCurr={true}
         {...props}
       />
     </>

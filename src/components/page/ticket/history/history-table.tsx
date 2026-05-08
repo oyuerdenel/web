@@ -10,6 +10,7 @@ import { Chip, useDisclosure } from "@heroui/react";
 import { useState } from "react";
 import HistoryDetailModal from "./history-detail-modal";
 import Cell from "@/components/atom/table-cell";
+import IbanSpan from "@/components/atom/iban-span";
 export default function TicketHistoryList({
     history
 }:{
