@@ -1,4 +1,4 @@
-FROM node:20-alpine as base
+FROM node:20-alpine AS base
 
 COPY ./ca-certificates/bogd-lan.crt /usr/local/share/ca-certificates/
 RUN cat /usr/local/share/ca-certificates/bogd-lan.crt >> /etc/ssl/certs/ca-certificates.crt
@@ -13,14 +13,14 @@ RUN npm install -g npm@10.5.2
 RUN npm ci
 RUN npx next telemetry disable
 
-FROM base as prep
+FROM base AS prep
 WORKDIR /app
 COPY . .
 
-FROM prep as builder
+FROM prep AS builder
 RUN npm run build
 
-FROM base as production
+FROM base AS production
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -38,7 +38,7 @@ COPY --from=builder /app/.env* ./
 
 CMD npm start
 
-FROM base as dev
+FROM base AS dev
 ENV NODE_ENV=development
 #RUN npm set strict-ssl=false
 #RUN npm config set cafile "/usr/local/share/ca-certificates/bogd-lan.crt"
