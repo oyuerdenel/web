@@ -57,7 +57,6 @@ import { InfoIcon } from "lucide-react";
 import { ComplianceState } from "./recipient-name";
 import RecipientNameInput from "./recipient-name";
 import SenderAccountSelect from "../transfer-account-select";
-import { withShake } from "@/components/atom/with-shake";
 import Autocomplete from "@/components/atom/auto-complete";
 import RadioGroup from "@/components/atom/radio-group";
 import { withFlash } from "@/components/atom/with-flash";
@@ -96,7 +95,8 @@ type QuoteError =
 
 const FlashingCurrencySelect = withFlash(CurrencySelect, {
   watch: (props) => [props.triggerFlash],
-  thickness: 2
+  thickness: 1,
+  iterations: 2
 });
 
 export default function DbsForm() {

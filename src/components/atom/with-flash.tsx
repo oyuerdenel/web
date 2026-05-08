@@ -4,6 +4,7 @@ type WithFlashOptions<P> = {
   duration?: number;
   thickness?: number;
   color?: string;
+  iterations?: number;
   watch?: (props: P) => any[];
 };
 
@@ -16,6 +17,7 @@ export function withFlash<P extends object>(
   const {
     duration = 300,
     thickness = 2,
+    iterations = 1,
     watch = (props: P) => [props],
   } = options;
 
@@ -39,24 +41,32 @@ export function withFlash<P extends object>(
 
       if (!changed) return;
 
-      setFlash(true);
+      // Flash multiple times based on iterations
+      let flashCount = 0;
+      const flashInterval = setInterval(() => {
+        setFlash(true);
 
-      const t = setTimeout(() => {
-        setFlash(false);
-      }, duration);
+        setTimeout(() => {
+          setFlash(false);
+          flashCount++;
 
-      return () => clearTimeout(t);
-    }, [deps]);
+          if (flashCount >= iterations) {
+            clearInterval(flashInterval);
+          }
+        }, duration / iterations / 2); // Half duration for on, half for off
+      }, duration / iterations);
+
+      return () => clearInterval(flashInterval);
+    }, [deps, duration, iterations]);
 
     return (
       <div
-        className={`transition-shadow ${
-          flash
+        className={`transition-shadow ${flash
             ? `${thicknesses[thickness]} ring-primary-500/45`
             : "ring-0 ring-transparent"
-        }`}
+          }`}
         style={{
-          transitionDuration: `${duration}ms`,
+          transitionDuration: `${duration/iterations}ms`,
           borderRadius: "0.3rem",
         }}
       >
