@@ -35,10 +35,17 @@ export default function AccountData({
   const t = useTranslations("global");
   const { push } = useRouter();
 
-  var accountNo = children;
-  if (confirmIban(accountNo)) accountNo = formatIban(accountNo) as string;
-
-  accountNo = accountNo + (currency ? " " + currency.toUpperCase() : "");
+  var accountNo: ReactNode | string = children;
+  var isIban = false;
+  if (confirmIban(children)) {
+    isIban = true;
+    accountNo = <IbanSpan>{children}</IbanSpan>;
+    if(currency) {
+      accountNo = <>{accountNo} <span className="uppercase">{currency}</span></>;
+    }
+  } else {
+    accountNo = accountNo + (currency ? " " + currency.toUpperCase() : "");
+  }
 
   const handleCopy = () => {
     navigator?.clipboard?.writeText(children);
@@ -68,7 +75,7 @@ export default function AccountData({
         )}
         <div className="group flex flex-row items-center gap-1">
           <span className={`whitespace-nowrap ${className ? className : ""}`}>{switched ? name : accountNo}</span>
-          {!disableActions && confirmIban(children) && (
+          {!disableActions && isIban && (
             <div className="invisible group-hover:visible flex flex-row">
               <Button
                 isIconOnly
