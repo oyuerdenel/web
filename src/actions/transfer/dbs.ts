@@ -152,7 +152,7 @@ export const requestDbs = async (body: DbsTransferForm) => {
 export const requestConfirmation = async () => {
   const session = await getServerSession(authOptions);
   try {
-    const resp = (await callApi(APIS.REQUEST_2FA, {
+    const resp = (await callApi(APIS.VERIFICATION_SENDCODE, {
       v_type: DbsOtpMethod.BSEND,
       v_method: DbsOtpMethod.PHONE,
       v_value: session?.user.mobile,
@@ -165,7 +165,7 @@ export const requestConfirmation = async () => {
 
 export const verifyConfirmation = async (v_code: string, v_id: string) => {
   try {
-    const resp = await callApi(APIS.VERIFY_CODE, {
+    const resp = await callApi(APIS.VERIFICATION_VERIFY, {
       v_id: v_id,
       v_code: v_code,
     });
