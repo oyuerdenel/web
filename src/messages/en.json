@@ -617,7 +617,8 @@
     "related-account":"Related Account",
     "received":"Received",
     "sent":"Sent",
-    "history":"History"
+    "history":"History",
+    "insufficient-balance":"Insufficient balance! Balance: "
   },
 
   "settings": {

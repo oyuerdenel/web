@@ -58,7 +58,7 @@ export default function AcceptInvoiceDetails({
         const currentBalance = Number(availableBalance ?? 0);
 
         if (amount > currentBalance) {
-            toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${amount})`);
+            toast.error(`${t_invoice("insufficient-balance")} ${currentBalance}, "${t_invoice("amount")}" ${amount}`);
             return;
         }
         else {

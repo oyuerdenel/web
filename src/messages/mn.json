@@ -627,7 +627,8 @@
     "related-account":"Харьцсан данс",
     "received":"Хүлээн авсан",
     "sent":"Илгээсэн",
-    "history":"Түүх"
+    "history":"Түүх",
+    "insufficient-balance":"Үлдэгдэл хүрэлцэхгүй байна! Үлдэгдэл: "
   },
   "settings": {
     "personal-information": "Хувийн мэдээлэл",

@@ -79,23 +79,20 @@ export default function ReceivedInvoice() {
         <>
             <InvoiceTable type={InvoiceType.RECEIVED}>
                 <TableBody>
-                    {sortedInvoices.map((invoice) => {
-                        const uniqueKey = `${invoice.to_acc}-${invoice.post_date}-${invoice.amount}`;
-                        return (
-                            <InvoiceItem
-                                key={uniqueKey}
-                                invoice={invoice}
-                                prefetchedData={receiverDataMap[invoice.to_acc]}
-                                dynamicTimeLeft={
-                                    invoice.status === InvoiceStatus.PENDING
-                                        ? <TimeLeft date={invoice.post_date} />
-                                        : "-"
-                                }
-                                type={InvoiceType.RECEIVED}
-                                onActionConflict={fetchInvoices}
-                            />
-                        )
-                    })}
+                    {sortedInvoices.map((invoice) => 
+                        <InvoiceItem
+                            key={`${invoice.to_acc}-${invoice.post_date}-${invoice.amount}`}
+                            invoice={invoice}
+                            prefetchedData={receiverDataMap[invoice.to_acc]}
+                            dynamicTimeLeft={
+                                invoice.status === InvoiceStatus.PENDING
+                                    ? <TimeLeft date={invoice.post_date} />
+                                    : "-"
+                            }
+                            type={InvoiceType.RECEIVED}
+                            onActionConflict={fetchInvoices}
+                        />
+                    )}
                 </TableBody>
             </InvoiceTable>
         </>

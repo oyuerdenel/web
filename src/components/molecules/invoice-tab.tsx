@@ -32,13 +32,10 @@ export function InvoiceTab() {
                     <Tab key={InvoiceType.HISTORY} title={t_invoice("history")} />
 
                 </Tabs>
-                <div className=" flex gap-4">
-                    <Button onPress={handleOpenNewInvoice} color="primary" className="font-semibold">
-                        <HiPlusSmall color="background" className="text-base" />
-                        {t_invoice("new-invoice")}
-                    </Button>
-                </div>
-
+                <Button onPress={handleOpenNewInvoice} color="primary" className="font-semibold">
+                    <HiPlusSmall color="background" className="text-base" />
+                    {t_invoice("new-invoice")}
+                </Button>
             </div>
             <div className="w-full">
                 {tab === InvoiceType.RECEIVED && <ReceivedInvoice />}

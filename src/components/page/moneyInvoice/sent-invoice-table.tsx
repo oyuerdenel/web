@@ -74,23 +74,19 @@ export default function SentInvoice() {
         <>
             <InvoiceTable type={InvoiceType.SENT}>
                 <TableBody>
-                    {sortedInvoices.map((invoice) => {
-                        const uniqueKey = `${invoice.from_acc}-${invoice.post_date}-${invoice.amount}`;
-
-                        return (
-                            <InvoiceItem
-                                key={uniqueKey}
-                                invoice={invoice}
-                                prefetchedData={receiverDataMap[invoice.from_acc]}
-                                dynamicTimeLeft={
-                                    invoice.status === InvoiceStatus.PENDING
-                                        ? <TimeLeft date={invoice.post_date} />
-                                        : "-"
-                                }
-                                type={InvoiceType.SENT}
-                            />
-                        );
-                    })}
+                    {sortedInvoices.map((invoice) => 
+                        <InvoiceItem
+                            key={`${invoice.from_acc}-${invoice.post_date}-${invoice.amount}`}
+                            invoice={invoice}
+                            prefetchedData={receiverDataMap[invoice.from_acc]}
+                            dynamicTimeLeft={
+                                invoice.status === InvoiceStatus.PENDING
+                                    ? <TimeLeft date={invoice.post_date} />
+                                    : "-"
+                            }
+                            type={InvoiceType.SENT}
+                        />
+                    )}
                 </TableBody>
             </InvoiceTable>
         </>

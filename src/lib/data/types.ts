@@ -320,6 +320,11 @@ export const InvoiceType = {
   HISTORY: "HISTORY",
 } as const;
 
+export const InvoiceDirection = {
+  IN: "IN",
+  OUT: "OUT",
+} as const;
+
 export const LocationTypes = {
   ATM: "ATM",
   BRANCH: "BR",

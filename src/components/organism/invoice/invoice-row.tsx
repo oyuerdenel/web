@@ -1,7 +1,7 @@
 import MoneySpan from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { InvoiceType } from "@/lib/data/types";
+import { InvoiceDirection, InvoiceType } from "@/lib/data/types";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { IoArrowForwardOutline } from "react-icons/io5";
 import { IoArrowBackOutline } from "react-icons/io5";
@@ -54,7 +54,7 @@ export default function InvoiceRow({
             </TableCell>
             {type === InvoiceType.HISTORY &&
                 <TableCell className="text-right">
-                    {invoiceType === "IN" ? (
+                    {invoiceType === InvoiceDirection.IN ? (
                         <IoArrowBackOutline className="w-4 h-4" />
                     ) : (
                         <IoArrowForwardOutline className="w-4 h-4" />
