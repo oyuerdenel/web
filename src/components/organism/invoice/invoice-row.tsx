@@ -1,7 +1,10 @@
 import MoneySpan from "@/components/atom/money-span";
 import AccountData from "@/components/molecules/account-data";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { InvoiceDirection, InvoiceType } from "@/lib/data/types";
 import { ChevronDown, ChevronUp } from "lucide-react";
+import { IoArrowForwardOutline } from "react-icons/io5";
+import { IoArrowBackOutline } from "react-icons/io5";
 
 type Props = {
     name: string;
@@ -15,9 +18,10 @@ type Props = {
     account: string;
     invoiceAcc: string;
     desc: string;
+    invoiceType: string;
     isOpen?: boolean;
     onClick?: () => void;
-    type: boolean;
+    type: string;
 };
 
 export default function InvoiceRow({
@@ -32,6 +36,7 @@ export default function InvoiceRow({
     account,
     invoiceAcc,
     desc,
+    invoiceType,
     isOpen,
     onClick,
     type
@@ -47,6 +52,15 @@ export default function InvoiceRow({
                     {account}
                 </AccountData>
             </TableCell>
+            {type === InvoiceType.HISTORY &&
+                <TableCell className="text-right">
+                    {invoiceType === InvoiceDirection.IN ? (
+                        <IoArrowBackOutline className="w-4 h-4" />
+                    ) : (
+                        <IoArrowForwardOutline className="w-4 h-4" />
+                    )}
+                </TableCell>
+            }
             <TableCell>
                 <AccountData
                     name={name}
@@ -59,18 +73,22 @@ export default function InvoiceRow({
             </TableCell>
             <TableCell><MoneySpan>{amount}</MoneySpan></TableCell>
             <TableCell>{date}</TableCell>
-            <TableCell>{timeLeft}</TableCell>
+            {type !== InvoiceType.HISTORY && (
+                <TableCell>{timeLeft}</TableCell>
+            )}
+
             <TableCell>{desc}</TableCell>
             <TableCell className="text-content6">{status}</TableCell>
-            <TableCell className="text-right">
-                {!type && (
-                    isOpen ? (
+
+            {type === InvoiceType.RECEIVED &&
+                <TableCell className="text-right">
+                    {isOpen ? (
                         <ChevronUp className="w-4 h-4" />
                     ) : (
                         <ChevronDown className="w-4 h-4" />
-                    )
-                )}
-            </TableCell>
+                    )}
+                </TableCell>
+            }
 
         </TableRow>
 

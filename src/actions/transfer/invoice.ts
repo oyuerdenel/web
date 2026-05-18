@@ -1,15 +1,15 @@
 "use server";
 import Api, { APIS, callApi, options } from "@/lib/data/api.server";
 import { errorResponse, dataResponse, BogdError, ErrorCode, AuthError } from "@/lib/utils";
-import { ApiResponse, CountryItem, CountryResponse, InvoiceReceivedResponse, InvoiceSentResponse, RTPRequestBody, SendMoneySwiftRequestBody, SwiftFeeResponse, SwiftPurposeCodeResponse, SwiftPurposeResponse } from "@/lib/data/types";
+import { ApiResponse, InvoiceHistoryResponse, InvoiceReceivedResponse, InvoiceSentResponse, RTPRequestBody, SendMoneySwiftRequestBody, SwiftFeeResponse, SwiftPurposeCodeResponse, SwiftPurposeResponse } from "@/lib/data/types";
 import { BogdResponse } from "@/types";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/auth.config";
-import { InvoiceSchema, SwiftFormSchema } from "@/types/transfer";
-import { z } from "zod";
+import { revalidatePath, unstable_noStore as noStore } from "next/cache";
 
 
 export const fetchInvoiceReceived = async () => {
+    noStore();
     try {
         const resp = (await callApi(
             APIS.RTP_RECEIVED
@@ -44,6 +44,24 @@ export const fetchInvoiceSent = async () => {
         return errorResponse(e);
     }
 };
+export const fetchInvoiceHistory = async () => {
+    try {
+        const resp = (await callApi(
+            APIS.RTP_HISTORY
+        )) as ApiResponse<InvoiceHistoryResponse>;
+        if (resp.success) {
+            return dataResponse(resp.data) as BogdResponse<InvoiceHistoryResponse>;
+        } else {
+            return errorResponse(
+                new BogdError(ErrorCode.ApiSpecificError, null, resp.message)
+            );
+        }
+
+    } catch (e) {
+        return errorResponse(e);
+    }
+};
+
 export type RTPResponse = {};
 export async function requestRTP(body: RTPRequestBody) {
     const session = await getServerSession(authOptions);
@@ -91,6 +109,7 @@ export const rtpReject = async (
             txn_no
         })) as ApiResponse<any>;
         if (response.success) {
+            revalidatePath("/moneyInvoice");
             return dataResponse(response) as BogdResponse<any>;
         } else {
             return errorResponse(

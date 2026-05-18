@@ -139,6 +139,7 @@ export const APIS = {
 
   RTP_RECEIVED: { path: "/rtp/received" },
   RTP_SENT: { path: "/rtp/sent" },
+  RTP_HISTORY: { path: "/rtp/history" },
   RTP_REQUEST: { path: "/rtp/request" },
   RTP_APPROVE: { path: "/rtp/approve" },
   RTP_REJECT: { path: "/rtp/reject" },

@@ -8,27 +8,48 @@ type Props = {
 };
 
 export default function StatusChip({ status }: Props) {
-  const t = useTranslations("paymentRequest");
+  const t_invoice = useTranslations("paymentRequest");
 
   if (status === InvoiceStatus.PENDING) {
     return (
       <Chip
         variant="flat"
-        color="warning"
-        className="font-bold border-1 border-warning-200 text-[10px]"
+        className="font-bold border-1 border-secondary-500 text-[10px] bg-secondary-300 text-background"
       >
-        {t("pending")}
+        {t_invoice("pending")}
       </Chip>
     );
   }
 
-  return (
-    <Chip
-      variant="flat"
-      color="success"
-      className="font-bold border-1 border-success-200 text-[10px]"
-    >
-      {t("accepted")}
-    </Chip>
-  );
+  if (status === InvoiceStatus.INVOICEREJ) {
+    return (
+      <Chip
+        variant="flat"
+        className="font-bold border-1 border-rejected-500 text-[10px] bg-rejected-400 text-background"
+      >
+        {t_invoice("rejected")}
+      </Chip>
+    );
+  }
+
+  if (status === InvoiceStatus.REJECTED) {
+    return (
+      <Chip
+        variant="flat"
+        className="font-bold border-1 border-rejected-500 text-[10px] bg-rejected-400 text-background"
+      >
+        {t_invoice("rejected")}
+      </Chip>
+    );
+  }
+  if (status === InvoiceStatus.ACCEPTED) {
+    return (
+      <Chip
+        variant="flat"
+        className="font-bold border-1 border-primary-500 text-[10px] bg-primary-400 text-background"
+      >
+        {t_invoice("accepted")}
+      </Chip>
+    );
+  }
 }

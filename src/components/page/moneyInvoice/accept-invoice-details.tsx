@@ -2,7 +2,7 @@
 import SubtitledData from "@/components/atom/subtitle-data";
 import { Button } from "@heroui/react";
 import RejectModal from "../../modal/invoice-reject-modal";
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import InvoiceConfirmOtpIModal from "../../modal/invoice-confirm-modal";
 import { rtpApprove, rtpReject, } from "@/actions/transfer/invoice";
@@ -10,11 +10,9 @@ import { ApiResponse } from "@/lib/data/types";
 import { formatIban, processResponse } from "@/lib/utils";
 import { toast } from "sonner";
 import ResponseModal, { ResponseFailed, ResponseSuccess } from "@/components/modal/response";
-import { useRouter } from "next/navigation";
 import MoneySpan from "@/components/atom/money-span";
 import InvoiceConfirmContent from "@/components/molecules/invoice/invoice-confirm-content";
 import IbanSpan from "@/components/atom/iban-span";
-
 
 type Props = {
     name: string;
@@ -25,6 +23,8 @@ type Props = {
     account: string;
     recieverAccount: string;
     availableBalance?: number;
+    onClick?: () => void;
+    onActionConflict?: () => void;
 };
 export default function AcceptInvoiceDetails({
     name,
@@ -35,9 +35,10 @@ export default function AcceptInvoiceDetails({
     account,
     recieverAccount,
     availableBalance,
+    onActionConflict
+
 }: Props
 ) {
-    const router = useRouter();
     const t = useTranslations("transfer");
     const t_invoice = useTranslations("paymentRequest");
     const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
@@ -47,46 +48,32 @@ export default function AcceptInvoiceDetails({
     const [success, setSuccess] = useState(false);
     const [isOpenResultModal, setIsOpenResultModal] = useState(false);
     const [error, setError] = useState(undefined as string | undefined);
-    const [currentBalance, setCurrentBalance] = useState(0);
-    const [invoiceAmount, setInvoiceAmount] = useState(0);
 
-    const handleAccept = useCallback(() => {
-        setIsAcceptModalOpen(true);
-    }, []);
-
-    const handleReject = useCallback(() => {
-        setIsRejectModalOpen(true);
-    }, []);
-
-    const handleAcceptModalClose = useCallback(() => {
-        setIsAcceptModalOpen(false);
-    }, []);
-
-    const handleRejectModalClose = useCallback(() => {
-        setIsRejectModalOpen(false);
-    }, []);
+    const handleAccept = useCallback(() => setIsAcceptModalOpen(true), []);
+    const handleReject = useCallback(() => setIsRejectModalOpen(true), []);
+    const handleAcceptModalClose = useCallback(() => setIsAcceptModalOpen(false), []);
+    const handleRejectModalClose = useCallback(() => setIsRejectModalOpen(false), []);
 
     const handleSend = async (password: string, otp?: string) => {
-        setCurrentBalance(Number(availableBalance));
-        setInvoiceAmount(amount);
+        const currentBalance = Number(availableBalance ?? 0);
 
-        if (invoiceAmount > currentBalance) {
-            toast.error(`Үлдэгдэл хүрэлцэхгүй байна! (Үлдэгдэл: ${currentBalance}, Дүн: ${invoiceAmount})`);
+        if (amount > currentBalance) {
+            toast.error(`${t_invoice("insufficient-balance")} ${currentBalance}, "${t_invoice("amount")}" ${amount}`);
             return;
         }
         else {
             try {
                 const authValue = password || otp;
-                if (!authValue) {
-                    toast.error(t("enter-password-otp"));
-                    return;
-                }
+                if (!authValue) throw new Error(t("enter-password-otp"));
+
                 const rsp = await rtpApprove(authValue, txnNo);
                 const response = processResponse(rsp) as ApiResponse<any>;
                 setSuccessResponse(String(response.message));
                 setSuccess(response.success);
+                if (!response.success) setError(response.message);
 
             } catch (e) {
+                setSuccess(false)
                 setError(e instanceof Error ? e.message : String(e));
             }
             finally {
@@ -99,13 +86,10 @@ export default function AcceptInvoiceDetails({
         try {
             const authValue = password || otp;
 
-            if (!authValue) {
-                toast.error(t("enter-password-otp"));
-                return;
-            }
+            if (!authValue) throw new Error(t("enter-password-otp"));
+
             const rsp = await rtpReject(authValue, txnNo);
             const response = processResponse(rsp) as ApiResponse<any>;
-
             setSuccessResponse(String(response.message));
             setSuccess(response.success);
             setIsRejectModalOpen(true)
@@ -118,20 +102,21 @@ export default function AcceptInvoiceDetails({
             setIsOpenResultModal(true);
         }
     };
-    const resultModal = () => {
+    const handleCloseResult = useCallback(() => {
         setIsOpenResultModal(false);
         if (success) {
             setIsAcceptModalOpen(false);
-            router.refresh();
+            setIsRejectModalOpen(false);
+            onActionConflict?.();
         }
-    };
+    }, [success, onActionConflict]);
 
     return (
         <div className="">
             <div className="grid grid-cols-3 gap-md">
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("outgoing-account")}>{formatIban(account)}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("amount")}><MoneySpan>{amount}</MoneySpan></SubtitledData>
-                <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("time")}>{timeLeft}</SubtitledData>
+                <SubtitledData reversed classNames={inputStyle} subtitle={t_invoice("time-remaining")}>{timeLeft}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-bank")}>{bank}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account")}>{formatIban(recieverAccount)}</SubtitledData>
                 <SubtitledData reversed classNames={inputStyle} subtitle={t("receivers-account-name")}>{name}</SubtitledData>
@@ -176,7 +161,7 @@ export default function AcceptInvoiceDetails({
                 size="sm"
                 isOpen={isOpenResultModal}
                 success={success}
-                onClose={resultModal}
+                onClose={handleCloseResult}
             >
                 {success && (
                     <ResponseSuccess title={t("success")}>

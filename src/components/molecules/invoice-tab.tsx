@@ -6,27 +6,30 @@ import SentInvoice from "../page/moneyInvoice/sent-invoice-table";
 import { useRouter } from "next/navigation";
 import { HiPlusSmall } from "react-icons/hi2";
 import ReceivedInvoice from "../page/moneyInvoice/accept-invoice-table";
+import InvoiceHistory from "../page/moneyInvoice/invoice-history";
+import { InvoiceType } from "@/lib/data/types";
+
+type InvoiceTabKey = (typeof InvoiceType)[keyof typeof InvoiceType];
 export function InvoiceTab() {
     const t_invoice = useTranslations("paymentRequest");
     const router = useRouter();
-    const [tab, setTab] = useState("acceptInvoice");
+    const [tab, setTab] = useState<InvoiceTabKey>(InvoiceType.RECEIVED);
 
     const handleOpenNewInvoice = () => {
         router.push('/moneyInvoice/newInvoice');
     };
-
-
     return (
         <div className="flex flex-col w-full">
             <div className="flex items-center justify-between mb-4">
                 <Tabs
                     selectedKey={tab}
                     onSelectionChange={(key: Key) => {
-                        setTab(key as string);
+                        setTab(key as InvoiceTabKey);
                     }}
                 >
-                    <Tab key="acceptInvoice" title="Хүлээн авсан" />
-                    <Tab key="send" title="Илгээсэн" />
+                    <Tab key={InvoiceType.RECEIVED} title={t_invoice("received")} />
+                    <Tab key={InvoiceType.SENT} title={t_invoice("sent")} />
+                    <Tab key={InvoiceType.HISTORY} title={t_invoice("history")} />
 
                 </Tabs>
                 <Button onPress={handleOpenNewInvoice} color="primary" className="font-semibold">
@@ -35,11 +38,9 @@ export function InvoiceTab() {
                 </Button>
             </div>
             <div className="w-full">
-                {tab === "acceptInvoice" ? (
-                    <ReceivedInvoice />
-                ) : (
-                    <SentInvoice />
-                )}
+                {tab === InvoiceType.RECEIVED && <ReceivedInvoice />}
+                {tab === InvoiceType.SENT && <SentInvoice />}
+                {tab === InvoiceType.HISTORY && <InvoiceHistory />}
             </div>
         </div>
 
