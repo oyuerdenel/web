@@ -54,15 +54,14 @@ export const fetchFees = async () => {
 };
 export type SendMoneySwiftResponse = {};
 export async function requestSwiftInternational(body: SendMoneySwiftRequestBody) {
-  const parse = SwiftFormSchema.safeParse({
-    formData: {
+  const formData = {
       senderAccount: body.sender_account,
       sendersName: body.sender_name,
       sendersAddress: body.sender_address,
       bankName: body.rbank_name,
       bankAddress: body.rbank_address,
-      swiftCode: Number(body.rbank_swift),
-      accountNo: Number(body.ruser_account),
+      swiftCode: body.rbank_swift,
+      accountNo: body.ruser_account,
       receiversName: body.ruser_name,
       receiversAddress: body.ruser_address,
       country: body.country_code,
@@ -74,7 +73,7 @@ export async function requestSwiftInternational(body: SendMoneySwiftRequestBody)
       generalPurpose: body.purpose,
       subPurpose: body.sub_purpose,
     }
-  });
+  const parse = SwiftFormSchema.safeParse({formData});
 
   if (!parse.success) {
     return errorResponse(new BogdError(ErrorCode.ValidationError, parse.error.errors));

@@ -39,9 +39,7 @@ export const CountryProvider = ({ children }: { children: React.ReactNode }) => 
   };
 
   useEffect(() => {
-    if(loaded) {
-      load();
-    }
+    load();
   }, [locale]);
 
   return (

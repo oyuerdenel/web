@@ -543,7 +543,6 @@ export default function SwiftForm({
             placeholder=" "
             onChange={handleChange}
             value={formData.accountNo}
-            type="number"
             autoComplete="off"
             isInvalid={!!getError('formData', 'accountNo', errors)}
             errorMessage={
