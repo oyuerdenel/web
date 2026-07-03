@@ -1,6 +1,5 @@
+import { ibanRegex } from "@/lib/utils";
 import z from "zod";
-
-const ibanRegex = /^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/;
 
 export const RowSchema = z.object({
   sender_iban: z.string().regex(ibanRegex, "Invalid IBAN format"),
